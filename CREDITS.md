@@ -723,6 +723,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/B350_bordeaux.webp` | GPL v2+ | Zénith |
 | `x3d/B350_gris.webp` | GPL v2+ | Zénith |
 | `x3d/B350_marine.webp` | GPL v2+ | Zénith |
+| `x3d/BE10_classique.webp` | GPL v2+ | Zénith |
+| `x3d/BE10_sable.webp` | GPL v2+ | Zénith |
 | `x3d/BE20_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/BE20_bordeaux.webp` | GPL v2+ | Zénith |
 | `x3d/BE20_gris.webp` | GPL v2+ | Zénith |
@@ -785,9 +787,17 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C337_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/C337_gris.webp` | GPL v2+ | Zénith |
 | `x3d/C337_surveillance.webp` | GPL v2+ | Zénith |
+| `x3d/C402_navette.webp` | GPL v2+ | Zénith |
+| `x3d/C402_vert.webp` | GPL v2+ | Zénith |
+| `x3d/C404_gris.webp` | GPL v2+ | Zénith |
+| `x3d/C404_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/C414_marine.webp` | GPL v2+ | Zénith |
+| `x3d/C414_rubis.webp` | GPL v2+ | Zénith |
 | `x3d/C421_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/C421_havane.webp` | GPL v2+ | Zénith |
 | `x3d/C421_noir.webp` | GPL v2+ | Zénith |
+| `x3d/C441_ardoise.webp` | GPL v2+ | Zénith |
+| `x3d/C441_azur.webp` | GPL v2+ | Zénith |
 | `x3d/C510_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/C510_menthe.webp` | GPL v2+ | Zénith |
 | `x3d/C510_rubis.webp` | GPL v2+ | Zénith |
@@ -980,12 +990,20 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/L410_camouflage.webp` | GPL v2+ | Zénith |
 | `x3d/L410_para.webp` | GPL v2+ | Zénith |
 | `x3d/L410_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/LJ24_annees60.webp` | GPL v2+ | Zénith |
+| `x3d/LJ24_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/LJ25_vert.webp` | GPL v2+ | Zénith |
+| `x3d/LJ25_violet.webp` | GPL v2+ | Zénith |
+| `x3d/LJ31_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/LJ31_carbone.webp` | GPL v2+ | Zénith |
 | `x3d/LJ35_frelon.webp` | GPL v2+ | Zénith |
 | `x3d/LJ35_gris.webp` | GPL v2+ | Zénith |
 | `x3d/LJ35_sprint.webp` | GPL v2+ | Zénith |
 | `x3d/LJ45_ciel.webp` | GPL v2+ | Zénith |
 | `x3d/LJ45_jet.webp` | GPL v2+ | Zénith |
 | `x3d/LJ45_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/LJ55_acajou.webp` | GPL v2+ | Zénith |
+| `x3d/LJ55_ocean.webp` | GPL v2+ | Zénith |
 | `x3d/LJ60_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/LJ60_jaune.webp` | GPL v2+ | Zénith |
 | `x3d/LJ60_noir.webp` | GPL v2+ | Zénith |
@@ -1025,6 +1043,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/PA27_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/PA27_gris.webp` | GPL v2+ | Zénith |
 | `x3d/PA27_vert.webp` | GPL v2+ | Zénith |
+| `x3d/PA31_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/PA31_brun.webp` | GPL v2+ | Zénith |
 | `x3d/PA32_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/PA32_caramel.webp` | GPL v2+ | Zénith |
 | `x3d/PA32_vert.webp` | GPL v2+ | Zénith |
@@ -1192,6 +1212,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/das50.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dastr.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/db762.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dbe10.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dbe36.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dbe40.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dbe9l.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
@@ -1204,6 +1225,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dc25c.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dc25m.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dc3.glb` | GPL-2.0 | Emmanuel Baranger, PAF Team |
+| `x3d/dc402.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dc404.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dc414.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dc441.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dc510.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dc525.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dc560.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
@@ -1255,11 +1280,16 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dhdjt.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dimo.glb` | GPL-2.0 | Emmanuel Baranger, D-ECHO |
 | `x3d/djs32.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dlj24.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dlj25.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dlj31.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dlj35.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dlj45.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dlj55.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dlj60.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dm700.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dp46t.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
+| `x3d/dpa31.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dpa46.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dpc24.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |
 | `x3d/dprm1.glb` | CC0-1.0 (création originale) | Zénith (tools/avion.py, tools/legers.py) |

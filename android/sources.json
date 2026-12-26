@@ -2180,7 +2180,18 @@
   "C180": "tools/legers.py C180 (Cessna 180, train classique) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
   "C185": "tools/legers.py C185 (Cessna 185, trois vitres, longue arête, hélice tripale) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
   "T206": "tools/legers.py T206 (Cessna T206, train tricycle caréné) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "T210": "tools/legers.py T210 (Cessna T210, aile sans hauban, train rentré) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3"
+  "T210": "tools/legers.py T210 (Cessna T210, aile sans hauban, train rentré) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "PA31": "tools/legers.py PA31 (Navajo) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C414": "tools/legers.py C414 (414A) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C402": "tools/legers.py C402 (402C, hublots carrés) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C404": "tools/legers.py C404 (Titan, empennage en V ouvert) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C441": "tools/legers.py C441 (Conquest II, turbines) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "BE10": "tools/legers.py BE10 (King Air 100) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ31": "tools/legers.py LJ31 (winglets, quilles) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ55": "tools/legers.py LJ55 (fuselage plus haut, winglets) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ24": "tools/legers.py LJ24 (deux hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ25": "tools/legers.py LJ25 (quatre hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/manquants.js pour choisir les suivants"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
