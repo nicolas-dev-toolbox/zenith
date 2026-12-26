@@ -2191,7 +2191,10 @@
   "LJ55": "tools/legers.py LJ55 (fuselage plus haut, winglets) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "LJ24": "tools/legers.py LJ24 (deux hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "LJ25": "tools/legers.py LJ25 (quatre hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/manquants.js pour choisir les suivants"
+  "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/manquants.js pour choisir les suivants",
+  "C500": "tools/legers.py C500 (Citation I) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "GA7C": "tools/legers.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
