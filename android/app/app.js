@@ -277,7 +277,7 @@ var SILH={};function silh(ty){var g=GLO[ty],c=FAM[ty]&&FAM[ty].i?FAM[ty].i:g?/[H
 function setPhoto(t,ph){var f=$('ph'),im=$('im'),V=visual(t,ph,cfg.theme==='livree'?'side':'q');if(V.none&&t&&!t.rec&&/affiche|livree|hublot/.test(cfg.theme)){/* ni 3D ni photo : la silhouette, plutôt qu'un paysage vide */V={d3:1,src:silh(t.type),none:false}}f.className=V.none||!t?'none':(V.d3?'d3':'photo')+(V.both?' has':'');put('cr',V.ph&&!V.d3?V.ph.cr:'');$('cr').dataset.link=V.ph&&V.ph.link||'';$('tog').setAttribute('aria-label',V.d3?'Voir la photo':'Voir en 3D');
  var u=V.src||'';if(im.dataset.u===u)return;im.dataset.u=u;im.className='';im.dataset.alt=V.alt||'';if(u)im.src=u;else im.removeAttribute('src')}
 function flip(){cfg.img=cfg.img==='photo'?'3d':'photo';save(false);render()}
-$('tog').onclick=function(e){e.stopPropagation();flip()};
+$('tog').setAttribute('aria-label',"Passer de la 3D à la photo");$('tog').onclick=function(e){e.stopPropagation();flip()};
 window.__plane3d=function(){if(me)render()};
 var satPh={},satFor=null;
 function satPhoto(s){var k=s.name==='ISS'?'International_Space_Station':s.name==='Station Tiangong'?'Tiangong_space_station':/Hubble/.test(s.name)?'Hubble_Space_Telescope':/STARLINK/.test(s.raw)?'Starlink':/R\/B/.test(s.raw)?'Upper_stage':null;

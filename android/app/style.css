@@ -25,7 +25,7 @@ button:active{opacity:.55}button:focus-visible{outline:2px solid currentColor;ou
 #stage canvas,#stage video{position:absolute;inset:0;width:100%;height:100%}#stage canvas{touch-action:none}#stage video{object-fit:cover;display:none}.aim #stage video{display:block}
 #osm{position:absolute;left:12px;bottom:8px;font-size:10px;line-height:14px;text-shadow:0 0 3px #000,0 0 6px #000;max-width:44%}
 #mapb{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
-#mapb button,#tog{background:rgba(8,14,20,.82);color:#fff;border-radius:var(--r);min-height:44px;padding:0 14px;font-size:14px;font-weight:700}#mapb button{border:1px solid rgba(255,255,255,.22)}
+#mapb button{background:rgba(8,14,20,.82);color:#fff;border-radius:var(--r);min-height:44px;padding:0 14px;font-size:14px;font-weight:700}#mapb button{border:1px solid rgba(255,255,255,.22)}
 #grow{padding:0 11px!important}#grow svg{width:20px;height:20px;display:block}.g2{display:none}.compact .g1{display:none}.compact .g2{display:inline}
 #full:empty{display:none}
 #cues{position:absolute;left:0;right:0;top:0;padding:calc(var(--top) + 10px) var(--g) 34px;text-align:center;pointer-events:none}.map #cue{display:none}
@@ -48,7 +48,7 @@ button:active{opacity:.55}button:focus-visible{outline:2px solid currentColor;ou
 /* image */
 #ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .3s}#ph img.in{opacity:1}#ph.d3 img{object-fit:contain;padding:8px 10px 20px 44px}
 #ph.none{display:none}#cr{position:absolute;right:0;bottom:0;max-width:52%;min-height:0;padding:7px 12px;font-size:11px;line-height:15px;background:rgba(8,14,20,.72);color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:var(--r) 0 0 0}#cr:empty,#ph.d3 #cr{display:none}
-#tog{display:none;position:absolute;left:12px;bottom:12px;padding:4px!important}#ph.has #tog{display:flex}#tog span{padding:0 12px;line-height:36px;border-radius:9px;font-size:13px}.d3 #tog span:first-child,.photo #tog span:last-child{background:#fff;color:#0a1118}
+#tog{display:none;position:absolute;right:14px;bottom:10px;width:46px;height:46px;border-radius:23px;place-items:center;background:color-mix(in srgb,var(--i) 9%,transparent);color:var(--i)}#ph.has #tog{display:grid}#tog svg{width:23px;height:23px;display:none}.d3 #tog .t1,.photo #tog .t2{display:block}/* sur une photo : fond sombre, pour rester lisible */.photo #tog{background:rgba(8,14,20,.62);color:#fff}
 /* carte agrandie, viseur : informations réduites à l'essentiel */
 .aim :is(#ph,#acts){display:none!important}:is(.compact,.aim) #stage{order:0!important;flex:1 1 0!important}:is(.compact,.aim) #info{order:2!important}.aim :is(#full,#grow,#osm){display:none!important}
 /* onglets */
