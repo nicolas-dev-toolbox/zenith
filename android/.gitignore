@@ -1,0 +1,10 @@
+build/
+*.apk
+*.idsig
+node_modules/
+.cache
+signature.conf
+*.jks
+__pycache__/
+cle*.txt
+test/_*.js

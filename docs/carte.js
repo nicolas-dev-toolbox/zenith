@@ -13,7 +13,7 @@ var N=[null,
 function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
 function nuages(y,a,col,r){var o='<g fill="'+col+'"><rect y="'+(y+4)+'" width="300" height="230"/>';for(var x=-10;x<=310;){var q=a*(.5+r()*.75);o+='<ellipse cx="'+x.toFixed(0)+'" cy="'+(y+6).toFixed(0)+'" rx="'+(q*1.35).toFixed(1)+'" ry="'+q.toFixed(1)+'"/>';x+=q*1.5}return o+'</g>'}
 function relief(y,a,col,r){var d='M0 '+(y+r()*a);for(var x=0;x<=300;x+=50)d+='L'+(x+22)+' '+(y-a*r())+'L'+(x+50)+' '+(y+a*.6*r());return'<path d="'+d+'V470H0Z" fill="'+col+'"/>'}
-/* versions : le ciel, le cadre et le panneau restent ceux du niveau (Nicolas, 25/12 : des fonds différents cachaient la rareté). Seul l'astre change, plus un détail clair. v = voile de nuit, d = astre à la place du soleil, x = devant */
+/* versions : le ciel, le cadre et le panneau restent ceux du niveau (des fonds différents cachaient la rareté). Seul l'astre change, plus un détail clair. v = voile de nuit, d = astre à la place du soleil, x = devant */
 function etoiles(r,n,h){var o='';for(var i=0;i<n;i++)o+='<circle cx="'+(r()*300).toFixed(1)+'" cy="'+(r()*h).toFixed(1)+'" r="'+(.6+r()*1.2).toFixed(2)+'" fill="#fff" opacity="'+(.4+r()*.6).toFixed(2)+'"/>';return o}
 var V={
 1:{v:.34,d:function(y,q,r){return etoiles(r,44,250)+'<path transform="translate(150 '+y+') scale('+(q/40).toFixed(2)+')" d="M14-46A48 48 0 1 0 46 20A40 40 0 0 1 14-46Z" fill="#fff3c9"/>'}},
