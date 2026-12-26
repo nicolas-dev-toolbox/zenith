@@ -130,5 +130,5 @@ $('po').addEventListener('click',function(v){var b=v.target.closest('button,.qfi
  else if(d.mienne)va({k:'carte',p:'',c:d.mienne});else if(d.ami!==undefined)va({k:'ami',p:d.ami});
  else{var f=b.closest('.qfi');if(f)va({k:'carte',p:f.dataset.cp,c:f.dataset.ck})}});
 function sur(b,t){if(b.dataset.sur)return true;b.dataset.sur=1;var x=b.innerHTML,q=b.querySelector('b')||b;q.textContent=t;setTimeout(function(){if(b.isConnected){delete b.dataset.sur;b.innerHTML=x}},4000);return false}
-charge();badge();setTimeout(tourne,6000);setInterval(function(){if(!document.hidden&&S.n)envoie()},15e4);
+charge();badge();setTimeout(tourne,6000);setInterval(function(){if(!document.hidden&&S.n)envoie()},6e4);/* onglet ouvert : les cartes des amis arrivent toutes seules */setInterval(function(){var a=document.activeElement;if(!document.hidden&&!$('po').hidden&&!(a&&a.tagName==='INPUT')&&Date.now()-(D.lu||0)>55e3)relis()},2e4);
 return{open:open,close:close,back:back,lien:lien,montrer:montrer,montrerV:montrerV,profil:profil,liste:liste,relis:relis,envoie:envoie,etat:function(){return{S:S,D:D,err:err}}}})();
