@@ -2289,6 +2289,10 @@
    "F15": {
     "etat": "ecarte",
     "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "TIGR": {
+    "etat": "a_faire",
+    "raison": "moignons d’aile et capots moteurs hors des bandes, immatriculation d’origine visible : à reprendre"
    }
   }
  }

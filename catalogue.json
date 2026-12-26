@@ -8946,9 +8946,33 @@
    "sha": "44a34c3487166135ed28a349f9896abac3b67f1ecaf0e02aa2a264a3fe92ce16",
    "n": 7750
   },
+  "vignettes/C510_bleu.webp": {
+   "sha": "a97161709f32c6c2521f713ff5dbe616897abad4e5c5ef62dfd107cded426a90",
+   "n": 5640
+  },
+  "vignettes/C510_menthe.webp": {
+   "sha": "117615a85dc399775ead231bb0e7d99787b54831ef6a54be051d9c4a7fd9707d",
+   "n": 5078
+  },
+  "vignettes/C510_rubis.webp": {
+   "sha": "b46ac4cd23acf979eddc439d24b4cbd9840689fbb90615d2f0d211b7f7821f70",
+   "n": 5808
+  },
   "vignettes/C525.webp": {
    "sha": "6fa814a51bbebebe829a8d3c6971e3da1a44fc69fd1ab31a5371d259244e44e7",
    "n": 5434
+  },
+  "vignettes/C550_bleu.webp": {
+   "sha": "99ce6684f82922c68f4f1042900f0acbb634cae7403248db09ca25596988b342",
+   "n": 6234
+  },
+  "vignettes/C550_ebene.webp": {
+   "sha": "442d435981ba14c04842682e1fc8c7d0eb00a51d423e12c810032e45ae61bf0f",
+   "n": 5226
+  },
+  "vignettes/C550_vintage.webp": {
+   "sha": "6a014d752ca31b3cc9a07b7dc7e7d8d6e168811f2dd75e4732daa63626b6cd7e",
+   "n": 6686
   },
   "vignettes/C560.webp": {
    "sha": "20072e422a612e74cf9defc37e44b199d5a915681f7d7f27ec9ad9d0a5e9b3e7",
@@ -9474,6 +9498,18 @@
    "sha": "7d5946caa2d836ce7594c0f8c6a6998cbc2f9948312b50b4944da93527459f47",
    "n": 5424
   },
+  "vignettes/E50P_marine.webp": {
+   "sha": "7ed7cd294e28a3207f0eca1254fa1d595880d9faf0c983934df2eb994124836d",
+   "n": 6694
+  },
+  "vignettes/E50P_orange.webp": {
+   "sha": "1056d4cdfdd28ae7561e453983f3fac25659b2343ed3b1b12de67b3521f1e907",
+   "n": 5864
+  },
+  "vignettes/E50P_titane.webp": {
+   "sha": "8e98fcebdf21fb1ef750f711c21c6419a2df826a215d444428e0265aa43b9607",
+   "n": 6360
+  },
   "vignettes/E545.webp": {
    "sha": "88ef303a08ce576c06d3b8b8ccde6d36df96597de5e6e75ead0f836fe202fe70",
    "n": 5038
@@ -9737,6 +9773,18 @@
   "vignettes/FA50.webp": {
    "sha": "0e69269895326b65a2f3f3b265e4ebde26f0b4ed506264c1715bef43eee9e0d4",
    "n": 6268
+  },
+  "vignettes/FA50_creme.webp": {
+   "sha": "f6ebf0a6990c7eaedaa0c02d0c9d01d7d07dbdbc8ee33bed8d2363cd342af94e",
+   "n": 6030
+  },
+  "vignettes/FA50_gris.webp": {
+   "sha": "94fc45328fb9d6c039af3cfc01ee2cfa74f8b1f50c5ec36bda70a5ebe6eeb1f8",
+   "n": 5898
+  },
+  "vignettes/FA50_marine.webp": {
+   "sha": "408ee7118b54161c26cf6b31bd086a8fc870efb13452236d0157cf9a1b555bea",
+   "n": 5916
   },
   "vignettes/FA7X.webp": {
    "sha": "68bc024235362575a60ca19a4a8d6c943e3b17bc368654fd9fec6cee2190a13a",
@@ -10066,6 +10114,18 @@
    "sha": "d840bacb62d07da256d6081af1a45e3763ba9e80e4e733dee22f675c985097ff",
    "n": 5386
   },
+  "vignettes/HDJT_bleu.webp": {
+   "sha": "03e9095f7a24b1c7977f77f9c0dd30f4d754ee9af5d7bf711d71f84cd2a06382",
+   "n": 6174
+  },
+  "vignettes/HDJT_jaune.webp": {
+   "sha": "e3d84709d63ea0e451b529589414a575f058b97733458c8df204cf69456e422f",
+   "n": 6618
+  },
+  "vignettes/HDJT_rouge.webp": {
+   "sha": "d2fe59377ea97274c3d905b49ef7cd58ce3942307cd7f322bf1a908486879099",
+   "n": 6352
+  },
   "vignettes/HUNT.webp": {
    "sha": "0e2dfa411c09544131b68f9021057f9df11e7da21748cc831f1fa5c93a5c6907",
    "n": 4892
@@ -10157,6 +10217,18 @@
   "vignettes/J328.webp": {
    "sha": "24b3e25b52ad555fa6819622a57e1ebed8ef2540a4f3e3252996efd40e16ce2b",
    "n": 6038
+  },
+  "vignettes/J3_bleu.webp": {
+   "sha": "300d4493c39a9455a2cdc8b388e67744fb64bc0ee38662d2965ee5b1810b0575",
+   "n": 7038
+  },
+  "vignettes/J3_jaune.webp": {
+   "sha": "ff8568f531ace0c5deb2f05145c4bb52e5f61f1f0094e49542f310697ca71bc8",
+   "n": 7436
+  },
+  "vignettes/J3_rouge.webp": {
+   "sha": "5a6a53984e082871220d9dac601613b4c8c934a4dfe0a2ca9fb6ca9eb695f82d",
+   "n": 6718
   },
   "vignettes/JAGR.webp": {
    "sha": "37d0d5dc9882eaa295590e1fc922652a811e8d66dc2f7f6883ab63c69d4c938c",
@@ -10542,6 +10614,18 @@
    "sha": "be2d03aa55fcf811a62385e17699aeab9b8ede846d370e0e9307f1c053a0d044",
    "n": 6438
   },
+  "vignettes/PA18_brousse.webp": {
+   "sha": "3956d2d12810aa871f294f1292dabe75a73bde038898161df85b34718d4c3124",
+   "n": 6890
+  },
+  "vignettes/PA18_remorqueur.webp": {
+   "sha": "24dbd874083e9240440b96a725bb228fce37b706f8517bede20de906077228bd",
+   "n": 7206
+  },
+  "vignettes/PA18_vert.webp": {
+   "sha": "f3dbdc40cd2e7436493ea12d2d6c1daf6d53f1249dcfca229b6d733da27299bb",
+   "n": 6524
+  },
   "vignettes/PA20.webp": {
    "sha": "3248d8ffef93a66c26f0bce11fa8bb92f592d39340e2967199736e1ed67279cf",
    "n": 7696
@@ -10790,6 +10874,18 @@
    "sha": "4cb7d5a055b1e8d833cec5c210bf5ac53ece4760377679ab27c6b00e08d2e050",
    "n": 9720
   },
+  "vignettes/S6_bleu.webp": {
+   "sha": "fd46229719681c68f77a420bdf87aa4334b26ce6d99c6fe3a2bb5e1b915db6bc",
+   "n": 4654
+  },
+  "vignettes/S6_orange.webp": {
+   "sha": "4623c5e0f332c366158e5538bb71931b6b7451f71a0d61ef17371ab048f93cc8",
+   "n": 4848
+  },
+  "vignettes/S6_rouge.webp": {
+   "sha": "d2290c8044b52001844d449e2e616a6fdd40a450113a1a9d99cba798ce2001d6",
+   "n": 4582
+  },
   "vignettes/S76.webp": {
    "sha": "2194a4c09e9ce80eebd8dfdcec215cd08600efb737dd4dadcd183ad7ef571ba9",
    "n": 5756
@@ -10885,6 +10981,18 @@
   "vignettes/SF50.webp": {
    "sha": "a06ef38ff68a73a3f9358d07064275553ee7059ec19aa31e82f66ab3a7ffbdc9",
    "n": 8326
+  },
+  "vignettes/SF50_blanc.webp": {
+   "sha": "d75a69c78c39bb104a002928fa7852d277c083e90d5e7b1221a884bec3437c4c",
+   "n": 6436
+  },
+  "vignettes/SF50_bleu.webp": {
+   "sha": "d2def44c39ea0cbb17de8a3b6ac7b343854d2c9859d8791e6d511226b64facf7",
+   "n": 7176
+  },
+  "vignettes/SF50_graphite.webp": {
+   "sha": "748a9d654ff27ed68e21e9f557dcc262980a1e6d88bf67d3c260e1dc17b15e93",
+   "n": 6150
   },
   "vignettes/SGUP.webp": {
    "sha": "f5acdbf239da0a3bf70ec092778903e63a2f1083b5443c6ea847dbc665a8c1b3",
@@ -11422,6 +11530,30 @@
    "sha": "36ca4a9b1c52e2b6a6b93e1b742896b97e52e9e6b1f72fb8584bbe329e5460a2",
    "n": 30922
   },
+  "x3d/C510_bleu.webp": {
+   "sha": "b7620f5e7ce03e777b0d25d3783c043e3583ad886b065a79c97654d412f23072",
+   "n": 14936
+  },
+  "x3d/C510_menthe.webp": {
+   "sha": "4e4f0b569debb6ffb60bd81b6e11c4621db2f3d40e6baf32365d69df72c64c05",
+   "n": 8914
+  },
+  "x3d/C510_rubis.webp": {
+   "sha": "022e3743400415071736097e14062e7f9fa0819793100fae809e1699471f7918",
+   "n": 17000
+  },
+  "x3d/C550_bleu.webp": {
+   "sha": "570d4bb4ddde2b3d68ab7481d4c9ece4ab3e794cd34cf8eb1bc3dab3d18dbeb7",
+   "n": 16304
+  },
+  "x3d/C550_ebene.webp": {
+   "sha": "c4495c64466f2655c147db53c7a71735db80da44200ac2841181e6dfe0e4f30e",
+   "n": 13900
+  },
+  "x3d/C550_vintage.webp": {
+   "sha": "ca86e066ed4aa14ad22691eddec15c308a8feecc98d2a92b62351bbf563d7f39",
+   "n": 28062
+  },
   "x3d/C56X_bleu.webp": {
    "sha": "9599242e66737a50d2fe55d2f0f730e7cdae6f59741d11d53783b80988042771",
    "n": 17938
@@ -11530,6 +11662,18 @@
    "sha": "ea203092374a14719e2b3124a2b378ab0bb7921d5311320716179dd3ef316343",
    "n": 42720
   },
+  "x3d/E50P_marine.webp": {
+   "sha": "4fdedb215829cf6887182399fbb2657c6850238dd19d2113e4486c534fe9d776",
+   "n": 29514
+  },
+  "x3d/E50P_orange.webp": {
+   "sha": "882cf176e113c64d3a6dafcf4bf18cac0aa31d0bb88b654ef59386f6f78d844a",
+   "n": 11628
+  },
+  "x3d/E50P_titane.webp": {
+   "sha": "3ee06e9540b900239dba75dab1245fc4ba3571f6a586cb90164a8145c56f4e58",
+   "n": 20750
+  },
   "x3d/E55P_argent.webp": {
    "sha": "0cbc18060c4e2e1b0c43866a0cade58ee30e803aca70804d39d49db03a5869e7",
    "n": 14670
@@ -11637,6 +11781,18 @@
   "x3d/F900_vagues.webp": {
    "sha": "ebe68e2b4347bca75d1134160cc562992288295eeaf0bfe0d65d0ec39cfc827f",
    "n": 17288
+  },
+  "x3d/FA50_creme.webp": {
+   "sha": "0a9e6b6107ebb9b9f69eb8bd5f65a76c022f0672e234ead4027177ce2cc383dd",
+   "n": 26482
+  },
+  "x3d/FA50_gris.webp": {
+   "sha": "6c27c1d2ca2be689c406e2d0cc42fce5aae7e9f38f68b2e7fb6403ffd4777bef",
+   "n": 19584
+  },
+  "x3d/FA50_marine.webp": {
+   "sha": "5d54636f646e30bdec79a4672cc7ea513e30ce0f113d4225cc44ee212bfbb879",
+   "n": 20298
   },
   "x3d/FA7X_anthracite.webp": {
    "sha": "dd3abe08c10acd91762f994cb208c1e0371712e7f55f9ab0c182871d68423b0b",
@@ -11754,6 +11910,30 @@
    "sha": "958315509aab9361cb1039d179c3058a732865eebeb057995a5e5ca521541cbf",
    "n": 26996
   },
+  "x3d/HDJT_bleu.webp": {
+   "sha": "d3e3d986436c4946c0e2b64f372b49d16500883c53bf3a7c3fabe3116bf43f56",
+   "n": 17148
+  },
+  "x3d/HDJT_jaune.webp": {
+   "sha": "01b1e71ed249d847ebc805d056dd57cdcd998593cc40a217ff4e4616cbff481a",
+   "n": 17640
+  },
+  "x3d/HDJT_rouge.webp": {
+   "sha": "5e58c2f9a7cef9013e94bae4f1224c90451dfb35a0f11e0305ba165c4d553558",
+   "n": 17482
+  },
+  "x3d/J3_bleu.webp": {
+   "sha": "630910880a160ab700151e98c6880a1f91aeed0c304a9025198724933df46684",
+   "n": 7110
+  },
+  "x3d/J3_jaune.webp": {
+   "sha": "0d857ba567680f3a729d8e0abd58575d89b278caccf64375a15dc294e152545a",
+   "n": 7216
+  },
+  "x3d/J3_rouge.webp": {
+   "sha": "85aae048e395a3868d565d551328c80212f6893b229cc3f125cb191e9e6fc85b",
+   "n": 7272
+  },
   "x3d/LJ45_ciel.webp": {
    "sha": "4a67b7fd85002cfc9693eed152e22c73fa660aa16df58226fdfd52b7563412c8",
    "n": 26400
@@ -11789,6 +11969,18 @@
   "x3d/P28A_jaune.webp": {
    "sha": "ccef47cb95cd694120c4608cbfdd68db0c4090b94ad594e60fa9c3c839c05818",
    "n": 23368
+  },
+  "x3d/PA18_brousse.webp": {
+   "sha": "f3997a79e3c652d672cd90e750517764f9e4c1e67f1e758b56fb9610362600f5",
+   "n": 27452
+  },
+  "x3d/PA18_remorqueur.webp": {
+   "sha": "fdb2e91dccb03228fd66d9f9e613fe19cbe7472b1289c9e9c505e11bfa3f6db7",
+   "n": 24562
+  },
+  "x3d/PA18_vert.webp": {
+   "sha": "cea34f2963fbe9f0374a4feec72806a19f285c1954e4ad2547a1a90c996df713",
+   "n": 15888
   },
   "x3d/PC12_argent.webp": {
    "sha": "989da2e24fd8d246989406c08ee1185ce2c25a816236572f527403f841a0bd66",
@@ -11838,6 +12030,18 @@
    "sha": "c4e0cfbb15b3a88ff793629a3b03a5b5061343d76fa91268cd71a2018269a10e",
    "n": 10462
   },
+  "x3d/S6_bleu.webp": {
+   "sha": "a3a6f162eec28553a998fa6264d00a711c57f944ba6b6498516fa912ee430cfb",
+   "n": 12566
+  },
+  "x3d/S6_orange.webp": {
+   "sha": "2321752119011f032bcdd9d916b5d397cb5ced5c4ad4a1aafe695b04d283fbdf",
+   "n": 10052
+  },
+  "x3d/S6_rouge.webp": {
+   "sha": "db390e8c5de2985aae241ef8bcdc3b42d478526fb7f56f49ceadc22ee5f0f920",
+   "n": 6878
+  },
   "x3d/S76_noir.webp": {
    "sha": "601ad6e33238da5ada49fbe492c9304d4efd583e14751af64652243bda6319aa",
    "n": 11026
@@ -11861,6 +12065,18 @@
   "x3d/SB39_rouge.webp": {
    "sha": "6878571845411c625152808b89f7331af3338e5747b9707c9f45f46e9c042801",
    "n": 19398
+  },
+  "x3d/SF50_blanc.webp": {
+   "sha": "4b8820eba32cd3c8a4e3aea1c3b2efd1fbed393fd22ab21c257fddee215e2069",
+   "n": 17228
+  },
+  "x3d/SF50_bleu.webp": {
+   "sha": "582239461dd2c93376f499f01a270992bb0a443b635d15e0d788d0c3ccf674b8",
+   "n": 25742
+  },
+  "x3d/SF50_graphite.webp": {
+   "sha": "9d6a3bef571ff735642e95f0c1184dbbf133f37d6e30ab82c4a0ee169dcba1fb",
+   "n": 18066
   },
   "x3d/SR22_bleu.webp": {
    "sha": "dd0323c37c012284a9a4a1e8ab5fcc17e858c5ded5128a4f9f53d14df41ecb87",
@@ -17350,6 +17566,12 @@
     "x3d/C25B_graphite.webp",
     "x3d/C25B_petrole.webp",
     "x3d/C25B_rouge.webp",
+    "x3d/C510_bleu.webp",
+    "x3d/C510_menthe.webp",
+    "x3d/C510_rubis.webp",
+    "x3d/C550_bleu.webp",
+    "x3d/C550_ebene.webp",
+    "x3d/C550_vintage.webp",
     "x3d/C56X_bleu.webp",
     "x3d/C56X_emeraude.webp",
     "x3d/C56X_flamme.webp",
@@ -17377,6 +17599,9 @@
     "x3d/DR40_bleu.webp",
     "x3d/DR40_jaune.webp",
     "x3d/DR40_soleil.webp",
+    "x3d/E50P_marine.webp",
+    "x3d/E50P_orange.webp",
+    "x3d/E50P_titane.webp",
     "x3d/E55P_argent.webp",
     "x3d/E55P_carmin.webp",
     "x3d/E55P_fondu.webp",
@@ -17404,6 +17629,9 @@
     "x3d/F900_ardoise.webp",
     "x3d/F900_filets.webp",
     "x3d/F900_vagues.webp",
+    "x3d/FA50_creme.webp",
+    "x3d/FA50_gris.webp",
+    "x3d/FA50_marine.webp",
     "x3d/FA7X_anthracite.webp",
     "x3d/FA7X_azur.webp",
     "x3d/FA7X_bordeaux.webp",
@@ -17433,6 +17661,12 @@
     "x3d/H60_marine.webp",
     "x3d/H60_noir.webp",
     "x3d/H60_secours.webp",
+    "x3d/HDJT_bleu.webp",
+    "x3d/HDJT_jaune.webp",
+    "x3d/HDJT_rouge.webp",
+    "x3d/J3_bleu.webp",
+    "x3d/J3_jaune.webp",
+    "x3d/J3_rouge.webp",
     "x3d/LJ45_ciel.webp",
     "x3d/LJ45_jet.webp",
     "x3d/LJ45_rouge.webp",
@@ -17442,6 +17676,9 @@
     "x3d/P28A_bleu.webp",
     "x3d/P28A_brun.webp",
     "x3d/P28A_jaune.webp",
+    "x3d/PA18_brousse.webp",
+    "x3d/PA18_remorqueur.webp",
+    "x3d/PA18_vert.webp",
     "x3d/PC12_argent.webp",
     "x3d/PC12_blanc.webp",
     "x3d/PC12_noir.webp",
@@ -17454,12 +17691,18 @@
     "x3d/RFAL_desert.webp",
     "x3d/RFAL_gris.webp",
     "x3d/RFAL_nuit.webp",
+    "x3d/S6_bleu.webp",
+    "x3d/S6_orange.webp",
+    "x3d/S6_rouge.webp",
     "x3d/S76_noir.webp",
     "x3d/S76_secours.webp",
     "x3d/S76_vert.webp",
     "x3d/SB39_eclats.webp",
     "x3d/SB39_gris.webp",
     "x3d/SB39_rouge.webp",
+    "x3d/SF50_blanc.webp",
+    "x3d/SF50_bleu.webp",
+    "x3d/SF50_graphite.webp",
     "x3d/SR22_bleu.webp",
     "x3d/SR22_graphite.webp",
     "x3d/SR22_lave.webp",
@@ -18633,6 +18876,210 @@
     "en": "White to steel fade",
     "b": 0.3,
     "l": 1.42
+   }
+  ],
+  "FA50": [
+   {
+    "k": "marine",
+    "n": "Blanc et marine",
+    "en": "White and navy",
+    "d": 1,
+    "b": 0.012,
+    "l": 1.12
+   },
+   {
+    "k": "creme",
+    "n": "Crème et filets verts",
+    "en": "Cream with green lines",
+    "b": 0.012,
+    "l": 1.12
+   },
+   {
+    "k": "gris",
+    "n": "Anthracite et blanc",
+    "en": "Charcoal and white",
+    "b": 0.012,
+    "l": 1.12
+   }
+  ],
+  "C550": [
+   {
+    "k": "vintage",
+    "n": "Blanc et filets orange années 80",
+    "en": "White with orange lines, 1980s",
+    "d": 1,
+    "b": 0.2,
+    "l": 0.87
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc et vagues bleues",
+    "en": "White with blue waves",
+    "b": 0.2,
+    "l": 0.87
+   },
+   {
+    "k": "ebene",
+    "n": "Noir et or",
+    "en": "Black and gold",
+    "b": 0.2,
+    "l": 0.87
+   }
+  ],
+  "C510": [
+   {
+    "k": "rubis",
+    "n": "Blanc et nez rubis",
+    "en": "White with ruby nose",
+    "d": 1,
+    "l": 0.86
+   },
+   {
+    "k": "menthe",
+    "n": "Fondu blanc à menthe",
+    "en": "White to mint fade",
+    "l": 0.86
+   },
+   {
+    "k": "bleu",
+    "n": "Bleu et argent",
+    "en": "Blue and silver",
+    "l": 0.86
+   }
+  ],
+  "E50P": [
+   {
+    "k": "orange",
+    "n": "Blanc et arcs orange",
+    "en": "White with orange arcs",
+    "d": 1,
+    "l": 0.88
+   },
+   {
+    "k": "titane",
+    "n": "Titane et noir",
+    "en": "Titanium and black",
+    "l": 0.88
+   },
+   {
+    "k": "marine",
+    "n": "Blanc et filets marine",
+    "en": "White with navy lines",
+    "l": 0.88
+   }
+  ],
+  "HDJT": [
+   {
+    "k": "jaune",
+    "n": "Blanc et jaune citron",
+    "en": "White and lemon yellow",
+    "d": 1,
+    "l": 0.86
+   },
+   {
+    "k": "rouge",
+    "n": "Rouge métal et argent",
+    "en": "Metallic red and silver",
+    "l": 0.86
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc et bleu nuit",
+    "en": "White and midnight blue",
+    "l": 0.86
+   }
+  ],
+  "SF50": [
+   {
+    "k": "bleu",
+    "n": "Bleu électrique et blanc",
+    "en": "Electric blue and white",
+    "d": 1,
+    "l": 0.86
+   },
+   {
+    "k": "graphite",
+    "n": "Graphite et orange",
+    "en": "Graphite and orange",
+    "l": 0.86
+   },
+   {
+    "k": "blanc",
+    "n": "Blanc et vagues rouges",
+    "en": "White with red waves",
+    "l": 0.86
+   }
+  ],
+  "J3": [
+   {
+    "k": "jaune",
+    "n": "Jaune et bouts rouges",
+    "en": "Yellow with red tips",
+    "d": 1,
+    "b": 0.35,
+    "l": 0.4
+   },
+   {
+    "k": "bleu",
+    "n": "Bleu ciel et crème",
+    "en": "Sky blue and cream",
+    "b": 0.35,
+    "l": 0.4
+   },
+   {
+    "k": "rouge",
+    "n": "Rouge et ivoire",
+    "en": "Red and ivory",
+    "b": 0.35,
+    "l": 0.4
+   }
+  ],
+  "PA18": [
+   {
+    "k": "brousse",
+    "n": "Blanc et rouge de brousse",
+    "en": "Bush white and red",
+    "d": 1,
+    "b": 0.06,
+    "l": 0.44
+   },
+   {
+    "k": "vert",
+    "n": "Vert sauge et crème",
+    "en": "Sage green and cream",
+    "b": 0.06,
+    "l": 0.44
+   },
+   {
+    "k": "remorqueur",
+    "n": "Jaune et rouge remorqueur",
+    "en": "Glider tug yellow and red",
+    "b": 0.06,
+    "l": 0.44
+   }
+  ],
+  "S6": [
+   {
+    "k": "rouge",
+    "n": "Blanc et bouts rouges",
+    "en": "White with red tips",
+    "d": 1,
+    "b": 0.01,
+    "l": 0.62
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc et filet bleu",
+    "en": "White with blue line",
+    "b": 0.01,
+    "l": 0.62
+   },
+   {
+    "k": "orange",
+    "n": "Blanc et orange montagne",
+    "en": "White and mountain orange",
+    "b": 0.01,
+    "l": 0.62
    }
   ]
  }
