@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -14,7 +14,7 @@ import org.json.JSONObject;
 
 /** Réglages (JSON écrit par l'interface) et chemins observés pendant la veille. */
 class Store {
-    static SharedPreferences p(Context c) { return c.getSharedPreferences("ciel", Context.MODE_PRIVATE); }
+    static SharedPreferences p(Context c) { return c.getSharedPreferences("zenith", Context.MODE_PRIVATE); }
     static JSONObject cfg(Context c) { try { return new JSONObject(p(c).getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); } }
 
     static void pos(Context c, Location l) {
@@ -120,7 +120,7 @@ class Store {
             for (JSONObject o : got.values()) b.put(o);
             p(c).edit().putString("caught", b.toString()).commit(); got.clear(); if (real.size() > 300) real.clear();
             Iterator<Long> it = last.values().iterator(); while (it.hasNext()) if (now - it.next() > 7200000) it.remove();
-        } catch (Exception e) { android.util.Log.w("Ciel", "collection", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "collection", e); }
     }
     /** Temps pendant lequel la veille n'a rien pu relever (plus de 15 min sans relevé), pour le dire franchement à l'ouverture. */
     /** Compteur de la veille, par heure sur 24 h : relevés et temps d'activité. */

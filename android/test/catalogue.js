@@ -1,4 +1,4 @@
-// Contrôle du catalogue en direct (ciel/modeles) : node test/catalogue.js [dossier] [--sha]   --sha recalcule la section files
+// Contrôle du catalogue en direct (modeles) : node test/catalogue.js [dossier] [--sha]   --sha recalcule la section files
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');global.window=global;global.N={getModels:()=>''};global.localStorage={getItem:()=>null,setItem(){}};global.document={getElementById:()=>null};
 const app=path.join(__dirname,'../app'),D=path.resolve(process.argv.slice(2).find(a=>!a.startsWith('-'))||path.join(__dirname,'../modeles')),F=D+'/catalogue.json';const C=JSON.parse(fs.readFileSync(F,'utf8'));
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[path.relative(D,d+'/'+e.name)]),disk=['x3d','espace','vignettes','modeles'].filter(d=>fs.existsSync(D+'/'+d)).flatMap(d=>walk(D+'/'+d)).filter(f=>/\.(glb|webp)$/.test(f)).sort(),sha=f=>crypto.createHash('sha256').update(fs.readFileSync(D+'/'+f)).digest('hex');

@@ -1,0 +1,21 @@
+name: Check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk
+      - run: npm i -g playwright && npx playwright install --with-deps chromium
+      - run: pip install --break-system-packages ephem
+      - run: bash android/build.sh
+      - run: bash android/tools/secrets.sh zenith.apk
+      - run: bash android/controle.sh
+      - run: python3 android/tools/credits.py
+      - uses: actions/upload-artifact@v4
+        with: { name: zenith-test-apk, path: android/zenith.apk, retention-days: 14 }

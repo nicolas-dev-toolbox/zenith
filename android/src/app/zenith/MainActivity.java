@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.app.Activity;
 import android.content.Context;
@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity implements SensorEventListener {
-    static final String HOME = "https://ciel.local/";
+    static final String HOME = "https://zenith.local/";
     static volatile boolean visible = false;
     WebView web;
     final ExecutorService pool = Executors.newFixedThreadPool(5);
@@ -134,6 +134,14 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void copie(String t) { ((android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Zénith", t)); }
         @JavascriptInterface public void partage(String t) { Partage.texte(MainActivity.this, t); }
         @JavascriptInterface public void partageImage(final int x, final int y, final int w, final int h, final String t) { runOnUiThread(new Runnable() { public void run() { Partage.image(MainActivity.this, x, y, w, h, t); } }); }
+        /** Copie de l'appli : la page donne ce qu'elle garde elle-même, l'utilisateur choisit où ranger le fichier. */
+        @JavascriptInterface public void sauve(String p) {
+            page = p; String n = "Zenith-" + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json";
+            choisir(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(Sauvegarde.MIME).putExtra(Intent.EXTRA_TITLE, n), 21);
+        }
+        @JavascriptInterface public void ouvreCopie() { choisir(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22); }
+        /** Après une reprise, une seule fois : la mémoire de la page. */
+        @JavascriptInterface public String repris() { String r = repris; repris = ""; return r; }
         @JavascriptInterface public String langTel() { return Lang.tel(MainActivity.this); }
         @JavascriptInterface public void open(String url) { if (url.startsWith("https://")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         @JavascriptInterface public void askBattery() { go(new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Uri.parse("package:" + getPackageName()))); }
@@ -150,6 +158,41 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void testNotif() { Watch.alert(MainActivity.this, "", Lang.t("Exemple : Nouveau ! Airbus A380"), Lang.t("Tu verras ici sa photo, son trajet et à quelle distance de toi il passe."), null, 4); }
         @JavascriptInterface public double muet() { return Store.p(MainActivity.this).getLong("muet", 0); }
         @JavascriptInterface public void demute() { Store.p(MainActivity.this).edit().remove("muet").commit(); }
+    }
+
+    /* ── copie et reprise ── */
+    volatile String page = "{}", repris = "";
+    void dit(String t) { js("window.__toast(" + JSONObject.quote(Lang.t(t)) + ")"); }
+    void choisir(final Intent i, final int code) { runOnUiThread(new Runnable() { public void run() { try { startActivityForResult(i, code); } catch (Exception e) { dit("Impossible d’ouvrir cette page"); } } }); }
+    @Override protected void onActivityResult(int code, int ok, Intent i) {
+        super.onActivityResult(code, ok, i); final Uri u = i == null ? null : i.getData(); if (ok != RESULT_OK || u == null) return;
+        if (code == 22) { reprise(u); return; }
+        if (code == 21) pool.execute(new Runnable() { public void run() {
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) { o.write(Sauvegarde.cree(MainActivity.this, page).getBytes("UTF-8")); dit("Copie enregistrée"); }
+            catch (Exception e) { android.util.Log.w("Zenith", "copie", e); dit("Copie non enregistrée"); }
+        } });
+    }
+    /** Lit la copie, dit ce qu'elle contient, et ne remplace rien sans accord. */
+    void reprise(final Uri u) { pool.execute(new Runnable() { public void run() {
+        try (java.io.InputStream f = getContentResolver().openInputStream(u)) {
+            final JSONObject o = new JSONObject(new String(Api.read(f), "UTF-8")); final int n = Sauvegarde.cartes(o);
+            final String jour = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Lang.loc()).format(new java.util.Date(o.getLong("date")));
+            runOnUiThread(new Runnable() { public void run() {
+                new android.app.AlertDialog.Builder(MainActivity.this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert).setTitle(Lang.t("Reprendre cette collection ?"))
+                    .setMessage(Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, jour)).setNegativeButton(Lang.t("Annuler"), null)
+                    .setPositiveButton(Lang.t("Reprendre"), new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int w) { applique(o, n); } }).show();
+            } });
+        } catch (Exception e) { android.util.Log.w("Zenith", "reprise", e); dit("Ce fichier n’est pas une copie de Zénith"); }
+    } }); }
+    /** La page est d'abord fermée : elle ne peut plus réécrire l'ancienne collection par-dessus. */
+    void applique(final JSONObject o, final int n) {
+        stopService(new Intent(this, Watch.class)); web.loadUrl("about:blank");
+        new android.os.Handler(getMainLooper()).postDelayed(new Runnable() { public void run() {
+            if (web == null) return; boolean ok = false;
+            try { repris = Sauvegarde.reprend(MainActivity.this, o); ok = true; } catch (Exception e) { android.util.Log.w("Zenith", "reprise", e); }
+            web.loadUrl(HOME); web.clearHistory(); final String t = ok ? Lang.f("{0} cartes retrouvées", n) : Lang.t("Reprise impossible");
+            new android.os.Handler(getMainLooper()).postDelayed(new Runnable() { public void run() { js("window.__toast&&window.__toast(" + JSONObject.quote(t) + ")"); } }, 2500);
+        } }, 700);
     }
 
     void go(final Intent i) { runOnUiThread(new Runnable() { public void run() { try { startActivity(i); } catch (Exception e) { js("window.__toast('" + Lang.t("Impossible d’ouvrir cette page") + "')"); } } }); }
@@ -178,7 +221,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (!lm.isProviderEnabled(p)) continue;
             Location l = lm.getLastKnownLocation(p); if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
             lm.requestLocationUpdates(p, 3000, 5, fix); n++;
-        } catch (Exception e) { android.util.Log.w("Ciel", "position", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "position", e); }
         if (best != null && lastFix == null) fix.onLocationChanged(best);
         if (n == 0) js("window.__loc(null,'off')");
         else Watch.sync(this); // relancée appli visible : la veille garde l'accès à la position
@@ -221,13 +264,13 @@ public class MainActivity extends Activity implements SensorEventListener {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(new Runnable() { public void run() {
                 boolean cam = false; for (String x : r.getResources()) cam |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x);
-                if (cam && "ciel.local".equals(r.getOrigin().getHost()) && has("android.permission.CAMERA")) r.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else r.deny();
+                if (cam && "zenith.local".equals(r.getOrigin().getHost()) && has("android.permission.CAMERA")) r.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else r.deny();
             } }); }
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
                 Uri u = q.getUrl();
-                if (!"ciel.local".equals(u.getHost())) return null;
+                if (!"zenith.local".equals(u.getHost())) return null;
                 String p = u.getPath();
                 try {
                     java.io.InputStream lv = Live.open(MainActivity.this, p.substring(1));
@@ -243,16 +286,17 @@ public class MainActivity extends Activity implements SensorEventListener {
         getWindow().setStatusBarColor(0);
         chrome(0);
         setContentView(web);
-        web.loadUrl(HOME);
+        web.loadUrl(HOME); if (copie(getIntent())) reprise(getIntent().getData());
     }
 
     /** Ce que l'appli doit ouvrir : une notification, ou le lien d'un ami. */
     static String cible(Intent i) {
-        Uri d = i.getData(); if (d == null) return i.getStringExtra("target");
+        Uri d = i.getData(); if (d == null) return i.getStringExtra("target"); if (copie(i)) return null;
         String s = d.toString(); return s.length() < 400 ? "lien:" + s : null;
     }
+    static boolean copie(Intent i) { return i.getData() != null && "content".equals(i.getData().getScheme()); }
     @Override protected void onNewIntent(Intent i) {
-        super.onNewIntent(i); String t = cible(i);
+        super.onNewIntent(i); if (copie(i)) { reprise(i.getData()); return; } String t = cible(i);
         if (t != null && t.length() > 0) { target = t; js("window.__target&&window.__target()"); }
     }
     @Override public void onBackPressed() {

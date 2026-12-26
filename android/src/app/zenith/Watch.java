@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -43,7 +43,7 @@ public class Watch extends Service {
             Intent i = new Intent(c, Watch.class);
             if (wanted(c)) c.getClass().getMethod("startForegroundService", Intent.class).invoke(c, i);
             else c.stopService(i);
-        } catch (Exception e) { android.util.Log.w("Ciel", "veille", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "veille", e); }
     }
 
     static void channels(Context c) {
@@ -58,7 +58,7 @@ public class Watch extends Service {
             k.getMethod("enableVibration", boolean.class).invoke(r, true); k.getMethod("setVibrationPattern", long[].class).invoke(r, new long[] {0, 80, 60, 80, 60, 260});
             nm.getClass().getMethod("createNotificationChannel", k).invoke(nm, r);
             nm.getClass().getMethod("createNotificationChannel", k).invoke(nm, k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH_DI, Lang.t("Annonces discrètes"), 2));
-        } catch (Exception e) { android.util.Log.w("Ciel", "canaux", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "canaux", e); }
     }
 
     static final int[] COUL = {0xFF2B5BD7, 0xFF2B5BD7, 0xFF1C7446, 0xFF1D5BD0, 0xFF7B34CF, 0xFFF5B521, 0xFFC0144F};
@@ -82,7 +82,7 @@ public class Watch extends Service {
             PendingIntent pi = (PendingIntent) PendingIntent.class.getMethod("getForegroundService", Context.class, int.class, Intent.class, int.class)
                 .invoke(null, c, nid, new Intent(c, Watch.class).putExtra("muet", true).putExtra("nid", nid), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             b.addAction(new Notification.Action.Builder(null, Lang.t("Pause jusqu'à demain"), pi).build());
-        } catch (Exception e) { android.util.Log.w("Ciel", "bouton", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "bouton", e); }
     }
 
     static void alert(Context c, String target, String title, String text, Bitmap pic, int id) {
@@ -107,7 +107,7 @@ public class Watch extends Service {
         if (run) synchronized (lock) { kick = true; lock.notifyAll(); }
         else {
             run = true;
-            new Thread(new Runnable() { public void run() { loop(); } }, "ciel-veille").start();
+            new Thread(new Runnable() { public void run() { loop(); } }, "zenith-veille").start();
         }
         return START_STICKY;
     }
@@ -128,7 +128,7 @@ public class Watch extends Service {
         LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         try { lm.removeUpdates(here); } catch (Exception e) { /* ignoré */ }
         for (String p : new String[] {LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER})
-            try { lm.requestLocationUpdates(p, 180000, 300, here, Looper.getMainLooper()); } catch (Exception e) { android.util.Log.w("Ciel", "position", e); }
+            try { lm.requestLocationUpdates(p, 180000, 300, here, Looper.getMainLooper()); } catch (Exception e) { android.util.Log.w("Zenith", "position", e); }
     }
 
     @Override public void onDestroy() {
@@ -148,9 +148,9 @@ public class Watch extends Service {
             if (due > 0 && t0 - due > 75000 && !kick) { if (++retards >= 3) { tenir = t0 + 3600000L; retards = 0; } } else if (due > 0 && retards > 0 && t0 - due < 20000) retards--;
             reveil(this, 600000); // filet : si le relevé échoue ou si la veille est tuée
             JSONObject cfg = Store.cfg(this);
-            try { space(cfg); Notif.bilan(this, cfg); } catch (Exception e) { android.util.Log.w("Ciel", "iss", e); }
+            try { space(cfg); Notif.bilan(this, cfg); } catch (Exception e) { android.util.Log.w("Zenith", "iss", e); }
             if (cfg.optBoolean("alerts", false) || cfg.optBoolean("collect", false)) {
-                try { planes(cfg); errors = 0; pause = next; } catch (Exception e) { errors++; android.util.Log.w("Ciel", "releve", e); pause = Math.min(120000, 30000L * errors); }
+                try { planes(cfg); errors = 0; pause = next; } catch (Exception e) { errors++; android.util.Log.w("Zenith", "releve", e); pause = Math.min(120000, 30000L * errors); }
             } else pause = 300000;
             Store.actif(this, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime() - t0);
             due = android.os.SystemClock.elapsedRealtime() + pause;
@@ -177,7 +177,7 @@ public class Watch extends Service {
                 .invoke(null, c, 7, new Intent(c, Watch.class).putExtra("tic", true), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = android.os.SystemClock.elapsedRealtime() + ms;
             try { am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, t, pi); } catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, t, pi); }
-        } catch (Exception e) { android.util.Log.w("Ciel", "reveil", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "reveil", e); }
     }
 
     /** Survols calculés par l'interface à chaque ouverture (5 jours) : objets spatiaux qui passeront dans le cercle. On prévient 5 minutes avant, une fois chacun. */
@@ -259,7 +259,7 @@ public class Watch extends Service {
     /** Toutes les 30 min, 5 min si un ballon est à moins de 150 km. */
     private JSONArray ballons(double lat, double lon, long now) {
         JSONArray L = new JSONArray(); if (now < sonAt) return L; sonAt = now + 1800000;
-        for (int h = 0; h < 2; h++) try { if (h > 0) Thread.sleep(1600); L = union(L, sondes(new JSONObject(new String(Api.get(String.format(Locale.US, "https://api.v2.sondehub.org/%s?lat=%.2f&lon=%.2f&distance=150000&last=900", h == 0 ? "sondes" : "amateur", lat, lon)), "UTF-8")), now, h > 0)); } catch (Exception e) { android.util.Log.w("Ciel", "ballons", e); }
+        for (int h = 0; h < 2; h++) try { if (h > 0) Thread.sleep(1600); L = union(L, sondes(new JSONObject(new String(Api.get(String.format(Locale.US, "https://api.v2.sondehub.org/%s?lat=%.2f&lon=%.2f&distance=150000&last=900", h == 0 ? "sondes" : "amateur", lat, lon)), "UTF-8")), now, h > 0)); } catch (Exception e) { android.util.Log.w("Zenith", "ballons", e); }
         if (L.length() > 0) sonAt = now + 280000; return L;
     }
     /** Ajoute à A les appareils que seul B connaît. */
@@ -323,7 +323,7 @@ public class Watch extends Service {
             for (Map.Entry<String, double[]> e : prev.entrySet()) { JSONArray l = new JSONArray(); for (double x : e.getValue()) l.put(Math.round(x * 1e5) / 1e5); String[] v = su.get(e.getKey()); for (int i = 0; i < 3; i++) l.put(v == null ? "" : v[i]); a.put(e.getKey(), l); }
             for (Map.Entry<String, Long> e : seen.entrySet()) if (now - e.getValue() < 3600000) s.put(e.getKey(), e.getValue());
             java.io.File f = new java.io.File(getFilesDir(), "veille.tmp"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(m.put("t", now).put("a", a).put("s", s).toString().getBytes("UTF-8")); } f.renameTo(new java.io.File(getFilesDir(), "veille.json"));
-        } catch (Exception e) { android.util.Log.w("Ciel", "mémoire", e); }
+        } catch (Exception e) { android.util.Log.w("Zenith", "mémoire", e); }
     }
     private void rappelle(long now) {
         try (java.io.FileInputStream f = new java.io.FileInputStream(new java.io.File(getFilesDir(), "veille.json"))) { JSONObject m = new JSONObject(new String(Api.read(f), "UTF-8")), a = m.getJSONObject("a"), s = m.getJSONObject("s"); long t = m.getLong("t"); if (t > now) return;
@@ -349,7 +349,7 @@ public class Watch extends Service {
         boolean silence = now - Math.max(passeAt, fouilleAt) > 2700000; if (silence) fouilleAt = now;
         JSONArray ac = silence ? fouille(lat, lon, rayon, null) : releve(lat, lon, rayon);
         next = 120000; if (ac == null) return;
-        if (h > 7 && h < 21 && now - ognAt > 170000) { ognAt = now; try { ac = union(ac, ogn(new String(Api.get(boite(lat, lon, 45, "https://live.glidernet.org/lxml.php?a=0&c=%.2f&e=%.2f&b=%.2f&d=%.2f")), "UTF-8"))); } catch (Exception e) { android.util.Log.w("Ciel", "planeurs", e); } }
+        if (h > 7 && h < 21 && now - ognAt > 170000) { ognAt = now; try { ac = union(ac, ogn(new String(Api.get(boite(lat, lon, 45, "https://live.glidernet.org/lxml.php?a=0&c=%.2f&e=%.2f&b=%.2f&d=%.2f")), "UTF-8"))); } catch (Exception e) { android.util.Log.w("Zenith", "planeurs", e); } }
         ac = union(ac, ballons(lat, lon, now));
         double depuis = avantAt > 0 ? (now - avantAt) / 1000.0 : 0; avantAt = now; int apparus = 0; boolean annonce = cfg.optBoolean("alerts", false) && Notif.active(this, cfg) && !MainActivity.visible;
         java.util.List<double[]> zone = new java.util.ArrayList<double[]>(); java.util.Set<String> vus = new java.util.HashSet<String>();

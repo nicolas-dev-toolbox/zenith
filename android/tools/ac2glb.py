@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Avion FlightGear (.ac + animations XML) vers .glb pour Zénith (ciel/modeles/x3d).
+"""Avion FlightGear (.ac + animations XML) vers .glb pour Zénith (modeles/x3d).
 
   pip install --break-system-packages numpy pillow embreex scipy pyfqmr
   python3 -I tools/ac2glb.py <dossier avion> <x-set.xml | modele.xml | modele.ac> <sortie.glb> [option=valeur ...]

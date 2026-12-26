@@ -112,7 +112,7 @@ function bilan(){var G=g(),w=avis(),o=[],ch=0;w.L.forEach(function(c){if(!c[2]&&
  G.pf=G.pf||{};DEFIS.forEach(function(d){var f=fait(d);if(f>(G.pf[d.id]||0)){G.pf[d.id]=f;if(G.vu){o.push('Trophée '+PAL[f-1].toLowerCase()+' : '+d.n);(G.qd=G.qd||[]).push({d:d.id,l:f})}ch=1}});if(!G.vu){G.vu=1;ch=1}var sv=serieV(),ev=evol();if(sv||ev)ch=1;if(sv<0)o.unshift('Série de '+moisN(G.sm.m)+' terminée, +'+PSM+' points');bilan.neuf=sv||ev>0;if(ch)Col.save();return o}
 /* découvertes pas encore révélées */
 function file(){return(g().q||[]).filter(function(x){return x.k!=='a'&&Col.has(x.k,x.id)})}
-function vide(L){var G=g();G.q=(G.q||[]).filter(function(x){return!L.some(function(y){return cle(y)===cle(x)})});clearTimeout(vide.t);vide.t=setTimeout(function(){Col.save();if(window.CIEL&&CIEL.pastille)CIEL.pastille()},400)}
+function vide(L){var G=g();G.q=(G.q||[]).filter(function(x){return!L.some(function(y){return cle(y)===cle(x)})});clearTimeout(vide.t);vide.t=setTimeout(function(){Col.save();if(window.ZENITH&&ZENITH.pastille)ZENITH.pastille()},400)}
 /* hauteur maximale d'un satellite vu d'ici : certains ne montent jamais assez */
 function maxEl(s,lat){var i=s.rec.inclo;if(i>Math.PI/2)i=Math.PI-i;var c=Math.max(0,Math.abs(lat)*Math.PI/180-i);if(!c)return 90;var a=Math.pow(398600.4/Math.pow(s.rec.no/60,2),1/3),k=6371/a;return Math.atan2(Math.cos(c)-k,Math.sin(c))*180/Math.PI}
 function tropha(){var G=g(),q=(G.qd||[]).filter(function(x){return x.d?DEFIS.some(function(d){return d.id===x.d}):SETS.some(function(z){return z.id===x.s})});G.qd=[];return q}

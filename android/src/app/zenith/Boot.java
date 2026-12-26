@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

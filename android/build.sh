@@ -19,7 +19,7 @@ node tools/langues.js build/assets
 node tools/allege.js build/assets
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I $AR --min-sdk-version 26 --target-sdk-version 30
 javac -nowarn -source 8 -target 8 -bootclasspath $AJ -d build/classes $(find src build/gen -name '*.java') 2>&1 | grep -v "^warning\|^Note\|^Picked up\|warnings$" || true
-[ -f build/classes/com/nicolas/ciel/MainActivity.class ] && [ -f build/classes/com/nicolas/ciel/Watch.class ] || { echo 'ERREUR de compilation'; exit 1; }
+[ -f build/classes/app/zenith/MainActivity.class ] && [ -f build/classes/app/zenith/Watch.class ] || { echo 'ERREUR de compilation'; exit 1; }
 java -cp /usr/share/java/com.android.dx.jar com.android.dx.command.Main --dex --output=build/classes.dex build/classes
 aapt package -f -M AndroidManifest.xml -S res -A build/assets -I $AR -F build/u.apk --min-sdk-version 26 --target-sdk-version 30
 (cd build && aapt add u.apk classes.dex >/dev/null)

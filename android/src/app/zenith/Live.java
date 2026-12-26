@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.content.Context;
 import java.io.File;
@@ -21,8 +21,7 @@ class Live {
     static File dir(Context c) { File d = new File(c.getFilesDir(), "live"); d.mkdirs(); return d; }
 
     private static byte[] fetch(Context c, String path, boolean doh) throws Exception {
-        try { return lis(Conf.s(c, "modeles", "") + path, "", doh); }
-        catch (java.io.IOException e) { String b = Conf.s(c, "modeles2", ""); if (b.length() == 0) throw e; return lis(b + path, "", doh); } // dépôt renommé
+        return lis(Conf.s(c, "modeles", "") + path, "", doh);
     }
     private static byte[] lis(String url, String key, boolean doh) throws Exception {
         HttpURLConnection h = Net.open(url, doh);
@@ -101,7 +100,7 @@ class Live {
                 if (all != null) for (File x : all) if (!used.contains(x.getName())) x.delete();
                 return "neuf";
             } catch (Api.Http e) { return "http-" + e.code; }
-            catch (Exception e) { android.util.Log.w("Ciel", "modeles", e); return "reseau"; }
+            catch (Exception e) { android.util.Log.w("Zenith", "modeles", e); return "reseau"; }
             finally { tot = 0; }
         }
     }

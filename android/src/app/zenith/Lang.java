@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.content.Context;
 import android.content.res.AssetManager;
@@ -34,6 +34,8 @@ final class Lang {
     }
     static String t(String s) { return D.optString(s.replace('\u2019', '\''), s); }
     /** t() avec un trou {0}. */
+    static String f(String s, Object x, Object y) { return f(s, x).replace("{1}", String.valueOf(y)); }
+    static java.util.Locale loc() { return new java.util.Locale(code.length() > 0 ? code : "fr"); }
     static String f(String s, Object x) { return t(s).replace("{0}", String.valueOf(x)); }
     static String nb(long n) { return String.format(code.equals("fr") ? Locale.FRANCE : Locale.forLanguageTag(code), "%,d", n); }
 }
