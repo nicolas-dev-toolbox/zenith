@@ -1,6 +1,6 @@
 #!/bin/bash
-# Livraison d'une version. Avant : version relevée dans AndroidManifest.xml et CHANGELOG.md.
-#   bash livre.sh "v8.7 : résumé" [mots des blocs de test touchés…]
+# Livraison d'une version. Avant : version relevée dans AndroidManifest.xml.
+#   bash livre.sh "v1.1 : résumé" [mots des blocs de test touchés…]
 set -e
 cd "$(dirname "$0")"; M="$1"; shift; T=$(date +%s)
 export MODELES=${MODELES:-$PWD/.cache/modeles}

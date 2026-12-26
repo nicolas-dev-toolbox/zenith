@@ -48,8 +48,8 @@ adb install -r zenith.apk
 
 - `build.sh` runs aapt, javac, dx, zipalign and apksigner directly. Java 8 syntax only, no AndroidX, newer APIs through reflection.
 - Signing: `ZENITH_KS` and `ZENITH_KS_PASS`, or a `signature.conf` (ignored by git). With neither, a test key is made.
-- Version: `versionCode` and `versionName` in `AndroidManifest.xml`, one line in `CHANGELOG.md`.
-- `livre.sh "v9.1 : summary"` is the owner's release script: build, checks, secret scan, commit, push.
+- Version: `versionCode` and `versionName` in `AndroidManifest.xml`.
+- `livre.sh "v1.1 : summary"` is the owner's release script: build, checks, secret scan, commit, push.
 - The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
 
 ## iOS
