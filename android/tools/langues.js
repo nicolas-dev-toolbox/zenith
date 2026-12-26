@@ -13,7 +13,7 @@ function visible(s,f){const A=/((?:aria-label|placeholder|title|alt)=")([^"<]*)/
  const at=t=>t.replace(A,(x,p,v)=>p+f(v));if(!/[<>]|=("|$)/.test(s))return f(s);
  const deb=/^[^<>]*>/.exec(s);let o='',r=s;if(deb&&!/^[^<]*</.test(deb[0])){o=at(deb[0]);r=s.slice(deb[0].length)}else if(!/[<>]/.test(s))return at(s);
  return o+r.replace(/<[^>]*(>|$)|[^<]+/g,x=>x[0]==='<'?at(x):f(x))}
-function traduit(D,fic,manq){const nb=t=>D.code==='en'?t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1,$2').replace(/(\d),(\d{1,2})(?= ?(m|t|h|s|kg)\b)/g,'$1.$2'):t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1.$2');
+function traduit(D,fic,manq){/* un dessin SVG n'est pas un nombre : on n'y touche jamais */const nb=t=>/[MLVQCST]-?\d[\d.]*[ ,]-?\d/.test(t)||!/[A-Za-zÀ-ÿ]/.test(t)&&/^[\d .,-]+$/.test(t)&&t.trim().split(' ').length>2?t:(process.env.NB&&/\d[  \u202f]\d{3}(?!\d)/.test(t)&&console.error('nb',fic,t.slice(0,90)),0)||D.code==='en'?t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1,$2').replace(/(\d),(\d{1,2})(?= ?(m|t|h|s|kg)\b)/g,'$1.$2'):t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1.$2');
  return s=>{const k=norm(s),v=D.m.get(fic+'¦'+k)??D.m.get(k);if(v!=null)return v;const t=s.trim(),w=t&&t!==s?D.m.get(norm(t)):null;if(w!=null)return s.replace(t,()=>w);
   let u=s;for(const[r,p]of D.reg)u=u.replace(r,p);if(u!==s)return nb(u);u=nb(s);if(manq&&lettres.test(s))manq(s);return u}}
 function script(code,src,fic,D,manq){let o='',p=0;const T=traduit(D,fic,manq);for(const t of ac.tokenizer(src,{ecmaVersion:2022,sourceType:/plane/.test(fic)?'module':'script'})){const l=t.type.label;let n=null;
