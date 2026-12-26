@@ -3447,6 +3447,13 @@
     }
    }
   },
-  "_motifs": "tools/motifs.py : motifs pour avions légers (virgule, bicolore, retro, plein, rayons, metal, vagues, coupe, chasse, brousse), posés par pinceau.py ; toujours écrire « l » dans le catalogue, la demi-largeur du fuselage"
+  "_motifs": "tools/motifs.py : motifs pour avions légers (virgule, bicolore, retro, plein, rayons, metal, vagues, coupe, chasse, brousse), posés par pinceau.py ; toujours écrire « l » dans le catalogue, la demi-largeur du fuselage",
+  "_a_faire": {
+   "C82R": "immatriculation noire dans la texture, vitres aussi : effacer le texte dans l'image d'abord",
+   "DHC1": "numéro WG407 et cocardes noirs, roues dans la même image",
+   "G109": "lettres noires sur la dérive",
+   "G115": "cocardes et écusson d'origine visibles sous la peinture"
+  },
+  "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs"
  }
 }

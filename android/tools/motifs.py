@@ -50,3 +50,12 @@ def chasse(a,c0,c1,c2,**k):
 def brousse(a,c0,c1,c2,**k):
     """haut coloré, bas clair, larges bandes de visibilité sur l'aile"""
     p=Peinture(a,c0,aile=c0);L=[(0,.70),(.14,.62),(.30,.52),(.60,.50),(1,.36)];p.sur(L,c1).filet(L,.07,c2);p.derive(c1).derive(c2,.72,.86);p.aile([(-.2,.62),(1.2,.62),(1.2,.80),(-.2,.80)],c1).bout(.92,c2);return queue(p,c1)
+def militaire(a,c0,c1,c2,**k):
+    """camouflage à grandes taches, ventre c2, sans bande ni marque"""
+    p=Peinture(a,c0);p.camo([c1]+k.get('cs',[]),k.get('g',4),k.get('t',max(1.1,a.L/7)));p.sous([(0,k.get('f',.72)),(.3,k.get('f',.72)+.06),(.7,.74),(1,.62)],c2);return p
+def deuxgris(a,c0,c1,c2,**k):
+    """dessus c0, flancs bas et ventre c1, nez et haut de dérive c2"""
+    p=Peinture(a,c0);p.sous([(0,.45),(.3,.55),(.7,.55),(1,.45)],c1);p.poly([(-.05,-.8),(.05,-.8),(.065,1.8),(-.05,1.8)],c2);p.derive(c2,.90,1);return p
+def escadre(a,c0,c1,c2,**k):
+    """métal ou gris uni, dérive, nez et bouts d'aile colorés"""
+    p=Peinture(a,c0);p.poly([(-.05,-.8),(.07,-.8),(.09,1.8),(-.05,1.8)],c1);p.derive(c1,.30,1).derive(c2,.22,.30).derive(c2,.60,.68);p.bout(.88,c1).aile([(-.2,.82),(1.2,.82),(1.2,.86),(-.2,.86)],c2);return p
