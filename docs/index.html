@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zénith</title><meta name="description" content="A trading-card-style game about whatever is flying over your head."><meta property="og:title" content="Zénith"><meta property="og:description" content="Regarde ce que j’ai capté dans le ciel."><meta property="og:image" content="https://nicolas-dev-toolbox.github.io/zenith/partage.jpg"><meta name="robots" content="noindex"><link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Anybody;src:url(anybody.woff2);font-weight:100 900;font-stretch:50% 150%}@font-face{font-family:Mona;src:url(mona.woff2);font-weight:200 900}
+*{box-sizing:border-box;margin:0}body{min-height:100vh;font:17px/1.45 Mona,system-ui,sans-serif;color:#fff;background:#0a1330 linear-gradient(#0b1640,#1f4fa8 60%,#6fa9e6) fixed;-webkit-text-size-adjust:100%}
+main{width:min(100%,560px);margin:auto;padding:20px 20px 56px}header{display:flex;align-items:center;gap:10px;font:800 20px Anybody}header img{width:36px;height:36px;border-radius:10px}
+h1{font:800 clamp(30px,9vw,44px)/1.05 Anybody;margin:30px 0 6px;overflow-wrap:anywhere}h2{font:800 20px/1.2 Anybody;margin:34px 0 14px}p{max-width:34em}.m{color:#d5e2fb}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}.une{width:min(64vw,270px);margin:24px auto 6px}
+.kc{position:relative;aspect-ratio:300/470;container-type:inline-size;background:var(--face) center/100% 100% no-repeat;text-align:center}.kc .im{position:absolute;inset:15% 4% 36%;display:grid;place-items:center}.kc img{max-width:100%;max-height:100%;filter:drop-shadow(0 6cqw 5cqw rgba(0,0,0,.38))}.kc i{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-style:normal;font-weight:700;font-size:7cqw;line-height:1.6;padding:0 4cqw;border-radius:3cqw;background:rgba(0,0,0,.45);white-space:nowrap}.kc b{position:absolute;left:8%;right:8%;top:70%;bottom:8%;display:grid;place-items:center;font:800 9.2cqw/1.12 Anybody;font-stretch:88%}
+a.b{display:block;text-align:center;text-decoration:none;font-weight:700;padding:15px 18px;border-radius:26px;margin-top:12px;background:#fff;color:#0b1640}a.b.s{background:rgba(255,255,255,.16);color:#fff}a.b:focus-visible{outline:3px solid #ffcf4d;outline-offset:3px}
+</style></head><body><main><header><img src="logo.png" alt="">Zénith</header><div id="z"></div></main>
+<script src="noble.min.js"></script><script src="relais.js"></script><script src="carte.js"></script><script src="page.js"></script></body></html>
