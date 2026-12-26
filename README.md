@@ -3,7 +3,7 @@
 <p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
 Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
 
-<p align="center">Android 8+ &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
+<p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
 ---
 
@@ -33,7 +33,11 @@ Profiles are encrypted on the phone and left on public [Nostr](https://nostr.com
 
 ## Install
 
-Get the APK from the [latest release](../../releases/latest), or [build it](#build) yourself. There is no store version and no iOS version yet ([what iOS would take](AGENTS.md#ios)).
+**Android**: get the APK from the [latest release](../../releases/latest), or [build it](#build) yourself.
+
+**iPhone**: a trial version, installed with a free Apple ID: [how to](ios/README.md).
+
+There is no store version.
 
 ## How it works
 
@@ -52,6 +56,7 @@ flowchart LR
 |---|---|
 | [`android/app`](android/app) | The whole interface: plain HTML, CSS and JavaScript, no framework |
 | [`android/src`](android/src) | The Android shell in Java: location, background watch, notifications |
+| [`ios`](ios) | The iPhone shell in Swift, around the same interface |
 | [`android/langues`](android/langues) | Translations |
 | [`android/test`](android/test), [`android/tools`](android/tools) | Checks, and the tools that make the 3D models |
 | [`catalogue.json`](catalogue.json), `x3d`, `modeles`, `espace`, `vignettes` | 3D models and liveries, read directly by installed apps |
