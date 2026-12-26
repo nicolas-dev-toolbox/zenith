@@ -68,7 +68,7 @@ ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
         Reseau Modeles Reserve Langue   hosts and budgets, 3D models, storage, translations
 ```
 
-- No Mac needed: the `iOS` GitHub workflow builds it on every push that touches it, runs the walk-through and keeps `Zenith.ipa`. Installing it: [ios/README.md](ios/README.md).
+- No Mac needed: the `iOS` GitHub workflow builds it on every push that touches it and keeps `Zenith.ipa`. Started by hand (Run workflow), it also runs the walk-through; screenshots are in the job log as base64 `IMAGE` lines. Still to confirm there: at least two background readings after the location settings were fixed. Installing it: [ios/README.md](ios/README.md).
 - `N` calls that return a value go through `prompt()`, which WKWebView answers synchronously. A new method in `MainActivity` needs a line in `pont.js` and a case in `Ecran.swift`. In the page, `N.ios` is true there.
 - The background watch lives on continuous location updates, the only thing that keeps an iOS app running. It stops if the user swipes the app away. There is no permanent notification, so the page hides that block (`N.hideOngoing` is missing).
 - The App Store would need a paid account, and its terms add restrictions the GPL models do not allow: get the authors' agreement or use other models.

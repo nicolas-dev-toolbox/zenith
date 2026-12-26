@@ -2,11 +2,11 @@
 
 iOS 16.4 or later. Same screens, cards and 3D as on Android, in a Swift shell. No paid Apple account needed.
 
-> Built by GitHub on a Mac. Not yet tried on a real iPhone: please [open an issue](../../../issues) with what you see.
+> Trial version. It runs in Apple's simulator, where it caught real aircraft. Not yet tried on a real iPhone, and catching with the app in the background still has to be confirmed: please [open an issue](../../../issues) with what you see.
 
 ## Install, for free
 
-1. Get `Zenith.ipa`: open the [latest green iOS run](../../../actions/workflows/ios.yml?query=branch%3Amain+is%3Asuccess), then download **Zenith-iPhone** under *Artifacts* and unzip it. GitHub asks you to sign in (free account).
+1. Get `Zenith.ipa` from the [latest release](../../../releases/latest). If it is not there, open the [latest green iOS run](../../../actions/workflows/ios.yml?query=branch%3Amain+is%3Asuccess), download **Zenith-iPhone** under *Artifacts* and unzip it (GitHub asks you to sign in, a free account is enough).
 2. On a computer (Windows or Mac), install [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io) and plug in the iPhone.
 3. Open `Zenith.ipa` with it. It signs the app with your own free Apple ID and installs it.
 4. On the iPhone: Settings > General > VPN & Device Management > your Apple ID > Trust. Then Settings > Privacy & Security > Developer Mode.

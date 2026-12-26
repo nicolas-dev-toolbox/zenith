@@ -23,9 +23,11 @@ jobs:
       - run: xcodebuild -version && bash ios/build.sh
       - uses: actions/upload-artifact@v4
         with: { name: Zenith-iPhone, path: ios/Zenith.ipa, retention-days: 90 }
+      # parcours dans le simulateur : seulement à la demande (bouton « Run workflow »)
       - name: Simulateur
+        if: github.event_name == 'workflow_dispatch'
         run: bash ios/build.sh simulateur && bash ios/essai.sh
         continue-on-error: true
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with: { name: essai-simulateur, path: ios/essai, retention-days: 14 }
