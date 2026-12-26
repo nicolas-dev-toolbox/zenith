@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Zénith needs your position to know what is flying over your head.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "With “Always”, Zénith keeps counting what flies over you while the app is closed.";
+"NSCameraUsageDescription" = "The camera shows the sky behind the viewfinder. Nothing is recorded.";
+"NSMotionUsageDescription" = "Motion sensors point the viewfinder and tilt the cards.";

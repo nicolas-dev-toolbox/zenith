@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>CFBundleIdentifier</key><string>app.zenith</string>
+ <key>CFBundleName</key><string>Zénith</string>
+ <key>CFBundleDisplayName</key><string>Zénith</string>
+ <key>CFBundleExecutable</key><string>Zenith</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+ <key>CFBundleShortVersionString</key><string>0</string>
+ <key>CFBundleVersion</key><string>0</string>
+ <key>CFBundleDevelopmentRegion</key><string>en</string>
+ <key>LSRequiresIPhoneOS</key><true/>
+ <key>MinimumOSVersion</key><string>16.4</string>
+ <key>UIDeviceFamily</key><array><integer>1</integer></array>
+ <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+ <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+ <key>UIRequiresFullScreen</key><true/>
+ <key>UILaunchScreen</key><dict><key>UIColorName</key><string>Encre</string></dict>
+ <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+ <key>UIBackgroundModes</key><array><string>location</string></array>
+ <key>ITSAppUsesNonExemptEncryption</key><false/>
+ <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>app.zenith</string><key>CFBundleURLSchemes</key><array><string>zenith</string></array></dict></array>
+ <key>NSLocationWhenInUseUsageDescription</key><string>Zénith needs your position to know what is flying over your head.</string>
+ <key>NSLocationAlwaysAndWhenInUseUsageDescription</key><string>With “Always”, Zénith keeps counting what flies over you while the app is closed.</string>
+ <key>NSCameraUsageDescription</key><string>The camera shows the sky behind the viewfinder. Nothing is recorded.</string>
+ <key>NSMotionUsageDescription</key><string>Motion sensors point the viewfinder and tilt the cards.</string>
+</dict></plist>

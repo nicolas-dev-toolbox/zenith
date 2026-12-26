@@ -1,0 +1,31 @@
+name: iOS
+# Compile l'appli iPhone sur un Mac de GitHub, sans compte Apple. Zenith.ipa est dans « Artifacts » en bas de la page du passage.
+on:
+  push:
+    branches: [main, essai-ios]
+    paths: ['ios/**', 'android/app/**', 'android/langues/**', 'android/assets.sh', 'android/AndroidManifest.xml', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: android/.cache, key: 'ios-${{ hashFiles(''android/modeles.sh'', ''android/assets.sh'') }}' }
+      - run: xcodebuild -version && bash ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Zenith-iPhone, path: ios/Zenith.ipa, retention-days: 90 }
+      - name: Simulateur
+        run: bash ios/build.sh simulateur && bash ios/essai.sh
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: essai-simulateur, path: ios/essai, retention-days: 14 }
