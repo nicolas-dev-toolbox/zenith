@@ -690,6 +690,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/A139_blanc.webp` | GPL v2+ | Zénith |
 | `x3d/A139_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/A139_offshore.webp` | GPL v2+ | Zénith |
+| `x3d/A337_sourire.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_orange.webp` | GPL v2+ | Zénith |
 | `x3d/AC50_bordeaux.webp` | GPL v2+ | Zénith |
