@@ -45,6 +45,7 @@ enum Essai {
         let P: [(Double, String)] = [
             (6, "JSON.stringify({sur:isSecureContext,subtle:!!(window.crypto&&crypto.subtle),media:!!navigator.mediaDevices,cfg:N.getCfg().length,inset:N.inset(),sante:N.health(),lang:N.langTel(),pos:N.lastPos(),compress:typeof CompressionStream,gl:!!document.createElement('canvas').getContext('webgl2')})"),
             (24, "JSON.stringify({texte:document.getElementById('main').innerText.slice(0,400),plane:!!window.Plane,vivant:!!document.querySelector('#viv canvas'),classe:document.body.className})"),
+            (25, "(function(){var c=document.querySelector('#viv canvas');if(!c)return'pas de 3D';var k=document.createElement('canvas');k.width=k.height=48;var x=k.getContext('2d');return new Promise(function(f){requestAnimationFrame(function(){x.drawImage(c,0,0,48,48);var d=x.getImageData(0,0,48,48).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>30)n++;f('pixels 3D '+n+' sur 2304, '+c.width+'x'+c.height)})}),'demandé'})()"),
             (26, "document.getElementById('hangar').click();'hangar'"), (34, "document.getElementById('hg').innerText.slice(0,300)"),
             (36, "document.getElementById('amis').click();'amis'"), (42, "document.getElementById('gear').click();'réglages'"),
             (46, "(function(){var b=document.querySelector('#set [data-pg=veille]');b.click();var c=document.querySelector('[data-sw=collect]');c.click();return document.getElementById('set').innerText.slice(0,500)})()"),
