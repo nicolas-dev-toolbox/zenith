@@ -682,12 +682,21 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/md82/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/t134/liv/KOR-1.webp` | GPL v2 | Emmanuel Baranger, Artem Kovalchuk, Gary Brown |
 | `modeles/t134/model.glb` | GPL v2 | Emmanuel Baranger, Artem Kovalchuk, Gary Brown |
+| `x3d/A10_desert.webp` | GPL v2+ | Zénith |
+| `x3d/A10_europe.webp` | GPL v2+ | Zénith |
+| `x3d/A10_gris.webp` | GPL v2+ | Zénith |
 | `x3d/A139_blanc.webp` | GPL v2+ | Zénith |
 | `x3d/A139_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/A139_offshore.webp` | GPL v2+ | Zénith |
 | `x3d/AJET_foret.webp` | GPL v2+ | Zénith |
 | `x3d/AJET_gris.webp` | GPL v2+ | Zénith |
 | `x3d/AJET_voltige.webp` | GPL v2+ | Zénith |
+| `x3d/ALO3_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/ALO3_kaki.webp` | GPL v2+ | Zénith |
+| `x3d/ALO3_montagne.webp` | GPL v2+ | Zénith |
+| `x3d/AN2_agricole.webp` | GPL v2+ | Zénith |
+| `x3d/AN2_gris.webp` | GPL v2+ | Zénith |
+| `x3d/AN2_para.webp` | GPL v2+ | Zénith |
 | `x3d/AS32_camo.webp` | GPL v2+ | Zénith |
 | `x3d/AS32_offshore.webp` | GPL v2+ | Zénith |
 | `x3d/AS32_rouge.webp` | GPL v2+ | Zénith |
@@ -730,6 +739,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C150_ecole.webp` | GPL v2+ | Zénith |
 | `x3d/C150_prairie.webp` | GPL v2+ | Zénith |
 | `x3d/C150_retro.webp` | GPL v2+ | Zénith |
+| `x3d/C160_desert.webp` | GPL v2+ | Zénith |
+| `x3d/C160_gris.webp` | GPL v2+ | Zénith |
+| `x3d/C160_humanitaire.webp` | GPL v2+ | Zénith |
 | `x3d/C172_ecole.webp` | GPL v2+ | Zénith |
 | `x3d/C172_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/C172_vert.webp` | GPL v2+ | Zénith |
@@ -776,6 +788,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C750_eclair.webp` | GPL v2+ | Zénith |
 | `x3d/C750_saphir.webp` | GPL v2+ | Zénith |
 | `x3d/C750_turquoise.webp` | GPL v2+ | Zénith |
+| `x3d/CL2T_blanc.webp` | GPL v2+ | Zénith |
+| `x3d/CL2T_feu.webp` | GPL v2+ | Zénith |
+| `x3d/CL2T_orange.webp` | GPL v2+ | Zénith |
 | `x3d/CL30_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/CL30_or.webp` | GPL v2+ | Zénith |
 | `x3d/CL30_rouge.webp` | GPL v2+ | Zénith |
@@ -827,9 +842,15 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/EC75_argent.webp` | GPL v2+ | Zénith |
 | `x3d/EC75_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/EC75_offshore.webp` | GPL v2+ | Zénith |
+| `x3d/EXPL_azur.webp` | GPL v2+ | Zénith |
+| `x3d/EXPL_secours.webp` | GPL v2+ | Zénith |
+| `x3d/EXPL_titane.webp` | GPL v2+ | Zénith |
 | `x3d/F16_desert.webp` | GPL v2+ | Zénith |
 | `x3d/F16_eclats.webp` | GPL v2+ | Zénith |
 | `x3d/F16_gris.webp` | GPL v2+ | Zénith |
+| `x3d/F18H_agresseur.webp` | GPL v2+ | Zénith |
+| `x3d/F18H_gris.webp` | GPL v2+ | Zénith |
+| `x3d/F18H_voltige.webp` | GPL v2+ | Zénith |
 | `x3d/F22_acier.webp` | GPL v2+ | Zénith |
 | `x3d/F22_eclats.webp` | GPL v2+ | Zénith |
 | `x3d/F22_gris.webp` | GPL v2+ | Zénith |
@@ -944,9 +965,15 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/PC12_argent.webp` | GPL v2+ | Zénith |
 | `x3d/PC12_blanc.webp` | GPL v2+ | Zénith |
 | `x3d/PC12_noir.webp` | GPL v2+ | Zénith |
+| `x3d/PC21_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/PC21_noir.webp` | GPL v2+ | Zénith |
+| `x3d/PC21_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/PC24_glacier.webp` | GPL v2+ | Zénith |
 | `x3d/PC24_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/PC24_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/PC9_ecole.webp` | GPL v2+ | Zénith |
+| `x3d/PC9_gris.webp` | GPL v2+ | Zénith |
+| `x3d/PC9_voltige.webp` | GPL v2+ | Zénith |
 | `x3d/PRM1_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/PRM1_graphite.webp` | GPL v2+ | Zénith |
 | `x3d/PRM1_rubis.webp` | GPL v2+ | Zénith |
@@ -986,6 +1013,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/UH1_incendie.webp` | GPL v2+ | Zénith |
 | `x3d/UH1_montagne.webp` | GPL v2+ | Zénith |
 | `x3d/UH1_olive.webp` | GPL v2+ | Zénith |
+| `x3d/Y130_gris.webp` | GPL v2+ | Zénith |
+| `x3d/Y130_parade.webp` | GPL v2+ | Zénith |
+| `x3d/Y130_sable.webp` | GPL v2+ | Zénith |
 | `x3d/a10.glb` | GPL-2.0 | Lee Elliott, Alexis Bory, David Bastien |
 | `x3d/a225.glb` | GPL-2.0 | Lee Elliott, HerbyW, Firefly |
 | `x3d/a30b.glb` | GPL-2.0 | Ian (Yves) Tolosa, contributeurs FlightGear |
