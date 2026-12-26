@@ -2298,6 +2298,20 @@
     6.2,
     8.53
    ]
+  },
+  "A337": {
+   "x": "a337",
+   "real": [
+    63.1,
+    60.3
+   ]
+  },
+  "A3ST": {
+   "x": "a3st",
+   "real": [
+    56.15,
+    44.84
+   ]
   }
  },
  "liv": {
@@ -5020,6 +5034,18 @@
    303,
    1143,
    1997
+  ],
+  "A337": [
+   "Transport géant",
+   737,
+   4300,
+   2018
+  ],
+  "A3ST": [
+   "Transport géant",
+   741,
+   2779,
+   1994
   ]
  },
  "cie": {
@@ -8399,6 +8425,10 @@
    "sha": "397b4c89548f95788b2d048dcf8dc0b0512f45e730e70bfe85957b0d393ecb8f",
    "n": 5772
   },
+  "vignettes/A337.webp": {
+   "sha": "84d04ffd45574221fd72cf1bf00a94da13a472bb4d17a666f7dd9262cdc89616",
+   "n": 5040
+  },
   "vignettes/A343.webp": {
    "sha": "d567aeefbc8eb9365ab2b01b5912f66bb334806b2bbd47c216c775172fffd1bd",
    "n": 5760
@@ -8406,6 +8436,10 @@
   "vignettes/A345.webp": {
    "sha": "c2a36507583dd665cc59c9ef7e5c06b7b78d510b1660b4860c21bbf4aa2f6e7e",
    "n": 5966
+  },
+  "vignettes/A3ST.webp": {
+   "sha": "daaac655082f4dc1d1a385e408d95c81002bf4921c389a7910000ed83c52b457",
+   "n": 7442
   },
   "vignettes/A6.webp": {
    "sha": "d1e92ffd0900618f8efc7ccda579081acf70c670d705c4afaeed10865c8d4407",
@@ -15691,6 +15725,10 @@
    "sha": "8e72b3fbaf73fdb61354550ce7e118664ee637510b3be99e058754db7419cefd",
    "n": 117924
   },
+  "x3d/a337.glb": {
+   "sha": "cd1f9cf17df736c563a32c0b2af69c74460b4b6465156f44be20155d0f0eba14",
+   "n": 1589248
+  },
   "x3d/a343.glb": {
    "sha": "bb121bc47fa1980bb11b876bd7feee7f6fc6715c45df50593c46f9f4dba7cd25",
    "n": 138704
@@ -15698,6 +15736,10 @@
   "x3d/a345.glb": {
    "sha": "927da883f9a9e13639853666b9878d1a8f283a70feed6689e2c9090d4bf55482",
    "n": 146428
+  },
+  "x3d/a3st.glb": {
+   "sha": "85e4fea979ca9c85983ec448d84119b21ea4ed606f39ef99eafaeeced8d425e6",
+   "n": 1007460
   },
   "x3d/aa1.glb": {
    "sha": "e489ae081efb1994946490509e18a82b9bb08bfcdb6722ec12a26ae8ef3da04c",
@@ -21192,6 +21234,24 @@
    "url": "https://github.com/FGMEMBERS/DG1001",
    "files": [
     "x3d/dg1t.glb"
+   ]
+  },
+  {
+   "name": "Airbus BelugaXL",
+   "author": "Ampere K Hardraade, Skyop (A330-200 transformé en BelugaXL pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/A330-200",
+   "files": [
+    "x3d/a337.glb"
+   ]
+  },
+  {
+   "name": "Airbus Beluga (A300-600ST)",
+   "author": "Pierre Duval (immatriculation effacée pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/A300-600ST",
+   "files": [
+    "x3d/a3st.glb"
    ]
   },
   {

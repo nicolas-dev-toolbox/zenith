@@ -1253,8 +1253,9 @@
   },
   "FGMEMBERS/A300-600ST": {
    "cle": "A3ST",
-   "raison": "très bon modèle, GPL, mais Beluga ST retiré du service en 2026",
-   "etat": "ecarte"
+   "raison": "retiré du service, publié à la demande : avion légendaire",
+   "etat": "fait",
+   "licence": "GPL-2.0 (COPYING lu)"
   },
   "FGMEMBERS/A310": {
    "licence": "GPL v2 (fichier lu)",
@@ -2144,6 +2145,11 @@
    "cle": "M20P",
    "etat": "ecarte",
    "raison": "pas de licence"
+  },
+  "FGMEMBERS/A330-200": {
+   "licence": "GPL-2.0 (COPYING lu)",
+   "cle": "A337",
+   "etat": "fait"
   }
  },
  "fiches": {
@@ -2194,7 +2200,9 @@
   "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/manquants.js pour choisir les suivants",
   "C500": "tools/legers.py C500 (Citation I) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "GA7C": "tools/legers.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata"
+  "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata",
+  "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legendes.py A337 ; coque blanche : la livrée au sourire est attestée par la presse, mais son tracé exact n'a pas pu être vérifié ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts",
+  "A3ST": "FGMEMBERS/A300-600ST, livrée « Beluga 2 » du dépôt (texture Models/Liveries/Beluga2.png), immatriculations effacées ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",

@@ -49,6 +49,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Airbus A350-1000 (A350-900 allongé) et livrées Cathay Pacific, Ethiopian | vezza, Sbyx, Jormappapa et contributeurs FlightGear | GPL v2+ | https://github.com/FGMEMBERS/A350XWB |
 | Airbus A350-900 et livrées Finnair, Cathay Pacific, Ethiopian | vezza, Sbyx, Jormappapa et contributeurs FlightGear | GPL v2+ | https://github.com/FGMEMBERS/A350XWB |
 | Airbus A380-800, livrée British Airways | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton et contributeurs FlightGear | GPL v2 | https://github.com/FGMEMBERS/A380 |
+| Airbus Beluga (A300-600ST) | Pierre Duval (immatriculation effacée pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/A300-600ST |
+| Airbus BelugaXL | Ampere K Hardraade, Skyop (A330-200 transformé en BelugaXL pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/A330-200 |
 | Airbus H145 | Heiko Schulz, Melchior Franz, Maik Justus, StuartC, Martien van der P., litzi | GPL-2.0 | https://github.com/litzenbergerm/fg-h145-hdr |
 | Airbus Helicopters H130 (EC130) | Heiko Schulz (3D), Michael Habarta (détails, livrées), Melchior Franz | GPL v2+ | https://github.com/FGMEMBERS/EC130 |
 | Aircalin, livrée A20N | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
@@ -1268,8 +1270,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/a10.glb` | GPL-2.0 | Lee Elliott, Alexis Bory, David Bastien |
 | `x3d/a225.glb` | GPL-2.0 | Lee Elliott, HerbyW, Firefly |
 | `x3d/a30b.glb` | GPL-2.0 | Ian (Yves) Tolosa, contributeurs FlightGear |
+| `x3d/a337.glb` | GPL-2.0 | Ampere K Hardraade, Skyop (A330-200 transformé en BelugaXL pour Zénith) |
 | `x3d/a343.glb` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `x3d/a345.glb` | GPL-2.0 | Innis Cunningham, Brett Harrison |
+| `x3d/a3st.glb` | GPL-2.0 | Pierre Duval (immatriculation effacée pour Zénith) |
 | `x3d/aa1.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/ac50.glb` | GPL-2.0 | Emmanuel Baranger, Samaliet |
 | `x3d/adeos2.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
