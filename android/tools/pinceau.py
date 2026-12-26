@@ -215,6 +215,20 @@ class Peinture:
                     m=[((q[i][0]+q[(i+1)%14][0])/2,(q[i][1]+q[(i+1)%14][1])/2) for i in range(14)];f=lambda u:f'{u[0]/a.L*W:.0f} {u[1]/ht*H:.0f}'
                     L.append(f'<path d="M{f(m[-1])}'+''.join(f'Q{f(q[i])} {f(m[i])}' for i in range(14))+f'Z" fill="{c}"/>')
         return p
+    def raccord(p,c):
+        """plan horizontal de queue : même couleur au centre (bande des flancs) que sur les côtés ; à appeler en dernier"""
+        a=p.a;x=p._tx();Q=a.P;q=Q[(np.abs(Q[:,2])>a.l*1.15)&(np.abs(Q[:,2])<a.l*2)&(Q[:,0]>x*a.L)]
+        if len(q)<50:return p
+        y0,y1=np.percentile(q[:,1],[2,98])/a.Ht
+        if y1-y0<.075:p.g.append(f'<rect x="{x*W-3:.1f}" y="{(y0-.004)*H:.1f}" width="{(1-x)*W+3:.1f}" height="{(y1-y0+.008)*H:.1f}" fill="{c}"/>')
+        return p
+    def helice(p,x0,x1,y0,y1,c='#2b2e32'):
+        """hélice de nez, entre x0 et x1 : pales sombres au-dessus de y0 et sous y1 (la casserole est entre les deux). Hélices d'aile : rect_h"""
+        return p.brut([(x0,0),(x1,0),(x1,y0),(x0,y0)],c).brut([(x0,y1),(x1,y1),(x1,1),(x0,1)],c)
+    def hublots(p,L,c='#0c0f13'):
+        """hublots dessinés dans l'image d'origine et recouverts : [(x,y,rx,ry)] en points de la bande, lus sur le gabarit"""
+        for x,y,a,b in L:p.g.append(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{c}"/>')
+        return p
     def ecrit(p,f):
         g=''.join(p.g)+p.tete
         if p.heli:
