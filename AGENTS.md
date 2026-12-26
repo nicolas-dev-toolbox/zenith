@@ -26,6 +26,7 @@ android/src/app/zenith/   Java shell
   Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
   Store Coffre        data; keys encrypted with the phone's Keystore
   Live Partage Sauvegarde Notif Route Lang    models, sharing, backup, alerts, routes, translations
+ios/                  Swift shell for iPhone, see below
 android/langues/      one file per language: French text -> translation
 android/test tools/   checks, generators
 catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
@@ -55,16 +56,22 @@ adb install -r zenith.apk
 
 ## iOS
 
-There is no iOS app. This is what it would take.
+`ios/` holds a Swift shell (iOS 16.4+) around the very same `android/app`. No Xcode project, no paid Apple account.
 
-- **Reusable as is**: everything in `android/app`. It only talks to the system through `N`, and most calls are optional (`if (N.x)`).
-- **To write**: a Swift shell with a `WKWebView` that serves the files on a custom scheme and provides the same bridge. Synchronous calls such as `N.getCol()` do not exist in WKWebView: inject their values before the page loads, or make them asynchronous. [Capacitor](https://capacitorjs.com) is a reasonable base.
-- **Different by nature**: iOS does not let an app poll every few minutes in the background. Expect captures with the app open, plus rare background refreshes. Do not promise the same watch as on Android.
-- **No permanent notification on iOS**: the Android one ("Zénith veille", hidden by turning off its channel in Notifications) has no equivalent there, so do not show that block: it depends on `N.hideOngoing`.
-- **Building** needs macOS and Xcode. GitHub's macOS runners can do it for a public repository.
-- **Distribution** needs a paid Apple developer account. The GPL models are a problem for the App Store, whose terms add restrictions the GPL does not allow: get the authors' agreement or use other models.
+```
+ios/build.sh          Zenith.ipa, unsigned; with "simulateur": an app for the simulator
+ios/essai.sh          simulator walk-through with live data: screenshots and log in ios/essai
+ios/pont.js           the bridge `N` in the page
+ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
+        Appli Lieu    app life cycle, automatic walk-through; position, motion sensors
+        Veille Regles background watch, notifications, aircraft services; pure rules
+        Reseau Modeles Reserve Langue   hosts and budgets, 3D models, storage, translations
+```
 
-Put it in `ios/`, and leave `android/app` where it is, shared by both.
+- No Mac needed: the `iOS` GitHub workflow builds it on every push that touches it, runs the walk-through and keeps `Zenith.ipa`. Installing it: [ios/README.md](ios/README.md).
+- `N` calls that return a value go through `prompt()`, which WKWebView answers synchronously. A new method in `MainActivity` needs a line in `pont.js` and a case in `Ecran.swift`. In the page, `N.ios` is true there.
+- The background watch lives on continuous location updates, the only thing that keeps an iOS app running. It stops if the user swipes the app away. There is no permanent notification, so the page hides that block (`N.hideOngoing` is missing).
+- The App Store would need a paid account, and its terms add restrictions the GPL models do not allow: get the authors' agreement or use other models.
 
 ## Rules that must not break
 
@@ -76,7 +83,7 @@ Put it in `ios/`, and leave `android/app` where it is, shared by both.
 6. **3D first**: photo only when no model exists, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
-9. **Two copies of the same rule**: `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`. Change both.
+9. **Copies of the same rule**: `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`. Change both, and the Swift version in `ios/src` (`Regles.swift`, `Veille.swift`).
 
 ## Interface
 
