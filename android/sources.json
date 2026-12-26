@@ -2172,7 +2172,15 @@
   "B461": "allonge.py b463.glb -2.6 -2.2 4.2 10 -11 -4 1.95 z",
   "B462": "allonge.py b463.glb -1.4 -1.04 4.5 9.5 -11 -4 1.95 z",
   "E135": "gear=0, livree.py blanc=1 ; allonge.py -1.75 -1.65 3 8.5 -4.9 -1.5 1.25 z ; bouts.py plat=9.5,-1.62",
-  "FA8X": "tools/avion.py FA8X (Falcon 7X allongé) ; dimensions, croisière, autonomie : LauYeeYu/Touchdown packages/refdata/data/type_specs.json et delphicchen/esp32_flight_radar aircraft_specs.csv ; premier vol 2015 : type_wikidata.json du premier"
+  "FA8X": "tools/avion.py FA8X (Falcon 7X allongé) ; dimensions, croisière, autonomie : LauYeeYu/Touchdown packages/refdata/data/type_specs.json et delphicchen/esp32_flight_radar aircraft_specs.csv ; premier vol 2015 : type_wikidata.json du premier",
+  "RV7": "tools/legers.py RV7 (Van's RV-7) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "RV8": "tools/legers.py RV8 (Van's RV-8, biplace en tandem) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "RV10": "tools/legers.py RV10 (Van's RV-10, quatre places) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "BE36": "tools/legers.py BE36 (Bonanza A36) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "C180": "tools/legers.py C180 (Cessna 180, train classique) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "C185": "tools/legers.py C185 (Cessna 185, trois vitres, longue arête, hélice tripale) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "T206": "tools/legers.py T206 (Cessna T206, train tricycle caréné) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "T210": "tools/legers.py T210 (Cessna T210, aile sans hauban, train rentré) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
@@ -2203,7 +2211,12 @@
  "types_introuvables": {
   "date": "2026-12-24",
   "types": "C56X E295 E55P CL35 CRUZ EVSS C25C C510 DA62 EC75 GLF6 PC24 SF50 BE9L C25B C68A DA50 E290 F2TH G2CA JS32 WT9 ASTR C650 F900 FA7X GL7T H160 LJ45 LJ60 TBM7",
-  "essaye": "FGMEMBERS (770), fgdata next (100), FlightAirMap, FR24, 194 dépôts flightgear, recherche GitHub par nom de type, WebSearch. PA34 : FGMEMBERS/SenecaII sans licence. PC24 : modèle de helijah sur Sketchfab, site bloqué. Ne pas rechercher avant le 31/12/2026."
+  "essaye": "FGMEMBERS (770), fgdata next (100), FlightAirMap, FR24, 194 dépôts flightgear, recherche GitHub par nom de type, WebSearch. PA34 : FGMEMBERS/SenecaII sans licence. PC24 : modèle de helijah sur Sketchfab, site bloqué. Ne pas rechercher avant le 31/12/2026.",
+  "RV6": "dessiné dans tools/legers.py et prêt (peintures : tools/motifs.py), autonomie non trouvée dans une source lisible : à publier dès qu'elle l'est",
+  "BE33": "idem : dessiné, autonomie non trouvée",
+  "RV14": "idem : dessiné, date du premier vol non trouvée",
+  "AA5": "idem : dessiné, autonomie et premier vol non trouvés",
+  "C170": "idem : dessiné, croisière et autonomie non trouvées"
  },
  "livrees_introuvables": {
   "date": "2026-12-25",
@@ -3419,6 +3432,7 @@
      "queue": 0.63
     }
    }
-  }
+  },
+  "_motifs": "tools/motifs.py : motifs pour avions légers (virgule, bicolore, retro, plein, rayons, metal, vagues, coupe, chasse, brousse), posés par pinceau.py ; toujours écrire « l » dans le catalogue, la demi-largeur du fuselage"
  }
 }

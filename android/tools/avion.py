@@ -188,8 +188,8 @@ l('E290',L=35.9,D=3.05,za=1.95,zr=3.7,ail=(12.2,6.3,3.6,1.25,5.6,33.7,27,5.5,-1.
 l('E295',L=41.1,D=3.05,za=1.95,zr=3.7,ail=(14.6,6.5,3.7,1.25,5.6,35.1,27,5.5,-1.15,1.55),emp=(36.4,3.2,1.35,12.1,30,8,.72),der=(33.9,5.0,1.9,5.4,38),mot=(14.0,4.3,1.18,4.75,-1.75),vit=(1.93,3.95,.42,1.02,.35,[(2.75,-.3,.07)],.05,0),hub=[(5.9,34,.80,.42,.26,.38,.12)],por=[(4.75,.12,.85,1.85),(33.6,.12,.8,1.75)],haut=1.08)
 l('B762',L=47.7,D=5.03,za=2.5,zr=5.2,ail=(15.3,11.5,7.0,2.3,8.4,47.57,35,6,-1.75,0),emp=(39.9,6.2,2.1,18.6,36,7,1.15),der=(36.8,8.4,2.9,8.7,45),mot=(15.4,6.3,1.36,7.9,-2.55),vit=(2.45,5.2,.75,1.62,.35,[(3.5,-.3,.09),(4.35,-.3,.08)],.06,0),hub=[(7.6,63,.508,.42,.25,.36,.12,(29,30))],por=[(6.3,.15,1.07,1.9),(40.4,.15,1.07,1.85),(22.7,.2,.55,1.1)],haut=1.06)
 # ── turbopropulseurs et monomoteurs ──
-def mono(g,L,b,D,za,zr,zq,ail,emp,der,hel,vit,hub,por,cap=.62,dos=.0,H=1.0,train=None,yn=0,lw=1.,exp=2.3,ech=None,ty='B',wlt=0,prop=True,nezr=.62,toit=None,sol=.92):
-    """hélice à l'avant. cap : hauteur du capot ; zq : fin de cabine"""
+def mono(g,L,b,D,za,zr,zq,ail,emp,der,hel,vit,hub,por,cap=.62,dos=.0,H=1.0,train=None,yn=0,lw=1.,exp=2.3,ech=None,ty='B',wlt=0,prop=True,nezr=.62,toit=None,sol=.92,plan=None,car=True,rond=0):
+    """hélice à l'avant. cap : hauteur du capot ; zq : fin de cabine ; plan : contour de l'aile, stations comme aile() ; car : carénage d'emplanture ; rond : sommet de dérive et bouts d'empennage arrondis (m)"""
     R=D/2;T0=(toit or 1.0)*R*H;r0=hel[2]*.98 if prop else .02
     z1=max(L*.72,zq+.16*L);z2=max(L*.88,(z1+L)/2);top=[(0,yn+r0*.98)]+([(L*.03,yn+max(r0*1.12,cap*R*.72)),(za*.6,cap*R*.94)] if prop else [(L*.006,yn+.13*R),(L*.022,yn+.28*R),(za*.55,yn+(cap*R-yn)*.80)])+[(za,cap*R),((za*.45+zr*.55),(cap*R+T0)/2+.10*R),(zr,T0*.98),((zr+zq)/2,T0),(zq,T0*.93),(z1,T0*.60+dos*R),(z2,T0*.42+dos*R*.5),(L,T0*.34)]
     bot=[(0,yn-r0*.98)]+([(L*.03,yn-max(r0*1.15,nezr*R))] if prop else [(L*.006,yn-.13*R),(L*.022,yn-.27*R)])+[(za*.7,-R*sol),(zr,-R*sol),(zq,-R*sol*.94),(z1+.03*L,-R*.42),(z2+.02*L,-R*.02),(L,T0*.10)]
@@ -201,8 +201,11 @@ def mono(g,L,b,D,za,zr,zq,ail,emp,der,hel,vit,hub,por,cap=.62,dos=.0,H=1.0,train
     st=[(R*.35,zl,yw,cr,.15),(hb,zl+f*(hb-R*.35),yw+k*(hb-R*.35),ct,.12)]
     if wlt: x,z,y=st[-1][:3];st+=[(x+.2*wlt*(1-(1-q)**2),z+wlt*.5*q,y+wlt*q**1.5,ct*(1-.55*q),.09) for q in np.linspace(.15,1,7)]
     else: x,z,y=st[-1][:3];st+=[(x+.03,z+ct*.03,y+.01,ct*.94,.10),(x+.06,z+ct*.10,y+.015,ct*.78,.06)]
-    g.aile(st,camb=.022);g.ellip('peint',(0,yw,-(zl+cr*.5)),(D*lw*1.04,D*.24,cr*1.6));zf,fc,ft,fh,ff=der;yf=float(g.f[0](min(zf+fc*.3,L*.97)))-.03;tf=math.tan(math.radians(ff));g.aile([(0,zf-fc*.5,yf-.04,fc*1.48,.05),(0,zf+tf*fh*.15,yf+fh*.15,fc*.98,.10),(0,zf+tf*fh,yf+fh,ft,.09)],sym=False,camb=0)
-    ze,ec,et,eb,ef,ed,ey=emp;yy=yf+fh if ty=='T' else ey;zz=zf+tf*fh-.05 if ty=='T' else ze;te=math.tan(math.radians(ef));g.aile([(0,zz,yy,ec,.09),(eb/2,zz+te*eb/2,yy+math.tan(math.radians(ed))*eb/2,et,.09)],camb=0)
+    g.aile(plan or st,camb=.022)
+    if car: g.ellip('peint',(0,yw,-(zl+cr*.5)),(D*lw*1.04,D*.24,cr*1.6))
+    zf,fc,ft,fh,ff=der;yf=float(g.f[0](min(zf+fc*.3,L*.97)))-.03;tf=math.tan(math.radians(ff));ar=lambda x,z,y,c,dx,dy:[(x-dx*(1-q),z+c*u,y-dy*(1-q),c*k,.09) for q,u,k in((.45,.02,.96),(.75,.09,.84),(.92,.19,.66),(1,.33,.36))] if rond else []
+    zt=zf+tf*fh;g.aile([(0,zf-fc*.5,yf-.04,fc*1.48,.05),(0,zf+tf*fh*.15,yf+fh*.15,fc*.98,.10),(0,zt-tf*rond,yf+fh-rond,ft,.09)]+ar(0,zt,yf+fh,ft,0,rond),sym=False,camb=0)
+    ze,ec,et,eb,ef,ed,ey=emp;yy=yf+fh if ty=='T' else ey;zz=zf+tf*fh-.05 if ty=='T' else ze;te=math.tan(math.radians(ef));g.aile([(0,zz,yy,ec,.09),(eb/2-rond,zz+te*(eb/2-rond),yy+math.tan(math.radians(ed))*(eb/2-rond),et,.09)]+ar(eb/2,zz+te*eb/2,yy+math.tan(math.radians(ed))*eb/2,et,rond,0),camb=0)
     if prop: g.helice((0,yn,0),hel[0],hel[1],hel[2],hel[3],hel[4],ph=hel[5] if len(hel)>5 else 20)
     if ech:
         for sg in(-1,1): g.tube('echap',(sg*R*.5,yn-R*.28,-ech),(sg*R*.98,yn-R*.42,-ech-.42),.075,14)
