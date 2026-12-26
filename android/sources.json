@@ -2259,41 +2259,22 @@
   },
   "ecartees": {
    "B407": {
-    "etat": "ecarte",
-    "raison": "texture d’origine noir pur : une peinture ne prend pas dessus, il faut d’abord éclaircir le modèle"
-   },
-   "HAWK": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+    "etat": "a_faire",
+    "raison": "noirs purs : passer tools/noirs.py sur le modèle, mais il est dans android/app/x3d (code de l'appli)"
    },
    "C182": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
-   },
-   "B350": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
-   },
-   "PC7": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+    "etat": "a_faire",
+    "raison": "noirs purs : passer tools/noirs.py sur le modèle, mais il est dans android/app/x3d (code de l'appli)"
    },
    "EUFI": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
-   },
-   "L39": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
-   },
-   "F15": {
-    "etat": "ecarte",
-    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+    "etat": "a_faire",
+    "raison": "numéro « 11-09 » et cocardes = panneaux collés sur le fuselage, encore visibles une fois peints : les retirer du modèle d'abord"
    },
    "TIGR": {
     "etat": "a_faire",
     "raison": "moignons d’aile et capots moteurs hors des bandes, immatriculation d’origine visible : à reprendre"
    }
-  }
+  },
+  "noirs": "tools/noirs.py <modele.glb> 16 remonte les noirs purs sans que l'œil le voie ; ensuite b = 0.003 couvre tout. Fait : cl415, hawk, b350, pc7, l39, f15, be58, pa34, k35r, eufi. Hublots dessinés dans l'image : à redessiner dans la peinture (B350). tools/vitre.py bouche une vitre manquante (pare-brise du k35r)."
  }
 }
