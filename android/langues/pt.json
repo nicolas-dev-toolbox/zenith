@@ -1202,7 +1202,6 @@
  "Enregistrer une copie": "Salvar uma cópia",
  "Reprendre une copie": "Restaurar uma cópia",
  "Remplace ce qui est dans l'appli": "Substitui o que está no app",
- "Touche une carte pour la voir ou la changer, fais-la glisser pour la déplacer.": "Toque em uma carta para vê-la ou trocá-la, arraste para movê-la.",
  "Tes premières cartes viendront se ranger ici.": "As suas primeiras cartas ficarão aqui.",
  "hangar.js¦Voir": "Ver",
  "hangar.js¦Changer": "Trocar",
@@ -1285,5 +1284,7 @@
  "Illustration": "Ilustração",
  "Android oblige Zénith à afficher « Zénith veille » quand l’appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.": "O Android obriga o Zénith a mostrar “Zénith de vigia” com o app fechado. Para ocultá-la, toque no botão e desligue “Vigilância em andamento”. Os avisos continuam.",
  "Pour me cacher : touche « Masquer », puis coupe « Surveillance en cours ». Les annonces continuent.": "Para me ocultar: toque em “Ocultar” e desligue “Vigilância em andamento”. Os avisos continuam.",
- "Masquer": "Ocultar"
+ "Masquer": "Ocultar",
+ "Touche une carte pour la voir ou la changer. Garde le doigt dessus pour la déplacer.": "Toque em uma carta para vê-la ou trocá-la. Segure para mover.",
+ "Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.": "Deixe o Zénith em segundo plano. Se você o fechar deslizando para cima, o iOS para a vigilância."
 }

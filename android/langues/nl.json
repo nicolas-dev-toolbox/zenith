@@ -1202,7 +1202,6 @@
  "Enregistrer une copie": "Kopie opslaan",
  "Reprendre une copie": "Kopie terugzetten",
  "Remplace ce qui est dans l'appli": "Vervangt wat er in de app staat",
- "Touche une carte pour la voir ou la changer, fais-la glisser pour la déplacer.": "Tik op een kaart om hem te bekijken of te wisselen, sleep hem om hem te verplaatsen.",
  "Tes premières cartes viendront se ranger ici.": "Je eerste kaarten komen hier.",
  "hangar.js¦Voir": "Bekijken",
  "hangar.js¦Changer": "Wisselen",
@@ -1285,5 +1284,7 @@
  "Illustration": "Illustratie",
  "Android oblige Zénith à afficher « Zénith veille » quand l’appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.": "Android verplicht Zénith om ‘Zénith waakt’ te tonen als de app dicht is. Verbergen: tik op de knop en zet ‘Bewaking actief’ uit. De meldingen gaan door.",
  "Pour me cacher : touche « Masquer », puis coupe « Surveillance en cours ». Les annonces continuent.": "Verbergen: tik op ‘Verbergen’ en zet ‘Bewaking actief’ uit. De meldingen gaan door.",
- "Masquer": "Verbergen"
+ "Masquer": "Verbergen",
+ "Touche une carte pour la voir ou la changer. Garde le doigt dessus pour la déplacer.": "Tik op een kaart om hem te bekijken of te wisselen. Houd hem vast om hem te verplaatsen.",
+ "Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.": "Laat Zénith op de achtergrond draaien. Als je de app omhoog wegveegt, stopt iOS met bewaken."
 }
