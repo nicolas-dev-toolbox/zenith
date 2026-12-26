@@ -718,6 +718,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/ASTR_aubergine.webp` | GPL v2+ | Zénith |
 | `x3d/ASTR_braise.webp` | GPL v2+ | Zénith |
 | `x3d/ASTR_indigo.webp` | GPL v2+ | Zénith |
+| `x3d/AT45_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/AT45_vert.webp` | GPL v2+ | Zénith |
 | `x3d/B06_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/B06_brun.webp` | GPL v2+ | Zénith |
 | `x3d/B06_rouge.webp` | GPL v2+ | Zénith |
@@ -827,6 +829,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C56X_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/C56X_emeraude.webp` | GPL v2+ | Zénith |
 | `x3d/C56X_flamme.webp` | GPL v2+ | Zénith |
+| `x3d/C5M_camo.webp` | GPL v2+ | Zénith |
+| `x3d/C5M_gris.webp` | GPL v2+ | Zénith |
 | `x3d/C650_foret.webp` | GPL v2+ | Zénith |
 | `x3d/C650_ocean.webp` | GPL v2+ | Zénith |
 | `x3d/C650_terre.webp` | GPL v2+ | Zénith |
@@ -856,8 +860,12 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/CL60_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/CL60_moka.webp` | GPL v2+ | Zénith |
 | `x3d/CL60_noir.webp` | GPL v2+ | Zénith |
+| `x3d/CONI_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/CONI_vert.webp` | GPL v2+ | Zénith |
 | `x3d/CP10_jaune.webp` | GPL v2+ | Zénith |
 | `x3d/CP10_tricolore.webp` | GPL v2+ | Zénith |
+| `x3d/CRJ2_argent.webp` | GPL v2+ | Zénith |
+| `x3d/CRJ2_marine.webp` | GPL v2+ | Zénith |
 | `x3d/CRUZ_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/CRUZ_jaune.webp` | GPL v2+ | Zénith |
 | `x3d/D228_gris.webp` | GPL v2+ | Zénith |
@@ -880,6 +888,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/DC3_vert.webp` | GPL v2+ | Zénith |
 | `x3d/DG1T_orange.webp` | GPL v2+ | Zénith |
 | `x3d/DG1T_vert.webp` | GPL v2+ | Zénith |
+| `x3d/DH8A_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/DH8A_gris.webp` | GPL v2+ | Zénith |
+| `x3d/DH8C_bordeaux.webp` | GPL v2+ | Zénith |
+| `x3d/DH8C_turquoise.webp` | GPL v2+ | Zénith |
 | `x3d/DHC2_brousse.webp` | GPL v2+ | Zénith |
 | `x3d/DHC2_erable.webp` | GPL v2+ | Zénith |
 | `x3d/DHC2_lac.webp` | GPL v2+ | Zénith |
