@@ -14,3 +14,11 @@ xcrun simctl launch booted com.apple.Preferences >/dev/null; echo "$(date -u +%Y
 SIMCTL_CHILD_ZENITH_ESSAI=1 xcrun simctl launch booted app.zenith >/dev/null; sleep 6; photo 7-retour
 D=$(xcrun simctl get_app_container booted app.zenith data); cp "$D/Documents/essai.txt" essai/journal.txt; cat essai/fond.txt >> essai/journal.txt; sort -o essai/journal.txt essai/journal.txt
 cp ~/Library/Logs/DiagnosticReports/Zenith* essai/ 2>/dev/null; xcrun simctl shutdown booted; cat essai/journal.txt | cut -c1-900
+# sur GitHub, le journal est aussi montré dans le résumé du passage et ses annotations
+if [ -n "$GITHUB_STEP_SUMMARY" ]; then { echo '```'; cut -c1-1500 essai/journal.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+  python3 - <<'P'
+import re
+t=open('essai/journal.txt',encoding='utf8').read()[:36000]
+for i in range(0,len(t),3800):print('::notice title=journal %d::'%(i//3800+1)+t[i:i+3800].replace('%','%25').replace('\r','').replace('\n','%0A'))
+P
+fi
