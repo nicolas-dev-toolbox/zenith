@@ -988,8 +988,9 @@
   },
   "FGMEMBERS/ju52": {
    "cle": "JU52",
-   "etat": "a_faire",
-   "note": "aucune vitre, JU52 absent du glossaire"
+   "etat": "fait",
+   "note": "aucune vitre, JU52 absent du glossaire",
+   "licence": "GPLv2 (README lu)"
   },
   "FGMEMBERS/kodiak": {
    "licence": "GPL (COPYING du dépôt, ou de FGDATA/fgdata qui le reprend)",
@@ -1557,8 +1558,9 @@
   },
   "FGMEMBERS/An-124": {
    "cle": "A124",
-   "etat": "ecarte",
-   "raison": "texture de plan avec lignes noires"
+   "etat": "fait",
+   "raison": "texture remplacée par la nôtre",
+   "licence": "GPL-2.0 (COPYING et Authors.txt lus)"
   },
   "FGMEMBERS/MiG-21bis": {
    "licence": "GPL (COPYING du dépôt, ou de FGDATA/fgdata qui le reprend)",
@@ -2154,6 +2156,16 @@
   "planesdb/database": {
    "etat": "donnees",
    "raison": "aircraft/*.json : 263 avions célèbres, dimensions, croisière, autonomie, histoire, avec références"
+  },
+  "FGMEMBERS/747-400": {
+   "licence": "GPL-2.0 (COPYING lu)",
+   "cle": "BLCF",
+   "etat": "fait"
+  },
+  "FGMEMBERS/737-800": {
+   "licence": "GPL-2.0 (LICENSE lu)",
+   "cle": "P8",
+   "etat": "fait"
   }
  },
  "fiches": {
@@ -2206,7 +2218,12 @@
   "GA7C": "tools/legers.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata",
   "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legendes.py A337 ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown, planesdb/database",
-  "A3ST": "FGMEMBERS/A300-600ST, livrée « Beluga 2 » du dépôt (texture Models/Liveries/Beluga2.png), immatriculations effacées ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts"
+  "A3ST": "FGMEMBERS/A300-600ST, livrée « Beluga 2 » du dépôt (texture Models/Liveries/Beluga2.png), immatriculations effacées ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts",
+  "BLCF": "FGMEMBERS/747-400 livrée BLANK, hublots effacés, puis tools/legendes.py BLCF ; coque blanche, livrée non vérifiée ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "A124": "FGMEMBERS/An-124 An-124-set.xml modele=interior cache=Interior couleur:CP-=0.012,0.014,0.018 ; texture refaite de zéro (Authors.txt : livrées prises sur internet, non reprises) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "JU52": "FGMEMBERS/ju52 gear=1 modele=interiour verre=glass|(?<!rear.)windows$|frontwindows garde=glass|windows noir=1 bloc=-0.80,-0.5,-1.6,0.80,0.80,6.0;-0.62,-0.3,6.0,0.62,0.92,7.2, texture ju52-1b.png sans ses inscriptions ; dimensions 18,90 x 29,25 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "F35": "FGMEMBERS/F-35B cache=antennas, dérives et insignes repeints en gris, puis tools/legendes.py F35 (sans la bosse de la soufflante) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "P8": "FGMEMBERS/737-800 sans winglets ni poste de pilotage, puis tools/legendes.py P8 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
