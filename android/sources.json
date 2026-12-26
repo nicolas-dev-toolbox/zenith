@@ -3459,7 +3459,13 @@
    "MG21": "damier et numéro d'origine visibles",
    "JAGR": "chiffres d'origine visibles",
    "EUFI": "numéro d'origine visible sous l'aile",
-   "SU27": "verrière dans la même matière que la peinture"
+   "SU27": "verrière dans la même matière que la peinture",
+   "BN2P": "nom de compagnie et immatriculation noirs dans la texture",
+   "CAT": "textes d'origine visibles",
+   "DHC4": "cocardes d'origine visibles",
+   "D328": "dérive noire dans la texture",
+   "E121": "dérive en T : l'antenne fausse son contour (formes.js)",
+   "E120": "dérive en T : bord arrière non couvert"
   },
   "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs"
  }
