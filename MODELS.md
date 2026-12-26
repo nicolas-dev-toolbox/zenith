@@ -105,7 +105,7 @@ Rules:
 
 - **Two kinds, never mixed up.** *Generic*: invented, elegant, named by its colours, no operator, logo or registration. *Real*: a national or public scheme (SAMU, gendarmerie, coastguard, air force…), named after its operator, checked on at least two photos or descriptions, and only on types this operator really flies. In doubt, make a generic one.
 - No private company, no private owner, no logo. Official words and national roundels are allowed on real schemes.
-- Three to six paints per type, really different: light, dark, two-tone, bright. Not the same recolour everywhere: follow the lines of each aircraft (cheat line, swoosh, tail block, belly colour, winglets, engines).
+- At least two paints per type, up to six, really different. A new model is published with its paints: light, dark, two-tone, bright. Not the same recolour everywhere: follow the lines of each aircraft (cheat line, swoosh, tail block, belly colour, winglets, engines).
 - `d` goes to a generic paint for private aircraft. For a type mostly flown by public services, no `d` unless the scheme is certain for most of them.
 - 40 KB at most per image. Add the files to the credit entry "Peintures des appareils sans compagnie".
 
