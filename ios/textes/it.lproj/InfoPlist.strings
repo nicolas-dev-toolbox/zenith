@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Zénith ha bisogno della tua posizione per sapere cosa passa sopra di te.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Con «Sempre», Zénith continua a contare ciò che passa sopra di te ad app chiusa.";
+"NSCameraUsageDescription" = "La fotocamera mostra il cielo dietro il mirino. Non viene registrato nulla.";
+"NSMotionUsageDescription" = "I sensori orientano il mirino e inclinano le carte.";

@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Zénith braucht deinen Standort, um zu wissen, was über dir fliegt.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Mit „Immer“ zählt Zénith weiter, was über dir fliegt, auch wenn die App geschlossen ist.";
+"NSCameraUsageDescription" = "Die Kamera zeigt den Himmel hinter dem Sucher. Nichts wird aufgezeichnet.";
+"NSMotionUsageDescription" = "Die Sensoren richten den Sucher aus und neigen die Karten.";
