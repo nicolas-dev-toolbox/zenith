@@ -1,0 +1,63 @@
+name: Release
+# Bouton « Run workflow » : fabrique, signe et publie zenith.apk et Zenith.ipa, avec le numéro d'AndroidManifest.xml.
+# Une seule fois avant : secrets ZENITH_KS_B64 (la clé en base64) et ZENITH_KS_PASS. Une modification de ce fichier ne fait qu'essayer la fabrication, sans publier.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk >/dev/null
+      - name: Fabrication
+        env:
+          CLE: ${{ github.event_name == 'workflow_dispatch' && secrets.ZENITH_KS_B64 || '' }}
+          PASSE: ${{ github.event_name == 'workflow_dispatch' && secrets.ZENITH_KS_PASS || '' }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ -n "$CLE" ] && [ -n "$PASSE" ] || { echo "::error::Ajoute d'abord les secrets ZENITH_KS_B64 et ZENITH_KS_PASS"; exit 1; }
+            printf %s "$CLE" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/cle.jks"; export ZENITH_KS="$RUNNER_TEMP/cle.jks" ZENITH_KS_PASS="$PASSE"
+          fi
+          bash android/build.sh; rm -f "$RUNNER_TEMP/cle.jks"; bash android/tools/secrets.sh zenith.apk
+          # une autre clé empêcherait la mise à jour chez tout le monde
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then apksigner verify --print-certs android/zenith.apk | grep -q 378404616c29440d44fd9ec49a2dea16b203d79639561c1630ee56c64239ea06 || { echo "::error::Ce n'est pas la clé des versions précédentes"; exit 1; }; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: android/zenith.apk, retention-days: 7 }
+  ios:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: ios/Zenith.ipa, retention-days: 7 }
+  publie:
+    # sans Mac libre, la version Android part quand même ; relancer plus tard ajoute l'iPhone à la même release
+    needs: [android, ios]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.android.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: sortie, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml); [ -n "$V" ]
+          { echo 'A trading-card game about whatever is flying over your head.'; echo
+            echo '**Android 8 or later**: download `zenith.apk` and open it on the phone. Install it over an earlier version to keep your cards.'; echo
+            [ ! -f sortie/Zenith.ipa ] || { echo '**iPhone, iOS 16.4 or later (trial)**: download `Zenith.ipa` and install it from a computer with a free Apple ID: [how to](https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md).'; echo; }
+            echo 'Free, no ads, no account.'; } > notes.md
+          if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" sortie/* --clobber; gh release edit "v$V" --notes-file notes.md
+          else gh release create "v$V" sortie/* --target "$GITHUB_SHA" --title "Zénith $V" --notes-file notes.md --latest; fi
