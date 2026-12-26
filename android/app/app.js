@@ -268,7 +268,7 @@ var ready=false;
 function big1(el,t,F){if(!t){el.textContent='';el.dataset.t='';return}var max=F.max||innerWidth-42-(F.cut||0),f=fit1(t,max,F),k=t+f.s+f.w;if(el.dataset.t===k)return;el.dataset.t=k;el.textContent=t;el.style.fontSize=f.s+'px';el.style.fontStretch=f.w+'%'}
 function put(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
 /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
-function mod3(t){return model3d(t.type,t.call)||blanc(t.type)}
+function mod3(t){return habille(model3d(t.type,t.call)||blanc(t.type),t.type,t.call)}
 function can3d(t){return!!(window.Plane&&t&&!t.rec&&mod3(t))}
 var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
 function satImg(s){var k=Col.kind(s);if(k==='tiangong'&&!Live.esp().some(function(e){return e.k===k}))k='';return k?'espace/'+k+'-'+(s.p&&s.p.lit?'soleil':'ombre')+'.webp':''}

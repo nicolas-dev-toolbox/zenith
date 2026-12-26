@@ -24,3 +24,7 @@ function model3d(type,call){var d=MODELS[type],a=(call||'').slice(0,3);if(!d)ret
 /* livrée de la compagnie absente en 3D : le bon avion, tout blanc et sans marque (tools/blanc.py), jamais les couleurs d'une autre compagnie. null = pas encore reçu */
 var BLANC={a333:{m:'a332',p:[2.45,2.45,8,20,-18,-6]},a320:{f:'../../a20n/liv/',s:'a20n'}};
 function blanc(t){var d=MODELS[t];if(!d||d.x)return null;var b=BLANC[d.m]||{},m=b.m||d.m;if(!Live.a('modeles/'+(b.s||m)+'/liv/BLC-1.webp'))return null;return{def:b.m?{m:m,p:b.p,real:d.real}:d,file:(b.f||'')+'BLC-1.webp',blanc:1}}
+/* styles : plusieurs peintures pour un appareil sans compagnie (privé, SAMU, police, pompiers, armée…). Catalogue « styles » : {type:[{k,n,en,d,c}]}, d = celui d'office, c = indicatifs qui le portent à coup sûr. Images x3d/<type>_<k>.webp et vignettes/<type>_<k>.webp. Choix gardé dans la collection (G.st), '' = le modèle tel quel. */
+var STYLES={};
+function styleDe(t,call){var L=STYLES[t];if(!L)return null;var c;if(call)try{c=L.find(function(s){return s.c&&new RegExp('^(?:'+s.c+')').test(call)})}catch(e){}if(c)return c;var g=typeof Col!=='undefined'&&Col.game&&Col.game().st||{};if(g[t]!=null)return L.find(function(s){return s.k===g[t]})||null;return L.find(function(s){return s.d})||null}
+function habille(q,t,call){var s=q&&q.def&&q.def.x&&styleDe(t,call);return s?Object.assign({},q,{def:Object.assign({},q.def,{st:t+'_'+s.k,sl:s.l||0,sb:s.b||0}),near:false}):q}
