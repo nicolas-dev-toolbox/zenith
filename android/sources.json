@@ -2245,6 +2245,14 @@
    "SAMU, Sécurité civile (EC45), Douane": {
     "etat": "a_faire",
     "raison": "aucune image ni description vérifiable"
+   },
+   "C130_uscg": {
+    "etat": "fait",
+    "sources": [
+     "FGMEMBERS/C130 coast-guard.png",
+     "history.uscg.mil, 50th anniversary of the Coast Guard racing stripe (bande orange et bleue)",
+     "gcaptain.com, coast-guard-earned-iconic-orange-blue-stripe"
+    ]
    }
   },
   "ecartees": {

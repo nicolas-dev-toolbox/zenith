@@ -49,6 +49,7 @@ class Avion:
                         if sc>best[0]:best=(sc,(d,fin+1))
                         d=None
             if best[0] and best[1][1]-best[1][0]>.05*ny:top[x],bot[x]=best[1][0]/ny,best[1][1]/ny
+        s.rotor=fix.get('rotor')  # ligne (x,y) sous laquelle on peint, ou bande (y0,y1) à éviter : pales et moyeu gardent leur couleur
         ok=np.where(~np.isnan(top))[0];xs=(np.arange(nx)+.5)/nx
         s.t0,s.t1=fix.get('nez',xs[ok[0]]),fix.get('queue',xs[ok[-1]])
         top=np.interp(xs,xs[ok],top[ok]);bot=np.interp(xs,xs[ok],bot[ok])
@@ -192,6 +193,9 @@ class Peinture:
         R=[q for q in p.a.autres if q[1]<p._tx()-.02 and q[2]-q[1]>.05]
         if not R:return p
         a,b,z=min(q[1] for q in R),max(q[2] for q in R),max(q[0] for q in R);return p.rect_h(a+(b-a)*x0-.005,a+(b-a)*x1+.005,0,z+.02,c)
+    def patins(p,c='#2a2d31',x0=.12,x1=.55,z=.32):
+        """jambes et patins hors du fuselage"""
+        p.h.insert(0,f'<rect x="{x0*W:.0f}" y="0" width="{(x1-x0)*W:.0f}" height="{z*H:.0f}" fill="{c}"/>');return p
     def train(p,*T,m=.02,t=(0,1)):
         """train fixe : les roues gardent leur couleur. Rien sous le ventre, entre t[0] et t[1] ; T = rectangles (x0,x1,z0,z1) de la bande 3, en fractions"""
         a=p.a;Q=[(0,1),(0,0),(1,0),(1,1)];x0,x1=t;R=[(x1,1.01)]+[(x,y+m) for x,y in zip(a.xs[::-1],a.bot[::-1]) if x0<x<x1]+[(x0,1.01)]
@@ -202,7 +206,7 @@ class Peinture:
         r=random.Random(graine);a=p.a
         for L,ht in ((p.g,a.Ht),(p.h,a.B/2)) if h else ((p.g,a.Ht),):
             for c in cs:
-                n=max(3,int(a.L*ht/(taille*taille)/len(cs)*.62))
+                n=max(3,int(a.L*ht/(taille*taille)/len(cs)*.45))
                 for k in range(n):
                     x,y=(k+r.random())/n*a.L,r.random()*ht;R=taille*(.55+.6*r.random());an=r.random()*3.14;q=[]
                     for i in range(14):
@@ -214,6 +218,7 @@ class Peinture:
         g=''.join(p.g)+p.tete
         if p.heli:
             a=p.a;i=a.xs<.99;fx=min((q[1] for q in a.fin if q[1]>.7),default=.85)-.03;m=.035;Q=[(0,1),(0,a.top[0]-m)]+[(x,max(0,y-m)) for x,y in zip(a.xs,a.top) if x<fx]+[(fx,0),(1,0),(1,1)]
+            if a.rotor:Q=[(0,1)]+list(a.rotor)+[(a.rotor[-1][0],0),(1,0),(1,1)] if isinstance(a.rotor,list) else [(0,1),(0,a.rotor[1]),(.7,a.rotor[1]),(.7,a.rotor[0]),(0,a.rotor[0]),(0,0),(1,0),(1,1)]
             p.defs+='<clipPath id="c"><path d="M'+' '.join(f'{x*W:.1f} {y*H:.1f}' for x,y in Q)+'Z"/></clipPath>';g=f'<g clip-path="url(#c)">{g}</g>'
         h=''.join(p.h)
         if p.tr:g=f'<g clip-path="url(#tr)">{g}</g>';h=f'<g clip-path="url(#t3)">{h}</g>'
