@@ -189,8 +189,8 @@
   },
   "FGMEMBERS/C-17": {
    "cle": "C17",
-   "etat": "ecarte",
-   "raison": "converti de X-Plane, origine douteuse"
+   "etat": "écarté",
+   "raison": "converti de X-Plane, origine douteuse ; C17 dessiné à la place"
   },
   "FGMEMBERS/C130": {
    "licence": "GPL-2.0",
@@ -868,8 +868,8 @@
   },
   "FGMEMBERS/a400m": {
    "cle": "A400",
-   "etat": "ecarte",
-   "raison": "auteur 3D anonyme"
+   "etat": "écarté",
+   "raison": "auteur du modèle 3D anonyme ; A400 dessiné à la place"
   },
   "FGMEMBERS/an2": {
    "licence": "GPL (COPYING du dépôt, ou de FGDATA/fgdata qui le reprend)",
@@ -1811,7 +1811,8 @@
    "licence": "GPL (COPYING du dépôt, ou de FGDATA/fgdata qui le reprend)",
    "cle": "E3TF",
    "etat": "fait",
-   "options": "E3B-set.xml"
+   "options": "E3B-set.xml",
+   "E3CF": "préparé (tools/legendes.py) mais écarté : aucun fichier de licence dans le dépôt, à vérifier aussi pour E3TF"
   },
   "robwor/fgdata/F-4": {
    "licence": "GPL (robwor/fgdata : LICENSE.md)",
@@ -2166,6 +2167,15 @@
    "licence": "GPL-2.0 (LICENSE lu)",
    "cle": "P8",
    "etat": "fait"
+  },
+  "FGMEMBERS/ZLT-NT": {
+   "licence": "GPL-2.0 (COPYING lu)",
+   "cle": "SHIP",
+   "etat": "fait"
+  },
+  "FGMEMBERS/T-50": {
+   "etat": "écarté",
+   "raison": "conversion sans géométrie, à revoir"
   }
  },
  "fiches": {
@@ -2223,7 +2233,13 @@
   "A124": "FGMEMBERS/An-124 An-124-set.xml modele=interior cache=Interior couleur:CP-=0.012,0.014,0.018 ; texture refaite de zéro (Authors.txt : livrées prises sur internet, non reprises) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
   "JU52": "FGMEMBERS/ju52 gear=1 modele=interiour verre=glass|(?<!rear.)windows$|frontwindows garde=glass|windows noir=1 bloc=-0.80,-0.5,-1.6,0.80,0.80,6.0;-0.62,-0.3,6.0,0.62,0.92,7.2, texture ju52-1b.png sans ses inscriptions ; dimensions 18,90 x 29,25 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
   "F35": "FGMEMBERS/F-35B cache=antennas, dérives et insignes repeints en gris, puis tools/legendes.py F35 (sans la bosse de la soufflante) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "P8": "FGMEMBERS/737-800 sans winglets ni poste de pilotage, puis tools/legendes.py P8 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts"
+  "P8": "FGMEMBERS/737-800 sans winglets ni poste de pilotage, puis tools/legendes.py P8 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "C17": "tools/geants.py C17 ; dimensions 53.0 x 51.76 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "A400": "tools/geants.py A400 ; dimensions 45.1 x 42.4 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "P3": "tools/geants.py P3 ; dimensions 35.61 x 30.37 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "Q4": "tools/geants.py Q4 ; dimensions 14.5 x 39.9 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "MI26": "tools/geants.py MI26 ; dimensions 40.0 x 32.0 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "SHIP": "FGMEMBERS/ZLT-NT Models/ZLT-NT.xml long=75.1 env=19.7 ; dimensions du README du modèle"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",

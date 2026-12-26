@@ -111,4 +111,12 @@ def p8(e,out):
     for z in(11.2,1.5,-7.5): g.aile([(0,-z,-1.32,.55,.12),(0,.18-z,-.86,.32,.10)],'peint',12,False,0,4)
     for z in(12.2,4.4): g.aile([(0,-z,-5.15,.5,.12),(0,.18-z,-5.62,.3,.10)],'peint',12,False,0,4)
     m.ajoute(g);m.ecrit(out)
-if __name__=='__main__': {'P8':p8,'F35':f35,'A337':a337,'BLCF':blcf}[sys.argv[1]](*sys.argv[2:4])
+def e3f(e,out):
+    """E-3F : E-3 Sentry remotorisé, quatre CFM56 plus gros et plus courts"""
+    m=Glb(e);m.retire(lambda c,F:np.ones(len(c),bool));g=A()
+    for x,y,z in((10.45,-5.02,5.55),(15.40,-4.42,1.25)):
+        for s in(-1,1):
+            with g.at((0,0,0)): g.reacteur((s*x,y,-z),4.15,1.04)
+            g.aile([(s*x,-z+.55,y+.78,3.6,.055),(s*x,-z+2.2,y+1.62,4.6,.05)],'peint',12,False,0,6)
+    m.ajoute(g);m.ecrit(out)
+if __name__=='__main__': {'E3CF':e3f,'P8':p8,'F35':f35,'A337':a337,'BLCF':blcf}[sys.argv[1]](*sys.argv[2:4])

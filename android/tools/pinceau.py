@@ -82,7 +82,7 @@ class Avion:
             return r
         z0=int(s.l/(s.B/2)*nz)+2;S=[segs(O[:,z]) for z in range(nz)];s.aile=[];s.autres=[]
         mid=z0+(nz-z0)//2
-        if S[mid]:
+        if mid<nz and S[mid]:
             cur=max(S[mid],key=lambda q:q[1]-q[0]);W_={mid:cur}
             for rg in (range(mid+1,nz),range(mid-1,z0-1,-1)):
                 c0=cur
