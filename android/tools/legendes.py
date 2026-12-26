@@ -78,4 +78,37 @@ def a337(e,out):
             g.aile([(sg*9.45,58.3,-1.55,1.7,.09),(sg*9.45,57.9,.55,2.75,.10),(sg*9.45,59.75,3.35,1.55,.09)],'peint',18,False,0,24)
             g.aile([(sg*.9,52.6,-1.9,4.6,.05),(sg*1.75,54.9,-4.0,2.1,.05)],'peint',16,False,0,12)
     m.ajoute(g);m.ecrit(out)
-if __name__=='__main__': {'A337':a337}[sys.argv[1]](*sys.argv[2:4])
+def blcf(e,out):
+    """747-400LCF Dreamlifter : 747-400 allongé à 71,68 m, fuselage haut gonflé à 8,38 m de large, dérive rehaussée.
+    Dimensions : 71,68 x 64,44 x 21,54 m, largeur 8,38 m (LauYeeYu/Touchdown, Wikipédia)"""
+    m=Glb(e);m.retire(lambda c,F:~((np.abs(c[:,0])<6)&(c[:,1]<-7.72)))
+    def f(P):
+        z=P[:,2].copy();P[:,2]=z-1.0*ss(-z,14,20);q=(np.abs(P[:,0])<.9)&(z<-16)&(P[:,1]>-.76);P[:,1]=np.where(q,-.76+(P[:,1]+.76)*1.147,P[:,1]);return P
+    m.deforme(f);g=A()
+    top=[(5.6,-.45),(7,.0),(9,.55),(12,1.35),(16,2.05),(20,2.3),(46,2.3),(50,2.05),(55,1.2),(60,.0),(64,-1.05),(66.5,-1.6)]
+    bot=[(5.6,-3.5),(7,-4.8),(9,-5.6),(12,-6.0),(16,-6.15),(20,-6.2),(46,-6.2),(50,-5.8),(55,-4.9),(60,-3.8),(64,-2.75),(66.5,-2.0)]
+    lar=[(5.6,.9),(7,2.0),(9,2.85),(12,3.6),(16,4.1),(20,4.19),(46,4.19),(50,4.0),(55,3.25),(60,2.1),(64,.95),(66.5,.12)]
+    def p(z,y,x,po):
+        s=z+5.6;po(np.abs(s-47.2)-.018,LIG)   # queue pivotante
+        for q in(17,24,31,38,54): po(np.abs(s-q)-.006,(.86,.87,.88))
+    bulle(g,35.14,5.6,66.5,top,bot,lar,p);m.ajoute(g);m.ecrit(out)
+def f35(e,out):
+    """F-35A tiré du F-35B : sans la bosse de la soufflante derrière la verrière"""
+    m=Glb(e);m.retire(lambda c,F:np.ones(len(c),bool))
+    def f(P):
+        z=P[:,2];k=ss(z,-.6,.8)*(1-ss(z,3.0,4.6));u=np.clip(P[:,1]-.02,0,None);P[:,1]-=u*.42*k*(np.abs(P[:,0])<1.6);return P
+    m.deforme(f);m.ecrit(out)
+def p8(e,out):
+    """P-8 Poseidon : 737-800 sans winglets, saumons effilés (37,64 m), soute à armements sous l'arrière, tourelle optique et dômes. LauYeeYu/Touchdown, planesdb/database"""
+    m=Glb(e);m.retire(lambda c,F:np.ones(len(c),bool));g=A()
+    for q,p in m.noeuds():   # hublots bouchés : la plaque vient à fleur de la coque
+        M=m.J['materials'][p['material']]['pbrMetallicRoughness']
+        if 'baseColorTexture' not in M and M['baseColorFactor'][0]>.5:
+            P=m._a(p['attributes']['POSITION']);k=(np.abs(P[:,0])>1.3)&(np.abs(P[:,0])<1.9)&(P[:,1]>-3.25)&(P[:,1]<-2.2)&(P[:,2]>-10.8)&(P[:,2]<13.85);P[k,0]*=1.034
+    for s in(-1,1): g.aile([(s*17.02,3.62,-2.80,1.22,.105),(s*17.5,4.0,-2.76,1.06,.10),(s*18.2,4.68,-2.70,.72,.10),(s*18.82,5.40,-2.65,.28,.09)],'peint',18,False,.01,16)
+    g.ellip('peint',(0,-5.02,-9.2),(1.9,1.15,7.6));g.ellip('peint',(0,-5.12,9.0),(1.5,.6,3.4))
+    g.ellip('gris2',(0,-4.95,14.6),(.52,.62,.62));g.ellip('peint',(0,-1.17,6.3),(.9,.62,2.3));g.ellip('peint',(0,-1.2,-3.6),(.7,.42,1.7))
+    for z in(11.2,1.5,-7.5): g.aile([(0,-z,-1.32,.55,.12),(0,.18-z,-.86,.32,.10)],'peint',12,False,0,4)
+    for z in(12.2,4.4): g.aile([(0,-z,-5.15,.5,.12),(0,.18-z,-5.62,.3,.10)],'peint',12,False,0,4)
+    m.ajoute(g);m.ecrit(out)
+if __name__=='__main__': {'P8':p8,'F35':f35,'A337':a337,'BLCF':blcf}[sys.argv[1]](*sys.argv[2:4])

@@ -2312,6 +2312,41 @@
     56.15,
     44.84
    ]
+  },
+  "BLCF": {
+   "x": "blcf",
+   "real": [
+    71.68,
+    64.44
+   ]
+  },
+  "A124": {
+   "x": "a124",
+   "real": [
+    69.1,
+    73.3
+   ]
+  },
+  "JU52": {
+   "x": "ju52",
+   "real": [
+    18.9,
+    29.25
+   ]
+  },
+  "F35": {
+   "x": "f35",
+   "real": [
+    15.67,
+    10.7
+   ]
+  },
+  "P8": {
+   "x": "p8",
+   "real": [
+    39.47,
+    37.64
+   ]
   }
  },
  "liv": {
@@ -5046,6 +5081,36 @@
    741,
    2779,
    1994
+  ],
+  "BLCF": [
+   "Transport géant",
+   872,
+   7800,
+   2006
+  ],
+  "A124": [
+   "Transport géant",
+   800,
+   3700,
+   1982
+  ],
+  "JU52": [
+   "17",
+   246,
+   1000,
+   1932
+  ],
+  "F35": [
+   "1",
+   963,
+   2778,
+   2006
+  ],
+  "P8": [
+   "9",
+   815,
+   8330,
+   2009
   ]
  },
  "cie": {
@@ -8401,6 +8466,18 @@
    "sha": "41f1488eb972de1e5a3d217a71bf689792b4e1f7d07c915d467e6fd50956c45b",
    "n": 5658
   },
+  "vignettes/A124.webp": {
+   "sha": "d659bce0cfe0fcdf41fd5439599dae88aa7a31fcac1bdd2be74b2c8afb1170f2",
+   "n": 5184
+  },
+  "vignettes/A124_cargo.webp": {
+   "sha": "ef069588e40621622185f635c7fcdab70ae3cce603e16d498d544965b023cd10",
+   "n": 5978
+  },
+  "vignettes/A124_militaire.webp": {
+   "sha": "285f7a5d6bbdad3a00a064080ac7312c599b7cd39524e4f3c8bb52cb7eb053da",
+   "n": 5076
+  },
   "vignettes/A139.webp": {
    "sha": "e194d1865449326518c0ef580111b2fbfac80929a8bb94c344f3cd6c8bb5d09c",
    "n": 7746
@@ -9328,6 +9405,10 @@
   "vignettes/BLC-MD82.webp": {
    "sha": "4b734d590d61188a07763876c5ce045644c20c229c3b1df760f3715bbcb69aa4",
    "n": 4904
+  },
+  "vignettes/BLCF.webp": {
+   "sha": "b6cf0792c44e28ce35dfbeb6ea819950328f82d808f37d3c468b0c86261ebd08",
+   "n": 5308
   },
   "vignettes/BN2P.webp": {
    "sha": "5b0d20ff85a0ae8d72f86aba2ea71bb6fed473db7fb31fb37041b9ff1b3aef7a",
@@ -10825,6 +10906,18 @@
    "sha": "62a59e306fac7d66a3545b1d9bdd545b1b517264bfbd242d876e096da9830868",
    "n": 5162
   },
+  "vignettes/F35.webp": {
+   "sha": "d2b8cba8be348883ef1dac0adf127f20cb612c38659b0b32bc3d10509cc5ba06",
+   "n": 4586
+  },
+  "vignettes/F35_aggresseur.webp": {
+   "sha": "f74976d72f6518d07588aa5ad4743cbe00105745bd5d45618cb962f749bb3e43",
+   "n": 5228
+  },
+  "vignettes/F35_ombre.webp": {
+   "sha": "a7518ef758b6041220ba50bcbc88bf403d7d24dea0eed2b1b18731fe7be411f5",
+   "n": 4502
+  },
   "vignettes/F4.webp": {
    "sha": "81644cee9d77032c78e58d5a596465e0fdda394311e436f45c891d8e36994c5f",
    "n": 5482
@@ -11553,6 +11646,18 @@
    "sha": "d98907fa13985a1b4ad76edc122fd7156b81673fd736b5144f176cb7f6468788",
    "n": 6560
   },
+  "vignettes/JU52.webp": {
+   "sha": "f1b991c18b08edb26017efdc23e4bfb8be9068d59aa5c6cea995f3404fc65b5d",
+   "n": 5926
+  },
+  "vignettes/JU52_camouflage.webp": {
+   "sha": "e5f6c4de4fb23dcc56950f90f55538807c8565370216cf0e9ecba37485d61459",
+   "n": 5260
+  },
+  "vignettes/JU52_rouge.webp": {
+   "sha": "0edb201c6239e94b022aed73019cb43ebc405a96a60fe633695a12e03bb65483",
+   "n": 6724
+  },
   "vignettes/JZA-DH8D.webp": {
    "sha": "5df1c1cbc6e5b042b8115ac6c7a72a309dcd5ec05db216d8273c8610ef562654",
    "n": 7964
@@ -12196,6 +12301,18 @@
   "vignettes/P66T_vert.webp": {
    "sha": "654c9494b44cda033dc8afe9943bb1551675f3f4c948f2cc4456e4313f88961f",
    "n": 8046
+  },
+  "vignettes/P8.webp": {
+   "sha": "bbb7b4ce9b7de68c926619a42882c049b8e76a5e236db48f3214a302ebf759e9",
+   "n": 5276
+  },
+  "vignettes/P8_gris.webp": {
+   "sha": "4799a5f57740235a5fea610e420617fb85ea765b043f923a37740cde34f37aae",
+   "n": 5318
+  },
+  "vignettes/P8_marine.webp": {
+   "sha": "0ab4838ef5d42202dfbeec01c8c903b22c44a3d88998404410554d8dfa93c54c",
+   "n": 5810
   },
   "vignettes/PA18.webp": {
    "sha": "be2d03aa55fcf811a62385e17699aeab9b8ede846d370e0e9307f1c053a0d044",
@@ -13397,6 +13514,14 @@
    "sha": "396e24db762dcebc8d8f16bdb71286c1d70da02dc04bb0c253c3a8d285c5b91c",
    "n": 5326
   },
+  "x3d/A124_cargo.webp": {
+   "sha": "acdeef2ac7fff180dd08e937cfa12b881e1af6f27c8c6ef5baa5c907f7688cba",
+   "n": 24916
+  },
+  "x3d/A124_militaire.webp": {
+   "sha": "d7b25a84e664469707aa73601906fb93c8e50c2d17cf9da84cf1f38457fbaefa",
+   "n": 5444
+  },
   "x3d/A139_blanc.webp": {
    "sha": "fbe17265e33568eb4f13147a2c54f5edb2386fb38906850757c3c7d4f405bcea",
    "n": 16068
@@ -14517,6 +14642,14 @@
    "sha": "8f991580630b4779e103b68c091f96cbf4614166b915661f4ea91420936bcc2b",
    "n": 16026
   },
+  "x3d/F35_aggresseur.webp": {
+   "sha": "85406c086913f3838574d7f7db3dd4db6af2ef215423eaf49628decd72e97ace",
+   "n": 16118
+  },
+  "x3d/F35_ombre.webp": {
+   "sha": "b9413bfbc1d8f72b27440cfe43a390de3ea9099cfadb2e84d5d75440c9afa59d",
+   "n": 3908
+  },
   "x3d/F4_camo.webp": {
    "sha": "6652c278aac39d93c76587fa6d7a6f289fdd433ae3518ed17f34d6ac4422606c",
    "n": 10990
@@ -14873,6 +15006,14 @@
    "sha": "96d1860c32e55fc749faba454e4009401f711c9997b51244a01766710ce898ea",
    "n": 24292
   },
+  "x3d/JU52_camouflage.webp": {
+   "sha": "7c225201a33c2bf3cf934a8c5b5727b7481f6d5ef1654272234e0fffe349003b",
+   "n": 10020
+  },
+  "x3d/JU52_rouge.webp": {
+   "sha": "e92c68cf56120fb14a620268375fe4e1956937ad93e4a7c3f961ab4d83b19bfa",
+   "n": 21292
+  },
   "x3d/K35R_ardoise.webp": {
    "sha": "5b8c373cbae880d6fd30a319070ef5a279f7f2451f7f12a9976fda35cc8da3b4",
    "n": 4210
@@ -15192,6 +15333,14 @@
   "x3d/P66T_vert.webp": {
    "sha": "f68d0132ae4110c794a91219eb17e1856282c58a15683588992e28a44c4927c1",
    "n": 28654
+  },
+  "x3d/P8_gris.webp": {
+   "sha": "bb055a8900fd65635fc6034b8917351fe6339473f88de6fb03a4c221af4f9d11",
+   "n": 4568
+  },
+  "x3d/P8_marine.webp": {
+   "sha": "5f4e13cf98b496cb1ba058e343dbabb18e15bf2cc37b95e9408e280683fbc4f6",
+   "n": 16562
   },
   "x3d/PA18_brousse.webp": {
    "sha": "f3997a79e3c652d672cd90e750517764f9e4c1e67f1e758b56fb9610362600f5",
@@ -15725,6 +15874,10 @@
    "sha": "90afae2808e001c8de371a80864968f16e16910a34027eec6345751c26d3fabd",
    "n": 672920
   },
+  "x3d/a124.glb": {
+   "sha": "8253a641473b58423812bea627030ab7e77e1deccbb0eff208624455cf5c3cd5",
+   "n": 207456
+  },
   "x3d/a225.glb": {
    "sha": "c9cb1e06dc667284144c386634eaf2bf88168f8eb17a9edd433cbca028f859e6",
    "n": 281768
@@ -15928,6 +16081,10 @@
   "x3d/bk17.glb": {
    "sha": "aad676f39783a04691be4c333f71e6f4059189ed35a178ced97a7a054b08537e",
    "n": 821468
+  },
+  "x3d/blcf.glb": {
+   "sha": "e91d176186b2c19ce52d3f5afe09c859e3334a0ff08ceb3dfc89d59cb95a05d7",
+   "n": 1345144
   },
   "x3d/bluebird1.glb": {
    "sha": "3b5a67397898a0810dfc7b0ef4a91a936a00d3e9093b6133005bda4ae736ac03",
@@ -16533,6 +16690,10 @@
    "sha": "e3f093e73b9de784400ea95cf7fd6d0d108dbe2dbf28489d4847f5e28205a9f5",
    "n": 556636
   },
+  "x3d/f35.glb": {
+   "sha": "4b3339b993c00c56c74a842e367faff288c8b54f27f6ac939f9a85a106381fd2",
+   "n": 349780
+  },
   "x3d/f4.glb": {
    "sha": "db0d7b870a18a98dc41a714c528ce95a535af6477aa49210d80144e612041b5e",
    "n": 277220
@@ -16757,6 +16918,10 @@
    "sha": "1c046e234d45a10707b6207f6b7ee868bed56b23cebd4b580139969241256cf8",
    "n": 141084
   },
+  "x3d/ju52.glb": {
+   "sha": "af415e8d757c95c63ed75346a6c33fe9d9beb70eab1a3b10ea01c3f9a88a2ed7",
+   "n": 2769456
+  },
   "x3d/k100.glb": {
    "sha": "b9e63986e201b18b4e5630daa7f0e88363222d38ff043032d9a17735b5d49562",
    "n": 951944
@@ -16928,6 +17093,10 @@
   "x3d/p66t.glb": {
    "sha": "0569082754c4c961befa716613527cbec58ef5da1c15924bd3b701e2a1590fb9",
    "n": 473384
+  },
+  "x3d/p8.glb": {
+   "sha": "82a3df0d9f8485f309ec2a7d25cc73e69e01843b178db062b54aadb550dba776",
+   "n": 956020
   },
   "x3d/pa18.glb": {
    "sha": "6dadf59504a8a78365a8a8b16cb47c9b7aecec214ab09a1162a6b910b2c32d9b",
@@ -21263,6 +21432,51 @@
    ]
   },
   {
+   "name": "Boeing 747-400LCF Dreamlifter",
+   "author": "Gijs de Rooy, Ivan Ngeow, Markus Bulik (747-400 transformé en Dreamlifter pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/747-400",
+   "files": [
+    "x3d/blcf.glb"
+   ]
+  },
+  {
+   "name": "Antonov An-124 Ruslan",
+   "author": "Andino Gonthaeler, d'après l'An-225 de Lee Elliott (peinture redessinée pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/An-124",
+   "files": [
+    "x3d/a124.glb"
+   ]
+  },
+  {
+   "name": "Junkers Ju 52",
+   "author": "Detlef Faber (inscriptions effacées pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/ju52",
+   "files": [
+    "x3d/ju52.glb"
+   ]
+  },
+  {
+   "name": "Lockheed Martin F-35A Lightning II",
+   "author": "Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown (F-35B transformé en F-35A pour Zénith)",
+   "license": "GPL-3.0",
+   "url": "https://github.com/FGMEMBERS/F-35B",
+   "files": [
+    "x3d/f35.glb"
+   ]
+  },
+  {
+   "name": "Boeing P-8 Poseidon",
+   "author": "Innis Cunningham, Michael Soitanen (737-800 transformé en P-8 pour Zénith)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/737-800",
+   "files": [
+    "x3d/p8.glb"
+   ]
+  },
+  {
    "name": "Peintures des appareils sans compagnie",
    "author": "Zénith",
    "license": "GPL v2+",
@@ -21271,9 +21485,12 @@
     "x3d/A10_desert.webp",
     "x3d/A10_europe.webp",
     "x3d/A10_gris.webp",
+    "x3d/A124_cargo.webp",
+    "x3d/A124_militaire.webp",
     "x3d/A139_blanc.webp",
     "x3d/A139_nuit.webp",
     "x3d/A139_offshore.webp",
+    "x3d/A337_sourire.webp",
     "x3d/AA1_bleu.webp",
     "x3d/AA1_orange.webp",
     "x3d/AC50_bordeaux.webp",
@@ -21550,6 +21767,8 @@
     "x3d/F2TH_azur.webp",
     "x3d/F2TH_champagne.webp",
     "x3d/F2TH_onyx.webp",
+    "x3d/F35_aggresseur.webp",
+    "x3d/F35_ombre.webp",
     "x3d/F4_camo.webp",
     "x3d/F4_gris.webp",
     "x3d/F900_ardoise.webp",
@@ -21639,6 +21858,8 @@
     "x3d/JS32_corail.webp",
     "x3d/JS41_azur.webp",
     "x3d/JS41_orange.webp",
+    "x3d/JU52_camouflage.webp",
+    "x3d/JU52_rouge.webp",
     "x3d/K35R_ardoise.webp",
     "x3d/K35R_epoque.webp",
     "x3d/K35R_lezard.webp",
@@ -21719,6 +21940,8 @@
     "x3d/P51_rouge.webp",
     "x3d/P66T_marine.webp",
     "x3d/P66T_vert.webp",
+    "x3d/P8_gris.webp",
+    "x3d/P8_marine.webp",
     "x3d/PA18_brousse.webp",
     "x3d/PA18_remorqueur.webp",
     "x3d/PA18_vert.webp",
@@ -21850,8 +22073,7 @@
     "x3d/Y18T_bleu.webp",
     "x3d/Y18T_rouge.webp",
     "x3d/ZERO_gris.webp",
-    "x3d/ZERO_vert.webp",
-    "x3d/A337_sourire.webp"
+    "x3d/ZERO_vert.webp"
    ]
   }
  ],
@@ -26273,6 +26495,71 @@
     "en": "The BelugaXL smile",
     "d": 1,
     "l": 4.5
+   }
+  ],
+  "A124": [
+   {
+    "k": "cargo",
+    "n": "Blanc, bleu et jaune",
+    "en": "White, blue and yellow",
+    "l": 3.9,
+    "b": 0.3
+   },
+   {
+    "k": "militaire",
+    "n": "Gris militaire",
+    "en": "Military grey",
+    "l": 3.9,
+    "b": 0.3
+   }
+  ],
+  "JU52": [
+   {
+    "k": "camouflage",
+    "n": "Camouflage deux verts",
+    "en": "Two-green camouflage",
+    "l": 0.98,
+    "b": 0.3
+   },
+   {
+    "k": "rouge",
+    "n": "Blanc et rouge",
+    "en": "White and red",
+    "l": 0.98,
+    "b": 0.45
+   }
+  ],
+  "F35": [
+   {
+    "k": "ombre",
+    "n": "Gris sombre",
+    "en": "Dark grey",
+    "l": 1.3,
+    "b": 0.12
+   },
+   {
+    "k": "aggresseur",
+    "n": "Bleu et noir d’entraînement",
+    "en": "Blue and black aggressor",
+    "l": 1.3,
+    "b": 0.12
+   }
+  ],
+  "P8": [
+   {
+    "k": "gris",
+    "n": "Gris de patrouille",
+    "en": "Patrol grey",
+    "d": 1,
+    "l": 1.95,
+    "b": 0.5
+   },
+   {
+    "k": "marine",
+    "n": "Gris clair et bleu marine",
+    "en": "Light grey and navy",
+    "l": 1.95,
+    "b": 0.5
    }
   ]
  }

@@ -62,6 +62,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | ANA, livrée B738 | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | ANA, livrée B789 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
 | Antonov An-12 | Emmanuel Baranger, Firefly, HerbyW | GPL-2.0 | https://github.com/FGMEMBERS/Antonov-An-12 |
+| Antonov An-124 Ruslan | Andino Gonthaeler, d'après l'An-225 de Lee Elliott (peinture redessinée pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/An-124 |
 | Antonov An-2 | Yemelianov A.V., Yurik V. Nikiforoff | GPL-2.0 | https://github.com/FGMEMBERS/an2 |
 | Antonov An-22 | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Antonov-An-22 |
 | Antonov An-225 | Lee Elliott, HerbyW, Firefly | GPL-2.0 | https://github.com/FGMEMBERS/AN-225 |
@@ -100,6 +101,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Boeing 737-400, blanc sans marque | David Culp, Innis Cunningham, FlightGear Iespana Team, Gabriel Hernandez | GPL v2 | https://github.com/FGMEMBERS/737-400 |
 | Boeing 737-500, blanc sans marque | contributeurs FlightGear 737-500 | GPL v2 | https://github.com/FGMEMBERS/737-500 |
 | Boeing 737-600, blanc sans marque | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/736 |
+| Boeing 747-400LCF Dreamlifter | Gijs de Rooy, Ivan Ngeow, Markus Bulik (747-400 transformé en Dreamlifter pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/747-400 |
 | Boeing 747SP, couleurs du constructeur | Joshua Davidson, Martien van der P, Alex Iannuzzi | GPL-2.0 | https://github.com/FGMEMBERS/747SP-1 |
 | Boeing 787-10 : moteurs aux bonnes couleurs | Iskender Wang et contributeurs, via atlaspop-models | GPL v2+ | https://github.com/IskenderWang/787-family |
 | Boeing 787-8 : dérive complétée, moteurs aux bonnes couleurs | Iskender Wang et contributeurs, via atlaspop-models | GPL v2+ | https://github.com/IskenderWang/787-family |
@@ -110,6 +112,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Boeing CH-47 Chinook | Melchior Franz, Maik Justus, Syd Adams, Anders Gidenstam | GPL-2.0 | https://github.com/FGMEMBERS/ch47 |
 | Boeing E-3 Sentry | communauté FlightGear | GPL-2.0 | https://github.com/FGMEMBERS/E3B |
 | Boeing KC-135R Stratotanker | communauté FlightGear | GPL-2.0 | https://github.com/FGMEMBERS/KC135 |
+| Boeing P-8 Poseidon | Innis Cunningham, Michael Soitanen (737-800 transformé en P-8 pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/737-800 |
 | Bombardier Challenger 650 | Ryan Miller, Henning S., D-ECHO | GPL-2.0 | https://github.com/FGMEMBERS/Challenger650 |
 | Bombardier CRJ1000 | Ryan Miller, Henning S. | GPL-2.0 | https://github.com/FGMEMBERS/CRJ700-family |
 | Bombardier CRJ200, blanc sans marque | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR2 |
@@ -260,6 +263,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Japan Airlines, livrée B788 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
 | Japan Airlines, livrée B789 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
 | Jetstar, livrée B788 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
+| Junkers Ju 52 | Detlef Faber (inscriptions effacées pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/ju52 |
 | Kamov Ka-50 | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Ka-50 |
 | Kenya Airways, livrée B738 | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Kenya Airways, livrée B788 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
@@ -281,6 +285,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Lockheed F-117 Nighthawk | Gijs de Rooy | GPL-2.0 | https://github.com/FGMEMBERS/F-117 |
 | Lockheed L-1011 TriStar, couleurs du constructeur (pare-brise assombri pour Zénith) | Toryx | GPL-2.0 | https://github.com/FGMEMBERS/L1011 |
 | Lockheed Martin F-22 Raptor | ncc_42, Fabrizio Fracaroli, StuartC, Petar Jedvaj | GPL-2.0 | https://github.com/FGMEMBERS/F-22 |
+| Lockheed Martin F-35A Lightning II | Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown (F-35B transformé en F-35A pour Zénith) | GPL-3.0 | https://github.com/FGMEMBERS/F-35B |
 | Lockheed P-38 Lightning | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Lockheed-P38 |
 | Lockheed U-2S, US Air Force | Cem Aydin, Emmanuel Baranger, Patrizio Melis | GPL-2.0 | https://github.com/FGMEMBERS/Lockheed-U-2S |
 | Lockheed WV Warning Star | Gary Neely, Marc Kraus, Ludovic Brenta, Richard Senior | GPL-2.0 | https://github.com/FGMEMBERS/Lockheed1049h |
@@ -687,6 +692,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/A10_desert.webp` | GPL v2+ | Zénith |
 | `x3d/A10_europe.webp` | GPL v2+ | Zénith |
 | `x3d/A10_gris.webp` | GPL v2+ | Zénith |
+| `x3d/A124_cargo.webp` | GPL v2+ | Zénith |
+| `x3d/A124_militaire.webp` | GPL v2+ | Zénith |
 | `x3d/A139_blanc.webp` | GPL v2+ | Zénith |
 | `x3d/A139_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/A139_offshore.webp` | GPL v2+ | Zénith |
@@ -967,6 +974,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/F2TH_azur.webp` | GPL v2+ | Zénith |
 | `x3d/F2TH_champagne.webp` | GPL v2+ | Zénith |
 | `x3d/F2TH_onyx.webp` | GPL v2+ | Zénith |
+| `x3d/F35_aggresseur.webp` | GPL v2+ | Zénith |
+| `x3d/F35_ombre.webp` | GPL v2+ | Zénith |
 | `x3d/F4_camo.webp` | GPL v2+ | Zénith |
 | `x3d/F4_gris.webp` | GPL v2+ | Zénith |
 | `x3d/F900_ardoise.webp` | GPL v2+ | Zénith |
@@ -1056,6 +1065,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/JS32_corail.webp` | GPL v2+ | Zénith |
 | `x3d/JS41_azur.webp` | GPL v2+ | Zénith |
 | `x3d/JS41_orange.webp` | GPL v2+ | Zénith |
+| `x3d/JU52_camouflage.webp` | GPL v2+ | Zénith |
+| `x3d/JU52_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/K35R_ardoise.webp` | GPL v2+ | Zénith |
 | `x3d/K35R_epoque.webp` | GPL v2+ | Zénith |
 | `x3d/K35R_lezard.webp` | GPL v2+ | Zénith |
@@ -1136,6 +1147,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/P51_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/P66T_marine.webp` | GPL v2+ | Zénith |
 | `x3d/P66T_vert.webp` | GPL v2+ | Zénith |
+| `x3d/P8_gris.webp` | GPL v2+ | Zénith |
+| `x3d/P8_marine.webp` | GPL v2+ | Zénith |
 | `x3d/PA18_brousse.webp` | GPL v2+ | Zénith |
 | `x3d/PA18_remorqueur.webp` | GPL v2+ | Zénith |
 | `x3d/PA18_vert.webp` | GPL v2+ | Zénith |
@@ -1269,6 +1282,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/ZERO_gris.webp` | GPL v2+ | Zénith |
 | `x3d/ZERO_vert.webp` | GPL v2+ | Zénith |
 | `x3d/a10.glb` | GPL-2.0 | Lee Elliott, Alexis Bory, David Bastien |
+| `x3d/a124.glb` | GPL-2.0 | Andino Gonthaeler, d'après l'An-225 de Lee Elliott (peinture redessinée pour Zénith) |
 | `x3d/a225.glb` | GPL-2.0 | Lee Elliott, HerbyW, Firefly |
 | `x3d/a30b.glb` | GPL-2.0 | Ian (Yves) Tolosa, contributeurs FlightGear |
 | `x3d/a337.glb` | GPL-2.0 | Ampere K Hardraade, Skyop (A330-200 transformé en BelugaXL pour Zénith) |
@@ -1320,6 +1334,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/be35.glb` | GPL-2.0 | flyingfisch |
 | `x3d/be58.glb` | GPL-2.0 | Adrián Fernández (awall086) |
 | `x3d/bk17.glb` | GPL v2 | Heiko Schulz, Melchior Franz, Maik Justus |
+| `x3d/blcf.glb` | GPL-2.0 | Gijs de Rooy, Ivan Ngeow, Markus Bulik (747-400 transformé en Dreamlifter pour Zénith) |
 | `x3d/bluebird1.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
 | `x3d/bluebird2.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
 | `x3d/bn2p.glb` | GPL-2.0 | Paul Richter, Syd Adams |
@@ -1471,6 +1486,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/f18h.glb` | GPL-2.0 | équipe FlightGear |
 | `x3d/f22.glb` | GPL-2.0 | ncc_42, Fabrizio Fracaroli, StuartC, Petar Jedvaj |
 | `x3d/f260.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/f35.glb` | GPL-3.0 | Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown (F-35B transformé en F-35A pour Zénith) |
 | `x3d/f4.glb` | GPL-2.0 | équipe FlightGear |
 | `x3d/f70.glb` | GPL v2 | Erik Hofman, Michel Maia, Thomas Ito-Haigh |
 | `x3d/f8.glb` | GPL-2.0 | Gerard Robin, ALVA, grthteam |
@@ -1527,6 +1543,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/j328.glb` | GPL v2 | Heiko Schulz, xcvb85, clm76, Jentron |
 | `x3d/jagr.glb` | GPL-2.0 | Emmanuel Baranger, StuartC, Armchair Ace |
 | `x3d/js41.glb` | GPL-2.0 | Brett Harrison (vitres assombries pour Zénith) |
+| `x3d/ju52.glb` | GPL-2.0 | Detlef Faber (inscriptions effacées pour Zénith) |
 | `x3d/k100.glb` | GPL-2.0 | Aimo Graf (peinture blanche refaite pour Zénith) |
 | `x3d/k35r.glb` | GPL-2.0 | communauté FlightGear |
 | `x3d/ka50.glb` | GPL-2.0 | Emmanuel Baranger |
@@ -1570,6 +1587,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/p51.glb` | GPL-2.0 | Jim Wilson, Jon Berndt, Hal V. Engel |
 | `x3d/p61.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/p66t.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/p8.glb` | GPL-2.0 | Innis Cunningham, Michael Soitanen (737-800 transformé en P-8 pour Zénith) |
 | `x3d/pa18.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/pa20.glb` | GPL-2.0 | Robert Leda |
 | `x3d/pa22.glb` | GPL-2.0 | Robert Leda |
