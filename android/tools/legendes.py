@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Géants dérivés d'un avion de ligne libre : le modèle converti par ac2glb.py est déformé (allongé, nez abaissé), puis reçoit la coque dessinée qui le distingue.
+   python3 tools/legendes.py A337 <a332 converti.glb> <sortie.glb>
+   python3 tools/legendes.py BLCF <b744 converti.glb> <sortie.glb>"""
+import sys,os,json,struct,math
+import numpy as np
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import avion as V
+from avion import A,rr,NO,BL
+class Glb:
+    """modèle converti : positions modifiables, puis fusion avec une coque dessinée (classe A de avion.py)"""
+    def __init__(s,f):
+        b=open(f,'rb').read();n=struct.unpack('<I',b[12:16])[0];s.J=json.loads(b[20:20+n]);s.B=bytearray(b[28+n:])
+    def _a(s,i):
+        a=s.J['accessors'][i];v=s.J['bufferViews'][a['bufferView']];o=v.get('byteOffset',0)+a.get('byteOffset',0);k={'VEC3':3,'VEC2':2,'SCALAR':1}[a['type']];t=np.dtype({5126:'<f4',5125:'<u4',5123:'<u2',5120:'i1',5122:'<i2'}[a['componentType']]);p=v.get('byteStride') or t.itemsize*k
+        r=np.ndarray((a['count'],k),t,s.B,o,(p,t.itemsize));return r if k>1 else r[:,0]
+    def noeuds(s):
+        for q in s.J['nodes']:
+            for p in s.J['meshes'][q['mesh']]['primitives']: yield q,p
+    def deforme(s,f):
+        """f(P) rend les nouvelles positions ; normales corrigées par la dérivée"""
+        for i in {p['attributes']['POSITION'] for _,p in s.noeuds()}:
+            P=s._a(i).astype(float);Q=f(P.copy());s._a(i)[:]=Q;a=s.J['accessors'][i];R=s._a(i);a['min']=R.min(0).tolist();a['max']=R.max(0).tolist()
+            for _,p in s.noeuds():
+                if p['attributes']['POSITION']==i and 'NORMAL' in p['attributes']:
+                    N=s._a(p['attributes']['NORMAL']);e=1e-3;D=np.stack([(f(P+e*np.eye(3)[k])-f(P-e*np.eye(3)[k]))/(2*e) for k in range(3)],-1);M=np.einsum('nij,nj->ni',np.linalg.inv(D).transpose(0,2,1),N.astype(float));M/=np.linalg.norm(M,axis=1,keepdims=True)+1e-12;N[:]=np.round(M*{'b':127,'h':32767}.get(N.dtype.char,1),0 if N.dtype.char!='f' else 7)
+    def retire(s,garde):
+        """garde(centres des faces) -> booléens"""
+        for _,p in s.noeuds():
+            I=s._a(p['indices']);P=s._a(p['attributes']['POSITION']);F=I.reshape(-1,3);k=garde(P[F].mean(1),P[F]);G=F[k].ravel();I[:len(G)]=G;s.J['accessors'][p['indices']]['count']=len(G)
+        s.J['nodes']=[q for q in s.J['nodes'] if q.get('name')!='silhouette' and s.J['accessors'][s.J['meshes'][q['mesh']]['primitives'][0]['indices']]['count']];s.J['scenes'][0]['nodes']=list(range(len(s.J['nodes'])))
+    def ajoute(s,g,tmp='/tmp/_coque.glb'):
+        tot=np.concatenate([p[0] for L in g.P.values() for p in L]);c=(tot.min(0)+tot.max(0))/2;g.ecrit(tmp);h=Glb(tmp);J,K=s.J,h.J
+        while len(s.B)%4: s.B.append(0)
+        o=len(s.B);s.B+=h.B;n={k:len(J.get(k,[])) for k in('bufferViews','accessors','images','textures','materials','meshes','samplers')}
+        for v in K['bufferViews']: v['byteOffset']=v.get('byteOffset',0)+o
+        for a in K['accessors']: a['bufferView']+=n['bufferViews']
+        for a in K.get('images',[]): a['bufferView']+=n['bufferViews']
+        for a in K.get('textures',[]): a['source']+=n['images'];a['sampler']=a.get('sampler',0)+n['samplers']
+        for m in K['materials']:
+            t=m['pbrMetallicRoughness'].get('baseColorTexture')
+            if t: t['index']+=n['textures']
+        for m in K['meshes']:
+            for p in m['primitives']: p['indices']+=n['accessors'];p['material']+=n['materials'];p['attributes']={k:v+n['accessors'] for k,v in p['attributes'].items()}
+        for q in K['nodes']: q['mesh']+=n['meshes'];q['translation']=c.tolist()
+        for k in('bufferViews','accessors','images','textures','materials','meshes','samplers','nodes'): J[k]=J.get(k,[])+K.get(k,[])
+        J['scenes'][0]['nodes']=list(range(len(J['nodes'])))
+    def ecrit(s,f):
+        while len(s.B)%4: s.B.append(0)
+        s.J['buffers']=[dict(byteLength=len(s.B))];s.J['asset']['generator']='Zenith legendes.py';j=json.dumps(s.J,separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+        open(f,'wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(s.B),len(j),0x4E4F534A)+j+struct.pack('<II',len(s.B),0x004E4942)+s.B)
+        m=[];
+        for q,p in s.noeuds(): a=s.J['accessors'][p['attributes']['POSITION']];t=np.array(q.get('translation',[0,0,0]));m+=[np.array(a['min'])+t,np.array(a['max'])+t]
+        m=np.array(m);print(f,[round(float(x),2) for x in m.max(0)-m.min(0)],len(s.B)//1024,'ko')
+ss=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def bulle(g,z0,s0,s1,top,bot,lar,peintre,nom='bulle',exp=2.0):
+    """coque posée à la distance s0 du nez (z0 = z du nez) ; profils en (distance du nez, valeur)"""
+    d=lambda L:[(a-s0,b) for a,b in L]
+    with g.at((0,0,z0-s0)): g.coque(s1-s0,d(top),d(bot),d(lar),peintre,exp,nom=nom,n=(170,96))
+LIG=(.70,.72,.74)
+def a337(e,out):
+    """BelugaXL : A330-200 allongé à 63,1 m, poste de pilotage abaissé, soute de 8,8 m de large, dérive rehaussée, dérives en bout d'empennage et quilles.
+    Dimensions : 63,10 x 60,30 x 18,90 m, soute 8,8 m (LauYeeYu/Touchdown, Wikipédia et Wikidata)"""
+    m=Glb(e);m.deforme(lambda P:P+[0,1.905,0]);m.retire(lambda c,F:~((c[:,1]>1.6)&(np.abs(c[:,0])<11)&(c[:,2]>-15)|(np.abs(c[:,0])<6)&(c[:,1]<-5.35)))   # pièces de train et bielles oubliées
+    Z=lambda z:z+2.14*ss(z,12.6,17)-2.14*ss(-z,7,12)
+    def f(P):
+        z=P[:,2].copy();P[:,2]=Z(z);P[:,1]-=1.0*ss(z,15.5,23.5);q=(P[:,1]>1.4)&(np.abs(P[:,0])<.9)&(z<-12);P[:,1]=np.where((np.abs(P[:,0])<.9)&(z<-12)&(P[:,1]>1.0),1.0+(P[:,1]-1.0)*1.172,P[:,1]);return P
+    m.deforme(f);n=31.5;g=A()
+    top=[(3.7,-.75),(4.4,-.15),(5.2,.75),(6.2,1.95),(7.5,3.2),(9.3,4.35),(11.8,5.1),(15.5,5.4),(36,5.4),(42,5.15),(48,4.4),(53,3.35),(57,2.3),(59.6,1.5)]
+    bot=[(3.7,-1.6),(4.4,-2.6),(5.2,-3.1),(7.5,-3.6),(11.8,-3.85),(15.5,-3.9),(36,-3.9),(42,-3.5),(48,-2.5),(53,-1.1),(57,.25),(59.6,1.1)]
+    lar=[(3.7,.5),(4.4,1.65),(5.2,2.2),(6.2,2.65),(7.5,3.15),(9.3,3.75),(11.8,4.2),(15.5,4.4),(36,4.4),(42,4.15),(48,3.35),(53,2.25),(57,1.1),(59.6,.12)]
+    def p(z,y,x,po):
+        s=z+3.7;po(np.abs(s-16.2)-.015,LIG);po(np.maximum(np.abs(y+.2)-.02,s-16.2),LIG)
+        for q in(24,31,39,47): po(np.abs(s-q)-.006,(.86,.87,.88))
+    bulle(g,n,3.7,59.6,top,bot,lar,p)
+    with g.at((0,0,n)):
+        for sg in(-1,1):
+            g.aile([(sg*9.45,58.3,-1.55,1.7,.09),(sg*9.45,57.9,.55,2.75,.10),(sg*9.45,59.75,3.35,1.55,.09)],'peint',18,False,0,24)
+            g.aile([(sg*.9,52.6,-1.9,4.6,.05),(sg*1.75,54.9,-4.0,2.1,.05)],'peint',16,False,0,12)
+    m.ajoute(g);m.ecrit(out)
+if __name__=='__main__': {'A337':a337}[sys.argv[1]](*sys.argv[2:4])
