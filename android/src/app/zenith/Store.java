@@ -75,6 +75,10 @@ class Store {
             JSONArray w = new JSONArray(p(c).getString("caught", "[]"));
             for (JSONObject x : got.values()) w.put(x);
             for (int i = 0; i < w.length(); i++) { JSONObject x = w.getJSONObject(i); if (type.equals(x.optString("type"))) nt = false; if (cie.equals(Names.code(x.optString("call")))) na = false; }
+            /* même modèle sous un autre code officiel : déjà obtenu. Même règle que Col.eu */
+            String nom = nt ? Names.type(c, type) : "";
+            if (nom.length() > 0 && t != null) for (Iterator<String> i = t.keys(); nt && i.hasNext();) if (nom.equals(Names.type(c, i.next()))) nt = false;
+            if (nom.length() > 0) for (int i = 0; nt && i < w.length(); i++) if (nom.equals(Names.type(c, w.getJSONObject(i).optString("type")))) nt = false;
             return new boolean[] {nt, na};
         } catch (Exception e) { return new boolean[] {false, false}; }
     }

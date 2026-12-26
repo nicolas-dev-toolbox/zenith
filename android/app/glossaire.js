@@ -871,7 +871,7 @@ E545|Embraer|Praetor 500|J2
 E550|Embraer|Praetor 600|J2
 E55P|Embraer|Phenom 300|J2
 E6|Boeing|E-6 Mercury|J4
-E737|Boeing|737-700|J2
+E737|Boeing|E-7 Wedgetail|J2
 E75L|Embraer|175|J2
 E75S|Embraer|175|J2
 E767|Boeing|E-767|J2

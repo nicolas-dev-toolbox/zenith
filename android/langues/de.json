@@ -1289,5 +1289,7 @@
  "Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.": "Lass Zénith im Hintergrund. Wenn du die App nach oben wegwischst, beendet iOS die Überwachung.",
  "Peinture": "Lackierung",
  "D’origine": "Original",
- " (peinture)": " (Lackierung)"
+ " (peinture)": " (Lackierung)",
+ "{0} cartes améliorées": "{0} verbesserte Karten",
+ "Carte améliorée : {0}": "Verbesserte Karte: {0}"
 }

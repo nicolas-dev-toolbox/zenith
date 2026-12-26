@@ -22,14 +22,14 @@ function moisN(m){return MOIS[+m.slice(5)-1]}
 function vers(k,id){var L=eds(k,id).slice().sort(function(a,b){return RV.indexOf(a.b)-RV.indexOf(b.b)}).map(function(d){return{c:d.b,n:d.n,d:d.d}}),S=k==='t'&&(g().se||{})[id]||[];return S.slice().reverse().map(function(m){return{c:m,n:'Série de '+moisN(m),d:'gagnée dans la série de '+moisN(m)+' '+m.slice(0,4)}}).concat(L,[{c:0,n:'Classique',d:''}])}
 function cur(k,id){var L=vers(k,id),c=(g().vc||{})[k+id];return L.find(function(v){return v.c===c})||L[L.length-1]}
 function choisit(k,id,c){var G=g();(G.vc=G.vc||{})[k+id]=c;Col.save()}
-/* une carte à révéler : neuve, ou nouvelle version (ed), ou évolution (ev) d'une carte qu'on a déjà */
+/* une carte à révéler : toujours une carte neuve. Les évolutions et versions d'une carte déjà obtenue sont dites en une ligne, jamais remises dans un paquet */
 function cle(x){return x.k+x.id+(x.ev?'|e'+x.ev:'')+(x.ed?'|v'+x.ed:'')}
 function carte(x){return{k:x.k,id:x.id,ev:x.ev,ed:x.ed,z:r(x.k,x.id)}}
 function pts(x){var b=NIV[r(x.k,x.id)].x;if(x.ev)return Math.round(b*MX[x.ev]/4);if(x.ed){var d=ED.find(function(e){return e.b===x.ed});return d?Math.round(b*d.x/4):MPT}return b}
-/* compare avec ce qui a déjà été montré : évolutions et versions gagnées depuis. Au tout premier passage, l'existant est noté sans rien annoncer */
-function evol(){var G=g(),nu=!G.ev,n=0;if(nu){G.ev={};G.eb={}}var Q=G.q=G.q||[];['t','s'].forEach(function(k){Object.keys(Col.all(k)).forEach(function(i){var c=k+i,m=med(k,i).m,b=k==='t'?Col.get(k,i).e||0:0,a=G.ev[c]||0,v=G.eb[c]||0;if(m<=a&&(b|v)===v)return;var neuve=Q.some(function(y){return cle(y)===c});
- if(!nu&&!neuve){if(m>a){G.q=Q=Q.filter(function(y){return!(y.k===k&&y.id===i&&y.ev)});Q.push({k:k,id:i,ev:m});n++}ED.forEach(function(d){if(b&d.b&&!(v&d.b)){Q.push({k:k,id:i,ed:d.b});n++}})}
- G.ev[c]=Math.max(m,a);G.eb[c]=v|b;n=n||-1})});return n}
+/* cartes déjà obtenues qui ont gagné une médaille ou une version depuis la dernière fois. Au tout premier passage, l'existant est noté sans rien annoncer */
+function evol(){var G=g(),nu=!G.ev,n=0,M=[];if(nu){G.ev={};G.eb={}}var Q=G.q=(G.q||[]).filter(function(y){return!y.ev&&!y.ed});['t','s'].forEach(function(k){Object.keys(Col.all(k)).forEach(function(i){var c=k+i,m=med(k,i).m,b=k==='t'?Col.get(k,i).e||0:0,a=G.ev[c]||0,v=G.eb[c]||0;if(m<=a&&(b|v)===v)return;var neuve=Q.some(function(y){return cle(y)===c});
+ if(!nu&&!neuve){M.push(k==='t'?nomType(i):Col.get(k,i).name)}
+ G.ev[c]=Math.max(m,a);G.eb[c]=v|b;n=1})});return{n:n,M:M}}
 /* ce que le ciel faisait vraiment pendant un passage : Soleil et Lune calculés, météo relevée (Open-Meteo, heure par heure). Seulement si l'on sait qu'on était là : depuis qu'on est ici, ou jour déjà vérifié par le rattrapage. o = position, T = {heure: [code météo, température]} */
 function ciels(o,T,H){var G=g(),now=Date.now(),V=Col.all('v'),n=0;if(!G.me||Sky.km(G.me.la,G.me.lo,o.lat,o.lon)>30)G.me={la:o.lat,lo:o.lon,t:now};
  function la(t){if(t>=G.me.t)return true;var j=new Date(t).toISOString().slice(0,10),h=(G.hj||{})[j]&&(H||{})[j];return!!h&&Sky.km(h.ref[0],h.ref[1],o.lat,o.lon)<10}
@@ -42,7 +42,7 @@ function serie(){var G=g(),d=new Date(Date.now()),m=d.getFullYear()+'-'+('0'+(d.
  /* première série : elle compte à partir de maintenant ; les suivantes, depuis le premier du mois */
  if(G.sm)(G.sh=G.sh||[]).push({m:G.sm.m,n:Object.keys(G.sm.f).length,t:G.sm.L.length});G.sm={m:m,t:G.sm?+new Date(d.getFullYear(),d.getMonth(),1):Date.now(),L:L,f:{}};Col.save();return G.sm}
 var PSM=600;
-function serieV(){var G=g(),S=serie(),n=0;if(!S)return 0;S.L.forEach(function(t){var e=Col.get('t',t);if(S.f[t]||!e||e.l<S.t)return;S.f[t]=e.l;n++;var A=(G.se=G.se||{});(A[t]=A[t]||[]).push(S.m);G.mp=(G.mp||0)+MPT;(G.q=G.q||[]).push({k:'t',id:t,ed:S.m})});if(n&&!S.ok&&S.L.every(function(t){return S.f[t]})){S.ok=1;G.mp+=PSM;n=-1}return n}
+function serieV(){var G=g(),S=serie(),n=0;serieV.M=[];if(!S)return 0;S.L.forEach(function(t){var e=Col.get('t',t);if(S.f[t]||!e||e.l<S.t)return;S.f[t]=e.l;n++;var A=(G.se=G.se||{});(A[t]=A[t]||[]).push(S.m);G.mp=(G.mp||0)+MPT;serieV.M.push(nomType(t))});if(n&&!S.ok&&S.L.every(function(t){return S.f[t]})){S.ok=1;G.mp+=PSM;n=-1}return n}
 function eds(k,id){var e=Col.get(k,id),b=e&&e.e||0;return ED.filter(function(d){return b&d.b})}
 function edPts(){var t=0;['t'].forEach(function(k){Object.keys(Col.all(k)).forEach(function(i){eds(k,i).forEach(function(d){t+=Math.round(NIV[r(k,i)].x*d.x/4)})})});return t}
 /* cote de 40 à 99 : le niveau donne la tranche, le nombre d'exemplaires ou de lignes place dedans */
@@ -101,7 +101,7 @@ function prix(d,i){return[40,80,150,300,600,1000][i]}
 function zone(L){var G=g(),p=G.pr||(G.pr={}),n=0;L.forEach(function(v){if(v.type&&RARE.t[v.type]&&!p['t'+v.type]){p['t'+v.type]=1;n++}});if(Object.keys(p).length>400)G.pr={};if(n)Col.save()}
 /* avis de recherche : trois cibles par semaine, de la plus commune à la plus rare, renouvelées le lundi */
 function lundi(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d}
-function avis(){var G=g(),s=lundi(Date.now());if(!G.w||G.w.s!==s||G.w.L.some(function(c){return c[0]!=='t'})){var pris=[],seed=s/864e5|0;function un(k,z,n){var pr=g().pr||{};for(;z<=5;z++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===z&&!Col.has(k,i)&&pris.indexOf(i)<0}),L2=L.filter(function(i){return pr[k+i]});if(L2.length)L=L2;L=L.sort(function(a,b){return RARE[k][b].n-RARE[k][a].n}).slice(0,n);if(L.length){seed=(seed*9301+49297)%233280;var i=L[Math.floor(seed/233280*L.length)];pris.push(i);return[k,i,0]}}return null}
+function avis(){var G=g(),s=lundi(Date.now());if(!G.w||G.w.s!==s||G.w.L.some(function(c){return c[0]!=='t'})){var pris=[],seed=s/864e5|0;function un(k,z,n){var pr=g().pr||{};for(;z<=5;z++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===z&&!Col.has(k,i)&&!(k==='t'&&Col.eu(i))&&pris.indexOf(i)<0}),L2=L.filter(function(i){return pr[k+i]});if(L2.length)L=L2;L=L.sort(function(a,b){return RARE[k][b].n-RARE[k][a].n}).slice(0,n);if(L.length){seed=(seed*9301+49297)%233280;var i=L[Math.floor(seed/233280*L.length)];pris.push(i);return[k,i,0]}}return null}
  G.w={s:s,t:Date.now(),L:[un('t',1,8),un('t',2,20),un('t',3,30)].filter(Boolean)};Col.save()}return G.w}
 function bonus(c){return 2*NIV[r(c[0],c[1])].x+40}
 /* à appeler après chaque ajout : coche les cibles et les séries ; renvoie ce qui vient d'être réussi, en clair */
@@ -109,9 +109,9 @@ function jour0(t){var d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth()
 function bilan(){var G=g(),w=avis(),o=[],ch=0;w.L.forEach(function(c){if(!c[2]&&Col.has(c[0],c[1])){c[2]=Date.now();G.wb=(G.wb||0)+bonus(c);o.push('Avis de recherche rempli');ch=1}});
  var ms=missions(),nf=0;ms.forEach(function(m){if(m.ok)nf++;else if(m.v>=m.m){G.mj.f[m.id]=1;G.mp=(G.mp||0)+MPT;nf++;ch=1;o.push('Mission du jour réussie : '+m.n)}});if(nf===3&&!G.mj.c){G.mj.c=1;G.mp+=COFFRE;ch=1;o.unshift('Les trois missions du jour sont faites, +'+COFFRE+' points')}
  G.set=G.set||{};SETS.forEach(function(s){if(!G.set[s.id]&&s.L.length&&s.L.every(function(i){return Col.has(s.k,i)})){G.set[s.id]=Date.now();o.push('Série complète : '+s.n);(G.qd=G.qd||[]).push({s:s.id});ch=1}});
- G.pf=G.pf||{};DEFIS.forEach(function(d){var f=fait(d);if(f>(G.pf[d.id]||0)){G.pf[d.id]=f;if(G.vu){o.push('Trophée '+PAL[f-1].toLowerCase()+' : '+d.n);(G.qd=G.qd||[]).push({d:d.id,l:f})}ch=1}});if(!G.vu){G.vu=1;ch=1}var sv=serieV(),ev=evol();if(sv||ev)ch=1;if(sv<0)o.unshift('Série de '+moisN(G.sm.m)+' terminée, +'+PSM+' points');bilan.neuf=sv||ev>0;if(ch)Col.save();return o}
+ G.pf=G.pf||{};DEFIS.forEach(function(d){var f=fait(d);if(f>(G.pf[d.id]||0)){G.pf[d.id]=f;if(G.vu){o.push('Trophée '+PAL[f-1].toLowerCase()+' : '+d.n);(G.qd=G.qd||[]).push({d:d.id,l:f})}ch=1}});if(!G.vu){G.vu=1;ch=1}var sv=serieV(),ev=evol();if(sv||ev.n)ch=1;ev.M=serieV.M.concat(ev.M).filter(function(x,i,L){return L.indexOf(x)===i});if(ev.M.length)o.push(ev.M.length>1?PHR('{0} cartes améliorées',ev.M.length):PHR('Carte améliorée : {0}',ev.M[0]));if(sv<0)o.unshift('Série de '+moisN(G.sm.m)+' terminée, +'+PSM+' points');if(ch)Col.save();return o}
 /* découvertes pas encore révélées */
-function file(){return(g().q||[]).filter(function(x){return x.k!=='a'&&Col.has(x.k,x.id)})}
+function file(){return(g().q||[]).filter(function(x){return x.k!=='a'&&!x.ev&&!x.ed&&Col.has(x.k,x.id)})}
 function vide(L){var G=g();G.q=(G.q||[]).filter(function(x){return!L.some(function(y){return cle(y)===cle(x)})});clearTimeout(vide.t);vide.t=setTimeout(function(){Col.save();if(window.ZENITH&&ZENITH.pastille)ZENITH.pastille()},400)}
 /* hauteur maximale d'un satellite vu d'ici : certains ne montent jamais assez */
 function maxEl(s,lat){var i=s.rec.inclo;if(i>Math.PI/2)i=Math.PI-i;var c=Math.max(0,Math.abs(lat)*Math.PI/180-i);if(!c)return 90;var a=Math.pow(398600.4/Math.pow(s.rec.no/60,2),1/3),k=6371/a;return Math.atan2(Math.cos(c)-k,Math.sin(c))*180/Math.PI}
