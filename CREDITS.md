@@ -321,6 +321,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Pakistan International Airlines, livrée B77W | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777 |
 | PAL Express, livrée DH8D | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4 |
 | Peintures blanches sans marque | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) | GPL-2.0 | https://github.com/Angel-Informatico/atlaspop-models |
+| Peintures des appareils sans compagnie | Zénith | GPL v2+ | https://github.com/nicolas-dev-toolbox/zenith |
 | Philippine Airlines, livrée A320 / A321 | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
 | Piaggio P.166DL3, Guardia Costiera | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Piaggio-P166 |
 | Piaggio P.180 Avanti | Guillaume Chauvat (immatriculation fictive effacée) | GPL-2.0 | https://github.com/FGMEMBERS/P180 |
@@ -681,6 +682,77 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/md82/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/t134/liv/KOR-1.webp` | GPL v2 | Emmanuel Baranger, Artem Kovalchuk, Gary Brown |
 | `modeles/t134/model.glb` | GPL v2 | Emmanuel Baranger, Artem Kovalchuk, Gary Brown |
+| `x3d/A139_blanc.webp` | GPL v2+ | Zénith |
+| `x3d/A139_nuit.webp` | GPL v2+ | Zénith |
+| `x3d/A139_offshore.webp` | GPL v2+ | Zénith |
+| `x3d/AS50_anthracite.webp` | GPL v2+ | Zénith |
+| `x3d/AS50_creme.webp` | GPL v2+ | Zénith |
+| `x3d/AS50_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/AS50_turquoise.webp` | GPL v2+ | Zénith |
+| `x3d/BE20_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/BE20_bordeaux.webp` | GPL v2+ | Zénith |
+| `x3d/BE20_gris.webp` | GPL v2+ | Zénith |
+| `x3d/C130_desert.webp` | GPL v2+ | Zénith |
+| `x3d/C130_gris.webp` | GPL v2+ | Zénith |
+| `x3d/C130_jungle.webp` | GPL v2+ | Zénith |
+| `x3d/C130_uscg.webp` | GPL v2+ | Zénith |
+| `x3d/C172_ecole.webp` | GPL v2+ | Zénith |
+| `x3d/C172_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/C172_vert.webp` | GPL v2+ | Zénith |
+| `x3d/C172_vintage.webp` | GPL v2+ | Zénith |
+| `x3d/C25B_graphite.webp` | GPL v2+ | Zénith |
+| `x3d/C25B_petrole.webp` | GPL v2+ | Zénith |
+| `x3d/C25B_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/C56X_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/C56X_emeraude.webp` | GPL v2+ | Zénith |
+| `x3d/C56X_flamme.webp` | GPL v2+ | Zénith |
+| `x3d/DR40_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/DR40_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/DR40_soleil.webp` | GPL v2+ | Zénith |
+| `x3d/E55P_argent.webp` | GPL v2+ | Zénith |
+| `x3d/E55P_carmin.webp` | GPL v2+ | Zénith |
+| `x3d/E55P_fondu.webp` | GPL v2+ | Zénith |
+| `x3d/EC35_gendarmerie.webp` | GPL v2+ | Zénith |
+| `x3d/EC35_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/EC35_nuit.webp` | GPL v2+ | Zénith |
+| `x3d/EC35_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/EC45_blanc.webp` | GPL v2+ | Zénith |
+| `x3d/EC45_gendarmerie.webp` | GPL v2+ | Zénith |
+| `x3d/EC45_ivoire.webp` | GPL v2+ | Zénith |
+| `x3d/EC45_noir.webp` | GPL v2+ | Zénith |
+| `x3d/EC45_sar.webp` | GPL v2+ | Zénith |
+| `x3d/F2TH_azur.webp` | GPL v2+ | Zénith |
+| `x3d/F2TH_champagne.webp` | GPL v2+ | Zénith |
+| `x3d/F2TH_onyx.webp` | GPL v2+ | Zénith |
+| `x3d/FA7X_anthracite.webp` | GPL v2+ | Zénith |
+| `x3d/FA7X_azur.webp` | GPL v2+ | Zénith |
+| `x3d/FA7X_bordeaux.webp` | GPL v2+ | Zénith |
+| `x3d/GAZL_rubis.webp` | GPL v2+ | Zénith |
+| `x3d/GAZL_sable.webp` | GPL v2+ | Zénith |
+| `x3d/GAZL_vert.webp` | GPL v2+ | Zénith |
+| `x3d/GLF6_comete.webp` | GPL v2+ | Zénith |
+| `x3d/GLF6_marine.webp` | GPL v2+ | Zénith |
+| `x3d/GLF6_noir.webp` | GPL v2+ | Zénith |
+| `x3d/GLF6_sable.webp` | GPL v2+ | Zénith |
+| `x3d/H60_desert.webp` | GPL v2+ | Zénith |
+| `x3d/H60_marine.webp` | GPL v2+ | Zénith |
+| `x3d/H60_noir.webp` | GPL v2+ | Zénith |
+| `x3d/H60_secours.webp` | GPL v2+ | Zénith |
+| `x3d/P28A_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/P28A_brun.webp` | GPL v2+ | Zénith |
+| `x3d/P28A_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/PC12_argent.webp` | GPL v2+ | Zénith |
+| `x3d/PC12_blanc.webp` | GPL v2+ | Zénith |
+| `x3d/PC12_noir.webp` | GPL v2+ | Zénith |
+| `x3d/R44_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/R44_gris.webp` | GPL v2+ | Zénith |
+| `x3d/R44_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/SR22_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/SR22_graphite.webp` | GPL v2+ | Zénith |
+| `x3d/SR22_lave.webp` | GPL v2+ | Zénith |
+| `x3d/UH1_incendie.webp` | GPL v2+ | Zénith |
+| `x3d/UH1_montagne.webp` | GPL v2+ | Zénith |
+| `x3d/UH1_olive.webp` | GPL v2+ | Zénith |
 | `x3d/a10.glb` | GPL-2.0 | Lee Elliott, Alexis Bory, David Bastien |
 | `x3d/a225.glb` | GPL-2.0 | Lee Elliott, HerbyW, Firefly |
 | `x3d/a30b.glb` | GPL-2.0 | Ian (Yves) Tolosa, contributeurs FlightGear |

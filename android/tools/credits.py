@@ -1,7 +1,7 @@
 """python3 tools/credits.py : contrôle les fichiers publiés (empreintes, licences) et refait CREDITS.md à partir de catalogue.json. À lancer après node test/catalogue.js --sha."""
 import json,os,re,hashlib,sys
 D=os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'));C=json.load(open(D+'/catalogue.json',encoding='utf8'))
-CLES={'v','date','types','liv','fleet','spec','cie','esp','files','credits'};assert set(C)<=CLES,set(C)-CLES
+CLES={'v','date','types','liv','fleet','spec','cie','esp','files','credits','styles'};assert set(C)<=CLES,set(C)-CLES
 LIBRE=re.compile(r'GPL|NASA|CC0|CC BY(-SA)? |MIT|domaine public',re.I);mal=[x['name'] for x in C['credits'] if not LIBRE.search(x['license'])];assert not mal,('licence',mal)
 for f,o in C['files'].items():assert hashlib.sha256(open(D+'/'+f,'rb').read()).hexdigest()==o['sha'],f
 seuls=[os.path.relpath(a+'/'+f,D) for k in('x3d','modeles','vignettes','espace') for a,_,L in os.walk(D+'/'+k) for f in L if not f.endswith('.md')]
