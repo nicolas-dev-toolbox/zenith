@@ -228,7 +228,7 @@ enum Journal {
     static func traces() -> String { verrou.withLock { json(pistes) } }
     static func trace(_ h: String, _ la: Double, _ lo: Double, _ alt: Double, _ t: Int64) { verrou.withLock { pistes[h, default: []].append([la, lo, alt, Double(t)]); if pistes[h]!.count > 150 { pistes[h]!.removeFirst() } } }
     private static func pris() -> [Fiche] { lisJSON(Reserve.s("caught", "[]")) as? [Fiche] ?? [] }
-    static func nouveau(_ type: String) -> Bool { verrou.withLock { if type.isEmpty { return false }; let c = lisJSON(Reserve.s("col", "{}")) as? Fiche; return (c?["t"] as? Fiche)?[type] == nil && !(pris() + attente).contains { txt($0["type"]) == type } } }
+    static func nouveau(_ type: String) -> Bool { verrou.withLock { if type.isEmpty { return false }; let c = lisJSON(Reserve.s("col", "{}")) as? Fiche; let eus = Array(((c?["t"] as? Fiche) ?? [:]).keys) + (pris() + attente).map { txt($0["type"]) }, n = Noms.type(type); return !eus.contains { $0 == type || !n.isEmpty && Noms.type($0) == n } } }
     static func capte(_ h: String, _ type: String, _ call: String, _ reg: String, _ alt: Double, _ t: Int64, _ d: Double) {
         verrou.withLock { let p = dernier[h]; dernier[h] = t; if let p = p, t - p < 3600000 { return }; attente.append(["id": h, "type": type, "call": call, "reg": reg, "alt": Int(alt.rounded()), "t": t, "d": (d * 100).rounded() / 100]) }
         Essai.note("capté", h + " " + type + " " + call)

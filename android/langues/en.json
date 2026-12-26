@@ -1319,5 +1319,7 @@
  "Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.": "Leave Zénith in the background. If you close it by swiping it up, iOS stops the watch.",
  "Peinture": "Paint",
  "D’origine": "Original",
- " (peinture)": " (paint)"
+ " (peinture)": " (paint)",
+ "{0} cartes améliorées": "{0} upgraded cards",
+ "Carte améliorée : {0}": "Upgraded card: {0}"
 }

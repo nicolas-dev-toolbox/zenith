@@ -1289,5 +1289,7 @@
  "Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.": "Laat Zénith op de achtergrond draaien. Als je de app omhoog wegveegt, stopt iOS met bewaken.",
  "Peinture": "Beschildering",
  "D’origine": "Origineel",
- " (peinture)": " (beschildering)"
+ " (peinture)": " (beschildering)",
+ "{0} cartes améliorées": "{0} verbeterde kaarten",
+ "Carte améliorée : {0}": "Verbeterde kaart: {0}"
 }
