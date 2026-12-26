@@ -48,6 +48,7 @@ adb install -r zenith.apk
 
 - `build.sh` runs aapt, javac, dx, zipalign and apksigner directly. Java 8 syntax only, no AndroidX, newer APIs through reflection.
 - Signing: `ZENITH_KS` and `ZENITH_KS_PASS`, or a `signature.conf` (ignored by git). With neither, a test key is made.
+- `targetSdkVersion` is 35. Play Protect blocks a first install when it falls more than two versions behind the phone. Raising it changes system behaviour (watch, alarms, screen edges): read the Android notes first.
 - Version: `versionCode` and `versionName` in `AndroidManifest.xml`.
 - `livre.sh "v1.1 : summary"` is the owner's release script: build, checks, secret scan, commit, push.
 - The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.

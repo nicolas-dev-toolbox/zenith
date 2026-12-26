@@ -17,11 +17,11 @@ E=.cache/esbuild; [ -d $E/node_modules/esbuild ] || npm i --silent --no-fund --n
 [ -d $E/node_modules/acorn ] || npm i --silent --no-fund --no-audit --prefix $E acorn@8 >/dev/null
 node tools/langues.js build/assets
 node tools/allege.js build/assets
-aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I $AR --min-sdk-version 26 --target-sdk-version 30
+aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I $AR --min-sdk-version 26 --target-sdk-version 35
 javac -nowarn -source 8 -target 8 -bootclasspath $AJ -d build/classes $(find src build/gen -name '*.java') 2>&1 | grep -v "^warning\|^Note\|^Picked up\|warnings$" || true
 [ -f build/classes/app/zenith/MainActivity.class ] && [ -f build/classes/app/zenith/Watch.class ] || { echo 'ERREUR de compilation'; exit 1; }
 java -cp /usr/share/java/com.android.dx.jar com.android.dx.command.Main --dex --output=build/classes.dex build/classes
-aapt package -f -M AndroidManifest.xml -S res -A build/assets -I $AR -F build/u.apk --min-sdk-version 26 --target-sdk-version 30
+aapt package -f -M AndroidManifest.xml -S res -A build/assets -I $AR -F build/u.apk --min-sdk-version 26 --target-sdk-version 35
 (cd build && aapt add u.apk classes.dex >/dev/null)
 zipalign -f -p 4 build/u.apk build/a.apk
 # signature : variables ZENITH_KS et ZENITH_KS_PASS, sinon signature.conf (non versionné), sinon une clé d'essai créée ici.

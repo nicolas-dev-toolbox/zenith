@@ -37,11 +37,33 @@ public class Watch extends Service {
 
     static boolean wanted(Context c) { JSONObject o = Store.cfg(c); return o.optBoolean("alerts", false) || o.optBoolean("issAlerts", false) || o.optBoolean("collect", false); }
 
+    private static boolean droit(Context c, String p) { return c.checkSelfPermission("android.permission." + p) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+    /** Position autorisée même appli fermée (« Toujours »). */
+    static boolean fond(Context c) { return android.os.Build.VERSION.SDK_INT < 29 || droit(c, "ACCESS_BACKGROUND_LOCATION"); }
+    /** Android 14 et suivants ferment l'appli si la veille démarre sans avoir droit à la position : dans ce cas elle attend la prochaine ouverture. */
+    private static boolean possible34(Context c) { return android.os.Build.VERSION.SDK_INT < 34 || (droit(c, "ACCESS_FINE_LOCATION") || droit(c, "ACCESS_COARSE_LOCATION")) && (MainActivity.visible || fond(c)); }
+    /** Relance de la veille par un réveil ou un bouton. Sans « Toujours », on ne peut que parler à une veille déjà en route. */
+    private static PendingIntent relance(Context c, int code, Intent i) throws Exception {
+        String m = android.os.Build.VERSION.SDK_INT < 34 || fond(c) ? "getForegroundService" : "getService";
+        return (PendingIntent) PendingIntent.class.getMethod(m, Context.class, int.class, Intent.class, int.class).invoke(null, c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+    /** Premier plan de type « position » ; refusé : court passage au premier plan (exigé par Android), puis arrêt. */
+    private boolean devant(Notification n) {
+        if (android.os.Build.VERSION.SDK_INT < 34) { startForeground(1, n); return true; }
+        try { type(n, 8); return true; }
+        catch (Exception e) {
+            android.util.Log.w("Zenith", "premier plan", e); if (run) return true;
+            try { type(n, 2048); } catch (Exception x) { /* ignoré */ }
+            stopSelf(); return false;
+        }
+    }
+    private void type(Notification n, int t) throws Exception { Service.class.getMethod("startForeground", int.class, Notification.class, int.class).invoke(this, 1, n, t); }
+
     /** Démarre ou arrête selon les réglages. */
     static void sync(Context c) {
         try {
             Intent i = new Intent(c, Watch.class);
-            if (wanted(c)) c.getClass().getMethod("startForegroundService", Intent.class).invoke(c, i);
+            if (wanted(c)) { if (possible34(c)) c.getClass().getMethod("startForegroundService", Intent.class).invoke(c, i); }
             else c.stopService(i);
         } catch (Exception e) { android.util.Log.w("Zenith", "veille", e); }
     }
@@ -79,8 +101,7 @@ public class Watch extends Service {
     /** Bouton de la notification : plus rien jusqu'à minuit, sans ouvrir l'appli. */
     private static void bouton(Context c, Notification.Builder b, int nid) {
         try {
-            PendingIntent pi = (PendingIntent) PendingIntent.class.getMethod("getForegroundService", Context.class, int.class, Intent.class, int.class)
-                .invoke(null, c, nid, new Intent(c, Watch.class).putExtra("muet", true).putExtra("nid", nid), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent pi = relance(c, nid, new Intent(c, Watch.class).putExtra("muet", true).putExtra("nid", nid));
             b.addAction(new Notification.Action.Builder(null, Lang.t("Pause jusqu'à demain"), pi).build());
         } catch (Exception e) { android.util.Log.w("Zenith", "bouton", e); }
     }
@@ -98,8 +119,8 @@ public class Watch extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) {
         veille().acquire(30000); // le réveil ne garde le processeur que jusqu'ici : le temps que le fil du relevé reprenne
         Lang.init(this); channels(this); Quota.ctx = getApplicationContext();
-        startForeground(1, builder(this, CH_ON).setContentTitle(Lang.t("Zénith veille")).setContentText(Notif.active(this, Store.cfg(this)) ? Lang.t("Je note ce qui passe et je te préviens selon tes réglages.") : Lang.t("Je compte en silence, sans rien annoncer."))
-            .setOngoing(true).setShowWhen(false).setContentIntent(open(this, "", 1)).build());
+        if (!devant(builder(this, CH_ON).setContentTitle(Lang.t("Zénith veille")).setContentText(Notif.active(this, Store.cfg(this)) ? Lang.t("Je note ce qui passe et je te préviens selon tes réglages.") : Lang.t("Je compte en silence, sans rien annoncer."))
+            .setOngoing(true).setShowWhen(false).setContentIntent(open(this, "", 1)).build())) return START_NOT_STICKY;
         if (!wanted(this)) { stopSelf(); return START_NOT_STICKY; }
         if (i != null && i.getBooleanExtra("muet", false)) { Store.p(this).edit().putLong("muet", Notif.minuit()).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(i.getIntExtra("nid", 0)); }
         boolean tic = i != null && i.getBooleanExtra("tic", false);
@@ -113,7 +134,7 @@ public class Watch extends Service {
     }
 
     private synchronized PowerManager.WakeLock veille() {
-        if (wake == null) { wake = ((PowerManager) getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ciel:veille"); wake.setReferenceCounted(false); }
+        if (wake == null) { wake = ((PowerManager) getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zenith:veille"); wake.setReferenceCounted(false); }
         return wake;
     }
 
@@ -173,8 +194,7 @@ public class Watch extends Service {
     /** Réveil exact du prochain relevé, qui relance aussi la veille si Android l'a tuée. Un seul à la fois. */
     static void reveil(Context c, long ms) {
         try {
-            PendingIntent pi = (PendingIntent) PendingIntent.class.getMethod("getForegroundService", Context.class, int.class, Intent.class, int.class)
-                .invoke(null, c, 7, new Intent(c, Watch.class).putExtra("tic", true), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent pi = relance(c, 7, new Intent(c, Watch.class).putExtra("tic", true));
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = android.os.SystemClock.elapsedRealtime() + ms;
             try { am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, t, pi); } catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, t, pi); }
         } catch (Exception e) { android.util.Log.w("Zenith", "reveil", e); }

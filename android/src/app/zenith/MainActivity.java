@@ -37,6 +37,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     static final String HOME = "https://zenith.local/";
     static volatile boolean visible = false;
     WebView web;
+    android.widget.FrameLayout cadre;
     final ExecutorService pool = Executors.newFixedThreadPool(5);
     /** Les positions des avions ont leur propre file : elles n'attendent jamais les photos, les orbites ou les modèles. */
     final ExecutorService radar = Executors.newFixedThreadPool(3);
@@ -90,7 +91,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         /** Hauteur de la barre d'état en pixels physiques (la carte passe dessous). */
         @JavascriptInterface public int inset() { int i = getResources().getIdentifier("status_bar_height", "dimen", "android"); return i > 0 ? getResources().getDimensionPixelSize(i) : 0; }
         @JavascriptInterface public void bars(final String color, final boolean darkNav, final boolean darkStatus) { runOnUiThread(new Runnable() { public void run() {
-            try { getWindow().setNavigationBarColor(android.graphics.Color.parseColor(color)); } catch (Exception e) { return; }
+            try { int k = android.graphics.Color.parseColor(color); getWindow().setNavigationBarColor(k); if (cadre != null) cadre.setBackgroundColor(k); } catch (Exception e) { return; }
             chrome((darkNav ? 0x10 : 0) | (darkStatus ? 0x2000 : 0));
         } }); }
         @JavascriptInterface public void askAlways() { runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[] {"android.permission.ACCESS_BACKGROUND_LOCATION"}, 13); } }); }
@@ -144,6 +145,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public String repris() { String r = repris; repris = ""; return r; }
         @JavascriptInterface public String langTel() { return Lang.tel(MainActivity.this); }
         @JavascriptInterface public void open(String url) { if (url.startsWith("https://")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        @JavascriptInterface public void askNotif() { runOnUiThread(new Runnable() { public void run() { if (!demandeNotif()) appSettings(); } }); }
         @JavascriptInterface public void askBattery() { go(new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void appSettings() { go(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())); }
         /** Réglage Android du canal « Surveillance en cours » : le couper masque la notification permanente sans arrêter la veille. */
@@ -227,9 +229,15 @@ public class MainActivity extends Activity implements SensorEventListener {
         else Watch.sync(this); // relancée appli visible : la veille garde l'accès à la position
     }
 
+    /** Android 13 : les notifications se demandent. Une seule fois d'office, ensuite par le bouton des réglages. */
+    boolean demandeNotif() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS") || Store.p(this).getBoolean("notifVu", false)) return false;
+        Store.p(this).edit().putBoolean("notifVu", true).apply(); requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 14); return true;
+    }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         boolean ok = false; for (int v : r) ok |= v == PackageManager.PERMISSION_GRANTED;
-        if (code == 11) { if (ok) followNow(); else js("window.__loc(null,'denied')"); }
+        if (code == 14) js("window.__resume&&window.__resume(true)");
+        if (code == 11) { if (ok) { followNow(); demandeNotif(); } else js("window.__loc(null,'denied')"); }
         if (code == 13) js("window.__resume&&window.__resume(true)");
         if (code == 12) js("window.__cam(" + ok + ")");
     }
@@ -285,7 +293,16 @@ public class MainActivity extends Activity implements SensorEventListener {
         });
         getWindow().setStatusBarColor(0);
         chrome(0);
-        setContentView(web);
+        cadre = new android.widget.FrameLayout(this); cadre.setBackgroundColor(0xFF0C1A1F); cadre.addView(web, -1, -1);
+        /* Android 15 : l'appli occupe tout l'écran ; la place des boutons du bas et du clavier est à laisser soi-même */
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            try { getWindow().getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(getWindow(), false); } catch (Exception e) { /* ignoré */ }
+            cadre.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() { public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
+                v.setPadding(0, 0, 0, i.getSystemWindowInsetBottom()); return i.replaceSystemWindowInsets(0, 0, 0, 0);
+            } });
+        }
+        setContentView(cadre);
         web.loadUrl(HOME); if (copie(getIntent())) reprise(getIntent().getData());
     }
 

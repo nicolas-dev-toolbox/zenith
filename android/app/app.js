@@ -526,7 +526,7 @@ function settings(){var h=JSON.parse(N.health()),p=$('set'),any=cfg.alerts||cfg.
  if($('ths')){var tx=thX;if(tx==null){var on1=$('ths').querySelector('.on');tx=on1?on1.offsetLeft-innerWidth/2+52:0}$('ths').scrollLeft=tx;$('ths').onscroll=function(){thX=this.scrollLeft};$('ths').onclick=function(e){var b=e.target.closest('[data-th]');if(b){var y=p.scrollTop;setTheme(b.dataset.th);p.scrollTop=y}}}paint();
  function on(i,f){if($(i))$(i).onclick=f}
  on('sb',function(){va(PAGES[PG][1])});on('cpe',function(){Col.save&&Col.save();var o={};PAGEM.forEach(function(k){var v=cacheRaw(k);if(v)o[k]=v});N.sauve(JSON.stringify(o))});on('cpr',function(){N.ouvreCopie()});on('svt',testServ);on('svo',function(){N.open('https://flyitalyadsb.com/data/api/')});on('svk',function(){var v=$('svi').value.trim();if(!/^\S{12,200}$/.test(v)){toast('Ça ne ressemble pas à une clé');return}if(N.setFi(v)===false){toast('Clé non enregistrée');return}$('svi').value='';settings();testServ()});on('svx',function(){N.setFi('');settings();toast('Clé retirée')});on('lvc',function(){Live.check(true)});
- on('s1',function(){N.appSettings()});on('s2',function(){N.askBattery()});
+ on('s1',function(){N.askNotif?N.askNotif():N.appSettings()});on('s2',function(){N.askBattery()});
  on('s5',function(){N.hideOngoing()});on('s6',function(){toast('Touche « Batterie »');N.appSettings()});on('s4',function(){N.askAlways()});
  on('s7',function(){cfg.azOff=cfg.elOff=0;save(false);toast('Recalage annulé')});on('s8',function(){demo=!demo;planes={};meta={};sel=null;lastOk=0;closeSet();poll();pick();render()})}
 $('set').addEventListener('change',function(e){if(Notif.choix(e)){save(true);var y=$('set').scrollTop;settings();$('set').scrollTop=y}});

@@ -12,7 +12,7 @@ import org.json.JSONObject;
  */
 class Sauvegarde {
     static final String MIME = "application/json";
-    private static boolean garde(String k) { return !k.startsWith("c_") && !k.startsWith("q:") && !k.equals("fiKey") && !k.equals("potes"); }
+    private static boolean garde(String k) { return !k.startsWith("c_") && !k.startsWith("q:") && !k.equals("fiKey") && !k.equals("potes") && !k.equals("notifVu"); }
 
     static String cree(Context c, String page) throws Exception {
         JSONObject r = new JSONObject();
