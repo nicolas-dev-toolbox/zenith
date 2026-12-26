@@ -2,7 +2,11 @@
 # Parcours automatique dans le simulateur, avec les vraies données : captures et journal dans essai/.
 #   bash build.sh simulateur && bash essai.sh [latitude,longitude]
 cd "$(dirname "$0")"; rm -rf essai; mkdir essai; L=${1:-51.47,-0.45}
-N=$(xcrun simctl list devices available | grep -o 'iPhone [0-9A-Za-z ]*' | sed 's/ *$//' | sort -u | tail -1); echo "$N"
+N=$(xcrun simctl list devices available -j | python3 -c "
+import json,sys
+L=[(r,d) for r,D in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in D if d['name'].startswith('iPhone 1')]
+r,d=sorted(L,key=lambda x:(x[0],x[1]['name']))[-1];print(d['name']+', '+r.split('.')[-1],file=sys.stderr);print(d['udid'])")
+[ -n "$N" ] || exit 1
 xcrun simctl boot "$N"; xcrun simctl bootstatus "$N" -b >/dev/null
 xcrun simctl install booted build/Zenith.app; xcrun simctl privacy booted grant location-always app.zenith; xcrun simctl location booted set $L
 SIMCTL_CHILD_ZENITH_ESSAI=1 xcrun simctl launch booted app.zenith
@@ -14,11 +18,6 @@ xcrun simctl launch booted com.apple.Preferences >/dev/null; echo "$(date -u +%Y
 SIMCTL_CHILD_ZENITH_ESSAI=1 xcrun simctl launch booted app.zenith >/dev/null; sleep 6; photo 7-retour
 D=$(xcrun simctl get_app_container booted app.zenith data); cp "$D/Documents/essai.txt" essai/journal.txt; cat essai/fond.txt >> essai/journal.txt; sort -o essai/journal.txt essai/journal.txt
 cp ~/Library/Logs/DiagnosticReports/Zenith* essai/ 2>/dev/null; xcrun simctl shutdown booted; cat essai/journal.txt | cut -c1-900
-# sur GitHub, le journal est aussi montré dans le résumé du passage et ses annotations
-if [ -n "$GITHUB_STEP_SUMMARY" ]; then { echo '```'; cut -c1-1500 essai/journal.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-  python3 - <<'P'
-import re
-t=open('essai/journal.txt',encoding='utf8').read()[:36000]
-for i in range(0,len(t),3800):print('::notice title=journal %d::'%(i//3800+1)+t[i:i+3800].replace('%','%25').replace('\r','').replace('\n','%0A'))
-P
-fi
+# sur GitHub : petites captures dans le journal du passage (base64), lisibles sans télécharger l'archive
+if [ -n "$GITHUB_ACTIONS" ]; then for f in essai/*.png; do sips -s format jpeg -s formatOptions 45 -Z 760 $f --out /tmp/p.jpg >/dev/null; echo "IMAGE $(basename $f .png) $(base64 -i /tmp/p.jpg | tr -d '\n')"; done; fi
+[ -s essai/journal.txt ] && grep -q "vivant" essai/journal.txt
