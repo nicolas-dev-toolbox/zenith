@@ -14578,7 +14578,7 @@
    "name": "Fusées et satellites reconstitués",
    "author": "Zénith (tools/orbite.py)",
    "license": "CC0-1.0 (création originale)",
-   "url": "https://github.com/nicolas-dev-toolbox/streak-coach",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
     "x3d/adeos2.glb",
     "x3d/alos2.glb",
@@ -14628,7 +14628,7 @@
    "name": "Avions et hélicoptères dessinés",
    "author": "Zénith (tools/avion.py)",
    "license": "CC0-1.0 (création originale)",
-   "url": "https://github.com/nicolas-dev-toolbox/streak-coach",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
     "x3d/das50.glb",
     "x3d/dastr.glb",

@@ -8,3 +8,6 @@ function PHR(s){for(var i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join
 function TD(s){if(LG==='fr'||typeof s!=='string')return s;if(DICO[s])return DICO[s];for(var i=0;i<REGL.length;i++)if(new RegExp(REGL[i][0]).test(s))s=s.replace(new RegExp(REGL[i][0],'g'),REGL[i][1]);return s}
 /* nom d'objet spatial déjà enregistré, quand la langue a changé depuis */
 function TN(n){if(LG!=='fr')return TD(n);return{'Tiangong station':'Station Tiangong','Hubble telescope':'Télescope Hubble'}[n]||String(n||'').replace(/^Rocket stage /,'Étage de fusée ')}
+
+/* après la reprise d'une copie : ce que la page gardait elle-même, remis avant tout le reste */
+try{var RP=window.N&&N.repris&&N.repris();if(RP){RP=JSON.parse(RP);Object.keys(RP).forEach(function(k){localStorage.setItem(k,String(RP[k]))})}}catch(e){}

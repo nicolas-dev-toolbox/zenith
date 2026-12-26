@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;

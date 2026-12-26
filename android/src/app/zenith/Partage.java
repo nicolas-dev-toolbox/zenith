@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 
 import android.app.Activity;
 import android.content.ContentProvider;
@@ -43,7 +43,7 @@ public final class Partage extends ContentProvider {
     }
     private static void envoie(Activity a, Bitmap b, String t) {
         try (FileOutputStream o = new FileOutputStream(fichier(a))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); } catch (Exception e) { texte(a, t); return; }
-        Uri u = Uri.parse("content://com.nicolas.ciel.partage/zenith-" + System.currentTimeMillis() + ".png");
+        Uri u = Uri.parse("content://app.zenith.partage/zenith-" + System.currentTimeMillis() + ".png");
         Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         if (t.length() > 0) i.putExtra(Intent.EXTRA_TEXT, t);
         i.setClipData(android.content.ClipData.newRawUri("", u));

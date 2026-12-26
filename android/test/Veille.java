@@ -1,4 +1,4 @@
-package com.nicolas.ciel;
+package app.zenith;
 import java.util.*;
 /** Contrôle de la veille : combien de passages un relevé intelligent attrape, et à quel coût. Voir test/veille.sh */
 public class Veille {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.nicolas.ciel" android:versionCode="61" android:versionName="8.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.zenith" android:versionCode="62" android:versionName="9.0">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="30" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -17,8 +17,9 @@
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
       <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="zenith" android:host="p" /></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="content" android:mimeType="application/json" /></intent-filter>
     </activity>
-    <provider android:name=".Partage" android:authorities="com.nicolas.ciel.partage" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name=".Partage" android:authorities="app.zenith.partage" android:exported="false" android:grantUriPermissions="true" />
     <service android:name=".Watch" android:exported="false" android:foregroundServiceType="location" />
     <receiver android:name=".Boot" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>

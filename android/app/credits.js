@@ -51,7 +51,7 @@ var CO=[['Gratuite, sans publicité','Zénith ne se vend pas, n\u2019affiche auc
 ['Si tu crées un profil pour tes amis','Ton pseudo, tes cartes, le jour où tu les as eues et ta vitrine partent chiffrés sur des relais publics. Seuls ceux qui ont ton lien peuvent les lire. Jamais ta position, ni l\u2019heure ou la distance d\u2019un passage. « Supprimer mon profil » demande aux relais de le vider, mais un relais peut en garder une copie, illisible sans ton lien.'],
 ['Tout effacer','Désinstalle Zénith, ou efface ses données dans les réglages Android.'],
 ['Marques','Les noms et couleurs des compagnies et des constructeurs leur appartiennent. Zénith n\u2019est lié à aucun d\u2019eux.']];
-function e(s){return CIEL.esc(s)}
+function e(s){return ZENITH.esc(s)}
 function page(){return'<p class="txt0">Zénith existe grâce à ces services et à ces auteurs. Touche une ligne pour voir la source.</p>'+L.map(function(g,i){return'<h3>'+g[0]+'</h3><div class="bx grl">'+g[1].map(function(x,j){return'<button class="ln" data-cr="'+i+'.'+j+'"><span><b>'+e(x[0])+'</b><small>'+x[1]+'</small><small class="lc">'+x[2]+'</small></span>'+CHV+'</button>'}).join('')+'</div>'}).join('')+'<h3>Textes des licences</h3><div class="bx grl">'+[].concat.apply([],L.map(function(g){return g[1]})).filter(function(x){return x[4]}).map(function(x){return'<button class="ln" data-lic="'+x[4]+'"><span><b>'+e(x[0])+'</b><small>'+x[2]+'</small></span>'+CHV+'</button>'}).join('')+'</div>'}
 var CHV='<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function vie(){return CO.map(function(c){return'<h3>'+c[0]+'</h3><p class="txt0">'+c[1]+'</p>'}).join('')}

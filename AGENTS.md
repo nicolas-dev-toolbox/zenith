@@ -1,0 +1,94 @@
+# Guide for AI assistants
+
+For Claude, Gemini, ChatGPT / Codex, Copilot and any other coding agent. Read it before changing anything. `CLAUDE.md` and `GEMINI.md` point here.
+
+## The project in one paragraph
+
+Zénith is an Android app. It watches a 25 km circle around the user and turns each aircraft, satellite, rocket stage or balloon that crosses it into a collectible card with a 3D model. The interface is a web page inside a WebView. A thin Java shell gives it what a page cannot do: background location, notifications, sensors, encrypted storage, sharing.
+
+## Map
+
+```
+android/app/          interface (classic scripts, one global per file, no bundler, no framework)
+  app.js              screens, settings, plane services in relay (RADAR, releve)      global ZENITH
+  sky.js              geometry, sun, moon, satellites, route checks                   global Sky
+  col.js              the collection                                                  global Col
+  jeu.js rarete.js    points, levels, medals, versions; world rarity table            globals Jeu, RARE
+  hangar.js           card album, detail page, card opening, showcase                 global Hangar
+  carte.js            card drawing (SVG, one frame per rarity)                        global Carte
+  amis.js relais.js   friends screens; Nostr, encryption, signatures                  globals Amis, Relais
+  plane.js decor.js   3D (three.js), the only ES modules                              global Plane
+  data.js models.js familles.js glossaire.js airlines.js   facts, types, airlines
+  notif.js credits.js langue.js live.js                    alerts, credits, languages, downloaded models
+android/src/app/zenith/   Java shell
+  MainActivity        WebView and the bridge `N` (every method the page can call)
+  Watch Plan Rythme   background watch, when to look next, quiet hours learnt locally
+  Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
+  Store Coffre        data; keys encrypted with the phone's Keystore
+  Live Partage Sauvegarde Notif Route Lang    models, sharing, backup, alerts, routes, translations
+android/langues/      en.json: French text -> English text
+android/test tools/   checks, generators
+catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
+docs/                 GitHub Pages site for friend links
+```
+
+Names in the code are French. Keep them that way, comments included.
+
+## Build and check (Android)
+
+```bash
+sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk nodejs npm python3
+cd android
+bash build.sh                       # zenith.apk
+npm i -g playwright && npx playwright install chromium   # once, for the checks
+bash controle.sh                    # languages, screens in both languages, friends, watch, catalogue: about 1 min
+node test/rapide.js liste           # names of the longer check blocks; pass a word to run one
+adb install -r zenith.apk
+```
+
+- `build.sh` runs aapt, javac, dx, zipalign and apksigner directly. Java 8 syntax only, no AndroidX, newer APIs through reflection.
+- Signing: `ZENITH_KS` and `ZENITH_KS_PASS`, or a `signature.conf` (ignored by git). With neither, a test key is made.
+- Version: `versionCode` and `versionName` in `AndroidManifest.xml`, one line in `CHANGELOG.md`.
+- `livre.sh "v9.1 : summary"` is the owner's release script: build, checks, secret scan, commit, push.
+- The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
+
+## iOS
+
+There is no iOS app. This is what it would take.
+
+- **Reusable as is**: everything in `android/app`. It only talks to the system through `N`, and most calls are optional (`if (N.x)`).
+- **To write**: a Swift shell with a `WKWebView` that serves the files on a custom scheme and provides the same bridge. Synchronous calls such as `N.getCol()` do not exist in WKWebView: inject their values before the page loads, or make them asynchronous. [Capacitor](https://capacitorjs.com) is a reasonable base.
+- **Different by nature**: iOS does not let an app poll every few minutes in the background. Expect captures with the app open, plus rare background refreshes. Do not promise the same watch as on Android.
+- **Building** needs macOS and Xcode. GitHub's macOS runners can do it for a public repository.
+- **Distribution** needs a paid Apple developer account. The GPL models are a problem for the App Store, whose terms add restrictions the GPL does not allow: get the authors' agreement or use other models.
+
+Put it in `ios/`, and leave `android/app` where it is, shared by both.
+
+## Rules that must not break
+
+1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank.
+2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
+3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position.
+4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.
+5. **Rarity shows first**: frame, background and panel keep the colours of the level.
+6. **3D first**: photo only when no model exists, always with its credit.
+7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
+8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
+9. **Two copies of the same rule**: `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`. Change both.
+
+## Interface
+
+- Buttons are as wide as their text. Actions go in the header as icons, settings in lists. No full-width bars.
+- One idea per screen, plain words, no jargon. In French use « ami », and do not use « verticale » for a distance: say how far to the side it passed.
+- Text contrast at least 4.5:1, touch targets at least 44 px, no text over a picture.
+- Animate `transform` and `opacity` only. Nothing heavy on the main thread: long computations go to a Worker, card artwork is painted once before a pack opens (`Carte.prepare`).
+- Before adding a CSS class, `grep` it: short names are often taken.
+- Every text is written in French in the code, then added to `langues/en.json`. For a sentence with a value, use `PHR('il y a {0} min', n)`, never glued pieces. `node tools/langues.js --manque en` must print 0.
+
+## Adding a language
+
+Copy `langues/en.json` to `langues/<code>.json`, translate the right-hand side, add the code to `LANGS` in `app.js`, then run the checks with `LANGUE=<code>`.
+
+## Tone with the owner
+
+Short, factual, in French. Check the smallest thing that proves the change works, say what was not tested on a real phone, and never claim more.

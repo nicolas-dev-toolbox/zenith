@@ -1,0 +1,110 @@
+# 3D models: how they are made, and how to add one
+
+Installed apps read `catalogue.json` and the files it lists directly from this repository, at most every 30 minutes. **Merging a model is enough: no new version of the app is needed.**
+
+- [Principles](#principles)
+- [Avoid duplicates](#avoid-duplicates)
+- [Sources](#sources)
+- [Making a model](#making-a-model)
+- [Liveries and markings](#liveries-and-markings)
+- [The catalogue](#the-catalogue)
+- [Checks](#checks)
+- [For AI assistants](#for-ai-assistants)
+
+## Principles
+
+- **Free licence only**, read in the source itself: GPL, CC0, CC BY, CC BY-SA, public domain, NASA. No CC BY-NC, no file without a licence. Author and licence go into `credits`.
+- **Never a false livery.** Only the one worn today, checked by eye on the render. In doubt, leave it out.
+- **You never see through an aircraft**: opaque dark windows, no hole in the hull. Only spinning propeller and rotor discs are transparent.
+- **Real size**, landing gear up if it is up in flight, blades at rest.
+- **Light**: 3 MB if possible, 15 MB at most, textures up to 1024 px (2048 for an airliner livery), 60,000 triangles for a small aircraft.
+- Facts (length, span, cruise, range, first flight) come from a named source. Unknown means blank.
+
+## Avoid duplicates
+
+A key is a type (`A388`), a livery (`a20n/VLG`) or a space object (`esp/sl16`).
+
+```bash
+cd android
+node tools/manquants.js 60             # types without a model, most flown in the world first
+node test/doublons.js libre NH90 A388  # free, already published, or reserved
+```
+
+- Read [`android/sources.json`](android/sources.json) before searching. It lists every repository already examined, its licence, the conversion options that worked, and why some were rejected. Add what you examine, including failures.
+- Without write access, open an issue "Model: NH90" before starting. With write access: `node test/doublons.js reserver <run> <keys>`, then `verifier <run>` before each push and `liberer <run>` at the end.
+- A type marked `near` in the catalogue shows a similar model and is still free.
+
+## Sources
+
+In this order:
+
+1. [`Angel-Informatico/atlaspop-models`](https://github.com/Angel-Informatico/atlaspop-models), airliners and liveries. The commit is pinned in `android/modeles.sh`.
+2. [`FGMEMBERS`](https://github.com/FGMEMBERS), mirrors of FlightGear aircraft. Check `COPYING` in each repository.
+3. The AI traffic of FlightGear (`fgdata`, folder `AI/Aircraft`): simple models, many airline liveries.
+4. [`Ysurac/FlightAirMap-3dmodels`](https://github.com/Ysurac/FlightAirMap-3dmodels) and [`nasa/NASA-3D-Resources`](https://github.com/nasa/NASA-3D-Resources).
+5. Any other public repository with a clear free licence.
+6. Nothing free exists: draw it from its published dimensions, see below.
+
+## Making a model
+
+Tools are in `android/tools`; each file starts with its full instructions (in French).
+
+| Case | Tool |
+|---|---|
+| FlightGear aircraft (`.ac` and XML animations) | `ac2glb.py`: gear up, doors closed, hidden parts removed, windows made opaque, real scale |
+| FlightGear aircraft in `.gltf` | `gltf2ac.py`, then `ac2glb.py` |
+| No free model exists | `avion.py`: aircraft and helicopters built from their real dimensions and layout, white, no brand |
+| Rocket stages and satellites | `orbite.py`, then `espace.js` for the images |
+| Longer or shorter variant | `allonge.py`, `bouts.py`, `etire.py` |
+| Livery texture | `livree.py` (convert, erase outdated text, whiten), `blanc.py` (plain white from all liveries) |
+
+```bash
+pip install numpy pillow embreex scipy pyfqmr
+git clone --depth 1 https://github.com/FGMEMBERS/<aircraft> /tmp/src
+python3 -I tools/ac2glb.py /tmp/src <aircraft>-set.xml ../x3d/<name>.glb long=8.3 env=11.0
+```
+
+Axes: `x3d/` has the nose towards +z and up towards +y, in metres. Airliners with liveries (`modeles/<m>/`) have the nose towards +x.
+
+## Liveries and markings
+
+- **Airliner without a verified livery**: plain white model. Never the colours of another airline.
+- **Business jets and light aircraft** wear private paint. All-white looks dull, so give them simple generic lines or bands, with no name, logo or registration. Vary them between types. This is decoration, not a claim about a given aircraft.
+- **Rescue, police, fire and state aircraft**: use the real national scheme (colours, bands, markings) only when the aircraft or its operator is known. The model of the type itself stays neutral if the operator is not known.
+- Text that is outdated or belongs to one aircraft (registration, old airline name) is erased.
+
+## The catalogue
+
+`catalogue.json`. Add entries, never remove a valid one.
+
+| Key | Example |
+|---|---|
+| `types` | `{"NH90":{"x":"nh90","real":[length,span],"rot":[x,y,z]}}`, or `{"A359":{"m":"a359","real":[...]}}` for an airliner with liveries. `near:1` when the model is only similar |
+| `liv`, `fleet` | `{"b738":{"TRA":"1"}}`, `{"TRA":["B738"]}` |
+| `cie` | `{"XXX":["Name","Country","site"]}` when the airline is unknown to the app |
+| `spec` | `{"NH90":["20",300,900,1995]}`: seats or use, cruise km/h, range km, first flight |
+| `esp` | space objects: `re` is the start of the CelesTrak name |
+| `credits` | `[{"name","author","license","url","files":[...]}]`, one entry per model or livery |
+| `files`, `date` | written by `node test/catalogue.js --sha` |
+
+## Checks
+
+```bash
+cd android && bash modeles.sh && M=$PWD/.cache/modeles
+node tools/planche.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
+node tools/nez.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
+node test/ajours.js $M --lot                               # see-through parts
+node tools/vignettes_neuves.js $M                          # missing thumbnails
+node test/catalogue.js --sha && node test/catalogue.js     # fingerprints, then everything must be ok
+python3 tools/credits.py                                   # licences, and CREDITS.md
+```
+
+Look at every render yourself: right livery, nose the right way, gear up, no floating part. A doubtful model is left out and noted in `sources.json`.
+
+## For AI assistants
+
+- Follow this file in order, and reserve before you build.
+- Check licences in the repository, not in a search result.
+- Do not reuse a photo or texture whose origin you cannot establish.
+- Do not reduce the bar to add more models. Report how many were added, how many were rejected and why.
+- Nothing personal in the files or commit messages: no name, no place, no real passages.

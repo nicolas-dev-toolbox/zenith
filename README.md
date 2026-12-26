@@ -1,11 +1,90 @@
-# Zénith : modèles 3D
+<p align="center"><img src="docs/img/banner.jpg" alt="Zénith: a fan of cards, from a common Airbus to a mythic Antonov" width="100%"></p>
 
-Modèles 3D d'avions, d'hélicoptères et d'objets spatiaux, et livrées, lus par l'appli Android Zénith.
+<p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
+Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
 
-- `catalogue.json` : liste des modèles, livrées et empreintes SHA-256 des fichiers.
-- `x3d/`, `modeles/`, `espace/`, `vignettes/` : fichiers.
-- `CREDITS.md` : auteur, licence et source de chaque modèle.
+<p align="center">Android 8+ &nbsp;|&nbsp; English and French &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
-La plupart viennent de FlightGear et sont sous **GPL v2 ou ultérieure**, convertis en glTF binaire (`.glb`) et `.webp`. Quelques-uns sont sous GPL v3, CC0, ou fournis par la NASA. Voir `CREDITS.md`.
+---
 
-Les noms et logos de compagnies visibles sur les livrées appartiennent à leurs propriétaires. Projet indépendant, sans lien avec eux.
+## How you play
+
+1. You carry your phone. Zénith keeps an eye on a 25 km circle around you, even when the app is closed.
+2. Something flies through the circle: you get its card. No random draws and nothing to buy. If it did not fly over, you do not have it.
+3. Tap the card to turn the aircraft in 3D, flip it to see where it passed, or point your phone at the sky to find it.
+
+## Six rarities
+
+<img src="docs/img/cards.jpg" alt="The six rarities: common, uncommon, rare, epic, legendary, mythic" width="100%">
+
+Rarity comes from worldwide figures (aircraft in service multiplied by how much they fly), so a card is worth the same everywhere. Seeing the same type again earns bronze, silver and gold medals. Real conditions unlock versions of a card: night, sunset, storm, snow, full moon, low pass.
+
+## Five looks
+
+<img src="docs/img/themes.jpg" alt="Five themes: sky, poster, radar, boarding pass, cabin window" width="100%">
+
+## Friends, without a server
+
+<img src="docs/img/friends.jpg" alt="Friends: weekly ranking, comparison, showcase" width="100%">
+
+Pick a nickname and a profile picture among your aircraft, arrange your nine favourite cards in a showcase, send your link. Friends see your cards and what you have that they do not. Someone without the app sees your showcase in a browser.
+
+Profiles are encrypted on the phone and left on public [Nostr](https://nostr.com) relays. The key is inside the link, after the `#`, so relays cannot read it. Position, time, distance and registrations are never sent: together they would reveal where you live.
+
+## Install
+
+Get the APK from the [latest release](../../releases/latest), or [build it](#build) yourself. There is no store version and no iOS version yet ([what iOS would take](AGENTS.md#ios)).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[ADS-B services<br>six, in relay] --> W
+  B[CelesTrak orbits] --> W
+  C[SondeHub balloons] --> W
+  W{In your<br>25 km circle?} -->|yes| K[Card]
+  W -->|no| M[Shown on the map only]
+  R[This repository<br>3D models, catalogue] --> K
+  K --> F[Encrypted profile<br>on Nostr relays]
+```
+
+| Folder | What is in it |
+|---|---|
+| [`android/app`](android/app) | The whole interface: plain HTML, CSS and JavaScript, no framework |
+| [`android/src`](android/src) | The Android shell in Java: location, background watch, notifications |
+| [`android/langues`](android/langues) | Translations |
+| [`android/test`](android/test), [`android/tools`](android/tools) | Checks, and the tools that make the 3D models |
+| [`catalogue.json`](catalogue.json), `x3d`, `modeles`, `espace`, `vignettes` | 3D models and liveries, read directly by installed apps |
+| [`docs`](docs) | The web page opened by a friend's link |
+
+Models are read from this repository, so a new one reaches every phone without an update.
+
+## Build
+
+No Gradle, no Android Studio. On Ubuntu or Debian:
+
+```bash
+sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk nodejs npm python3
+git clone https://github.com/nicolas-dev-toolbox/zenith && cd zenith/android
+bash build.sh          # writes zenith.apk
+```
+
+Without your own signing key, the script makes a test key. Android refuses to install such a build over the released app: uninstall that one first, or save a copy of your collection in Settings.
+
+## Contribute
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change
+- [MODELS.md](MODELS.md): add a 3D model or a livery
+- [AGENTS.md](AGENTS.md): full guide for AI assistants (Claude, Gemini, ChatGPT, Copilot), useful to humans too
+
+## Privacy
+
+No account, no analytics, no ads. Your position stays on the phone, except the approximate area that has to be sent to the aircraft and weather services to ask what is around. Your collection stays on the phone until you create a friend profile.
+
+## Licences
+
+- **Code**: [GPL-2.0-or-later](LICENSE).
+- **3D models and liveries**: each keeps the licence of its source, mostly GPL-2.0 from FlightGear, some GPL-3.0, CC0 or NASA. Author, licence and source of every file: [CREDITS.md](CREDITS.md).
+- **Data**: several aircraft and weather sources only allow non-commercial use. The app is free for that reason. A paid version would need other sources or their agreement.
+
+Airline names and logos belong to their owners. This project is independent and not affiliated with them. Do not use it for navigation.
