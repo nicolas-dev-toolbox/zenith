@@ -22,7 +22,8 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             [ -n "$CLE" ] && [ -n "$PASSE" ] || { echo "::error::Ajoute d'abord les secrets ZENITH_KS_B64 et ZENITH_KS_PASS"; exit 1; }
-            printf %s "$CLE" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/cle.jks"; export ZENITH_KS="$RUNNER_TEMP/cle.jks" ZENITH_KS_PASS="$PASSE"
+            printf %s "$CLE" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/cle.jks"; PASSE=$(printf %s "$PASSE" | tr -d ' \n\r'); PASSE=${PASSE#pass:}; export ZENITH_KS="$RUNNER_TEMP/cle.jks" ZENITH_KS_PASS="$PASSE"
+            keytool -list -keystore "$ZENITH_KS" -storepass:env ZENITH_KS_PASS >/dev/null 2>&1 || { echo "::error::Le mot de passe ZENITH_KS_PASS n'ouvre pas la clé ZENITH_KS_B64 (majuscule ajoutée par le clavier ?)"; exit 1; }
           fi
           bash android/build.sh; rm -f "$RUNNER_TEMP/cle.jks"; bash android/tools/secrets.sh zenith.apk
           # une autre clé empêcherait la mise à jour chez tout le monde
