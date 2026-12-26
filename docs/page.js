@@ -1,0 +1,18 @@
+/* Page ouverte par le lien d'un ami : lit le profil sur les relais publics, le déchiffre ici (la clé est dans le lien, après le #, et n'est jamais envoyée) et montre sa vitrine. */
+(function(){
+var FR=/^fr/.test(navigator.language||''),T=function(a,b){return FR?a:b},z=document.getElementById('z'),RAW='https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',DL='https://github.com/nicolas-dev-toolbox/zenith/releases/latest';
+document.documentElement.lang=FR?'fr':'en';
+var NIV=FR?['','Commun','Peu commun','Rare','Épique','Légendaire','Mythique']:['','Common','Uncommon','Rare','Epic','Legendary','Mythic'];
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function carte(c){var n=Math.min(6,Math.max(1,c[2]|0)),i=/^[a-z]+\/[A-Za-z0-9_-]{1,40}\.webp$/.test(c[1])?c[1]:'';return'<div class="kc z'+n+'"><span class="im">'+(i?'<img alt="" src="'+RAW+'app/'+i+'" onerror="this.onerror=null;this.src=\''+RAW+i+'\'">':'')+'</span><i>'+NIV[n]+'</i><b>'+e(String(c[0]).slice(0,60))+'</b></div>'}
+var app='<a class="b" href="'+DL+'">'+T('Installer Zénith (Android)','Get Zénith (Android)')+'</a>',vie='<p class="m" style="margin-top:22px">'+T('Zénith transforme en cartes les avions, hélicoptères, satellites et ballons qui passent vraiment au-dessus de toi. Gratuit, sans publicité ni compte.','Zénith turns the planes, helicopters, satellites and balloons that really pass above you into cards. Free, no ads, no account.')+'</p>';
+function rien(t){z.innerHTML='<h1>'+t+'</h1>'+vie+app}
+function va(){var m=/^#p\/([\w-]{64})(?:\/([^\/]*))?(?:\/([^\/]*))?$/.exec(location.hash);if(!m)return rien(T('Lève la tête','Look up'));
+ var u=Relais.de64(m[1]),p=Nobl.hex(u.subarray(0,32)),K=Relais.b64(u.slice(32)),nom='',une='';try{nom=decodeURIComponent(m[2]||'').slice(0,20);une=decodeURIComponent(m[3]||'')}catch(x){}
+ var ouvre='<a class="b s" href="intent://p/'+m[1]+'/'+encodeURIComponent(nom)+'#Intent;scheme=zenith;package=com.nicolas.ciel;S.browser_fallback_url='+encodeURIComponent(DL)+';end">'+T('J’ai déjà Zénith : suivre ','I have Zénith: follow ')+e(nom||T('ce profil','this profile'))+'</a>';
+ z.innerHTML='<h1>'+e(nom||'Zénith')+'</h1><p class="m" role="status">'+T('Recherche du profil…','Looking for the profile…')+'</p>';
+ Relais.lit([{kinds:[Relais.GENRE],authors:[p],'#d':['zenith']}]).then(function(R){var v=R.L.filter(function(v){return v.pubkey===p&&Relais.nom(v)==='zenith'})[0];if(!v)throw 0;return Relais.dechiffre(K,v.content)}).then(function(o){
+  var X=o.x||{},V=(o.vt||[]).map(function(k){return X[k]}).filter(Array.isArray),D=Object.keys(X).filter(function(k){return(o.vt||[]).indexOf(k)<0}).map(function(k){return X[k]}).filter(Array.isArray),c=X[une],n=Object.keys(o.t||{}).length+Object.keys(o.s||{}).length;nom=String(o.n||nom).slice(0,20);
+  z.innerHTML='<h1>'+(c?T('Capté par ','Caught by '):'')+e(nom)+'</h1><p class="m">'+n+T(' cartes, ',' cards, ')+(+o.pt||0).toLocaleString()+' points</p>'+(c?'<div class="une">'+carte(c)+'</div>':'')+(V.length?'<h2>'+T('Sa vitrine','Showcase')+'</h2><div class="g">'+V.map(carte).join('')+'</div>':'')+(D.length?'<h2>'+T('Dernières découvertes','Latest finds')+'</h2><div class="g">'+D.slice(0,9).map(carte).join('')+'</div>':'')+vie+app+ouvre;document.title=nom+', Zénith'})
+ .catch(function(){z.innerHTML='<h1>'+e(nom||'Zénith')+'</h1><p class="m">'+T('Profil introuvable pour l’instant. Le lien a peut-être changé, ou les relais ne répondent pas.','Profile not found for now. The link may have changed, or the relays are not answering.')+'</p>'+vie+app+ouvre})}
+addEventListener('hashchange',va);va()})();
