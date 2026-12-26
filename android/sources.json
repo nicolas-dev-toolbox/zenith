@@ -2212,5 +2212,46 @@
   "CLG AT75": "rien",
   "TLJ E145": "rien",
   "REU B788": "seulement l'ancienne livrée des 777"
+ },
+ "peintures": {
+  "note": "peintures au choix (tools/formes.js puis tools/pinceau.py). Une décoration réelle est comparée aux textures de deux dépôts FlightGear indépendants : la recherche web ne rend que des titres.",
+  "reelles": {
+   "EC35_gendarmerie, EC45_gendarmerie": {
+    "etat": "fait",
+    "sources": [
+     "FGMEMBERS/ec135 Models/liveries/gendarmerie.png",
+     "FGMEMBERS/EC145 EC-145 Gendarmerie_tex1.png"
+    ]
+   },
+   "EC45_sar": {
+    "etat": "fait",
+    "sources": [
+     "litzenbergerm/fg-h145-hdr BundeswehrSAR.png",
+     "FGMEMBERS/UH-1 sar71.png"
+    ]
+   },
+   "AJET Patrouille de France": {
+    "etat": "a_faire",
+    "raison": "une seule source (FGMEMBERS/Alphajet pdf.png, 2008) et décoration refaite depuis"
+   },
+   "HAWK Red Arrows": {
+    "etat": "a_faire",
+    "raison": "une seule source (FGMEMBERS/BAE-Hawk), dérive refaite en 2015"
+   },
+   "EC35 Bundespolizei": {
+    "etat": "a_faire",
+    "raison": "une seule source (FGMEMBERS/ec135 bundespolizei.png)"
+   },
+   "SAMU, Sécurité civile (EC45), Douane": {
+    "etat": "a_faire",
+    "raison": "aucune image ni description vérifiable"
+   }
+  },
+  "ecartees": {
+   "B407": {
+    "etat": "ecarte",
+    "raison": "texture d’origine noir pur : une peinture ne prend pas dessus, il faut d’abord éclaircir le modèle"
+   }
+  }
  }
 }
