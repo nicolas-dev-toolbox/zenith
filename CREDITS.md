@@ -1,0 +1,430 @@
+# Crédits
+
+Chaque modèle ou livrée garde la licence de sa source. Les vignettes, ombres et rendus sont tirés de ces modèles, sous la même licence.
+
+- **A-10 Thunderbolt II** : Lee Elliott, Alexis Bory, David Bastien. GPL-2.0. https://github.com/FGMEMBERS/A-10
+- **Aermacchi MB-326** : Charles Ingels. GPL-2.0. https://github.com/FGMEMBERS/MB326
+- **Aermacchi MB-339, Frecce Tricolori** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Aermacchi-MB-339
+- **Aero L-159, couleurs du constructeur** : Tomaskom, Pjedvaj. GPL-2.0. https://github.com/FGMEMBERS/L-159
+- **Aero L-39 Albatros** : Fabrice Kauffmann. GPL-2.0. https://github.com/FGMEMBERS/l39
+- **AgustaWestland AW139** : Heiko Schulz, Lester Boffo, Maik Justus, Melchior Franz. GPL v2. https://github.com/FGMEMBERS/AW139
+- **AH-64 Apache** : StuartC. GPL-2.0. https://github.com/FGMEMBERS/AH-64_Apache
+- **Air Algérie, livrée A332** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332
+- **Air Algérie, livrée AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air Algérie, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Air Calédonie, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air Canada, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Air Canada, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Air Caraïbes, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Air Caraïbes, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **Air Caraïbes, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air China, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Air China, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Air Corsica, livrée A320 / A20N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Air Corsica, livrée AT76 / AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air Europa, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Air Europa, livrée B789** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Air Mauritius, livrée A332** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332
+- **Air Mauritius, livrée A339** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/339
+- **Air Mauritius, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air New Zealand, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air New Zealand, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Air New Zealand, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Air Nostrum (Iberia Regional), livrée CRJX** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9
+- **Air Serbia, livrée A319 / A320** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Air Serbia, livrée AT76 / AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air Tahiti Nui, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Air Tahiti, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Air Transat, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Air Transport International, livrée B763** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/767
+- **Airbus A220-100, livrée Swiss** : ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez. GPL v2. https://github.com/FGMEMBERS/CSeries
+- **Airbus A220-300, livrée airBaltic** : ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez. GPL v2. https://github.com/FGMEMBERS/CSeries
+- **Airbus A310-300 (CC-150 Polaris), livrée Aviation royale canadienne** : Toryx (3D), Pierre Duval, Joshua Davidson. GPL v2. https://github.com/FGMEMBERS/A310
+- **Airbus A340-200, livrée Conviasa** : Liam Gathercole, Andino, Jonathan Redpath. GPL v2. https://github.com/FGMEMBERS/A340-200
+- **Airbus A340-300, blanc sans marque** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A343
+- **Airbus A340-500** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A345
+- **Airbus A350-1000 (A350-900 allongé) et livrées Cathay Pacific, Ethiopian** : vezza, Sbyx, Jormappapa et contributeurs FlightGear. GPL v2+. https://github.com/FGMEMBERS/A350XWB
+- **Airbus A350-900 et livrées Finnair, Cathay Pacific, Ethiopian** : vezza, Sbyx, Jormappapa et contributeurs FlightGear. GPL v2+. https://github.com/FGMEMBERS/A350XWB
+- **Airbus A380-800, livrée British Airways** : Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton et contributeurs FlightGear. GPL v2. https://github.com/FGMEMBERS/A380
+- **Airbus H145** : Heiko Schulz, Melchior Franz, Maik Justus, StuartC, Martien van der P., litzi. GPL-2.0. https://github.com/litzenbergerm/fg-h145-hdr
+- **Airbus Helicopters H130 (EC130)** : Heiko Schulz (3D), Michael Habarta (détails, livrées), Melchior Franz. GPL v2+. https://github.com/FGMEMBERS/EC130
+- **Aircalin, livrée A20N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Alaska Airlines, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Alouette III, Sécurité civile (rotor remis à sa taille pour Zénith)** : Gérard Robin. GPL-2.0. https://github.com/FGMEMBERS/Alouette-III
+- **American Airlines, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Amerijet, livrée B763** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/767
+- **ANA Wings, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **ANA, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **ANA, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Antonov An-12** : Emmanuel Baranger, Firefly, HerbyW. GPL-2.0. https://github.com/FGMEMBERS/Antonov-An-12
+- **Antonov An-2** : Yemelianov A.V., Yurik V. Nikiforoff. GPL-2.0. https://github.com/FGMEMBERS/an2
+- **Antonov An-22** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Antonov-An-22
+- **Antonov An-225** : Lee Elliott, HerbyW, Firefly. GPL-2.0. https://github.com/FGMEMBERS/AN-225
+- **Aqua** : NASA. NASA, libre de droits. https://github.com/nasa/NASA-3D-Resources
+- **AS332 Super Puma** : HB-GRAL, Melchior Franz, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/as332
+- **AS365 Dauphin, livrée Marine nationale** : Emmanuel Baranger (3D), Gary Brown (livrée). GPL v2. https://github.com/FGMEMBERS/Dauphin
+- **ATR 42-500, blanc sans marque** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT4
+- **Avions et hélicoptères dessinés** : Zénith (tools/avion.py). CC0-1.0 (création originale). https://github.com/nicolas-dev-toolbox/streak-coach
+- **Avro Lancaster** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Avro-Lancaster
+- **Azerbaijan Airlines, livrée A319 / A320 / A20N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Azerbaijan Airlines, livrée E190** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E90
+- **BAe 146-100, blanc sans marque (146-300 raccourci pour Zénith)** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/BAE146-300
+- **BAe 146-200, blanc sans marque (146-300 raccourci pour Zénith)** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/BAE146-300
+- **BAe 146-300** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/BAE146-300
+- **BAe Jetstream 41** : Brett Harrison (vitres assombries pour Zénith). GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/JS41
+- **BAE Systems Hawk** : Daniel Strawn, StuartC. GPL-2.0. https://github.com/FGMEMBERS/BAE-Hawk
+- **Beechcraft 18** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Beechcraft-C18S
+- **Beechcraft 1900D** : Syd Adams. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/b1900d
+- **Beechcraft Baron 58** : Adrián Fernández (awall086). GPL-2.0. https://github.com/awall086/b58baron
+- **Beechcraft Bonanza 35** : flyingfisch. GPL-2.0. https://github.com/flyingfisch/beech-v35
+- **Beechcraft King Air 350** : it0uchpods, IAHM-COL, SM, D-ECHO, GabrielYV, C-FWES. GPL-2.0-or-later. https://github.com/C-FWES/KingAir-350
+- **Beechcraft Starship** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Starship
+- **Beechcraft Super King Air 200** : Emmanuel Baranger (3D). GPL v2. https://github.com/FGMEMBERS/Beechcraft-King-Air
+- **Belavia, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Belavia, livrée E195** : Yves (Ian) Tolosa, Innis Cunningham. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E95
+- **Belavia, livrée E75L** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E70
+- **Bell 206 JetRanger** : Mojo (3D), StuartC. GPL v2. https://github.com/FGMEMBERS/Bell-206
+- **Bell Boeing V-22 Osprey (rotors basculés vers l'avant pour Zénith)** : Emmanuel Baranger, Oliver Thurau (3D). GPL v2. https://github.com/FGMEMBERS/V22-Osprey
+- **Bell P-39 Airacobra** : Vodoun da Vinci, Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/P-39D
+- **Bell UH-1 Iroquois** : Emmanuel Baranger, StuartC, Heiko Schulz, Simon Lister, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/UH-1
+- **Binter Canarias, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Boeing 707-320C, Pan American d’époque (pare-brise posé pour Zénith)** : Innis Cunningham, Isaias Prestes, Andino Gonthäler. GPL-2.0. https://github.com/FGMEMBERS/707-320
+- **Boeing 717-200, blanc sans marque** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/717
+- **Boeing 727-200, couleurs du constructeur (pare-brise posé pour Zénith)** : Joshua Davidson, Heiko Schulz. GPL-2.0. https://github.com/FGMEMBERS/727-200
+- **Boeing 737-200, blanc sans marque** : Emmanuel Baranger. GPL v2. https://github.com/FGMEMBERS/737-200
+- **Boeing 737-400, blanc sans marque** : David Culp, Innis Cunningham, FlightGear Iespana Team, Gabriel Hernandez. GPL v2. https://github.com/FGMEMBERS/737-400
+- **Boeing 737-500, blanc sans marque** : contributeurs FlightGear 737-500. GPL v2. https://github.com/FGMEMBERS/737-500
+- **Boeing 737-600, blanc sans marque** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/736
+- **Boeing 747SP, couleurs du constructeur** : Joshua Davidson, Martien van der P, Alex Iannuzzi. GPL-2.0. https://github.com/FGMEMBERS/747SP-1
+- **Boeing 787-10 : moteurs aux bonnes couleurs** : Iskender Wang et contributeurs, via atlaspop-models. GPL v2+. https://github.com/IskenderWang/787-family
+- **Boeing 787-8 : dérive complétée, moteurs aux bonnes couleurs** : Iskender Wang et contributeurs, via atlaspop-models. GPL v2+. https://github.com/IskenderWang/787-family
+- **Boeing 787-9 : moteurs aux bonnes couleurs** : Iskender Wang et contributeurs, via atlaspop-models. GPL v2+. https://github.com/IskenderWang/787-family
+- **Boeing B-17** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/B-17
+- **Boeing B-29** : Buckaroo, JWOCKY, IH-COL, Joshua Babcock. GPL-2.0. https://github.com/FGMEMBERS/b29
+- **Boeing B-52F Stratofortress** : Lee Elliott. GPL-2.0. https://github.com/FGMEMBERS/B-52F
+- **Boeing CH-47 Chinook** : Melchior Franz, Maik Justus, Syd Adams, Anders Gidenstam. GPL-2.0. https://github.com/FGMEMBERS/ch47
+- **Boeing E-3 Sentry** : communauté FlightGear. GPL-2.0. https://github.com/FGMEMBERS/E3B
+- **Boeing KC-135R Stratotanker** : communauté FlightGear. GPL-2.0. https://github.com/FGMEMBERS/KC135
+- **Bombardier Challenger 650** : Ryan Miller, Henning S., D-ECHO. GPL-2.0. https://github.com/FGMEMBERS/Challenger650
+- **Bombardier CRJ1000** : Ryan Miller, Henning S.. GPL-2.0. https://github.com/FGMEMBERS/CRJ700-family
+- **Bombardier CRJ200, blanc sans marque** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR2
+- **Bombardier CRJ900, livrée Delta Connection (Endeavor)** : Ryan Miller, Henning Stahlke. GPL v2+. https://github.com/FGMEMBERS/CRJ700-family
+- **Bombardier Global 5000** : Brett Harrison (fuselage raccourci pour Zénith). GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CCX
+- **Bombardier Global Express / 6000** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CCX
+- **British Airways, livrée A35K** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **British Airways, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **British Airways, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Britten-Norman BN-2 Islander** : Paul Richter, Syd Adams. GPL-2.0. https://github.com/FGMEMBERS/BN-2
+- **Buccaneer, Royal Navy (numéro retiré pour Zénith)** : Vivian Meazza, AJ MacLeod, Melchior Franz. GPL-2.0. https://github.com/FGMEMBERS/Buccaneer
+- **Canadair CL-415, livrée Sécurité civile** : Emmanuel Baranger (3D), Gary Brown (livrée) ; immatriculation effacée. GPL v2. https://github.com/FGMEMBERS/Bombardier-415
+- **Canaryfly, livrée AT75 / AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Cargolux, livrée B744** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/747
+- **Cessna 150** : communauté FlightGear. GPL-2.0. https://github.com/FGMEMBERS/c150
+- **Cessna 172 Skyhawk** : Équipe c172p (ludomotico, Fernando Barbosa, Jonathan Schellhase, D-ECHO...). GPL-2.0. https://github.com/c172p-team/c172p
+- **Cessna 177 Cardinal** : Brett Harrison (peinture retouchée pour Zénith). GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/c177
+- **Cessna 177RG Cardinal RG** : Brett Harrison (train rentré et peinture retouchés pour Zénith). GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/c177
+- **Cessna 208B Grand Caravan** : Emmanuel Baranger (3D). GPL v2. https://github.com/FGMEMBERS/Cessna-208-Caravan
+- **Cessna 310** : Équipe magnetic-eagle. GPL-3.0. https://github.com/magnetic-eagle/c310-family
+- **Cessna 337 Super Skymaster** : Fernando Espinosa, Pavel Cueto. GPL-2.0. https://github.com/Rudolf339/Cessna337
+- **Cessna 421** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Cessna-421-Golden-Eagle
+- **Cessna Citation X** : Syd Adams (3D), Christian Thiriot et Patten (peinture). GPL v2. https://github.com/FGMEMBERS/CitationX
+- **Cessna L-19 Bird Dog** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Cessna-L19
+- **Cessna P210 Pressurized Centurion** : magnetic-eagle et contributeurs du projet C210. GPL-2.0. https://github.com/magnetic-eagle/c210-family
+- **Cessna R182 Skylane RG** : Stuart Buchanan. GPL-2.0. https://github.com/FGMEMBERS/c182rg
+- **Cessna T-37** : Erik Hofman, Paul Richter. GPL-2.0. https://github.com/FGMEMBERS/T37
+- **China Airlines Cargo, livrée B744** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/747
+- **China Airlines, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **China Airlines, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **China Airlines, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **China Eastern, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **China Southern, livrée A319 / A320 / A20N / A321 / A21N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **China Southern, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **China Southern, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Cirrus SR22T** : Benedikt Wolf (D-ECHO). GPL-2.0. https://github.com/bartacruz/SR22T
+- **Consolidated B-24 Liberator** : Emmanuel Baranger, StuartC. GPL-2.0. https://github.com/FGMEMBERS/B-24-Liberator
+- **Consolidated PBY Catalina** : Gérard Robin, grtux hangar. GPL-2.0. https://github.com/FGMEMBERS/PBY-Catalina
+- **Corendon Airlines, livrée B738 / B38M** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Corsair, livrée A339** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/339
+- **CRJ1000, tiré du CRJ900 : fuselage et aile allongés** : Ryan Miller, Henning Stahlke. GPL v2+. https://github.com/FGMEMBERS/CRJ700-family
+- **Croatia Airlines, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **Curtiss P-40** : Emmanuel Baranger, Tomcatter. GPL-2.0. https://github.com/FGMEMBERS/Curtiss-P40
+- **Dassault Falcon 50, livrée Marine nationale** : Emmanuel Baranger (3D), Gary Brown (livrée) ; marquage moteur droit remis à l’endroit. GPL v2. https://github.com/FGMEMBERS/Falcon-50
+- **Dassault Flamant** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/MD-312-Flamant
+- **Dassault Mirage 2000, camouflage de l'armée de l'Air** : Emmanuel Baranger, 5H1N0B1, F-Sig. GPL-2.0. https://github.com/FGMEMBERS/Mirage-2000
+- **Dassault Mirage 5** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/MirageIII
+- **Dassault Mirage F1** : Charles Ingels, Alexis Laille. GPL-2.0. https://github.com/FGMEMBERS/Mirage_F1_Johan_G
+- **Dassault Rafale B, armée de l’Air, escadron 1/7 Provence** : Fabrice Kauffmann. GPL v2. https://github.com/FGMEMBERS/RafaleB
+- **Dassault Super-Étendard, Marine nationale** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Super-Etendard
+- **Dassault-Dornier Alpha Jet E** : Emmanuel Baranger (3D), Adam V. et L. (peinture). GPL v2. https://github.com/FGMEMBERS/Alphajet
+- **De Havilland Canada Dash 8-100, blanc sans marque (Dash 8-300 raccourci pour Zénith)** : Alex Park. GPL-2.0. https://github.com/FGMEMBERS/DHC8
+- **De Havilland Canada Dash 8-300, blanc sans marque** : Alex Park. GPL v2. https://github.com/FGMEMBERS/DHC8
+- **De Havilland Canada DHC-1 Chipmunk** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/dhc1
+- **De Havilland Canada DHC-2 Beaver** : Syd Adams, Tom Haigh. GPL-2.0. https://github.com/FGMEMBERS/dhc2
+- **De Havilland Canada DHC-3 Otter** : Emmanuel Baranger, Pierre Geoffroy, Laurent Hayvel. GPL-2.0. https://github.com/FGMEMBERS/dhc3
+- **De Havilland Canada DHC-6 Twin Otter** : Syd Adams, Christian Thiriot, Jonathan Schellhase. GPL-2.0. https://github.com/FGMEMBERS/dhc6
+- **De Havilland DH.82 Tiger Moth** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH82
+- **De Havilland DH.88 Comet** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/DH-88
+- **Delta Air Lines, livrée B739** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/739
+- **Delta, livrée A333 / A339** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Delta, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **DHC-4 Caribou** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/dhc4
+- **DHL, livrée A306** : Yves (Ian) Tolosa, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A300
+- **DHL, livrée B752** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/757
+- **Diamond DA20 Katana** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Katana
+- **Diamond DA40** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Diamond-Da40
+- **Diamond DA42** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Diamond-Da42
+- **Dornier 228** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/DO-228
+- **Dornier 328, blanc sans marque** : Heiko Schulz, xcvb85, clm76, Jentron. GPL v2. https://github.com/FGMEMBERS/Do328
+- **Dornier Do 28D Skyservant, blanc sans marque** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/DO-28
+- **Douglas A-26 Invader** : Emmanuel Baranger, JC_SV. GPL-2.0. https://github.com/FGMEMBERS/A-26-Invader
+- **Douglas DC-3** : Emmanuel Baranger, PAF Team. GPL-2.0. https://github.com/FGMEMBERS/Douglas-Dc3
+- **Douglas DC-6B** : Lake Of Constance Hangar, Syd Adams, Ron Jensen. GPL-2.0. https://github.com/FGMEMBERS/dc6
+- **Douglas DC-8-63, KLM d’époque** : Peter Brendth, Israel Hernandez, Liam Gathercole, Isaias Prestes, Bob Faulkner. GPL-2.0. https://github.com/FGMEMBERS/dc8-63
+- **Douglas DC-8-73, ATI d’époque** : Bob Faulkner, Thomas Haigh, Isaias V. Prestes. GPL-2.0. https://github.com/FGMEMBERS/dc8-73
+- **EgyptAir, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **El Al, livrée B739** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/739
+- **El Al, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Embraer 175 : hublots remis en place** : Narendran Muraleedharan (YV3399) et contributeurs, via atlaspop-models. GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Embraer 190 : hublots remis en place** : Narendran Muraleedharan (YV3399) et contributeurs, via atlaspop-models. GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Embraer 195 : hublots remis en place** : Narendran Muraleedharan (YV3399) et contributeurs, via atlaspop-models. GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Embraer EMB 121 Xingu** : Grupo FGBr, Bruno Hangar. GPL-3.0. https://github.com/FGMEMBERS/EMB-121
+- **Embraer EMB-120 Brasilia, blanc sans marque** : Aurino Neves, Isaias V. Prestes. GPL v2. https://github.com/FGMEMBERS/EMB-120
+- **Embraer ERJ-135, blanc sans marque (ERJ-145 raccourci, ailettes retirées pour Zénith)** : Emmanuel Baranger, Gary Brown, Jonathan Redpath. GPL-2.0. https://github.com/FGMEMBERS/Embraer-ERJ-145
+- **Embraer ERJ-145, livrée American Eagle (Piedmont)** : Emmanuel Baranger, Gary Brown, Jonathan Redpath. GPL v2. https://github.com/FGMEMBERS/Embraer-ERJ-145
+- **Embraer KC-390 Millennium** : Isaias Valente Prestes. GPL-2.0. https://github.com/FGMEMBERS/KC-390
+- **Embraer Legacy 600** : Chuck Dome, Innis Cunningham. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/Embraer-Legacy
+- **Envoy Air (American Eagle), livrée E75L** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E70
+- **Ercoupe 415** : Erik Hofman, Ron Jensen, pab, Harald Johnsen. GPL-2.0. https://github.com/FGMEMBERS/ercoupe
+- **Ethiopian Airlines, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Etihad Airways, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Etihad Cargo, livrée B77L** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Etihad, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **euroAtlantic Airways, livrée B763** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/767
+- **euroAtlantic Airways, livrée B772** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Eurocopter Tigre** : Emmanuel Baranger (3D), Fabien Barbier. GPL v2. https://github.com/FGMEMBERS/Tigre
+- **Eurofighter Typhoon, armée de l’air espagnole** : Maverick Alex, AlMurSi, Algernon. GPL-2.0. https://github.com/FGMEMBERS/eurofighter
+- **F-15C Eagle, US Air Force** : Erik Hofman, Fabrice Kauffmann. GPL-2.0. https://github.com/FGMEMBERS/f15c
+- **F-16 Fighting Falcon, armée de l’air danoise (immatriculation effacée pour Zénith)** : Erik Hofman, Nikolai V. Chr.. GPL-2.0. https://github.com/FGMEMBERS/f16
+- **F-35B Lightning II, prototype** : Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown. GPL-2.0. https://github.com/FGMEMBERS/F-35B
+- **Fairchild C-119, US Air Force, 1953** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Fairchild-C119
+- **Fairchild C-26 Metro** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Fairchild-Metroliner
+- **Fairchild Dornier 328JET, blanc sans marque** : Heiko Schulz, xcvb85, clm76, Jentron. GPL v2. https://github.com/FGMEMBERS/Do328
+- **FedEx, livrée A306** : Yves (Ian) Tolosa, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A300
+- **Fiji Airways, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Fiji Airways, livrée B38M** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Finnair, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **FK9** : Emmanuel Baranger, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/FK9MK2
+- **flydubai, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Fokker 100, livrée Iran Air** : Erik Hofman, Isaias Prestes, Michel Maia, Thomas Ito-Haigh. GPL v2. https://github.com/FGMEMBERS/Fokker100
+- **Fokker 70, blanc sans marque** : Erik Hofman, Michel Maia, Thomas Ito-Haigh. GPL v2. https://github.com/FGMEMBERS/Fokker100
+- **Fokker Dr.I** : Erik Hofman. GPL-2.0. https://github.com/FGMEMBERS/fkdr1
+- **Ford Trimotor** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Ford-Trimotor
+- **Fouga Magister** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Fouga-Magister
+- **French Bee, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **Fusées et satellites reconstitués** : Zénith (tools/orbite.py). CC0-1.0 (création originale). https://github.com/nicolas-dev-toolbox/streak-coach
+- **Garuda Indonesia, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Gloster Gladiator** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Gloster-Gladiator
+- **GOL, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Grob G 115** : Emmanuel Baranger, Jon Stockill. GPL-2.0. https://github.com/FGMEMBERS/Grob-G115
+- **Grumman A-6 Intruder** : Alexis Bory. GPL-2.0. https://github.com/FGMEMBERS/A-6E
+- **Grumman American AA-1** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Grumman-American-AA1
+- **Grumman C-2 Greyhound** : Emmanuel Baranger, Paolo Rota. GPL-2.0. https://github.com/FGMEMBERS/C-2A
+- **Grumman E-2 Hawkeye** : Alexis Bory. GPL-2.0. https://github.com/FGMEMBERS/E-2C
+- **Grumman F-14 Tomcat** : Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/f-14b
+- **Grumman F6F Hellcat** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/F6F-Hellcat
+- **Grumman F9F Panther** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/F9F-Panther
+- **Grumman G-164** : Guillaume Chauvat. GPL-2.0. https://github.com/FGMEMBERS/G-164
+- **Grumman TBM Avenger** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/TBM-Avenger
+- **Gulf Air, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Gulfstream G550** : xsaint. GPL-2.0. https://github.com/FGMEMBERS/GulfstreamG550
+- **Hainan Airlines, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Hawker 800** : Emmanuel Baranger, Gary Brown. GPL-2.0. https://github.com/FGMEMBERS/BAe-125
+- **Hawker Hunter GA.11, Royal Navy (numéros retirés pour Zénith)** : Vivian Meazza. GPL-2.0. https://github.com/FGMEMBERS/Hunter
+- **Hawker Hurricane Mk IIB** : équipe FlightGear (Vivian Meazza). GPL-2.0. https://github.com/FGMEMBERS/Hurricane
+- **Hawker Siddeley Harrier GR.3** : Petar Jedvaj, Andy Ross, Gary Brown, StuartC, Raptor, Brendan Black, Julian Smith, Ludovic Brenta. GPL-2.0. https://github.com/FGMEMBERS/Harrier-GR3
+- **Iliouchine Il-76** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/IL-76
+- **Iraqi Airways, livrée A320 / A321** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Iraqi Airways, livrée B738 / B38M** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Iraqi Airways, livrée CRJ9** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9
+- **Israir, livrée A320** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Jambojet, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **Japan Airlines, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Japan Airlines, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Japan Airlines, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Jetstar, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Kamov Ka-50** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Ka-50
+- **Kenya Airways, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Kenya Airways, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Kenya Airways, livrée E190** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E90
+- **KLM Cityhopper, livrée E75L** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E70
+- **Kuwait Airways, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Lancair 235** : Emmanuel Baranger, Philippe Brocorens. GPL-2.0. https://github.com/FGMEMBERS/Lancair-235
+- **LATAM Airlines, livrée B763** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/767
+- **LATAM Airlines, livrée B789** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **LATAM Brasil, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Let L-410 Turbolet** : Jiří Javůrek, Emmanuel Baranger (peinture blanchie pour Zénith). GPL-2.0. https://github.com/FGMEMBERS/Let-L410
+- **Lion Air, livrée B738 / B38M** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Livrée Jazz (Air Canada Express) (DH8D)** : contributeurs FlightGear (DHC-8). GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Livrée Jazz (Air Canada Express) (E75L)** : Narendran Muraleedharan (YV3399), theomegahangar. GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Livrée QantasLink (DH8D)** : contributeurs FlightGear (DHC-8). GPL v2+. https://github.com/Angel-Informatico/atlaspop-models
+- **Lockheed C-130H Hercules, livrée Armée de l'air (pales assombries pour Zénith)** : Emmanuel Baranger (3D), Didier Fabert (peinture). GPL v2. https://github.com/FGMEMBERS/C130
+- **Lockheed C-5 Galaxy** : Jon Bourgeois, Gary Scott (peinture), Peter Brendt. GPL-2.0. https://github.com/FGMEMBERS/C-5
+- **Lockheed F-104C Starfighter** : Erik Hofman, Emmanuel Baranger, Kent Esbenshade. GPL-2.0. https://github.com/FGMEMBERS/Lockheed-NF104
+- **Lockheed F-117 Nighthawk** : Gijs de Rooy. GPL-2.0. https://github.com/FGMEMBERS/F-117
+- **Lockheed L-1011 TriStar, couleurs du constructeur (pare-brise assombri pour Zénith)** : Toryx. GPL-2.0. https://github.com/FGMEMBERS/L1011
+- **Lockheed Martin F-22 Raptor** : ncc_42, Fabrizio Fracaroli, StuartC, Petar Jedvaj. GPL-2.0. https://github.com/FGMEMBERS/F-22
+- **Lockheed P-38 Lightning** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Lockheed-P38
+- **Lockheed U-2S, US Air Force** : Cem Aydin, Emmanuel Baranger, Patrizio Melis. GPL-2.0. https://github.com/FGMEMBERS/Lockheed-U-2S
+- **Lockheed WV Warning Star** : Gary Neely, Marc Kraus, Ludovic Brenta, Richard Senior. GPL-2.0. https://github.com/FGMEMBERS/Lockheed1049h
+- **Loganair, livrée AT76 / AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **LOT Polish Airlines, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **LOT Polish Airlines, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Lufthansa Cargo, livrée B77L** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Lufthansa, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **Luxair, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **MBB Bo 105 (peint en blanc pour Zénith)** : Melchior Franz (3D), Maik Justus. GPL v2. https://github.com/FGMEMBERS/Bo105
+- **MBB-Kawasaki BK 117 (logo FlightGear effacé pour Zénith)** : Heiko Schulz, Melchior Franz, Maik Justus. GPL v2. https://github.com/FGMEMBERS/BK117
+- **McDonnell Douglas DC-10-30, blanc sans marque** : Ryan Miller. GPL v2+. https://github.com/FGMEMBERS/DC-10-30
+- **McDonnell Douglas F-4 Phantom II** : équipe FlightGear. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/F-4
+- **McDonnell Douglas F/A-18 Hornet** : équipe FlightGear. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/F-18
+- **McDonnell Douglas MD-11F, livrée FedEx** : Juuso Tapaninen, Joshua Davidson, John Williams. GPL v2+. https://github.com/FGMEMBERS/MD-11
+- **McDonnell Douglas MD-90** : Innis Cunningham. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/MD90
+- **MD 902 Explorer** : Martien van der Plas, Marco F., Heiko Schulz. GPL-2.0. https://github.com/FGMEMBERS/md900
+- **MiG-15bis** : Lee Elliott, Victor Slavutinskiy, Yurik Nikiforoff, Ludovic Brenta, Andreas Zenner. GPL-2.0. https://github.com/FGMEMBERS/MiG-15
+- **Mikoyan MiG-29, sans marque** : Detlef Faber, Gary Neely. GPL-2.0. https://github.com/FGMEMBERS/MiG-29
+- **Mikoyan-Gourevitch MiG-21bis** : Petar Jedvaj, David Culp, Raptor, Stuart Cassie, Gary Brown, Brendan Black, Tomaskom. GPL-2.0. https://github.com/FGMEMBERS/MiG-21bis
+- **Mil Mi-24** : Emmanuel Baranger, Zel, Raptor. GPL-2.0. https://github.com/FGMEMBERS/Mil-Mi-24
+- **Mitsubishi A6M2 Zero** : Syd Adams, Tatsuhiro Nishioka, Ron Jensen. GPL-2.0. https://github.com/FGMEMBERS/A6M2
+- **Mooney M20 (cellule longue), blanc sans marque** : Emmanuel Baranger, Israel Emmanuel, Philips Nguyen. GPL-2.0. https://github.com/philip2012/Mooney-M20M
+- **NAMC YS-11** : Tatsuhiro Nishioka. GPL-2.0. https://github.com/FGMEMBERS/YS-11
+- **Nord 2501 Noratlas** : Emmanuel Baranger, Slowman. GPL-2.0. https://github.com/FGMEMBERS/Nord-2502
+- **North American B-25 Mitchell** : Emmanuel Baranger, JC_SV, Gary Neely. GPL-2.0. https://github.com/FGMEMBERS/B-25
+- **North American F-86F Sabre** : Detlef Faber, Gary Brown, Robert Maheu. GPL-2.0. https://github.com/FGMEMBERS/F-86
+- **North American L-17 Navion** : Emmanuel Baranger, Samaliet. GPL-2.0. https://github.com/FGMEMBERS/Ryan-Navion
+- **North American OV-10A Bronco** : David Culp, Jens Thoms Toerring, Capt. Slug. GPL-2.0. https://github.com/FGMEMBERS/OV10
+- **North American P-51D Mustang** : Jim Wilson, Jon Berndt, Hal V. Engel. GPL-2.0. https://github.com/FGMEMBERS/p51d
+- **North American Rockwell 500** : Emmanuel Baranger, Samaliet. GPL-2.0. https://github.com/FGMEMBERS/Aero-Commander
+- **North American T-28 Trojan** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/North-American-T28D-Trojan
+- **North American T-6 Texan** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/North-American-T6-Texan
+- **Northrop B-2 Spirit, US Air Force** : Markus Zojer. GPL-2.0. https://github.com/FGMEMBERS/B-2
+- **Northrop P-61 Black Widow** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Northrop-P61
+- **Norwegian, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Oman Air, livrée B738 / B38M** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Pakistan International Airlines, livrée AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Pakistan International Airlines, livrée B772** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Pakistan International Airlines, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **PAL Express, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **Peintures blanches sans marque** : FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py). GPL-2.0. https://github.com/Angel-Informatico/atlaspop-models
+- **Philippine Airlines, livrée A320 / A321** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Piaggio P.166DL3, Guardia Costiera** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Piaggio-P166
+- **Piaggio P.180 Avanti** : Guillaume Chauvat (immatriculation fictive effacée). GPL-2.0. https://github.com/FGMEMBERS/P180
+- **Piasecki H-21** : Gérard Robin. GPL-2.0. https://github.com/FGMEMBERS/H-21C-Shawnee
+- **Pilatus PC-6 Turbo Porter** : Detlef Faber, magnetic-eagle. GPL-3.0. https://github.com/magnetic-eagle/pilatus-pc6-family
+- **Pilatus PC-7** : Erik Hofman, Petar Jedvaj, Ernest Teuscher. GPL-3.0. https://github.com/FGMEMBERS/pc7
+- **Pilatus PC-9M, armée croate** : Petar Jedvaj, Ernest Teuscher, Gary Brown et autres. GPL-2.0. https://github.com/FGMEMBERS/PC-9M
+- **Piper Aerostar** : Syd Adams, Christian Thiriot, Christian Le Moigne, PAF Team. GPL-2.0. https://github.com/FGMEMBERS/Aerostar-700
+- **Piper J-3 Cub** : David Megginson, Jim Wilson, Don Lavelle. GPL-3.0. https://github.com/FGMEMBERS/J3Cub
+- **Piper PA-18 Super Cub** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Piper-PA-18
+- **Piper PA-20 Pacer** : Robert Leda. GPL-2.0. https://github.com/FGMEMBERS/pa20
+- **Piper PA-22** : Robert Leda. GPL-2.0. https://github.com/FGMEMBERS/pa22
+- **Piper PA-24 Comanche** : Dave Perry. GPL-2.0. https://github.com/FGMEMBERS/pa24-250
+- **Piper PA-32** : Emmanuel Baranger (3D). GPL v2. https://github.com/FGMEMBERS/Piper-PA-32
+- **Piper PA-34 Seneca II** : Torsten Dreyer. GPL-2.0. https://github.com/FGMEMBERS/SenecaII
+- **Piper U-11 Aztec** : Emmanuel Baranger. GPL-2.0. https://github.com/orbitalmartian8/piper-pa-23
+- **Pipistrel Virus SW** : Nick R.. GPL-2.0. https://github.com/Nick-R9/pipistrel-virus-sw
+- **Pitts S-1C Special** : Stuart Buchanan, Dave Perry. GPL-2.0. https://github.com/FGMEMBERS/pittss1c
+- **PSA Airlines (American Eagle), livrée CRJ9** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9
+- **Qantas Freight, livrée B763** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/767
+- **Qantas, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Qatar Airways, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **Qatar Airways, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Quest Kodiak 100** : Aimo Graf (peinture blanche refaite pour Zénith). GPL-2.0. https://github.com/FGMEMBERS/kodiak
+- **Quickie Q2** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Quickie
+- **Republic P-47 Thunderbolt** : Syd Adams, Cain, Swamp. GPL-3.0. https://github.com/FGMEMBERS/P47
+- **Robinson R22** : Syd Adams, Maik Justus, Heiko Schulz. GPL-2.0. https://github.com/FGMEMBERS/R22
+- **Robinson R44** : Emmanuel Baranger (3D). GPL v2. https://github.com/FGMEMBERS/R44
+- **Rockwell B-1B Lancer** : Markus Zojer, Paul Jay Schrenker, Ludovic Brenta, Andreas Spiekermann. GPL-2.0. https://github.com/FGMEMBERS/B-1B
+- **Rossiya Airlines, livrée A319 / A320** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Rossiya, livrée B744** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/747
+- **Rossiya, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **Royal Air Maroc, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Royal Air Maroc, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Royal Air Maroc, livrée E190** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E90
+- **Royal Brunei Airlines, livrée A20N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Rutan Long-EZ** : Emmanuel Baranger, Daniel Mortara, Victhor Foster. GPL-2.0. https://github.com/FGMEMBERS/Long-EZ
+- **RwandAir, livrée A332** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332
+- **RwandAir, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **RwandAir, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **RwandAir, livrée CRJ9** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9
+- **RwandAir, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **SA321 Super Frelon** : Emmanuel Baranger, Reagan Thomas, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/Super-Frelon
+- **Saab 2000** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/Saab-2000
+- **Saab 340** : Ian Tolosa (hublots posés pour Zénith). GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/SF3
+- **Saab AJS 37 Viggen, armée de l’air suédoise** : Anders Lejczak, Justin Nicholson, Enrico Castaldi et autres. GPL-2.0. https://github.com/FGMEMBERS/JA37
+- **Saab JAS 39 Gripen, armée de l’air suédoise** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/JAS39-Gripen
+- **SAS, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **SATA Air Açores, livrée DH8D** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4
+- **Schleicher ASK 21 Mi** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/ASK21-MI
+- **Scoot, livrée B788** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **SEPECAT Jaguar, Royal Air Force** : Emmanuel Baranger, StuartC, Armchair Ace. GPL-2.0. https://github.com/FGMEMBERS/Jaguar
+- **Short SC.7 Skyvan** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Skyvan
+- **SIAI-Marchetti SF.260** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/SIAI-Marchetti-SF.260
+- **Sikorsky CH-53E Super Stallion, US Marines** : Josh Babcock, Pierre Duval, StuartC. GPL-2.0. https://github.com/FGMEMBERS/ch53e
+- **Sikorsky S-58** : Emmanuel Baranger, Reagan Thomas, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/Sikorsky-S58
+- **Sikorsky S-64 Skycrane** : Emmanuel Baranger, Heiko Schulz, Wayne Bragg. GPL-2.0. https://github.com/FGMEMBERS/AirCrane
+- **Sikorsky S-76C** : Syd Adams, Maik Justus. GPL-2.0. https://github.com/FGMEMBERS/Sikorsky-76C
+- **Sikorsky UH-60 Black Hawk (rotor ramené au diamètre réel pour Zénith)** : Emmanuel Baranger (3D), Detlef Faber, Gary Brown (peinture). GPL v2. https://github.com/FGMEMBERS/UH-60
+- **Singapore Airlines, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **SkyUp Airlines, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Smartwings, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Socata Rallye** : Patrice Poly. GPL-2.0. https://github.com/FGMEMBERS/rallye-MS893
+- **Solaseed Air, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Sopwith Camel** : Michael Selig, Scrubby PC. GPL-2.0. https://github.com/FGMEMBERS/sopwithCamel
+- **SriLankan Airlines, livrée A320 / A20N / A321 / A21N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **SriLankan Airlines, livrée A332** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332
+- **SriLankan Airlines, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Sukhoi Su-25** : Petar Jedvaj, Stuart Cassie, Raptor, Gary Brown. GPL-3.0. https://github.com/FGMEMBERS/Su-25
+- **Sukhoi Su-27, peinture par défaut du modèle** : Lee Elliott, StuartC, VooDoo. GPL-2.0. https://github.com/FGMEMBERS/SU-27
+- **SunExpress, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Super Guppy** : Pierre Duval. GPL-2.0. https://github.com/FGMEMBERS/superguppySGT
+- **Supermarine Spitfire Mk IX** : Detlef Faber. GPL-2.0. https://github.com/FGMEMBERS/spitfireIX
+- **Swiss, livrée BCS3** : ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez. GPL-2.0. https://github.com/FGMEMBERS/CSeries
+- **TAP Air Portugal, livrée A339** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/339
+- **TAP Express, livrée E190** : Yves (Ian) Tolosa, Innis Cunningham. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E95
+- **TAP Express, livrée E195** : Yves (Ian) Tolosa, Innis Cunningham. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E95
+- **TAROM, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **TAROM, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Tecnam P2006T** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Tecnam-P2006T
+- **Tecnam P2010** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/Tecnam-P2010
+- **Terra** : NASA. NASA, libre de droits. https://github.com/nasa/NASA-3D-Resources
+- **Thai Airways, livrée A333** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333
+- **Thai Airways, livrée B789** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Transall C-160, armée de l'Air** : Emmanuel Baranger. GPL-2.0. https://github.com/FGMEMBERS/C-160-Transall
+- **Transavia France, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Transavia, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Tselina-2** : NASA. NASA, libre de droits. https://github.com/nasa/NASA-3D-Resources
+- **Tunisair Express, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Tunisair, livrée A320 / A20N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Tunisair, livrée A332** : Innis Cunningham, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332
+- **Tupolev Tu-134, livrée Air Koryo** : Emmanuel Baranger, Artem Kovalchuk, Gary Brown. GPL v2. https://github.com/FGMEMBERS/Tu-134
+- **Tupolev Tu-154B, Aeroflot d’époque** : Yurik V. Nikiforoff. GPL-2.0. https://github.com/FGMEMBERS/tu154b
+- **Tupolev Tu-95** : Emmanuel Baranger, F-GTUX. GPL-2.0. https://github.com/FGMEMBERS/TU-95
+- **Turkish Airlines, livrée B739** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/739
+- **Turkmenistan Airlines, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **UNI Air, livrée AT76** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **United Airlines, livrée B77W** : Ian (Yves) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777
+- **UPS, livrée A306** : Yves (Ian) Tolosa, Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A300
+- **Ural Airlines, livrée A319 / A320 / A20N / A321 / A21N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **Velocity XL** : Emmanuel Baranger, Brian Gladden. GPL-2.0. https://github.com/FGMEMBERS/Velocity-XL
+- **Vietnam Airlines, livrée A321 / A21N** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A321
+- **Vietnam Airlines, livrée A359** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350
+- **Vietnam Airlines, livrée AT75** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7
+- **Vietnam Airlines, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Virgin Australia, livrée B738** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738
+- **Volotea, livrée A319 / A320** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A319
+- **Vought F-8E(FN) Crusader, Marine nationale** : Gerard Robin, ALVA, grthteam. GPL-2.0. https://github.com/FGMEMBERS/F-8E-Crusader
+- **Vought F4U Corsair** : Detlef Faber. GPL-2.0. https://github.com/FGMEMBERS/F4U
+- **Vueling, livrée A319 / A320 / A20N / A321** : Brett Harrison. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320
+- **WestJet, livrée B789** : Yves (Ian) Tolosa. GPL-2.0. https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787
+- **Westland Lynx** : Gérard Robin. GPL-2.0. https://github.com/FGMEMBERS/Lynx-WG13
+- **Yakovlev Yak-130** : Petar Jedvaj, StuartC, Tomaskom. GPL-3.0. https://github.com/FGMEMBERS/Yak-130
