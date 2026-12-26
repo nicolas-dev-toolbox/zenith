@@ -8426,8 +8426,12 @@
    "n": 5772
   },
   "vignettes/A337.webp": {
-   "sha": "84d04ffd45574221fd72cf1bf00a94da13a472bb4d17a666f7dd9262cdc89616",
-   "n": 5040
+   "sha": "c3c895a95f5083dbf7e1ec02e2dc058e2de2bf408ce742f97be28f1d60a8aa76",
+   "n": 5024
+  },
+  "vignettes/A337_sourire.webp": {
+   "sha": "58cd9c52e8582206d9addc881beddb70fec69e583f8ce71d06510824f71cf936",
+   "n": 5514
   },
   "vignettes/A343.webp": {
    "sha": "d567aeefbc8eb9365ab2b01b5912f66bb334806b2bbd47c216c775172fffd1bd",
@@ -13405,6 +13409,10 @@
    "sha": "827aff03074c924b7366f829dafb00b4a224bcb340627b1c95a66e6e3a3b8bed",
    "n": 17230
   },
+  "x3d/A337_sourire.webp": {
+   "sha": "a3db3112321be372b77808eff71847654646efa6a535aff9a44f18931d3c7c84",
+   "n": 9406
+  },
   "x3d/AA1_bleu.webp": {
    "sha": "ae4ddfd87ec1f5b365f1b99116156e491f559eb34485a7db71bfd77cb0ad96ee",
    "n": 44106
@@ -15726,8 +15734,8 @@
    "n": 117924
   },
   "x3d/a337.glb": {
-   "sha": "cd1f9cf17df736c563a32c0b2af69c74460b4b6465156f44be20155d0f0eba14",
-   "n": 1589248
+   "sha": "1092441a81fbe6ef06dd63dba372546287ccae2d269c965cd2ff99513bd05860",
+   "n": 1589284
   },
   "x3d/a343.glb": {
    "sha": "bb121bc47fa1980bb11b876bd7feee7f6fc6715c45df50593c46f9f4dba7cd25",
@@ -21842,7 +21850,8 @@
     "x3d/Y18T_bleu.webp",
     "x3d/Y18T_rouge.webp",
     "x3d/ZERO_gris.webp",
-    "x3d/ZERO_vert.webp"
+    "x3d/ZERO_vert.webp",
+    "x3d/A337_sourire.webp"
    ]
   }
  ],
@@ -26255,6 +26264,15 @@
     "en": "Green and brown camouflage",
     "l": 3.7,
     "b": 0.01
+   }
+  ],
+  "A337": [
+   {
+    "k": "sourire",
+    "n": "Le sourire du BelugaXL",
+    "en": "The BelugaXL smile",
+    "d": 1,
+    "l": 4.5
    }
   ]
  }

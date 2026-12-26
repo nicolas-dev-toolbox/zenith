@@ -2150,6 +2150,10 @@
    "licence": "GPL-2.0 (COPYING lu)",
    "cle": "A337",
    "etat": "fait"
+  },
+  "planesdb/database": {
+   "etat": "donnees",
+   "raison": "aircraft/*.json : 263 avions célèbres, dimensions, croisière, autonomie, histoire, avec références"
   }
  },
  "fiches": {
@@ -2201,7 +2205,7 @@
   "C500": "tools/legers.py C500 (Citation I) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "GA7C": "tools/legers.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
   "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata",
-  "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legendes.py A337 ; coque blanche : la livrée au sourire est attestée par la presse, mais son tracé exact n'a pas pu être vérifié ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts",
+  "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legendes.py A337 ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown, planesdb/database",
   "A3ST": "FGMEMBERS/A300-600ST, livrée « Beluga 2 » du dépôt (texture Models/Liveries/Beluga2.png), immatriculations effacées ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts"
  },
  "livrees_reportees": {
@@ -3477,6 +3481,7 @@
    "YS11": "nom écrit en noir dans la texture",
    "DC6": "nom de compagnie d'origine noir dans la texture"
   },
-  "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs"
+  "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs",
+  "A337_sourire": "vraie livrée : bouche et yeux de baleine sur le nez, choisis par vote en 2017 (planesdb/database airbus-belugaxl.json, communiqué Airbus de juin 2018 cité par Razziat/ai-assistant-investissement-scraping) ; place, taille et couleurs : ejekanshjain/flight-sim src/scene/airliner.ts (sourire de 0,8 m sur 10 m avec la pointe relevée, œil à 15 m du nez, queue bleue). Logos et textes non repris, faute de les avoir vérifiés"
  }
 }
