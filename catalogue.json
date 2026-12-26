@@ -9369,6 +9369,18 @@
    "sha": "68bc024235362575a60ca19a4a8d6c943e3b17bc368654fd9fec6cee2190a13a",
    "n": 7264
   },
+  "vignettes/FA7X_anthracite.webp": {
+   "sha": "257a1de7b338c3d7398d265cd2a18d2af09420d199e4b03047e2c235e7e40a27",
+   "n": 5640
+  },
+  "vignettes/FA7X_azur.webp": {
+   "sha": "19fc478811a7d632de81d64f42025ebdf8d452ce0b2c21c6256256cb403cfcda",
+   "n": 5650
+  },
+  "vignettes/FA7X_bordeaux.webp": {
+   "sha": "2da32e1c64f27b7888e67148535cf941022460b8f40a49d0b6629b249483f1ae",
+   "n": 5652
+  },
   "vignettes/FBU-A359.webp": {
    "sha": "87845cbec77a1b06b1b05df4b2c7f16b50dffeb988656f3c7a9b73d78c75cacb",
    "n": 6596
@@ -10640,6 +10652,18 @@
   "vignettes/ZERO.webp": {
    "sha": "5c19db8eced66ec25fc2b43ed5d2f13af2131b3f5dcd7ea754a1285fa5b8ac12",
    "n": 6346
+  },
+  "x3d/FA7X_anthracite.webp": {
+   "sha": "dd3abe08c10acd91762f994cb208c1e0371712e7f55f9ab0c182871d68423b0b",
+   "n": 16366
+  },
+  "x3d/FA7X_azur.webp": {
+   "sha": "1027edde882b25e4e0cedd0d99ed105f3fa2b2ad81cde87c8d7fddb4c05c67ae",
+   "n": 15748
+  },
+  "x3d/FA7X_bordeaux.webp": {
+   "sha": "159504d22c9e81eed01ed5c0b813b275bdd34ea25cf132f9453601723345456c",
+   "n": 15894
   },
   "x3d/a10.glb": {
    "sha": "90afae2808e001c8de371a80864968f16e16910a34027eec6345751c26d3fabd",
@@ -16045,6 +16069,37 @@
    "files": [
     "x3d/dg1t.glb"
    ]
+  },
+  {
+   "name": "Peintures des appareils sans compagnie",
+   "author": "Zénith",
+   "license": "GPL v2+",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith",
+   "files": [
+    "x3d/FA7X_azur.webp",
+    "x3d/FA7X_anthracite.webp",
+    "x3d/FA7X_bordeaux.webp"
+   ]
   }
- ]
+ ],
+ "styles": {
+  "FA7X": [
+   {
+    "k": "azur",
+    "n": "Bleu nuit et or",
+    "en": "Navy and gold",
+    "d": 1
+   },
+   {
+    "k": "anthracite",
+    "n": "Anthracite et orange",
+    "en": "Charcoal and orange"
+   },
+   {
+    "k": "bordeaux",
+    "n": "Crème et bordeaux",
+    "en": "Cream and burgundy"
+   }
+  ]
+ }
 }

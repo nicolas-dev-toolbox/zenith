@@ -7,6 +7,7 @@ Installed apps read `catalogue.json` and the files it lists directly from this r
 - [Sources](#sources)
 - [Making a model](#making-a-model)
 - [Liveries and markings](#liveries-and-markings)
+- [Paints to choose from](#paints-to-choose-from)
 - [The catalogue](#the-catalogue)
 - [Checks](#checks)
 - [For AI assistants](#for-ai-assistants)
@@ -69,9 +70,44 @@ Axes: `x3d/` has the nose towards +z and up towards +y, in metres. Airliners wit
 ## Liveries and markings
 
 - **Airliner without a verified livery**: plain white model. Never the colours of another airline.
-- **Business jets and light aircraft** wear private paint. All-white looks dull, so give them simple generic lines or bands, with no name, logo or registration. Vary them between types. This is decoration, not a claim about a given aircraft.
-- **Rescue, police, fire and state aircraft**: use the real national scheme (colours, bands, markings) only when the aircraft or its operator is known. The model of the type itself stays neutral if the operator is not known.
+- **Everything without an airline** (private, rescue, police, fire, military, survey, training…) gets several paints to choose from: see [Paints to choose from](#paints-to-choose-from).
 - Text that is outdated or belongs to one aircraft (registration, old airline name) is erased.
+
+## Paints to choose from
+
+An `x3d` model never changes for this. A paint is one small image projected on it, whatever its UVs: dark parts (windows, seams) stay dark, transparent areas keep the original. The user picks one on the detail page; the card, the album and the map follow.
+
+```bash
+cd android
+node tools/peinture.js gabarit FA7X /tmp/g.png                         # template: the aircraft under the three bands
+node tools/peinture.js pose FA7X anthracite peintures/FA7X_anthracite.svg   # writes the image and its thumbnail
+node tools/peinture.js planche /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
+```
+
+The drawing is an SVG of 1024 x 1536, kept in `android/peintures/<TYPE>_<k>.svg`, with three bands of 512:
+
+1. left side, nose on the left;
+2. right side, nose on the right. Usually band 1 mirrored, but **text is drawn separately on each side**, so that it reads correctly;
+3. from above, centre line at the top, wing tip at the bottom: only what sticks out of the fuselage (wings, winglets, tailplane, side engines).
+
+Catalogue: `"styles":{"FA7X":[{"k":"azur","n":"Bleu nuit et or","en":"Navy and gold","d":1}, …]}`
+
+| Field | Meaning |
+|---|---|
+| `k` | 2 to 16 lowercase letters or digits |
+| `n`, `en` | name in French, in English |
+| `d` | `1` on the paint shown by default, one at most |
+| `c` | callsign start that always wears it, as a regular expression (`SAMU`), only if certain |
+| `b` | brightness of the original paint, 0.55 if absent (white). For an olive or dark model, about 0.1 |
+| `l` | half-width of the fuselage in metres, if the yellow line of the template is wrong |
+
+Rules:
+
+- **Two kinds, never mixed up.** *Generic*: invented, elegant, named by its colours, no operator, logo or registration. *Real*: a national or public scheme (SAMU, gendarmerie, coastguard, air force…), named after its operator, checked on at least two photos or descriptions, and only on types this operator really flies. In doubt, make a generic one.
+- No private company, no private owner, no logo. Official words and national roundels are allowed on real schemes.
+- Three to six paints per type, really different: light, dark, two-tone, bright. Not the same recolour everywhere: follow the lines of each aircraft (cheat line, swoosh, tail block, belly colour, winglets, engines).
+- `d` goes to a generic paint for private aircraft. For a type mostly flown by public services, no `d` unless the scheme is certain for most of them.
+- 40 KB at most per image. Add the files to the credit entry "Peintures des appareils sans compagnie".
 
 ## The catalogue
 
@@ -85,6 +121,7 @@ Axes: `x3d/` has the nose towards +z and up towards +y, in metres. Airliners wit
 | `spec` | `{"NH90":["20",300,900,1995]}`: seats or use, cruise km/h, range km, first flight |
 | `esp` | space objects: `re` is the start of the CelesTrak name |
 | `credits` | `[{"name","author","license","url","files":[...]}]`, one entry per model or livery |
+| `styles` | paints to choose from, see above |
 | `files`, `date` | written by `node test/catalogue.js --sha` |
 
 ## Checks
