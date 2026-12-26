@@ -36,7 +36,7 @@ class Avion:
         for x in range(nx):
             g=G[x];mx=g.max()
             if mx<.03*s.l:continue
-            k=g>max(.3*mx,.13*s.l);best=(0,0);d=None;trou=0
+            k=g>max(.3*mx,.13*s.l);best=(0,0);d=None;trou=0;R0=[]
             for y in range(ny+1):
                 on=y<ny and k[y]
                 if on:
@@ -47,7 +47,9 @@ class Avion:
                     if trou>2 or y==ny:
                         sc=(g[d:fin+1]).sum()
                         if sc>best[0]:best=(sc,(d,fin+1))
+                        if fix.get('entier') and fin+1-d>.02*ny:R0.append((d,fin+1))
                         d=None
+            if R0:best=(1,(min(q[0] for q in R0),max(q[1] for q in R0)))  # entier : verrière et ventre comptés d'un seul tenant
             if best[0] and best[1][1]-best[1][0]>.05*ny:top[x],bot[x]=best[1][0]/ny,best[1][1]/ny
         s.rotor=fix.get('rotor')  # ligne (x,y) sous laquelle on peint, ou bande (y0,y1) à éviter : pales et moyeu gardent leur couleur
         ok=np.where(~np.isnan(top))[0];xs=(np.arange(nx)+.5)/nx
