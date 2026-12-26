@@ -149,7 +149,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void askBattery() { go(new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void appSettings() { go(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())); }
         /** Réglage Android du canal « Surveillance en cours » : le couper masque la notification permanente sans arrêter la veille. */
-        @JavascriptInterface public void hideOngoing() { go(new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName()).putExtra("android.provider.extra.CHANNEL_ID", Watch.CH_ON)); }
+        @JavascriptInterface public void hideOngoing() { go(Watch.cacher(MainActivity.this)); }
         @JavascriptInterface public String health() {
             boolean n = true, b = false;
             try { Object nm = getSystemService(Context.NOTIFICATION_SERVICE); n = (Boolean) nm.getClass().getMethod("areNotificationsEnabled").invoke(nm); } catch (Exception e) { /* ignoré */ }

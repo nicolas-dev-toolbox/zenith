@@ -8,7 +8,7 @@ var cbs={},cid=0;
 window.__cb=function(i,c,t){var f=cbs[i];delete cbs[i];if(c>0)lastNet=Date.now();if(f)f(c,t)};var lastNet=0;
 function get(url){return new Promise(function(ok,ko){var i=++cid;cbs[i]=function(c,t){c===200?ok(t):ko(c)};N.get(i,url)})}
 function getJ(u){return get(u).then(function(t){return/[\u00c2-\u00c5]|&[a-z#]|\\u00c[2-5]/.test(t)?JSON.parse(t,function(k,v){return propre(v)}):JSON.parse(t)})}
-var cfg={radius:25,gap:0,onlyNew:false,collect:false,alerts:false,issAlerts:false,quiet:true,azOff:0,elOff:0,theme:'livree',img:'3d',lang:''};
+var cfg={radius:25,gap:0,onlyNew:false,collect:false,alerts:false,issAlerts:false,quiet:true,azOff:0,elOff:0,theme:'ciel',img:'3d',lang:''};
 try{Object.assign(cfg,JSON.parse(N.getCfg()||'{}'))}catch(e){}
 /* cercle fixe de 25 km, non réglable. Même valeur dans Store.RAYON. */
 cfg.radius=window.__rayon||25;
@@ -244,7 +244,7 @@ function ago(t){var m=Math.round((Date.now()-t)/6e4);return m<1?'à l\u2019insta
 /* ── rendu ── */
 /* le ciel réel donne ses couleurs à l'appli */
 function nomL(l){var x=LANGS.filter(function(v){return v[0]===l})[0];return x?x[1]:'English'}
-var LANGS=[['fr','Français'],['en','English']];
+var LANGS=[['fr','Français'],['en','English'],['es','Español'],['de','Deutsch'],['it','Italiano'],['pt','Português'],['nl','Nederlands']];
 var TH=[['ciel','Ciel'],['affiche','Affiche'],['format','Radar'],['livree','Billet'],['hublot','Hublot']];
 var OR='#ff5a1f',CASE='rgba(4,12,18,.45)',HALO='rgba(4,12,18,.7)',FONT='B612',skyKey='';
 function livery(t){return t&&!t.rec&&LIVERY[(t.call||'').slice(0,3)]||null}
@@ -270,13 +270,20 @@ function put(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
 /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
 function mod3(t){return model3d(t.type,t.call)||blanc(t.type)}
 function can3d(t){return!!(window.Plane&&t&&!t.rec&&mod3(t))}
-var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file,u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
+var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
 function satImg(s){var k=Col.kind(s);if(k==='tiangong'&&!Live.esp().some(function(e){return e.k===k}))k='';return k?'espace/'+k+'-'+(s.p&&s.p.lit?'soleil':'ombre')+'.webp':''}
 /* {src, d3, ph, both} : ce qu'il faut montrer pour cette cible */
 function visual(t,ph,v){var sp=t&&t.rec?satImg(t):'',c=!!sp||can3d(t),has=ph&&!ph.none,d=c&&(cfg.img!=='photo'||(ph&&ph.none)),s=d?(sp||img3d(t,v)):null;if(d&&s==='')d=false;return{d3:d,src:d?s:has?ph.src:'',alt:!d&&has?ph.alt:'',ph:has?ph:null,both:c&&has,none:!d&&ph&&ph.none}}
 var SILH={};function silh(ty){var g=GLO[ty],c=FAM[ty]&&FAM[ty].i?FAM[ty].i:g?/[HGV]/.test(g.c)?'H':g.c:'J';return SILH[c]||(SILH[c]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -14 240 128"><g transform="rotate(58 50 50)" fill="#fff"><path d="'+(Hangar.SIL[c]||Hangar.SIL.J)+'"/></g></svg>'))}
 function setPhoto(t,ph){var f=$('ph'),im=$('im'),V=visual(t,ph,cfg.theme==='livree'?'side':'q');if(V.none&&t&&!t.rec&&/affiche|livree|hublot/.test(cfg.theme)){/* ni 3D ni photo : la silhouette, plutôt qu'un paysage vide */V={d3:1,src:silh(t.type),none:false}}f.className=V.none||!t?'none':(V.d3?'d3':'photo')+(V.both?' has':'');put('cr',V.ph&&!V.d3?V.ph.cr:'');$('cr').dataset.link=V.ph&&V.ph.link||'';$('tog').setAttribute('aria-label',V.d3?'Voir la photo':'Voir en 3D');
- var u=V.src||'';if(im.dataset.u===u)return;im.dataset.u=u;im.className='';im.dataset.alt=V.alt||'';if(u)im.src=u;else im.removeAttribute('src')}
+ vif(t,V.d3);var u=V.src||'';if(im.dataset.u===u)return;im.dataset.u=u;im.className='';im.dataset.alt=V.alt||'';if(u)im.src=u;else im.removeAttribute('src')}
+/* écran Ciel : le modèle tourne pour de vrai. Les images fixes (carte, autres appareils) passent d'abord ; arrêté dès qu'une autre page s'ouvre */
+var VK='',VP=0,VT=0;
+function vif(t,d3){if(!window.Plane)return;var sp=t&&t.rec&&Hangar.fam(Col.kind(t)),q=d3&&t&&$('hg').hidden&&$('set').hidden&&$('po').hidden&&!document.body.classList.contains('aim')&&(t.rec?sp&&!sp.flat&&{def:{x:sp.k,rot:sp.rot},file:''}:mod3(t)),k=q?(t.id||'')+(q.def.x||q.def.m)+q.file:'';
+ if(!q){VK='';if(Plane.ciel())Plane.stop();return}
+ if(VK==='!'+k||VK===k&&(!VP||$('viv').firstChild))return;
+ if(!Plane.libre()){clearTimeout(VT);VT=setTimeout(render,400);return}
+ VK=k;VP=0;Plane.live($('viv'),q.def,q.file,sp?{el:t.p&&t.p.lit?40:8,az:50,cloud:0,rain:false}:lightFor(t),{eco:1,space:!!sp,pit:.1,zoom:1.25,tap:function(){$('im').onclick()}}).then(function(r){if(VK!==k)return;if(r)VP=1;else VK=''}).catch(function(){if(VK===k)VK='!'+k})}
 function flip(){cfg.img=cfg.img==='photo'?'3d':'photo';save(false);render()}
 $('tog').setAttribute('aria-label',"Passer de la 3D à la photo");$('tog').onclick=function(e){e.stopPropagation();flip()};
 window.__plane3d=function(){if(me)render()};
@@ -325,7 +332,7 @@ function choose(id){sel=id;manual=true;mode=id&&id.indexOf('sat:')?'route':'circ
 $('amis').onclick=function(){if(!$('hg').hidden)Hangar.close();if(!$('set').hidden)closeSet();Amis.open()};
 $('ciel').onclick=function(){if(!$('po').hidden){Amis.close();return}if(!$('hg').hidden||!$('set').hidden){if(!$('hg').hidden)Hangar.close();if(!$('set').hidden)closeSet()}else if(view==='aim')setView('map');else{mode='circle';toggle(true)}};
 $('zn').onclick=function(){if(LINK)setView('aim')};$('vis').onclick=function(){setView(view==='aim'?'map':'aim')};
-function onglet(){var o=!$('po').hidden?'amis':!$('hg').hidden?(Hangar.vit()?'amis':'hangar'):!$('set').hidden?'gear':'ciel';['ciel','hangar','amis','gear'].forEach(function(i){$(i).className=i===o?'on':'';$(i).setAttribute('aria-current',i===o?'page':'false')})}
+function onglet(){var o=!$('po').hidden?'amis':!$('hg').hidden?(Hangar.vit()?'amis':'hangar'):!$('set').hidden?'gear':'ciel';if(o!=='ciel'&&window.Plane&&Plane.ciel()){VK='';Plane.stop()}['ciel','hangar','amis','gear'].forEach(function(i){$(i).className=i===o?'on':'';$(i).setAttribute('aria-current',i===o?'page':'false')})}
 ['hg','set','po'].forEach(function(i){new MutationObserver(onglet).observe($(i),{attributes:true,attributeFilter:['hidden']})});onglet();
 $('gear').onclick=function(){if(!$('po').hidden)Amis.close();if(!$('hg').hidden)Hangar.close();PG='';PY=0;settings();$('set').scrollTop=0};$('hangar').onclick=function(){if(!$('po').hidden)Amis.close();if(!$('set').hidden)closeSet();Hangar.open({})};$('grow').onclick=function(){toggle(!big)};
 $('full').onclick=function(){if(mode!=='circle'){mode='circle';goal=null}else{if(big)toggle(false);mode='route';setTimeout(function(){size();whole()},60)}render()};
@@ -389,7 +396,7 @@ function hero(X,Y,a,t){var z=(PETIT?46:TSIZE[cfg.theme])*(mode==='route'?.66:1),
  x.save();x.translate(X-z*.1,Y+z*.17);x.rotate(a);x.scale(z/33,z/33);x.fillStyle='rgba(0,0,0,.32)';x.fill(PL);x.restore();x.save();x.translate(X,Y);x.rotate(a);x.drawImage(im,-z/2,-z/2,z,z);x.restore();return z/2}
 function drawMap(){hits=[];var s=live(sel),sq=s&&s.rec?satNow(s):null;
  /* vue par défaut : mon cercle ; pour un satellite, lui et moi, en le suivant */
- var AU=proches();if(mode==='circle'){goal=null;var rk=cfg.radius,rp=Math.max(40,Math.min(W/2-22,(H-topIn)/2-16)),v0=sq?frameOf([[me.lat,me.lon],[sq.lat,sq.lon]]):{x:Sky.wx(me.lon),y:Sky.wy(me.lat),z:clampZ(Math.log2(rp/(rk*1000/(40075016.7*Math.cos(me.lat*Math.PI/180)))/256))},e0=jump||still?1:.18;if(sq)v0.y+=(PETIT?0:Math.min(34,H*.12))/(256*Math.pow(2,v0.z));['x','y','z'].forEach(function(k){cam[k]+=(v0[k]-cam[k])*e0});jump=0}
+ /* la feuille du thème Ciel recouvre le bas de la carte */var AU=proches(),bas=cfg.theme==='ciel'&&!PETIT&&document.body.classList.contains('compact')===false&&!document.body.classList.contains('aim')?26:0;if(mode==='circle'){goal=null;var rk=cfg.radius,rp=Math.max(40,Math.min(W/2-22,(H-topIn-bas)/2-14)),v0=sq?frameOf([[me.lat,me.lon],[sq.lat,sq.lon]]):{x:Sky.wx(me.lon),y:Sky.wy(me.lat),z:clampZ(Math.log2(rp/(rk*1000/(40075016.7*Math.cos(me.lat*Math.PI/180)))/256))},e0=jump||still?1:.18;if(sq)v0.y+=(PETIT?0:Math.min(34,H*.12))/(256*Math.pow(2,v0.z));v0.y+=bas/2/(256*Math.pow(2,v0.z));['x','y','z'].forEach(function(k){cam[k]+=(v0[k]-cam[k])*e0});jump=0}
  /* recalculé à chaque image : suit l'avion, le trajet qui arrive et la taille de la carte */if(mode==='route'&&s)whole();
  if(goal){['x','y','z'].forEach(function(k){cam[k]+=(goal[k]-cam[k])*.2});if(Math.abs(goal.z-cam.z)<.004&&Math.hypot(goal.x-cam.x,goal.y-cam.y)*S()<.6){cam=goal;goal=null}}
  x.fillStyle='#0c1a1f';x.fillRect(0,0,W,H);layerTiles('sat');if(!PETIT)layerTiles('lab');wash();
@@ -509,11 +516,10 @@ function settings(){var h=JSON.parse(N.health()),p=$('set'),any=cfg.alerts||cfg.
   +'<div class="bx grl"><div class="ln du"><span><b>Image des appareils</b></span>'+chips('img',[['3d','3D'],['photo','Photo']])+'</div>'+ligne('langue',cfg.lang?nomL(cfg.lang):PHR('Automatique, {0}',nomL(LG)))+'</div>'
   +'<h3>Passages</h3><div class="bx grl">'+ligne('notif',Notif.resume())+ligne('veille',!any?'Zénith s\u2019arrête quand tu la fermes':mq?(mq>1?mq+' autorisations manquent':'Une autorisation manque'):'Zénith veille, tout est autorisé',mq)+'</div>'
   +'<h3>Appli</h3><div class="bx grl">'+ligne('modeles','Mis à jour tout seuls')+ligne('aide','Viseur et avions simulés')+ligne('services',N.services?nbServ():'')+ligne('copie','Pour changer de téléphone')+ligne('sources','Sources, auteurs et logiciels')+ligne('vie','Gratuite, non commerciale, sans compte')+'</div>';
- else if(PG==='notif')o=Notif.page();else if(PG==='perso')o=Notif.perso();
+ else if(PG==='notif')o=Notif.page()+(any&&N.hideOngoing?'<h3>Notification permanente</h3><p class="txt0">Android oblige Zénith à afficher « Zénith veille » quand l\u2019appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.</p><div class="bx grl">'+act('s5','Masquer « Zénith veille »')+'</div>':'');else if(PG==='perso')o=Notif.perso();
  else if(PG==='veille')o='<div class="bx grl">'+sw('collect','Compléter ma collection','Zénith compte tout ce qui passe, en silence, jour et nuit')+'</div>'
   +(any?'<h3>Autorisations</h3><div class="bx grl">'+droit(h.notif,'s1','Notifications','Sans elles, aucune annonce','Autorisées')+droit(h.battery,'s2','Batterie','Samsung peut arrêter la veille','Sans restriction')+droit(h.always,'s4','Position','Choisis « Toujours autoriser »','Toujours autorisée')+'</div>'
-   +(cfg.alerts||cfg.collect?'<h3>Batterie</h3><p class="txt0">'+conso()+'</p><div class="bx grl">'+act('s6','Consommation exacte','Dans les réglages Android')+'</div>':'')
-   +'<h3>Notification permanente</h3><p class="txt0">Android oblige Zénith à afficher « Zénith veille ». Coupe « Surveillance en cours » pour ne plus la voir : les annonces continuent.</p><div class="bx grl">'+act('s5','Masquer « Zénith veille »')+'</div>':'');
+   +(cfg.alerts||cfg.collect?'<h3>Batterie</h3><p class="txt0">'+conso()+'</p><div class="bx grl">'+act('s6','Consommation exacte','Dans les réglages Android')+'</div>':''):'');
  else if(PG==='modeles')o='<p class="txt0" id="lvst">'+esc(Live.text())+'</p>'+'<div class="bx grl">'+act('lvc','Vérifier maintenant')+'</div>';
  else if(PG==='services')o=pageServ();
  else if(PG==='aide')o='<div class="bx grl">'+act('s7','Remettre le viseur à zéro','Annule tes recalages')+act('s8',demo?'Revenir aux vrais avions':'Voir des avions simulés',demo?'':'Pour essayer quand le ciel est vide')+'</div>';
@@ -548,5 +554,5 @@ function start(){if(N.inset){insetTop=N.inset()/(window.devicePixelRatio||1);doc
 window.ZENITH={montre:montre,pastille:pastille,cote:cote,metres:metres,me:home,get:getJ,esc:esc,fr:fr,name:name,wiki:wiki,wikiq:wikiq,modele:modele,commons:commons,sats:function(){return sats},satAll:function(){return satAll},autour:autour,rattrape:rattrape,proches:proches,abs:function(){return{l:ABS,i:ABSI}},absSeen:function(){shown=ABSI.n},planes:function(){return sorted()},collectOn:function(){cfg.collect=true;save(true)},light:function(tr){return lightFor({track:tr||0})},meteo:METEO,toast:toast,paint:function(){skyKey='';paint()},redraw:function(){if(me)render()},big1:big1,FIT:FIT,cfg:cfg,passes:function(){return passes},vis:function(){return vis},when:when,le:le,select:choose};
 window.__collect=collect;window.__here=function(t){lastUp=t};window.__away=away;
 window.__dbg={ciels:ciels,volDe:volDe,itin:itin,ingest:ingest,collect:collect,repare:repare,planes:planes,get mode(){return mode},nowPos:nowPos,ingest:ingest,size:function(){return[W,H]},items:items,meta:function(){return meta},routeOf:routeOf,METEO:METEO,P:P,setTheme:setTheme,get s(){return{me:me,cam:cam,goal:goal,tiles:tiles,sel:sel,view:view,planes:planes,sats:sats,vis:vis,passes:passes,cfg:cfg,hits:hits}}};
-if(cfg.theme==='altitude')cfg.theme='affiche';if(!TH.some(function(t){return t[0]===cfg.theme}))cfg.theme='livree';document.body.className='t-'+cfg.theme+' map';place();ask();try{if(sessionStorage.getItem('regl')){sessionStorage.removeItem('regl');settings()}}catch(e){}try{var lp=JSON.parse(N.lastPos());if(lp)window.__loc(lp)}catch(e){}away();N.follow();window.__target();Live.check();setTimeout(rattrape,1500);
+if(cfg.theme==='altitude')cfg.theme='affiche';if(!TH.some(function(t){return t[0]===cfg.theme}))cfg.theme='ciel';document.body.className='t-'+cfg.theme+' map';place();ask();try{if(sessionStorage.getItem('regl')){sessionStorage.removeItem('regl');settings()}}catch(e){}try{var lp=JSON.parse(N.lastPos());if(lp)window.__loc(lp)}catch(e){}away();N.follow();window.__target();Live.check();setTimeout(rattrape,1500);
 })();

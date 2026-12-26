@@ -91,6 +91,11 @@ public class Watch extends Service {
         return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFF2B5BD7);
     }
 
+    /** Page Android du seul canal « Surveillance en cours » : le couper cache la notification permanente, la veille continue. */
+    static Intent cacher(Context c) {
+        return new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", c.getPackageName()).putExtra("android.provider.extra.CHANNEL_ID", CH_ON).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    }
+
     static PendingIntent open(Context c, String target, int code) {
         Intent i = new Intent(c, MainActivity.class).putExtra("target", target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -119,8 +124,12 @@ public class Watch extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) {
         veille().acquire(30000); // le réveil ne garde le processeur que jusqu'ici : le temps que le fil du relevé reprenne
         Lang.init(this); channels(this); Quota.ctx = getApplicationContext();
-        if (!devant(builder(this, CH_ON).setContentTitle(Lang.t("Zénith veille")).setContentText(Notif.active(this, Store.cfg(this)) ? Lang.t("Je note ce qui passe et je te préviens selon tes réglages.") : Lang.t("Je compte en silence, sans rien annoncer."))
-            .setOngoing(true).setShowWhen(false).setContentIntent(open(this, "", 1)).build())) return START_NOT_STICKY;
+        String dit = Notif.active(this, Store.cfg(this)) ? Lang.t("Je note ce qui passe et je te préviens selon tes réglages.") : Lang.t("Je compte en silence, sans rien annoncer.");
+        Notification.Builder vb = builder(this, CH_ON).setContentTitle(Lang.t("Zénith veille")).setContentText(dit)
+            .setStyle(new Notification.BigTextStyle().bigText(dit + "\n" + Lang.t("Pour me cacher : touche « Masquer », puis coupe « Surveillance en cours ». Les annonces continuent.")))
+            .setOngoing(true).setShowWhen(false).setContentIntent(open(this, "", 1));
+        vb.addAction(new Notification.Action.Builder(null, Lang.t("Masquer"), PendingIntent.getActivity(this, 2, cacher(this), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+        if (!devant(vb.build())) return START_NOT_STICKY;
         if (!wanted(this)) { stopSelf(); return START_NOT_STICKY; }
         if (i != null && i.getBooleanExtra("muet", false)) { Store.p(this).edit().putLong("muet", Notif.minuit()).apply(); ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(i.getIntExtra("nid", 0)); }
         boolean tic = i != null && i.getBooleanExtra("tic", false);

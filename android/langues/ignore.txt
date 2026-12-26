@@ -303,3 +303,8 @@ Mona Sans
 Hanken Grotesk
 .kc[data-ph]
 .nw .sil
+Español
+Deutsch
+Italiano
+Português
+Nederlands

@@ -3,7 +3,7 @@
 <p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
 Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
 
-<p align="center">Android 8+ &nbsp;|&nbsp; English and French &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
+<p align="center">Android 8+ &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
 ---
 

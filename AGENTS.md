@@ -26,7 +26,7 @@ android/src/app/zenith/   Java shell
   Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
   Store Coffre        data; keys encrypted with the phone's Keystore
   Live Partage Sauvegarde Notif Route Lang    models, sharing, backup, alerts, routes, translations
-android/langues/      en.json: French text -> English text
+android/langues/      one file per language: French text -> translation
 android/test tools/   checks, generators
 catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
 docs/                 GitHub Pages site for friend links
@@ -41,7 +41,7 @@ sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 cd android
 bash build.sh                       # zenith.apk
 npm i -g playwright && npx playwright install chromium   # once, for the checks
-bash controle.sh                    # languages, screens in both languages, friends, watch, catalogue: about 1 min
+bash controle.sh                    # languages, screens in French and English, friends, watch, catalogue: about 1 min
 node test/rapide.js liste           # names of the longer check blocks; pass a word to run one
 adb install -r zenith.apk
 ```
@@ -60,6 +60,7 @@ There is no iOS app. This is what it would take.
 - **Reusable as is**: everything in `android/app`. It only talks to the system through `N`, and most calls are optional (`if (N.x)`).
 - **To write**: a Swift shell with a `WKWebView` that serves the files on a custom scheme and provides the same bridge. Synchronous calls such as `N.getCol()` do not exist in WKWebView: inject their values before the page loads, or make them asynchronous. [Capacitor](https://capacitorjs.com) is a reasonable base.
 - **Different by nature**: iOS does not let an app poll every few minutes in the background. Expect captures with the app open, plus rare background refreshes. Do not promise the same watch as on Android.
+- **No permanent notification on iOS**: the Android one ("Zénith veille", hidden by turning off its channel in Notifications) has no equivalent there, so do not show that block: it depends on `N.hideOngoing`.
 - **Building** needs macOS and Xcode. GitHub's macOS runners can do it for a public repository.
 - **Distribution** needs a paid Apple developer account. The GPL models are a problem for the App Store, whose terms add restrictions the GPL does not allow: get the authors' agreement or use other models.
 
@@ -84,7 +85,7 @@ Put it in `ios/`, and leave `android/app` where it is, shared by both.
 - Text contrast at least 4.5:1, touch targets at least 44 px, no text over a picture.
 - Animate `transform` and `opacity` only. Nothing heavy on the main thread: long computations go to a Worker, card artwork is painted once before a pack opens (`Carte.prepare`).
 - Before adding a CSS class, `grep` it: short names are often taken.
-- Every text is written in French in the code, then added to `langues/en.json`. For a sentence with a value, use `PHR('il y a {0} min', n)`, never glued pieces. `node tools/langues.js --manque en` must print 0.
+- Every text is written in French in the code, then added to every file in `langues/`. For a sentence with a value, use `PHR('il y a {0} min', n)`, never glued pieces. `node tools/langues.js --manque` must print 0.
 
 ## Adding a language
 

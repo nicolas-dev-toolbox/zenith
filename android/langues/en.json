@@ -271,7 +271,6 @@
  "Consommation exacte": "Exact usage",
  "Dans les réglages Android": "In the Android settings",
  "Notification permanente": "Permanent notification",
- "Android oblige Zénith à afficher « Zénith veille ». Coupe « Surveillance en cours » pour ne plus la voir : les annonces continuent.": "Android requires Zénith to show “Zénith is watching”. Turn off “Watch in progress” to hide it: alerts keep coming.",
  "Masquer « Zénith veille »": "Hide “Zénith is watching”",
  "Tout ce qui vole à moins de ": "Everything flying within ",
  " km de toi compte, même bas. Les avions juste en dehors restent visibles sur la carte, en discret.": " km of you counts, even low. Aircraft just outside stay visible on the map, faintly.",
@@ -1312,5 +1311,9 @@
  "Choisir mon image de profil": "Choose my profile picture",
  "Image de profil": "Profile picture",
  "Un de tes appareils en 3D": "One of your aircraft in 3D",
- "Tes appareils en 3D arriveront ici dès ta première carte.": "Your 3D aircraft will show up here from your first card."
+ "Tes appareils en 3D arriveront ici dès ta première carte.": "Your 3D aircraft will show up here from your first card.",
+ " : +": ": +",
+ "Android oblige Zénith à afficher « Zénith veille » quand l’appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.": "Android requires Zénith to show “Zénith is watching” while the app is closed. To hide it, tap the button, then turn off “Watch in progress”. Alerts keep coming.",
+ "Pour me cacher : touche « Masquer », puis coupe « Surveillance en cours ». Les annonces continuent.": "To hide me: tap “Hide”, then turn off “Watch in progress”. Alerts keep coming.",
+ "Masquer": "Hide"
 }
