@@ -2259,6 +2259,26 @@
    "B407": {
     "etat": "ecarte",
     "raison": "texture d’origine noir pur : une peinture ne prend pas dessus, il faut d’abord éclaircir le modèle"
+   },
+   "HAWK": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "C182": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "B350": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "PC7": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "EUFI": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
    }
   }
  }
