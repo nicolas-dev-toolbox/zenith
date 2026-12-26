@@ -19,6 +19,9 @@ final class Veille {
         if !Veille.voulue() { tache?.cancel(); somme?.cancel(); tache = nil; return }
         if tache == nil { tache = Task.detached(priority: .utility) { [self] in await boucle() } } else { somme?.cancel() }
     }
+    /// Une position reçue en arrière-plan : si iOS a laissé passer l'heure du relevé, on le fait maintenant.
+    private var heure = Date.distantFuture
+    func tic() { if Date() > heure.addingTimeInterval(5) { somme?.cancel() } }
     private func boucle() async {
         while !Task.isCancelled {
             let t0 = Date(), cfg = Reserve.cfg(); var pause = 300000.0
@@ -28,7 +31,7 @@ final class Veille {
             }
             Journal.actif(maintenant(), Int64(Date().timeIntervalSince(t0) * 1000))
             Essai.note("veille", "relevé, prochain dans \(Int(pause / 1000)) s, visible \(Veille.visible), suivis \(avantO.count), vus \(vus.count)")
-            let s = Task { _ = try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000)) }; somme = s; await s.value
+            let s = Task { _ = try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000)) }; somme = s; heure = Date().addingTimeInterval(pause / 1000); await s.value; heure = .distantFuture
         }
     }
 

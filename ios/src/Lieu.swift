@@ -8,7 +8,7 @@ final class Lieu: NSObject, CLLocationManagerDelegate {
     private let g = CLLocationManager()
     private var voulu = false, demande = false, dernier: CLLocation?
     var page: ((String) -> Void)?
-    override init() { super.init(); g.delegate = self; g.activityType = .other; g.pausesLocationUpdatesAutomatically = false }
+    override init() { super.init(); g.delegate = self; g.activityType = .other; g.pausesLocationUpdatesAutomatically = false; g.showsBackgroundLocationIndicator = true }
     static func pos() -> (Double, Double, Double)? { guard let a = Double(Reserve.s("lat")), let b = Double(Reserve.s("lon")) else { return nil }; return (a, b, Double(Reserve.s("alt", "50")) ?? 50) }
     static func texte(_ p: (Double, Double, Double)?, _ acc: Double) -> String { p.map { pf("{\"lat\":%.6f,\"lon\":%.6f,\"alt\":%.1f,\"acc\":%.0f}", $0.0, $0.1, $0.2, acc) } ?? "null" }
     var droit: Bool { g.authorizationStatus == .authorizedAlways || g.authorizationStatus == .authorizedWhenInUse }
@@ -19,10 +19,10 @@ final class Lieu: NSObject, CLLocationManagerDelegate {
     func regle() {
         guard droit else { return }
         if Veille.visible {
-            g.desiredAccuracy = kCLLocationAccuracyNearestTenMeters; g.distanceFilter = 5; g.allowsBackgroundLocationUpdates = voulu; g.startUpdatingLocation()
+            g.desiredAccuracy = kCLLocationAccuracyNearestTenMeters; g.distanceFilter = voulu ? kCLDistanceFilterNone : 5; g.allowsBackgroundLocationUpdates = voulu; g.startUpdatingLocation()
         } else if voulu {
-            /* sans filtre de distance ni pause : iOS arrêterait l'appli */
-            g.desiredAccuracy = kCLLocationAccuracyKilometer; g.distanceFilter = kCLDistanceFilterNone; g.allowsBackgroundLocationUpdates = true; g.startUpdatingLocation()
+            /* depuis iOS 16.4, moins précis que 100 m ou avec un filtre de distance, l'appli est mise en sommeil */
+            g.desiredAccuracy = kCLLocationAccuracyHundredMeters; g.distanceFilter = kCLDistanceFilterNone; g.allowsBackgroundLocationUpdates = true; g.startUpdatingLocation()
         } else { g.stopUpdatingLocation() }
         /* si iOS ferme l'appli faute de mémoire, il la relance au prochain déplacement */
         if voulu && toujours { g.startMonitoringSignificantLocationChanges() } else { g.stopMonitoringSignificantLocationChanges() }
@@ -33,6 +33,7 @@ final class Lieu: NSObject, CLLocationManagerDelegate {
         page?("window.__resume&&window.__resume(true)")
     }
     func locationManager(_ m: CLLocationManager, didUpdateLocations L: [CLLocation]) {
+        if !Veille.visible { Veille.ici.tic() }
         guard let l = L.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 5000 else { return }
         if let d = dernier, l.horizontalAccuracy > d.horizontalAccuracy * 2 + 20, l.timestamp.timeIntervalSince(d.timestamp) < 30 { return }
         dernier = l; let alt = l.verticalAccuracy > 0 ? l.altitude : 50
