@@ -16,7 +16,7 @@
 /* 1 ciel : grande carte, et une feuille couleur du ciel posée dessus avec l'avion */
 .t-ciel,.t-ciel button{font-family:Mona,sans-serif}
 .t-ciel:not(.compact,.aim) #stage{order:1;flex:1 1 0;margin-bottom:-26px}.t-ciel:not(.compact,.aim) #ph{order:2;flex:0 0 146px;z-index:1;background:var(--b);border-radius:28px 28px 0 0}
-.t-ciel:not(.compact,.aim) #ph.d3 img{padding:10px 24px 4px 74px}.t-ciel:not(.compact,.aim) #info{order:3;z-index:1;position:relative;background:var(--b)}.t-ciel:not(.compact,.aim) #main:has(#ph.none) #info{border-radius:28px 28px 0 0;padding-top:6px}
+.t-ciel:not(.compact,.aim) #ph.d3 img{padding:10px 60px 4px}.t-ciel:not(.compact,.aim) #info{order:3;z-index:1;position:relative;background:var(--b)}.t-ciel:not(.compact,.aim) #main:has(#ph.none) #info{border-radius:28px 28px 0 0;padding-top:6px}
 .t-ciel:not(.compact,.aim) :is(#mapb,#osm){margin-bottom:26px}
 
 /* 2 affiche : une affiche de voyage. Le paysage, deux villes en géant, et une petite carte ronde */
@@ -37,7 +37,7 @@
 .t-format:not(.compact,.aim) #stage:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px var(--i),0 0 26px 0 rgba(93,255,155,.22);background:linear-gradient(var(--ln),var(--ln)) 50% 0/1px 100% no-repeat,linear-gradient(var(--ln),var(--ln)) 0 50%/100% 1px no-repeat,radial-gradient(closest-side,transparent calc(33% - 1px),var(--ln) 33%,transparent calc(33% + 1px),transparent calc(66% - 1px),var(--ln) 66%,transparent calc(66% + 1px))}
 .t-format:not(.compact,.aim) #stage:before{content:"";position:absolute;z-index:1;inset:0;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -.5deg,var(--i) 0 1deg,transparent 1deg 10deg);-webkit-mask:radial-gradient(closest-side,transparent 95%,#000 95.5%);mask:radial-gradient(closest-side,transparent 95%,#000 95.5%)}
 .t-format:not(.compact,.aim) #mapb{left:-4px;right:-4px;bottom:-10px;justify-content:space-between;z-index:2}.t-format:not(.compact,.aim) #mapb button{background:var(--b);color:var(--i);border-color:var(--i)}.t-format:not(.compact,.aim) #osm{left:50%;translate:-50% 0;bottom:26px;max-width:40%;text-align:center;font-size:8px;line-height:10px;z-index:1}
-.t-format:not(.compact,.aim) #ph{order:3;flex:1 0 92px;margin-top:12px}.t-format:not(.compact,.aim) #ph.d3 img{padding:0 20px 8px 60px}
+.t-format:not(.compact,.aim) #ph{order:3;flex:1 0 92px;margin-top:12px}.t-format:not(.compact,.aim) #ph.d3 img{padding:0 60px 8px}
 
 /* 4 billet : la carte d'embarquement de l'avion, aux couleurs de sa compagnie ; la carte est le talon */
 .t-livree,.t-livree button{font-family:Archivo,sans-serif}.t-livree .big{font-family:Archivo;font-weight:800;letter-spacing:-.02em}

@@ -1,5 +1,5 @@
 // node tools/langues.js <dossier>          fabrique <dossier>/<code>/ (scripts et index.html traduits) pour chaque langues/<code>.json
-// node tools/langues.js --manque <code>    textes français sans traduction (doit être vide avant de livrer)
+// node tools/langues.js --manque [code]    textes français sans traduction (doit être vide avant de livrer)
 // Dictionnaire : "texte": "traduction" ; "fichier.js¦texte" l'emporte ; "/motif/" pour une expression régulière ; "@pays" ajouté tout seul (Intl) ; "~" = règles [motif, remplacement].
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),ac=require(path.join(R,'.cache/esbuild/node_modules/acorn'));
 const HORS=/^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossaire|decor|langue)/,L=fs.readdirSync(R+'/langues').filter(f=>/^[a-z]{2}\.json$/.test(f)).map(f=>f.slice(0,2));
@@ -13,12 +13,12 @@ function visible(s,f){const A=/((?:aria-label|placeholder|title|alt)=")([^"<]*)/
  const at=t=>t.replace(A,(x,p,v)=>p+f(v));if(!/[<>]|=("|$)/.test(s))return f(s);
  const deb=/^[^<>]*>/.exec(s);let o='',r=s;if(deb&&!/^[^<]*</.test(deb[0])){o=at(deb[0]);r=s.slice(deb[0].length)}else if(!/[<>]/.test(s))return at(s);
  return o+r.replace(/<[^>]*(>|$)|[^<]+/g,x=>x[0]==='<'?at(x):f(x))}
-function traduit(D,fic,manq){const nb=t=>D.code==='en'?t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1,$2').replace(/(\d),(\d{1,2})(?= ?(m|t|h|s|kg)\b)/g,'$1.$2'):t;
+function traduit(D,fic,manq){const nb=t=>D.code==='en'?t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1,$2').replace(/(\d),(\d{1,2})(?= ?(m|t|h|s|kg)\b)/g,'$1.$2'):t.replace(/(\d)[  \u202f](\d{3})(?!\d)/g,'$1.$2');
  return s=>{const k=norm(s),v=D.m.get(fic+'¦'+k)??D.m.get(k);if(v!=null)return v;const t=s.trim(),w=t&&t!==s?D.m.get(norm(t)):null;if(w!=null)return s.replace(t,()=>w);
   let u=s;for(const[r,p]of D.reg)u=u.replace(r,p);if(u!==s)return nb(u);u=nb(s);if(manq&&lettres.test(s))manq(s);return u}}
 function script(code,src,fic,D,manq){let o='',p=0;const T=traduit(D,fic,manq);for(const t of ac.tokenizer(src,{ecmaVersion:2022,sourceType:/plane/.test(fic)?'module':'script'})){const l=t.type.label;let n=null;
  if(l==='string'){const v=t.value;let w;if(/^[A-Z0-9]{3}\|/.test(v))w=v.split(';').map(x=>{const q=x.split('|');if(q.length>3)q[2]=D.m.get(norm(q[2]))||q[2];return q.join('|')}).join(';');else w=visible(v,T);if(w!==v)n="'"+w.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n')+"'"}
- else if(l==='regexp'){const v=D.m.get(norm('/'+t.value.pattern+'/'));if(v)n=v+t.value.flags}
+ else if(l==='regexp'){const rg=norm('/'+t.value.pattern+'/'),v=D.m.get(fic+'¦'+rg)??D.m.get(rg);if(v)n=v+t.value.flags}
  if(n!=null){o+=src.slice(p,t.start)+n;p=t.end}}return o+src.slice(p)}
 const FR=/[à-ÿœ]|\b(le|la|les|de|du|des|un|une|et|ou|dans|sur|pour|par|avec|ton|ta|tes|est|sont|plus|passe|croisé)\b/i;
 /* un mot isolé en minuscules est souvent un code interne : signalé seulement s'il figure dans langues/mots.txt */
@@ -28,7 +28,7 @@ function manque(code){const D=dico(code);D.code=code;const o=[],vu=new Set();for
  for(const f of fs.readdirSync(R+'/src/app/zenith'))fs.readFileSync(R+'/src/app/zenith/'+f,'utf8').replace(/(?:Lang\.[tf]|dit)\("((?:[^"\\]|\\.)*)"\)/g,(x,v)=>{if(!D.m.has(norm(JSON.parse('"'+v+'"')))&&!vu.has(v)){vu.add(v);o.push([f,v])}return x});return o}
 module.exports={L,manque,dico,script};
 if(require.main===module){const a=process.argv.slice(2);
- if(a[0]==='--manque'){const o=manque(a[1]||'en');o.forEach(x=>console.log(x[0]+'\t'+JSON.stringify(x[1])));console.error(o.length+' texte(s) sans traduction');process.exit(o.length?1:0)}
+ if(a[0]==='--manque'){const o=(a[1]?[a[1]]:L).flatMap(c=>manque(c).map(x=>[c+' '+x[0],x[1]]));o.forEach(x=>console.log(x[0]+'\t'+JSON.stringify(x[1])));console.error(o.length+' texte(s) sans traduction');process.exit(o.length?1:0)}
  const S=a[0];for(const code of L){const D=dico(code);D.code=code;const d=S+'/'+code;fs.mkdirSync(d,{recursive:true});
   for(const f of fs.readdirSync(R+'/app').filter(f=>/\.(js|html)$/.test(f)&&!HORS.test(f)||f==='langue.js'||f==='glossaire.js')){let s=fs.readFileSync(R+'/app/'+f,'utf8');
    if(f==='langue.js'){const T={...D.pays};for(const k in D.d)if(!/¦|^\//.test(k))T[k]=D.d[k];const X={};for(const k in T)X[k.replace(/'/g,'\u2019')]=X[k]=T[k];s=s.replace("LG='fr',DICO={},REGL=[]",()=>"LG='"+code+"',DICO="+JSON.stringify(X)+",REGL="+JSON.stringify(D.reg.map(r=>[r[0].source,r[1]])))}

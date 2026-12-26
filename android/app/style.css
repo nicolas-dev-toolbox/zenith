@@ -46,8 +46,8 @@ button:active{opacity:.55}button:focus-visible{outline:2px solid currentColor;ou
 #acts{display:flex;gap:10px;margin-top:14px}#acts button{flex:1 1 0;min-width:0;background:var(--sf);border-radius:var(--r);padding:0 8px;font-weight:700;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}#acts button:empty{display:none}
 .empty:not(.calme) #nums,.empty #title .big:empty{display:none}.empty #c1{white-space:normal}
 /* image */
-#ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .3s}#ph img.in{opacity:1}#ph.d3 img{object-fit:contain;padding:8px 10px 20px 44px}
-#ph.none{display:none}#cr{position:absolute;right:0;bottom:0;max-width:52%;min-height:0;padding:7px 12px;font-size:11px;line-height:15px;background:rgba(8,14,20,.72);color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:var(--r) 0 0 0}#cr:empty,#ph.d3 #cr{display:none}
+#ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .3s}#ph img.in{opacity:1}#ph.d3 img{object-fit:contain;padding:8px 44px 20px}
+#ph.none{display:none}/* le modèle vivant prend la place de son image */#viv{position:absolute;inset:0;z-index:1}#viv:empty{pointer-events:none}.t-affiche #viv{inset:calc(var(--top) + 6px) 0 18px}.t-livree #viv{inset:4px 0 24px}.t-hublot #viv{inset:4px 0 34px}#ph:has(#viv canvas) #im{opacity:0!important}#ph :is(#tog,#cr){z-index:2}#cr{position:absolute;right:0;bottom:0;max-width:52%;min-height:0;padding:7px 12px;font-size:11px;line-height:15px;background:rgba(8,14,20,.72);color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:var(--r) 0 0 0}#cr:empty,#ph.d3 #cr{display:none}
 #tog{display:none;position:absolute;right:14px;bottom:10px;width:46px;height:46px;border-radius:23px;place-items:center;background:color-mix(in srgb,var(--i) 9%,transparent);color:var(--i)}#ph.has #tog{display:grid}#tog svg{width:23px;height:23px;display:none}.d3 #tog .t1,.photo #tog .t2{display:block}/* sur une photo : fond sombre, pour rester lisible */.photo #tog{background:rgba(8,14,20,.62);color:#fff}
 /* carte agrandie, viseur : informations réduites à l'essentiel */
 .aim :is(#ph,#acts){display:none!important}:is(.compact,.aim) #stage{order:0!important;flex:1 1 0!important}:is(.compact,.aim) #info{order:2!important}.aim :is(#full,#grow,#osm){display:none!important}
@@ -205,11 +205,11 @@ button:active{opacity:.55}button:focus-visible{outline:2px solid currentColor;ou
 .ss{margin-top:1.6cqw;padding-top:1.6cqw;gap:1cqw 0}.ss b{font-size:5.1cqw}.rn em{font-size:4.8cqw;padding-bottom:3cqw}
 
 /* carte agrandie : l'avion et ses boutons restent là, en plus petit */
-.compact #ph{order:3!important;flex:0 0 122px!important;margin:0!important;border-radius:0!important}.compact #ph.none{display:none!important}.compact #ph.d3 img{padding:4px 10px 8px 90px!important}.compact #info{padding-bottom:10px}.compact #nums{margin-top:10px;padding-top:9px}.compact #acts,.compact #zn{margin-top:9px}
+.compact #ph{order:3!important;flex:0 0 122px!important;margin:0!important;border-radius:0!important}.compact #ph.none{display:none!important}.compact #ph.d3 img{padding:4px 60px 8px!important}.compact #info{padding-bottom:10px}.compact #nums{margin-top:10px;padding-top:9px}.compact #acts,.compact #zn{margin-top:9px}
 .compact #grow{display:flex;align-items:center;gap:8px;padding:0 14px!important}.compact #grow:after{content:"Réduire"}
 /* dos de carte : le nom est écrit ici, dans la police de l'appli */
 .rk em{position:absolute;left:0;right:0;top:73.5%;font-family:Anybody,sans-serif;font-style:normal;font-weight:900;font-stretch:130%;font-size:12.5cqw;line-height:1;color:#ffe9bd;letter-spacing:.02em}.rk b{bottom:9.5%!important;font-size:5cqw!important;font-weight:700}.rk b.in{font-size:7.6cqw!important;bottom:8%!important}.chg .rk em{opacity:0;transition:opacity .2s}
-.compact #ph.d3 img{padding-left:122px!important}.compact #osm{bottom:64px}
+.compact #ph.d3 img{padding-left:60px!important}.compact #osm{bottom:64px}
 .rt .nw{display:grid;place-items:center}.pb{background:var(--dos) center bottom/114% auto,#12366b;padding-bottom:26px;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--z) 70%,#fff)}.pb .big{color:#ffe9bd;font-size:34px}
 .dj #rc{transition:none}.dj .rm{animation:arrive .42s var(--e)}@keyframes arrive{from{transform:translateX(70px) scale(.94);opacity:0}}.dj.ouv #rw{transition-delay:.12s}
 @media (prefers-reduced-motion:reduce){.dj .rm{animation:none}}
