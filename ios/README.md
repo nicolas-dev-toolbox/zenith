@@ -15,7 +15,7 @@ With a free Apple ID, Apple makes the app expire after **7 days**. Refresh it be
 
 ## Catch aircraft with the app closed
 
-Settings > App closed > Complete my collection, then allow the position **Always**. Leave Zénith in the background: if you swipe it up in the app switcher, iOS stops it. iOS may also stop it by itself, for instance when memory runs low; it then resumes when you move or open the app.
+Settings > App closed > Complete my collection, then allow the position **Always**. Leave Zénith in the background: if you swipe it up in the app switcher, iOS stops it. iOS may also put it to sleep by itself after some hours, or when memory runs low; it resumes when you move or open the app. The blue location sign on the status bar means it is watching. Expect a noticeable battery cost.
 
 ## Coming from Android
 
