@@ -3,6 +3,8 @@
 <p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
 Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
 
+<p align="center"><a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for Android</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for iPhone</b></a> (trial, <a href="ios/README.md">how to install</a>)</p>
+
 <p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
 ---
@@ -33,11 +35,11 @@ Profiles are encrypted on the phone and left on public [Nostr](https://nostr.com
 
 ## Install
 
-**Android**: get the APK from the [latest release](../../releases/latest), or [build it](#build) yourself.
+**Android**: open the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) on the phone, download the `.apk` file and open it, or [build it](#build) yourself.
 
-**iPhone**: a trial version, installed with a free Apple ID: [how to](ios/README.md).
+**iPhone**: a trial version. Download the `.ipa` file from the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) and install it from a computer with a free Apple ID: [how to](ios/README.md).
 
-There is no store version.
+All versions: [releases](../../releases). There is no store version.
 
 ## How it works
 
