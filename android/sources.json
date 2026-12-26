@@ -2164,13 +2164,15 @@
   "fuxiaoji/harpoon-rts": "database/volumes/*.json : croisière et rayon d’action des avions militaires modernes (jeu Harpoon), à recouper",
   "michalfudali/requiem-aircraft": "data/aircraft/aircraft.sqlite3 : 1 030 appareils, croisière et autonomie sourcées, dont les motoplaneurs",
   "CHA0S-CORP/SkySpy": "web/src/components/v2/screens/airframes/airframesData.js : 200 types (dimensions, croisière kt, autonomie NM, premier vol), à recouper",
-  "trylinux/AirplaneFinder": "data/aircraft_types/*.json : dimensions, vitesse MAXIMALE et autonomie tirées de Wikipédia"
+  "trylinux/AirplaneFinder": "data/aircraft_types/*.json : dimensions, vitesse MAXIMALE et autonomie tirées de Wikipédia",
+  "LauYeeYu/Touchdown": "packages/refdata/data/type_specs.json (dimensions, croisière, autonomie, places par type) et type_wikidata.json (premier vol)"
  },
  "derives": {
   "DH8A": "allonge.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z ; bouts.py serre=6.7,0.93",
   "B461": "allonge.py b463.glb -2.6 -2.2 4.2 10 -11 -4 1.95 z",
   "B462": "allonge.py b463.glb -1.4 -1.04 4.5 9.5 -11 -4 1.95 z",
-  "E135": "gear=0, livree.py blanc=1 ; allonge.py -1.75 -1.65 3 8.5 -4.9 -1.5 1.25 z ; bouts.py plat=9.5,-1.62"
+  "E135": "gear=0, livree.py blanc=1 ; allonge.py -1.75 -1.65 3 8.5 -4.9 -1.5 1.25 z ; bouts.py plat=9.5,-1.62",
+  "FA8X": "tools/avion.py FA8X (Falcon 7X allongé) ; dimensions, croisière, autonomie : LauYeeYu/Touchdown packages/refdata/data/type_specs.json et delphicchen/esp32_flight_radar aircraft_specs.csv ; premier vol 2015 : type_wikidata.json du premier"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
@@ -2214,7 +2216,7 @@
   "REU B788": "seulement l'ancienne livrée des 777"
  },
  "peintures": {
-  "note": "peintures au choix (tools/formes.js puis tools/pinceau.py). Une décoration réelle est comparée aux textures de deux dépôts FlightGear indépendants : la recherche web ne rend que des titres.",
+  "note": "peintures au choix (tools/formes.js puis tools/pinceau.py). Une décoration réelle est comparée aux textures de deux dépôts FlightGear indépendants : la recherche web ne rend que des titres. Champ « b » très bas (0,003 à 0,06) pour couvrir les anciennes marques ; les vitres à part ne sont pas touchées.",
   "reelles": {
    "EC35_gendarmerie, EC45_gendarmerie": {
     "etat": "fait",
@@ -2277,6 +2279,14 @@
     "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
    },
    "EUFI": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "L39": {
+    "etat": "ecarte",
+    "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
+   },
+   "F15": {
     "etat": "ecarte",
     "raison": "marques d’origine en noir pur (texte, numéro ou dérive) : la peinture ne les couvre pas, il faut d’abord éclaircir la texture du modèle"
    }
