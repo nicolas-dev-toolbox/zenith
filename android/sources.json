@@ -2259,7 +2259,17 @@
   "PTS2": "tools/legers2.py PTS2 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
   "E300": "tools/legers2.py E300 ; dimensions, croisière, autonomie, premier vol : planesdb/database",
   "M4": "tools/legers2.py M4 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "MU2": "tools/legers2.py MU2 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv"
+  "MU2": "tools/legers2.py MU2 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "BE50": "tools/legers2.py BE50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "C303": "tools/legers2.py C303 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "C425": "tools/legers2.py C425 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "EA50": "tools/legers2.py EA50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "FA20": "tools/legers2.py FA20 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "FA10": "tools/legers2.py FA10 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "LJ40": "tools/legers2.py LJ40 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "B505": "tools/helicos.py B505 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "A119": "tools/helicos.py A119 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "B212": "tools/helicos.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
