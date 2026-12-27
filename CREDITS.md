@@ -705,6 +705,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/A189_argent.webp` | GPL v2+ | Zénith |
 | `x3d/A189_offshore.webp` | GPL v2+ | Zénith |
 | `x3d/A189_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/A225_argent.webp` | GPL v2+ | Zénith |
+| `x3d/A225_jaune.webp` | GPL v2+ | Zénith |
 | `x3d/A30B_minuit.webp` | GPL v2+ | Zénith |
 | `x3d/A30B_retro.webp` | GPL v2+ | Zénith |
 | `x3d/A337_sourire.webp` | GPL v2+ | Zénith |
@@ -727,6 +729,11 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/ALO3_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/ALO3_kaki.webp` | GPL v2+ | Zénith |
 | `x3d/ALO3_montagne.webp` | GPL v2+ | Zénith |
+| `x3d/AN12_fret.webp` | GPL v2+ | Zénith |
+| `x3d/AN12_gris.webp` | GPL v2+ | Zénith |
+| `x3d/AN12_kaki.webp` | GPL v2+ | Zénith |
+| `x3d/AN22_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/AN22_gris.webp` | GPL v2+ | Zénith |
 | `x3d/AN2_agricole.webp` | GPL v2+ | Zénith |
 | `x3d/AN2_gris.webp` | GPL v2+ | Zénith |
 | `x3d/AN2_para.webp` | GPL v2+ | Zénith |
@@ -777,6 +784,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/B505_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/B712_grenat.webp` | GPL v2+ | Zénith |
 | `x3d/B712_jade.webp` | GPL v2+ | Zénith |
+| `x3d/B722_nuit.webp` | GPL v2+ | Zénith |
+| `x3d/B722_soleil.webp` | GPL v2+ | Zénith |
 | `x3d/B732_brique.webp` | GPL v2+ | Zénith |
 | `x3d/B732_lagon.webp` | GPL v2+ | Zénith |
 | `x3d/B734_foret.webp` | GPL v2+ | Zénith |
@@ -979,6 +988,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/DC10_sable.webp` | GPL v2+ | Zénith |
 | `x3d/DC3_metal.webp` | GPL v2+ | Zénith |
 | `x3d/DC3_vert.webp` | GPL v2+ | Zénith |
+| `x3d/DC86_bordeaux.webp` | GPL v2+ | Zénith |
+| `x3d/DC86_vert.webp` | GPL v2+ | Zénith |
+| `x3d/DC87_anthracite.webp` | GPL v2+ | Zénith |
+| `x3d/DC87_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/DG1T_orange.webp` | GPL v2+ | Zénith |
 | `x3d/DG1T_vert.webp` | GPL v2+ | Zénith |
 | `x3d/DH8A_bleu.webp` | GPL v2+ | Zénith |
@@ -1003,6 +1016,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/DV20_soleil.webp` | GPL v2+ | Zénith |
 | `x3d/E120_lie.webp` | GPL v2+ | Zénith |
 | `x3d/E120_turquoise.webp` | GPL v2+ | Zénith |
+| `x3d/E135_acier.webp` | GPL v2+ | Zénith |
+| `x3d/E135_grenade.webp` | GPL v2+ | Zénith |
 | `x3d/E290_citron.webp` | GPL v2+ | Zénith |
 | `x3d/E290_prune.webp` | GPL v2+ | Zénith |
 | `x3d/E295_mauve.webp` | GPL v2+ | Zénith |
@@ -1013,6 +1028,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/E35L_acier.webp` | GPL v2+ | Zénith |
 | `x3d/E35L_diplomate.webp` | GPL v2+ | Zénith |
 | `x3d/E35L_violette.webp` | GPL v2+ | Zénith |
+| `x3d/E390_blanc.webp` | GPL v2+ | Zénith |
+| `x3d/E390_foret.webp` | GPL v2+ | Zénith |
+| `x3d/E390_gris.webp` | GPL v2+ | Zénith |
 | `x3d/E50P_marine.webp` | GPL v2+ | Zénith |
 | `x3d/E50P_orange.webp` | GPL v2+ | Zénith |
 | `x3d/E50P_titane.webp` | GPL v2+ | Zénith |
@@ -1164,6 +1182,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/HURI_eclats.webp` | GPL v2+ | Zénith |
 | `x3d/HUSK_gris.webp` | GPL v2+ | Zénith |
 | `x3d/HUSK_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/IL76_gris.webp` | GPL v2+ | Zénith |
+| `x3d/IL76_orange.webp` | GPL v2+ | Zénith |
+| `x3d/IL76_sable.webp` | GPL v2+ | Zénith |
 | `x3d/J328_menthe.webp` | GPL v2+ | Zénith |
 | `x3d/J328_rubis.webp` | GPL v2+ | Zénith |
 | `x3d/J3_bleu.webp` | GPL v2+ | Zénith |
@@ -1386,6 +1407,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/SF50_blanc.webp` | GPL v2+ | Zénith |
 | `x3d/SF50_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/SF50_graphite.webp` | GPL v2+ | Zénith |
+| `x3d/SGUP_orange.webp` | GPL v2+ | Zénith |
+| `x3d/SGUP_vert.webp` | GPL v2+ | Zénith |
 | `x3d/SHIP_argent.webp` | GPL v2+ | Zénith |
 | `x3d/SHIP_jaune.webp` | GPL v2+ | Zénith |
 | `x3d/SHIP_vert.webp` | GPL v2+ | Zénith |
