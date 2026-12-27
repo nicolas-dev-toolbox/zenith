@@ -194,14 +194,18 @@ class Peinture:
     def rect_h(p,x0,x1,y0,y1,c):p.h.append(f'<path d="M{x0*W:.1f} {y0*H:.1f}H{x1*W:.1f}V{y1*H:.1f}H{x0*W:.1f}Z" fill="{c}"/>');return p
     def moteurs(p,c,x0=0,x1=1):
         """fuseaux moteurs à l'arrière, entre x0 et x1 de leur longueur"""
-        R=[q for q in p.a.autres if q[1]<p._tx()-.02 and q[2]-q[1]>.05]
+        R=[q for q in p.a.autres if q[1]<p._tx()-.02 and q[2]-q[1]>.05 and q[0]<.42]
         if not R:return p
         a,b,z=min(q[1] for q in R),max(q[2] for q in R),max(q[0] for q in R);return p.rect_h(a+(b-a)*x0-.005,a+(b-a)*x1+.005,0,z+.02,c)
     def nacelles(p,c,m=.0):
         """fuseaux sous l'aile : ce qui dépasse devant le bord d'attaque"""
-        A=np.array(p.a.aile)
-        if len(A)<12:return p
-        z,x=A[:,0],A[:,1];k=np.ones(len(z),bool)
+        a=p.a;P=a.P;Z=np.abs(P[:,2])/(a.B/2);X=P[:,0]/a.L;ok=(Z*a.B/2>a.l*1.05)&(X>.12)&(X<.80);h=np.arange(a.l/(a.B/2)*1.08,.93,1/128);z=[];x=[]
+        for v in h:
+            q=X[ok&(np.abs(Z-v)<.005)]
+            if len(q)>8:z.append(v);x.append(np.percentile(q,.5))
+        z,x=np.array(z),np.array(x)
+        if len(z)<12:return p
+        k=np.ones(len(z),bool)
         for _ in range(6):
             q=np.polyfit(z[k],x[k],2 if k.sum()>20 else 1);r=x-np.polyval(q,z);k=r>-.012
             if k.sum()<8:break
