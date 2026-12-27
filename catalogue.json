@@ -2599,6 +2599,69 @@
     12.92,
     14.63
    ]
+  },
+  "B412": {
+   "x": "db412",
+   "real": [
+    17.1,
+    14.02
+   ]
+  },
+  "NH90": {
+   "x": "dnh90",
+   "real": [
+    16.13,
+    16.3
+   ]
+  },
+  "A189": {
+   "x": "da189",
+   "real": [
+    17.6,
+    14.6
+   ]
+  },
+  "PUMA": {
+   "x": "dpuma",
+   "real": [
+    18.15,
+    15
+   ]
+  },
+  "MI8": {
+   "x": "dmi8",
+   "real": [
+    25.24,
+    21.29
+   ]
+  },
+  "S92": {
+   "x": "ds92",
+   "real": [
+    20.88,
+    17.17
+   ]
+  },
+  "C30J": {
+   "x": "dc30j",
+   "real": [
+    29.79,
+    40.41
+   ]
+  },
+  "C295": {
+   "x": "dc295",
+   "real": [
+    24.5,
+    25.81
+   ]
+  },
+  "CN35": {
+   "x": "dcn35",
+   "real": [
+    21.4,
+    25.81
+   ]
   }
  },
  "liv": {
@@ -5579,6 +5642,60 @@
    185,
    460,
    1965
+  ],
+  "B412": [
+   "13",
+   226,
+   980,
+   1979
+  ],
+  "NH90": [
+   "20 soldats",
+   259,
+   926,
+   1995
+  ],
+  "A189": [
+   "16 à 19",
+   287,
+   907,
+   2011
+  ],
+  "PUMA": [
+   "16 à 20",
+   259,
+   556,
+   1965
+  ],
+  "MI8": [
+   "24 à 28",
+   226,
+   800,
+   1961
+  ],
+  "S92": [
+   "19",
+   280,
+   998,
+   1998
+  ],
+  "C30J": [
+   "Transport, 92 soldats",
+   644,
+   3300,
+   1996
+  ],
+  "C295": [
+   "Transport, 71 soldats",
+   482,
+   5000,
+   1997
+  ],
+  "CN35": [
+   "Transport",
+   450,
+   4355,
+   1983
   ]
  },
  "cie": {
@@ -8978,6 +9095,22 @@
    "sha": "8f8d14bd427ed9e059d21c2a7b52966abf539c0a083427a982865a9bae2f8d3a",
    "n": 7532
   },
+  "vignettes/A189.webp": {
+   "sha": "0b774aad325900c5b9ac49b8d6120a84ce51d2f4e593110c8e6b6413ea20440a",
+   "n": 6960
+  },
+  "vignettes/A189_argent.webp": {
+   "sha": "59bdf59d171665937dff4e49684c77fcdab37431b3b09bddbe876b133531c206",
+   "n": 7282
+  },
+  "vignettes/A189_offshore.webp": {
+   "sha": "6f77714c10c8f5092cea1b634d171a1f97bed60b29de5e5240264700c02b9382",
+   "n": 7596
+  },
+  "vignettes/A189_rouge.webp": {
+   "sha": "caecfc693a8743df4e88d7d87bbcc395d9ab0d49f2199b75218cd7c82c600e01",
+   "n": 7740
+  },
   "vignettes/A225.webp": {
    "sha": "f6735dd269f0eec149001459cc5865943283f124c2ae471ba751d3983542de31",
    "n": 5600
@@ -9517,6 +9650,22 @@
   "vignettes/B350_marine.webp": {
    "sha": "14aa9cdf3aa01822085e6fa912e910b687ce9bacb20c81f3dafe0f4818136163",
    "n": 6780
+  },
+  "vignettes/B412.webp": {
+   "sha": "9adc5f94d2ef516ae7122b113a0099a26f8a6b673ae1e3981160c3e6edfc80b6",
+   "n": 8016
+  },
+  "vignettes/B412_jaune.webp": {
+   "sha": "3a8a775533bbd637e7cd1e849aa8d0604f43a188778693f4906a7611c64fc967",
+   "n": 8956
+  },
+  "vignettes/B412_marine.webp": {
+   "sha": "7f241454b8484daf54066dc6b468cd6be46354093b7e7e5714182cd46e6be1fb",
+   "n": 8634
+  },
+  "vignettes/B412_sable.webp": {
+   "sha": "2d64a705fe625fbf7b0e967a4a28fb8fd284113b4db881e969b3e598386a1135",
+   "n": 8332
   },
   "vignettes/B461.webp": {
    "sha": "abbc740877cb6c44fdaadedc5ec6176d78cb82f4462a48feffb04f8d955f7789",
@@ -10278,6 +10427,22 @@
    "sha": "693cf134a78ceb73d340df212b8e02d659d5f6714f348ddb07a69566d91ae141",
    "n": 6676
   },
+  "vignettes/C295.webp": {
+   "sha": "a74166c172cde9a3bf398603364b6629d5d8b86b4d47fa67c9693ec99ebaf0b1",
+   "n": 6578
+  },
+  "vignettes/C295_foret.webp": {
+   "sha": "c8881640bebd5e2a13fd88cd7a3a8252c5d6ee72557acfa9246bf4236f6e9673",
+   "n": 6606
+  },
+  "vignettes/C295_gris.webp": {
+   "sha": "b89a1195b9690849a94bed6cec132f1b178db6a5f52babc8f6a21ad208e77877",
+   "n": 6570
+  },
+  "vignettes/C295_patrouille.webp": {
+   "sha": "a3f23c804a50744c99b8f25562ab8c74a450218d37e353ed11e9b82a8a0d017b",
+   "n": 7440
+  },
   "vignettes/C303.webp": {
    "sha": "905c7c28394479196912a860371949fad8fdc160c82602e6c41e35ce23ffcf88",
    "n": 5548
@@ -10289,6 +10454,22 @@
   "vignettes/C303_rouge.webp": {
    "sha": "1470371cf19acdacf7021087e12824d5322223c710412e6d84d0f0fa3827e42a",
    "n": 6458
+  },
+  "vignettes/C30J.webp": {
+   "sha": "e767188a5824b002ae77dad1331344c747bf856088309b3fcf015ef8891906f8",
+   "n": 6248
+  },
+  "vignettes/C30J_blanc.webp": {
+   "sha": "b2f97868364bd204ae0fbd69222b227edc854821594584cf8f45c737b00ca695",
+   "n": 7206
+  },
+  "vignettes/C30J_clair.webp": {
+   "sha": "91fb2cd932f3be5113fca0f4223beeffd1d4c9bc7896bc0be39e27cc48b121d3",
+   "n": 6478
+  },
+  "vignettes/C30J_foret.webp": {
+   "sha": "991a1897a55098b9d32c15ae6e3e8776493733adba245929132fa38afd82f025",
+   "n": 6280
   },
   "vignettes/C310.webp": {
    "sha": "797cc5399daaf9166f8d1c694ca961dc4cdc6941fa220fc38bf5bcddc1f2daf4",
@@ -10765,6 +10946,22 @@
   "vignettes/CMP-B738.webp": {
    "sha": "eb5ba1fd2efe4d0e9a8fd16a80fffd63ffbb3492abb2ff3e885a9fd87d6f6670",
    "n": 6898
+  },
+  "vignettes/CN35.webp": {
+   "sha": "28e6d7be1e4d1a6ca4bcd76b376e78dc7f0ee220c7e89624aafae2b71c122ad3",
+   "n": 5866
+  },
+  "vignettes/CN35_bleu.webp": {
+   "sha": "13ae839f42b442c0b4fb2d37f95a086720fee7ae11bdc3974f5ee203e461a2f7",
+   "n": 6724
+  },
+  "vignettes/CN35_gris.webp": {
+   "sha": "ba45967fe63a6353211111780ba71806fdeae9e4ef748e4a10e14a6dd78cd524",
+   "n": 5996
+  },
+  "vignettes/CN35_sable.webp": {
+   "sha": "3f8c3d47257e3699cfe07662ab3ff21f527a221e23e9d9fb355ead5b11fd5029",
+   "n": 6378
   },
   "vignettes/CNF-AT75.webp": {
    "sha": "a4ee81578bd74d2b591a3225fe489a9a1fcda5039e11950d52eeddcccd9992bc",
@@ -12890,6 +13087,22 @@
    "sha": "2e60ace337355be7d341bb47216d7a298a6498a08812fb775ab987bcdaff82b7",
    "n": 7394
   },
+  "vignettes/MI8.webp": {
+   "sha": "f64ec1235fa50de1cdc41c5ff24cce1fc30323797b520fc750f09fdbba9addc9",
+   "n": 5648
+  },
+  "vignettes/MI8_bleu.webp": {
+   "sha": "04efe87eb4a7051de2764e66bcee7540f0a7729065c398f9c8bea56d2a40d7e1",
+   "n": 6226
+  },
+  "vignettes/MI8_kaki.webp": {
+   "sha": "8b92676a60dcdef02ccc525bef83c2344926bd93764ed9e0b822b51ab0d942c1",
+   "n": 5772
+  },
+  "vignettes/MI8_orange.webp": {
+   "sha": "98bf0003046595adba0f68e197eb39d2e0d9afec22d0798410f4ff81a5998be7",
+   "n": 6484
+  },
   "vignettes/MIR2.webp": {
    "sha": "550174e2e9aee4b175a631dd0b42642fcd3b013a347e6a05ce4fa3c2302d3265",
    "n": 5554
@@ -12965,6 +13178,22 @@
   "vignettes/NAVI_olive.webp": {
    "sha": "b7b90f23c3a890a98e4311916f2cd2e4e5afc39ad2223a4f13755cbca86bfed0",
    "n": 6708
+  },
+  "vignettes/NH90.webp": {
+   "sha": "baa8195341f44b575cbce6300af3ca3160f4ce6ec7cbecfa7b546b7a096ba74c",
+   "n": 6328
+  },
+  "vignettes/NH90_foret.webp": {
+   "sha": "0e659b91c0262ae3d3877a563579976f0d70cb98d208f2f3f874a67ed828eea8",
+   "n": 6214
+  },
+  "vignettes/NH90_mer.webp": {
+   "sha": "f70d0c3cd2225a460bb2fb95fab93988c5d0f1a7121044401d46510519e03c5c",
+   "n": 6380
+  },
+  "vignettes/NH90_sable.webp": {
+   "sha": "a68d0eaa8f92b9697396b7867a463d193bdaebc0a74a9199930a63302f5e249b",
+   "n": 6956
   },
   "vignettes/NORA.webp": {
    "sha": "8a964ce509234bf4ac951b72e2ac7b2b61ca0674144aa778926263ffd1aa2145",
@@ -13494,6 +13723,22 @@
    "sha": "cd838f70c0e01ac88b7f6ac75b5d6f7bc9388cb5bb88c70fbaed98ac7f93afa8",
    "n": 14048
   },
+  "vignettes/PUMA.webp": {
+   "sha": "cb6861f85d2b4ec60fb49baa017737702bbffbbb9b448bc04265e8c148c806d9",
+   "n": 7080
+  },
+  "vignettes/PUMA_orange.webp": {
+   "sha": "8cc33ecb89eb419dfd8bc6bb11e1864eacc75a1b24e408faf294c09a237c02a2",
+   "n": 8000
+  },
+  "vignettes/PUMA_sable.webp": {
+   "sha": "809dd065e806659c75c40b7dfe3f4b832c38cff23216a0e83426c608d23805d9",
+   "n": 7642
+  },
+  "vignettes/PUMA_vert.webp": {
+   "sha": "feb93910cf6f2b07b2f3bb99c3172e64431107338c3a07066dab9fe6ac40ba91",
+   "n": 6406
+  },
   "vignettes/Q4.webp": {
    "sha": "993e81b76789aa1025fa0f5e30b68b4ac3c33e6067a4551dfd2c68fb89dd37e2",
    "n": 4066
@@ -13749,6 +13994,22 @@
   "vignettes/S76_vert.webp": {
    "sha": "f3addadc37b193ec46c77e2155da1afcfdbd1234a2043bdcbf5492f774ad9eb9",
    "n": 5764
+  },
+  "vignettes/S92.webp": {
+   "sha": "7c22e90ef8e82ab63bbdd433b22d0031a2ddcec1739a552c0c81f600f9e80bec",
+   "n": 7248
+  },
+  "vignettes/S92_bleu.webp": {
+   "sha": "d8ef4f16691fadc25ba1eadc38abf861de3dd189a83a91990b5a8331973d8671",
+   "n": 8194
+  },
+  "vignettes/S92_noir.webp": {
+   "sha": "b8c12c270834017d7978e623e8e692501ce6b36b25967710d961716637d2e26d",
+   "n": 7552
+  },
+  "vignettes/S92_rouge.webp": {
+   "sha": "6c2d2e8588ff929ffbb0c025fdec85ad3b6c363fa9f0bf809bc6db8c7b35a1ff",
+   "n": 7886
   },
   "vignettes/SAA-A320.webp": {
    "sha": "d51c64f5c5a5358623cc87ba0c0faf6e0308ca6e6781a3586e5c9f801e4bb53b",
@@ -14522,6 +14783,18 @@
    "sha": "827aff03074c924b7366f829dafb00b4a224bcb340627b1c95a66e6e3a3b8bed",
    "n": 17230
   },
+  "x3d/A189_argent.webp": {
+   "sha": "236480be361e5708cd0ad7495239a387de3091b672de3cd44d7ab671879de2d1",
+   "n": 16424
+  },
+  "x3d/A189_offshore.webp": {
+   "sha": "326566eed0a18007eb9beb2e863af843ad9aa3da9110833d2296c684e44c3089",
+   "n": 19520
+  },
+  "x3d/A189_rouge.webp": {
+   "sha": "bf2d11256871208dc52c6199d9fe8d5a119bb4547e54a3420ce33ec00763eac7",
+   "n": 21164
+  },
   "x3d/A337_sourire.webp": {
    "sha": "a3db3112321be372b77808eff71847654646efa6a535aff9a44f18931d3c7c84",
    "n": 9406
@@ -14729,6 +15002,18 @@
   "x3d/B350_marine.webp": {
    "sha": "34ef58f690405889d1caadc514e87b2da9f87b298300c33a902aa2a905d0f20f",
    "n": 22712
+  },
+  "x3d/B412_jaune.webp": {
+   "sha": "cbfad9d0a32d3c177bd50f9fc38f7f388c2921f384a7b17f56bada68597d8acb",
+   "n": 18344
+  },
+  "x3d/B412_marine.webp": {
+   "sha": "17d2a107c3d8fa8af96d5a27d8f5b96d021d94250c4df9be94d12df6232d0dbd",
+   "n": 25686
+  },
+  "x3d/B412_sable.webp": {
+   "sha": "850e4e940c48ef291687a21b03cdb4a491c12a248a792b1f84bf34a9755bdc23",
+   "n": 15092
   },
   "x3d/B505_ardoise.webp": {
    "sha": "f944c886c3908706f56824ffef8cdddcb355aa9144970e1105c39ebe821e3f2b",
@@ -15058,6 +15343,18 @@
    "sha": "7cf887d9d3c04c81dd438b2caa8f3a446a70bd8c22aa750a22579d5c89204ea0",
    "n": 15778
   },
+  "x3d/C295_foret.webp": {
+   "sha": "fee9f46c38ccc54857ae50aeff781f1f490183696617f351bd24e54beb2dda67",
+   "n": 16750
+  },
+  "x3d/C295_gris.webp": {
+   "sha": "911835f1adc02616f4cd1976e5bec163639bb07c200cb2ce6d6edf4a7095c0f9",
+   "n": 5518
+  },
+  "x3d/C295_patrouille.webp": {
+   "sha": "e136ff77e79f588128b3e45584fc236e83cdef8859c70ae913c44d10afa96a31",
+   "n": 14828
+  },
   "x3d/C303_bleu.webp": {
    "sha": "b7cd6ca154c394dda4ed1bc87ef9e2bde5c35a0d6d25d26a70fe11a92c61e160",
    "n": 24728
@@ -15065,6 +15362,18 @@
   "x3d/C303_rouge.webp": {
    "sha": "839bdac9d456c01a0481d83efffd23345ae0b9c8c3a9d4ec8b1b813b1eb32138",
    "n": 18186
+  },
+  "x3d/C30J_blanc.webp": {
+   "sha": "d5e8b676bd9e05fc897768d8ba66e7213982b41e2db52834189b26ab54ec36e1",
+   "n": 15400
+  },
+  "x3d/C30J_clair.webp": {
+   "sha": "506349156976a98dfdc7182f7dbe045de5425de2980181e4b832bb8868c07327",
+   "n": 5032
+  },
+  "x3d/C30J_foret.webp": {
+   "sha": "d0a9366883ff8c1c5275e305eedb5427169b442d827e717a95f980614495c256",
+   "n": 17836
   },
   "x3d/C310_annees50.webp": {
    "sha": "baae9f7c0642a2176f46c660a13a94311800b8505833b2c0c8635ec72f370d2e",
@@ -15353,6 +15662,18 @@
   "x3d/CL60_noir.webp": {
    "sha": "9d38ca495a3d198244d76e69018c51d1c16ca6ab2709d54ba6d8ce2116a2aa92",
    "n": 17432
+  },
+  "x3d/CN35_bleu.webp": {
+   "sha": "bef548263f2d8383590ad90bc185070bcb61cf95547fc21686c90c9e76349c06",
+   "n": 15352
+  },
+  "x3d/CN35_gris.webp": {
+   "sha": "d7f5ac5b4807db1b559f59d7f61b8dd27bdae87f47c443916957a45e39d7da37",
+   "n": 5544
+  },
+  "x3d/CN35_sable.webp": {
+   "sha": "1d6b7541aede740cac678470a0e457649f709dadb46d0364229c54e7e7af52c4",
+   "n": 13246
   },
   "x3d/CONI_rouge.webp": {
    "sha": "a66664cc98ad87a28ed106ba005267d1040053708152f8a344fb2e43e38edb39",
@@ -16426,6 +16747,18 @@
    "sha": "02201737722a8aa40265ae166aa5ddcd7ab66fd3be0db493bff4514f2c11e190",
    "n": 27692
   },
+  "x3d/MI8_bleu.webp": {
+   "sha": "97234f8b59df1c39b19197e4c927a0766e584db873d65a8b121f27cd2e9ddfb6",
+   "n": 15828
+  },
+  "x3d/MI8_kaki.webp": {
+   "sha": "2fbe4d743f97ec5deb426c44ce0318d92c66c41076fe02d92651f615a14a7e22",
+   "n": 16730
+  },
+  "x3d/MI8_orange.webp": {
+   "sha": "f4a24e35fcbfa5e87c5002b4cf272aa7ad9924de0723139df17a1cc495415438",
+   "n": 20640
+  },
   "x3d/MIR2_desert.webp": {
    "sha": "08e44e2a523af552e31a9af9248cb8b2d41486e426e3fcece9402487132dd53c",
    "n": 14220
@@ -16469,6 +16802,18 @@
   "x3d/NAVI_olive.webp": {
    "sha": "59008911245235015e8bbc426e9fe6b717654b0208084dcbda01c1158ce63e7d",
    "n": 21130
+  },
+  "x3d/NH90_foret.webp": {
+   "sha": "9667f56fc1496d62d8fdaf1ac7b9fad56acc91430535e42674ab6129932f95b4",
+   "n": 11890
+  },
+  "x3d/NH90_mer.webp": {
+   "sha": "4e75d971149c0f4be6555853b50d262f4d0ce5411e9f9686619feb9754760078",
+   "n": 10860
+  },
+  "x3d/NH90_sable.webp": {
+   "sha": "8d1a8674fb2f715ea18f35171e3ce1f777f654fdff999a59e48926994c7e0e74",
+   "n": 13780
   },
   "x3d/P06T_ardoise.webp": {
    "sha": "809fbdb36c23775ea2b0507f8cfc9680936402122ab4f87853d31c37abdf286e",
@@ -16806,6 +17151,18 @@
    "sha": "bdedc575b1816f903dbf0c9efcbaa712d26f5726bba12e5d03b3d271d0adecdc",
    "n": 40000
   },
+  "x3d/PUMA_orange.webp": {
+   "sha": "5b2db2ed037066cb3d698bee7647aca27addf502f0c3da986310363d71a3ad1f",
+   "n": 19856
+  },
+  "x3d/PUMA_sable.webp": {
+   "sha": "1478a4722b153a647b8da02389e9fd1f228e56725d586a054dbb796c601de59b",
+   "n": 15888
+  },
+  "x3d/PUMA_vert.webp": {
+   "sha": "a8739c569cc67fa0d2c8273a4fa93d5e9b7151a09a03e778162a1dc92cd8922e",
+   "n": 11994
+  },
   "x3d/Q4_blanc.webp": {
    "sha": "8e1e03a5a70483b4700c98329561be443ab9113592b5e0768089f01ba623f3d2",
    "n": 7976
@@ -16933,6 +17290,18 @@
   "x3d/S76_vert.webp": {
    "sha": "f990dbafa9ba6be7e8920e82d4847bd133dbc37f95d89223dd9df16fb13e3cba",
    "n": 18612
+  },
+  "x3d/S92_bleu.webp": {
+   "sha": "05a80c58f185f3b7cdf5ce26290f0c316f1fef4ef40d8b4d7c8a48f6fd21a7e6",
+   "n": 25438
+  },
+  "x3d/S92_noir.webp": {
+   "sha": "ffad2df3b0db260a556d4809e2447ace610a607228026546fa46ef5cf140edf3",
+   "n": 20786
+  },
+  "x3d/S92_rouge.webp": {
+   "sha": "6c47522fe282ec7625a518bfe6b67d0f076eb0f1df8ba30cb2de677fc5bba418",
+   "n": 17030
   },
   "x3d/SB20_nuit.webp": {
    "sha": "01fe3fd99b5970d70aa925f1bebb175d9046ea6925590b63c0f199fd0b30a03d",
@@ -17550,6 +17919,10 @@
    "sha": "e0fb607149cb4e75de1b400c0a73c99702a41dc64bffb8bd784a86a5b1b05b2d",
    "n": 898424
   },
+  "x3d/da189.glb": {
+   "sha": "d898931ece882bbc61c7951a8a86c16cdba9b98b539af30627225df0cc99036c",
+   "n": 971572
+  },
   "x3d/da40.glb": {
    "sha": "2e72d001067de13fb62f0b45942ac049a69cb90757df947300df011617bc6385",
    "n": 343744
@@ -17573,6 +17946,10 @@
   "x3d/db212.glb": {
    "sha": "8da0442f2174c59dce01540c0ae59683d76ccbea6f7f36d9e4cae1bccbcd6e5b",
    "n": 1035392
+  },
+  "x3d/db412.glb": {
+   "sha": "28bcaee6a1a33e294b4cf0d232eea8d0e178e2003aaa9093adfc349c25c59403",
+   "n": 1033748
   },
   "x3d/db505.glb": {
    "sha": "ad811814d1fd581462ec0ce822a7c0f55658455a2c40e6a48ffab2722d932b9f",
@@ -17662,6 +18039,10 @@
    "sha": "58a0b4e1c719b62cd67afcb8e32d7868e904df8b8c0b17392ec70930c6f0d1a1",
    "n": 1245936
   },
+  "x3d/dc295.glb": {
+   "sha": "b0272e85d3157d1c01ff5e9c651114efbb57d49ecc6a94adfde37747487ac151",
+   "n": 1639068
+  },
   "x3d/dc3.glb": {
    "sha": "4dc660330b389e22ddbb0c11566bba5fc7ba2872e9d865f55a62744ebb5858f2",
    "n": 3852884
@@ -17669,6 +18050,10 @@
   "x3d/dc303.glb": {
    "sha": "4951d700404b085a207731cb293c7990e08c32663684dee03418407e4143f2e8",
    "n": 1210044
+  },
+  "x3d/dc30j.glb": {
+   "sha": "018b4978303337791890821058dd837029ff8f11203e7c90e032e206e8083ecd",
+   "n": 1887484
   },
   "x3d/dc402.glb": {
    "sha": "83e698e0b91c0e636af5e03d9031544e3833c8876fdacd8bf472035b963b42be",
@@ -17753,6 +18138,10 @@
   "x3d/dcl35.glb": {
    "sha": "890c9133d7f2763219c10341873d84a1797a8403ebecea026616fd191c7ae9db",
    "n": 1246804
+  },
+  "x3d/dcn35.glb": {
+   "sha": "6767c004502cdf6778cba74ee72308cd40aa582e52238c938abcee54a44ad598",
+   "n": 1567512
   },
   "x3d/dcp10.glb": {
    "sha": "340e23cba480e569429d1eb1f2c856b28bf81bf3aab3cde491b89821ffaa7875",
@@ -17978,9 +18367,17 @@
    "sha": "9bfd7c83cb825fcd9c0f15b08ed73f57879abe75819f29c7995afdd360e47b5b",
    "n": 1389276
   },
+  "x3d/dmi8.glb": {
+   "sha": "a4c921bc7ca4f3b5ef98584635662b1ac6e752e1a0715775402960ab097a7a81",
+   "n": 1189500
+  },
   "x3d/dmu2.glb": {
    "sha": "e598cf47c546fb3055863c17fdf673715d908ed4fa50623b681c894e338d221e",
    "n": 1334460
+  },
+  "x3d/dnh90.glb": {
+   "sha": "f00f95d0918391a1a626665a2c98bfcbca00ca8cf583455c12387f9274b55768",
+   "n": 1118308
   },
   "x3d/dp3.glb": {
    "sha": "15c99e36acd21ad1bbdd9813f91e54ad3821e9323fcad124cd9dfa2b5ac3ce7f",
@@ -18018,6 +18415,10 @@
    "sha": "87c2102d39e0533aeef385b5ca4409ca602c1a078507e8ed33dfcc08dbf16914",
    "n": 1813412
   },
+  "x3d/dpuma.glb": {
+   "sha": "f60a62c8a0e76fe28a1d826550a1b2b6e11cd64d1979dcc6ee7a70f36d760349",
+   "n": 1149520
+  },
   "x3d/dq4.glb": {
    "sha": "86336b40930f980d762b18752db74b787d738f62a12f028c7ddfc4914d593d18",
    "n": 1062200
@@ -18041,6 +18442,10 @@
   "x3d/drv9.glb": {
    "sha": "ed593bb7230a0ae1d69f2008dcbd97d51bf2a43a56cffcb9e219c48add8e88ee",
    "n": 1332532
+  },
+  "x3d/ds92.glb": {
+   "sha": "0338b9ac85ed7bc8b45acaff6b875d32da722599cd7fe738795afb9827142a1d",
+   "n": 1152868
   },
   "x3d/dsf50.glb": {
    "sha": "56dea5e97265f73cdf4fc5944a8e754b6810d2742a45813ac5e86797372ddf87",
@@ -21455,15 +21860,17 @@
   },
   {
    "name": "Avions et hélicoptères dessinés",
-   "author": "Zénith (tools/avion.py, tools/legers.py, tools/legers2.py, tools/helicos.py)",
+   "author": "Zénith (tools/avion.py, tools/legers.py, tools/legers2.py, tools/helicos.py, tools/geants.py)",
    "license": "CC0-1.0 (création originale)",
    "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
     "x3d/da119.glb",
+    "x3d/da189.glb",
     "x3d/da400.glb",
     "x3d/das50.glb",
     "x3d/dastr.glb",
     "x3d/db212.glb",
+    "x3d/db412.glb",
     "x3d/db505.glb",
     "x3d/db762.glb",
     "x3d/dbe10.glb",
@@ -21485,6 +21892,7 @@
     "x3d/dc25b.glb",
     "x3d/dc25c.glb",
     "x3d/dc25m.glb",
+    "x3d/dc295.glb",
     "x3d/dc303.glb",
     "x3d/dc402.glb",
     "x3d/dc404.glb",
@@ -21504,6 +21912,7 @@
     "x3d/dch7a.glb",
     "x3d/dcl30.glb",
     "x3d/dcl35.glb",
+    "x3d/dcn35.glb",
     "x3d/dcp10.glb",
     "x3d/dcruz.glb",
     "x3d/dda50.glb",
@@ -21549,7 +21958,9 @@
     "x3d/dm4.glb",
     "x3d/dm700.glb",
     "x3d/dmi26.glb",
+    "x3d/dmi8.glb",
     "x3d/dmu2.glb",
+    "x3d/dnh90.glb",
     "x3d/dp3.glb",
     "x3d/dp46t.glb",
     "x3d/dpa11.glb",
@@ -21559,11 +21970,13 @@
     "x3d/dpc24.glb",
     "x3d/dprm1.glb",
     "x3d/dpts2.glb",
+    "x3d/dpuma.glb",
     "x3d/dq4.glb",
     "x3d/drv10.glb",
     "x3d/drv7.glb",
     "x3d/drv8.glb",
     "x3d/drv9.glb",
+    "x3d/ds92.glb",
     "x3d/dsf50.glb",
     "x3d/dt206.glb",
     "x3d/dt210.glb",
@@ -23021,6 +23434,9 @@
     "x3d/A139_blanc.webp",
     "x3d/A139_nuit.webp",
     "x3d/A139_offshore.webp",
+    "x3d/A189_argent.webp",
+    "x3d/A189_offshore.webp",
+    "x3d/A189_rouge.webp",
     "x3d/A337_sourire.webp",
     "x3d/A400_camouflage.webp",
     "x3d/A400_sable.webp",
@@ -23073,6 +23489,9 @@
     "x3d/B350_bordeaux.webp",
     "x3d/B350_gris.webp",
     "x3d/B350_marine.webp",
+    "x3d/B412_jaune.webp",
+    "x3d/B412_marine.webp",
+    "x3d/B412_sable.webp",
     "x3d/B505_ardoise.webp",
     "x3d/B505_bleu.webp",
     "x3d/B505_rouge.webp",
@@ -23155,8 +23574,14 @@
     "x3d/C25M_nuit.webp",
     "x3d/C25M_orange.webp",
     "x3d/C25M_rouge.webp",
+    "x3d/C295_foret.webp",
+    "x3d/C295_gris.webp",
+    "x3d/C295_patrouille.webp",
     "x3d/C303_bleu.webp",
     "x3d/C303_rouge.webp",
+    "x3d/C30J_blanc.webp",
+    "x3d/C30J_clair.webp",
+    "x3d/C30J_foret.webp",
     "x3d/C310_annees50.webp",
     "x3d/C310_marine.webp",
     "x3d/C310_rouge.webp",
@@ -23229,6 +23654,9 @@
     "x3d/CL60_bleu.webp",
     "x3d/CL60_moka.webp",
     "x3d/CL60_noir.webp",
+    "x3d/CN35_bleu.webp",
+    "x3d/CN35_gris.webp",
+    "x3d/CN35_sable.webp",
     "x3d/CONI_rouge.webp",
     "x3d/CONI_vert.webp",
     "x3d/CP10_jaune.webp",
@@ -23497,6 +23925,9 @@
     "x3d/MI26_bleu.webp",
     "x3d/MI26_camouflage.webp",
     "x3d/MI26_sable.webp",
+    "x3d/MI8_bleu.webp",
+    "x3d/MI8_kaki.webp",
+    "x3d/MI8_orange.webp",
     "x3d/MIR2_desert.webp",
     "x3d/MIR2_grisbleu.webp",
     "x3d/MIRA_eclats.webp",
@@ -23508,6 +23939,9 @@
     "x3d/MU2_orange.webp",
     "x3d/NAVI_marine.webp",
     "x3d/NAVI_olive.webp",
+    "x3d/NH90_foret.webp",
+    "x3d/NH90_mer.webp",
+    "x3d/NH90_sable.webp",
     "x3d/P06T_ardoise.webp",
     "x3d/P06T_ecole.webp",
     "x3d/P06T_lagon.webp",
@@ -23592,6 +24026,9 @@
     "x3d/PTS2_bleu.webp",
     "x3d/PTS2_jaune.webp",
     "x3d/PTS2_rouge.webp",
+    "x3d/PUMA_orange.webp",
+    "x3d/PUMA_sable.webp",
+    "x3d/PUMA_vert.webp",
     "x3d/Q4_blanc.webp",
     "x3d/Q4_sombre.webp",
     "x3d/QIC2_jaune.webp",
@@ -23624,6 +24061,9 @@
     "x3d/S76_noir.webp",
     "x3d/S76_secours.webp",
     "x3d/S76_vert.webp",
+    "x3d/S92_bleu.webp",
+    "x3d/S92_noir.webp",
+    "x3d/S92_rouge.webp",
     "x3d/SB20_nuit.webp",
     "x3d/SB20_rouge.webp",
     "x3d/SB37_eclats.webp",
@@ -23693,6 +24133,15 @@
     "x3d/Y18T_rouge.webp",
     "x3d/ZERO_gris.webp",
     "x3d/ZERO_vert.webp"
+   ]
+  },
+  {
+   "name": "Lockheed C-130J Super Hercules, tiré du C-130H et sans marque (hélices à six pales de Zénith)",
+   "author": "Emmanuel Baranger (3D), Didier Fabert (peinture), Zénith (tools/legendes.py)",
+   "license": "GPL v2",
+   "url": "https://github.com/FGMEMBERS/C130",
+   "files": [
+    "x3d/dc30j.glb"
    ]
   }
  ],
@@ -28844,6 +29293,201 @@
     "n": "Rouge et blanc",
     "en": "Red and white",
     "l": 1.33
+   }
+  ],
+  "B412": [
+   {
+    "k": "jaune",
+    "n": "Jaune et rouge",
+    "en": "Yellow and red",
+    "d": 1,
+    "l": 1.33
+   },
+   {
+    "k": "marine",
+    "n": "Blanc, marine et orange",
+    "en": "White, navy and orange",
+    "l": 1.33
+   },
+   {
+    "k": "sable",
+    "n": "Camouflage désert",
+    "en": "Desert camouflage",
+    "l": 1.33
+   }
+  ],
+  "NH90": [
+   {
+    "k": "foret",
+    "n": "Camouflage forêt",
+    "en": "Woodland camouflage",
+    "l": 1.95,
+    "b": 0.12
+   },
+   {
+    "k": "mer",
+    "n": "Gris de marine",
+    "en": "Naval grey",
+    "l": 1.95,
+    "b": 0.12
+   },
+   {
+    "k": "sable",
+    "n": "Camouflage désert",
+    "en": "Desert camouflage",
+    "l": 1.95,
+    "b": 0.12
+   }
+  ],
+  "A189": [
+   {
+    "k": "rouge",
+    "n": "Blanc, rouge et marine",
+    "en": "White, red and navy",
+    "d": 1,
+    "l": 2.2
+   },
+   {
+    "k": "offshore",
+    "n": "Blanc, bleu et jaune",
+    "en": "White, blue and yellow",
+    "l": 2.2
+   },
+   {
+    "k": "argent",
+    "n": "Argent, anthracite et rouge",
+    "en": "Silver, charcoal and red",
+    "l": 2.2
+   }
+  ],
+  "PUMA": [
+   {
+    "k": "vert",
+    "n": "Camouflage vert et gris",
+    "en": "Green and grey camouflage",
+    "l": 1.58
+   },
+   {
+    "k": "orange",
+    "n": "Blanc et orange, travail en mer",
+    "en": "White and orange, offshore",
+    "l": 1.58
+   },
+   {
+    "k": "sable",
+    "n": "Camouflage désert",
+    "en": "Desert camouflage",
+    "l": 1.58
+   }
+  ],
+  "MI8": [
+   {
+    "k": "kaki",
+    "n": "Camouflage vert et sable, ventre bleu",
+    "en": "Green and sand camouflage, blue belly",
+    "l": 2
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc et bleu",
+    "en": "White and blue",
+    "l": 2
+   },
+   {
+    "k": "orange",
+    "n": "Orange et blanc, polaire",
+    "en": "Orange and white, polar",
+    "l": 2
+   }
+  ],
+  "S92": [
+   {
+    "k": "rouge",
+    "n": "Blanc et rouge",
+    "en": "White and red",
+    "d": 1,
+    "l": 2.12
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc, bleu et jaune",
+    "en": "White, blue and yellow",
+    "l": 2.12
+   },
+   {
+    "k": "noir",
+    "n": "Noir, blanc et or",
+    "en": "Black, white and gold",
+    "l": 2.12
+   }
+  ],
+  "C30J": [
+   {
+    "k": "clair",
+    "n": "Gris clair deux tons",
+    "en": "Light two-tone grey",
+    "l": 2.29,
+    "b": 0.03
+   },
+   {
+    "k": "foret",
+    "n": "Camouflage vert et brun",
+    "en": "Green and brown camouflage",
+    "l": 2.29,
+    "b": 0.03
+   },
+   {
+    "k": "blanc",
+    "n": "Blanc et bleu, humanitaire",
+    "en": "White and blue, relief flights",
+    "l": 2.29,
+    "b": 0.03
+   }
+  ],
+  "C295": [
+   {
+    "k": "gris",
+    "n": "Gris deux tons",
+    "en": "Two-tone grey",
+    "l": 1.95,
+    "b": 0.35
+   },
+   {
+    "k": "foret",
+    "n": "Camouflage vert et brun",
+    "en": "Green and brown camouflage",
+    "l": 1.95,
+    "b": 0.35
+   },
+   {
+    "k": "patrouille",
+    "n": "Blanc et orange, patrouille en mer",
+    "en": "White and orange, sea patrol",
+    "l": 1.95,
+    "b": 0.35
+   }
+  ],
+  "CN35": [
+   {
+    "k": "sable",
+    "n": "Camouflage désert",
+    "en": "Desert camouflage",
+    "l": 1.95,
+    "b": 0.3
+   },
+   {
+    "k": "gris",
+    "n": "Gris sombre deux tons",
+    "en": "Dark two-tone grey",
+    "l": 1.95,
+    "b": 0.3
+   },
+   {
+    "k": "bleu",
+    "n": "Blanc et bleu",
+    "en": "White and blue",
+    "l": 1.95,
+    "b": 0.3
    }
   ]
  }

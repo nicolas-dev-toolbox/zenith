@@ -119,4 +119,29 @@ def e3f(e,out):
             with g.at((0,0,0)): g.reacteur((s*x,y,-z),4.15,1.04)
             g.aile([(s*x,-z+.55,y+.78,3.6,.055),(s*x,-z+2.2,y+1.62,4.6,.05)],'peint',12,False,0,6)
     m.ajoute(g);m.ecrit(out)
-if __name__=='__main__': {'E3CF':e3f,'P8':p8,'F35':f35,'A337':a337,'BLCF':blcf}[sys.argv[1]](*sys.argv[2:4])
+def c30j(e,out):
+    """C-130J tiré du C-130H de FGMEMBERS/C130 : hélices à six pales en cimeterre de 4,11 m, marques françaises effacées de l'image"""
+    import io
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter as gf,binary_dilation as bd
+    m=Glb(e);N=list(m.noeuds());P=m._a(N[2][1]['attributes']['POSITION']);H=[]
+    for a,b in((2,7),(7,13),(-7,-2),(-13,-7)): q=P[(P[:,0]>a)&(P[:,0]<b)];H.append(((q[:,0].min()+q[:,0].max())/2,(q[:,1].min()+q[:,1].max())/2,q[:,2].max()))
+    m.J['nodes']=[q for q in m.J['nodes'] if q is not N[2][0]];m.J['scenes'][0]['nodes']=list(range(len(m.J['nodes'])))
+    v=m.J['bufferViews'][m.J['images'][0]['bufferView']];o=v.get('byteOffset',0);I=Image.open(io.BytesIO(bytes(m.B[o:o+v['byteLength']]))).convert('RGB');T=np.array(I).astype(float);k=T.shape[0]/1024
+    sat=T.max(2)-T.min(2);M=(sat>34);Y,X=np.mgrid[0:T.shape[0],0:T.shape[1]]/k;B=lambda x0,y0,x1,y1:(X>x0)&(X<x1)&(Y>y0)&(Y<y1)
+    for q in((960,55,1016,104),(725,100,864,170),(170,268,290,358),(12,232,52,292)): M&=~B(*q)
+    for q in((580,52,640,74),(388,225,446,245),(566,392,624,412),(182,523,240,543),(498,622,528,644),(634,622,664,644)): M|=B(*q)
+    M=bd(M,iterations=int(4*k));w=gf((~M).astype(float),9*k);
+    for c in range(3): T[...,c]=np.where(M,gf(T[...,c]*~M,9*k)/np.maximum(w,1e-6),T[...,c])
+    b=io.BytesIO();Image.fromarray(T.clip(0,255).astype('uint8')).save(b,'JPEG',quality=92,subsampling=0)
+    while len(m.B)%4: m.B.append(0)
+    m.J['bufferViews'].append(dict(buffer=0,byteOffset=len(m.B),byteLength=len(b.getvalue())));m.B+=b.getvalue();m.J['images'][0]=dict(bufferView=len(m.J['bufferViews'])-1,mimeType='image/jpeg')
+    V.uni('ogive',(.30,.33,.33),.0,.45);g=A()
+    for i,(x,y,z) in enumerate(H):
+        with g.at((x,y,z-.42)):
+            g.tour('ogive',[(.62,0),(.58,.12),(.44,.27),(.20,.38),(-.05,.42),(-.30,.42)][::-1],36,True);g.cyl('ogive',.42,-.32,-.30,36)
+            for j in range(6):
+                with g.at((0,0,.12),(0,0,11+i*9+j*60)):
+                    with g.at((0,0,0),(58,0,0)): g.aile([(.30,-.13,0,.26,.40),(.55,-.20,0,.40,.16),(1.05,-.27,0,.50,.09),(1.50,-.22,0,.47,.07),(1.85,-.06,0,.36,.06),(2.02,.10,0,.20,.05),(2.055,.17,0,.11,.05)],'pale',12,False,.02,18)
+    m.ajoute(g);m.ecrit(out)
+if __name__=='__main__': {'C30J':c30j,'E3CF':e3f,'P8':p8,'F35':f35,'A337':a337,'BLCF':blcf}[sys.argv[1]](*sys.argv[2:4])

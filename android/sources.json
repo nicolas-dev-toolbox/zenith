@@ -2269,7 +2269,16 @@
   "LJ40": "tools/legers2.py LJ40 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "B505": "tools/helicos.py B505 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "A119": "tools/helicos.py A119 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "B212": "tools/helicos.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt"
+  "B212": "tools/helicos.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "B412": "tools/helicos.py B412 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "NH90": "tools/helicos.py NH90 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "A189": "tools/helicos.py A189 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "PUMA": "tools/helicos.py PUMA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "MI8": "tools/helicos.py MI8 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, planesdb/database",
+  "S92": "tools/helicos.py S92 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "C30J": "tools/legendes.py C30J ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "C295": "tools/geants.py C295 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
+  "CN35": "tools/geants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
