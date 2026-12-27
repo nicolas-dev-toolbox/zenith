@@ -197,6 +197,20 @@ class Peinture:
         R=[q for q in p.a.autres if q[1]<p._tx()-.02 and q[2]-q[1]>.05]
         if not R:return p
         a,b,z=min(q[1] for q in R),max(q[2] for q in R),max(q[0] for q in R);return p.rect_h(a+(b-a)*x0-.005,a+(b-a)*x1+.005,0,z+.02,c)
+    def nacelles(p,c,m=.0):
+        """fuseaux sous l'aile : ce qui dépasse devant le bord d'attaque"""
+        A=np.array(p.a.aile)
+        if len(A)<12:return p
+        z,x=A[:,0],A[:,1];k=np.ones(len(z),bool)
+        for _ in range(6):
+            q=np.polyfit(z[k],x[k],2 if k.sum()>20 else 1);r=x-np.polyval(q,z);k=r>-.012
+            if k.sum()<8:break
+        b=np.where(r<-.022)[0]
+        if not len(b):return p
+        for g in np.split(b,np.where(np.diff(b)>2)[0]+1):
+            if len(g)<2:continue
+            z0,z1=z[g[0]]-.012,z[g[-1]]+.012;x0=x[g].min()-.006;p.h.append(f'<path d="M{x0*W:.1f} {z0*H:.1f}L{(np.polyval(q,z0)+m)*W:.1f} {z0*H:.1f}L{(np.polyval(q,z1)+m)*W:.1f} {z1*H:.1f}L{x0*W:.1f} {z1*H:.1f}Z" fill="{c}"/>')
+        return p
     def patins(p,c='#2a2d31',x0=.12,x1=.55,z=.32):
         """jambes et patins hors du fuselage"""
         p.h.insert(0,f'<rect x="{x0*W:.0f}" y="0" width="{(x1-x0)*W:.0f}" height="{z*H:.0f}" fill="{c}"/>');return p

@@ -111,3 +111,37 @@ def hmilitaire(a,c0,c1,c2=None,**k):
 def huni(a,c0,c1,c2,**k):
     """une couleur, nez c1, bande c2 sur la poutre"""
     p=_h(a,c0,c0);p.poly([(-.05,-1),(.08,-1),(.05,2),(-.05,2)],c1);p.poly([(.72,-4),(.78,-4),(.78,5),(.72,5)],c2);p.derive(c1,.55,2,-1,2);return p
+# ── avions de ligne et cargos : peintures inventées, sans compagnie ──
+def _l(a,c0,k):
+    p=Peinture(a,c0,aile=k.get('aile','#d9dde0'));p.empennage(k.get('emp','#e6e8ea'));return p
+def _fin(p,c,k):
+    """bouts d'aile, moteurs et milieu du plan horizontal"""
+    if k.get('mot',1):p.nacelles(c);p.moteurs(c,k.get('m0',0),k.get('m1',.55))
+    p.bout(k.get('bout',.955),c)
+    if k.get('T'):p.empennage(c)
+    p.raccord(c if k.get('T') else k.get('emp','#e6e8ea'));return p
+def lvague(a,c0,c1,c2,**k):
+    """arrière coloré qui descend en vague vers le ventre"""
+    p=_l(a,c0,k);p.entre([(.40,1.02),(.55,.86),(.72,.40),(.84,-.05),(1,-.9)],[(.40,1.04),(.55,1.3),(.72,1.6),(.84,2),(1,2.4)],c1);p.filet([(.34,1.0),(.53,.80),(.70,.32),(.82,-.14),(.96,-1.0)],.035*a.Ht,c2,.3);p.derive(c1,-.05,1);return _fin(p,c1,k)
+def lbande(a,c0,c1,c2,**k):
+    """large bande de hublots des années 70, reprise sur la dérive"""
+    f=k.get('f',.42);p=_l(a,c0,k);p.entre([(0,f+.06),(.10,f-.09),(.80,f-.09),(1,f-.30)],[(0,f+.16),(.10,f+.12),(.80,f+.12),(1,f+.10)],c1);p.filet([(.02,f+.24),(.12,f+.19),(.80,f+.19),(1,f+.16)],.022*a.Ht,c2);p.derive(c1,.20,.62,pente=.0).derive(c2,.66,.72).derive(c1,.76,1);return _fin(p,c1,k)
+def lruban(a,c0,c1,c2,**k):
+    """deux rubans croisés sur l'arrière, ventre clair"""
+    p=_l(a,c0,k);p.entre([(.02,.92),(.35,.90),(.62,.62),(.84,-.10),(1,-1.3)],[(.02,.94),(.35,1.02),(.62,.92),(.84,.40),(1,-.45)],c1);p.entre([(.30,1.06),(.62,.98),(.86,.46),(1,-.30)],[(.30,1.08),(.62,1.12),(.86,.72),(1,.15)],c2);p.derive(c1,.26,1,-.3,1.3).derive(c2,.12,.22);return _fin(p,c1,k)
+def ldegrade(a,c0,c1,c2,**k):
+    p=_l(a,c0,k);g=p.degrade((0,c0),(.50,c0),(.86,c1),(1,c1));p.g.append(f'<rect width="1024" height="512" fill="{g}"/>');p.derive(c1).poly([(.80,-6),(.86,-6),(1.02,.4),(.96,.4)],c2);return _fin(p,c1,k)
+def lchevrons(a,c0,c1,c2,**k):
+    """chevrons derrière le poste et sur la dérive"""
+    p=_l(a,c0,k);p.derive(c1);
+    for i,c in enumerate((c1,c2,c1)):x=.11+i*.045;p.poly([(x,-.6),(x+.024,-.6),(x+.055,.5),(x+.024,1.6),(x,1.6),(x+.031,.5)],c)
+    p.derive(c2,.34,.46,pente=.10).derive(c0,.50,.55,pente=.10);p.sous([(.0,.90),(.5,.92),(.8,.86),(1,.80)],k.get('ventre','#cfd4d8'));return _fin(p,c1,k)
+def lventre(a,c0,c1,c2,**k):
+    """ventre et moteurs colorés, dérive en deux tons obliques"""
+    p=_l(a,c0,k);L=[(0,.66),(.10,.72),(.60,.72),(.82,.44),(1,-.2)];p.sous(L,c1).filet(L,.028*a.Ht,c2);p.derive(c1,0,1,-.3,.62).derive(c2,0,1,.62,1.3);return _fin(p,c1,k)
+def lcargo(a,c0,c1,c2,**k):
+    """cargo : tout l'avant blanc, arrière uni coupé droit, larges filets"""
+    p=_l(a,c0,k);p.poly([(.66,-9),(1.3,-9),(1.3,9),(.58,9)],c1);p.poly([(.63,-9),(.645,-9),(.565,9),(.55,9)],c2);p.poly([(.605,-9),(.612,-9),(.532,9),(.525,9)],c1);p.derive(c1).derive(c2,.72,.80);return _fin(p,c1,k)
+def llivree(a,c0,c1,c2,**k):
+    """toit coloré, bas blanc, à l'ancienne"""
+    f=k.get('f',.50);p=_l(a,c0,k);L=[(0,f+.12),(.10,f-.02),(.80,f-.02),(1,f-.18)];p.sur(L,c1).filet(L,.026*a.Ht,c2);p.derive(c1).derive(c2,.40,.46).derive(c0,.52,.80);return _fin(p,c1,k)
