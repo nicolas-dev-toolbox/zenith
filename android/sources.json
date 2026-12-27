@@ -2278,7 +2278,12 @@
   "S92": "tools/helicos.py S92 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
   "C30J": "tools/legendes.py C30J ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
   "C295": "tools/geants.py C295 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
-  "CN35": "tools/geants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)"
+  "CN35": "tools/geants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "C140": "tools/legers2.py C140 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "C175": "tools/legers2.py C175 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "PA44": "tools/legers2.py PA44 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "C340": "tools/legers2.py C340 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, SKYbrary_txt",
+  "SU95": "tools/legers2.py SU95 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
