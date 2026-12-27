@@ -2369,27 +2369,11 @@
   "ecartees": {
    "B407": {
     "etat": "a_faire",
-    "raison": "noirs purs : passer tools/noirs.py sur le modèle, mais il est dans android/app/x3d (code de l'appli)"
+    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (textes.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/doublons.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
    },
    "C182": {
     "etat": "a_faire",
-    "raison": "noirs purs : passer tools/noirs.py sur le modèle, mais il est dans android/app/x3d (code de l'appli)"
-   },
-   "EUFI": {
-    "etat": "a_faire",
-    "raison": "numéro « 11-09 » et cocardes = panneaux collés sur le fuselage, encore visibles une fois peints : les retirer du modèle d'abord"
-   },
-   "TIGR": {
-    "etat": "a_faire",
-    "raison": "moignons d’aile et capots moteurs hors des bandes, immatriculation d’origine visible : à reprendre"
-   },
-   "BN2P": {
-    "etat": "a_faire",
-    "raison": "nom de compagnie et immatriculation en noir, comme les pneus placés sous l'aile : effacer le texte dans l'image du modèle"
-   },
-   "H64, MI24": {
-    "etat": "a_faire",
-    "raison": "moignons d'aile et pales se partagent la même zone de la bande 3 : à regarder de près"
+    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (textes.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/doublons.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
    }
   },
   "noirs": "tools/noirs.py <modele.glb> 16 remonte les noirs purs sans que l'œil le voie ; ensuite b = 0.003 couvre tout. Fait : cl415, hawk, b350, pc7, l39, f15, be58, pa34, k35r, eufi, dhc2, c421, mt6, d228, pc6t, dv20, l410, pa22, b190, c337, pa24, pa27. Hublots dessinés dans l'image : à redessiner dans la peinture (B350, B190). tools/vitre.py bouche une vitre manquante (pare-brise du k35r).",
@@ -3552,6 +3536,18 @@
    "DC6": "nom de compagnie d'origine noir dans la texture"
   },
   "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs",
-  "A337_sourire": "vraie livrée : bouche et yeux de baleine sur le nez, choisis par vote en 2017 (planesdb/database airbus-belugaxl.json, communiqué Airbus de juin 2018 cité par Razziat/ai-assistant-investissement-scraping) ; place, taille et couleurs : ejekanshjain/flight-sim src/scene/airliner.ts (sourire de 0,8 m sur 10 m avec la pointe relevée, œil à 15 m du nez, queue bleue). Logos et textes non repris, faute de les avoir vérifiés"
+  "A337_sourire": "vraie livrée : bouche et yeux de baleine sur le nez, choisis par vote en 2017 (planesdb/database airbus-belugaxl.json, communiqué Airbus de juin 2018 cité par Razziat/ai-assistant-investissement-scraping) ; place, taille et couleurs : ejekanshjain/flight-sim src/scene/airliner.ts (sourire de 0,8 m sur 10 m avec la pointe relevée, œil à 15 m du nez, queue bleue). Logos et textes non repris, faute de les avoir vérifiés",
+  "_methode": {
+   "textes": "tools/textes.py : les textes noirs montent à 26/255 dans leurs zones, les vitres dessinées descendent à 0 ; puis b 0.008. Rien ne change à l'œil sur le modèle d'origine",
+   "decalques": "tools/efface.py : les images MASK sont souvent la vraie surface ; fond=r,g,b bouche les trous et garde la marque, uni=r,g,b l'enlève (B29, BUC, F8, EUFI)",
+   "largeur": "« l » : demi-largeur à couvrir, flotteurs, nacelles et roues compris, sinon ils gardent la couleur d'origine",
+   "tests": "test/modeles.js, test/ajours.js et vignettes_neuves.js plantaient sans LG : tools/lot.js le fournit et ne teste que les types nouveaux"
+  }
+ },
+ "ecartes_27_12": {
+  "B429": "côté du rotor de queue non vérifiable",
+  "A169": "nombre de pales du rotor de queue non vérifié",
+  "C42": "vitesse de croisière introuvable",
+  "MickWest/Sitrec2": "licence restrictive : aucun modèle repris"
  }
 }

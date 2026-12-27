@@ -146,3 +146,38 @@ def lcargo(a,c0,c1,c2,**k):
 def llivree(a,c0,c1,c2,**k):
     """toit coloré, bas blanc, à l'ancienne"""
     f=k.get('f',.50);p=_l(a,c0,k);L=[(0,f+.12),(.10,f-.02),(.80,f-.02),(1,f-.18)];p.sur(L,c1).filet(L,.026*a.Ht,c2);p.derive(c1).derive(c2,.40,.46).derive(c0,.52,.80);return _fin(p,c1,k)
+# ── militaires et anciens : ruban, dérives jumelles, radôme, hublots en rang, roues ──
+def ruban(a,c0,c1,c2,**k):
+    p=Peinture(a,c0,aile=k.get('aile','#d3d8db'));L=[(0,.62),(.2,.60),(.6,.58),(.85,.36),(1,-.2)];p.sous(L,c1).filet(L,.022*a.Ht,c2);p.derive(c1,.0,1).derive(c2,.70,.76).derive(c0,.76,.88);p.bout(.94,c1);p.empennage(k.get('emp',c0));p.raccord(k.get('emp',c0))
+    if k.get('nac'):p.nacelles(k['nac'],0)
+    if k.get('fins'):p.rect_h(*k['fins'],c1)
+    return p
+def bimet(a,c0,c1,c2,f=None,n=1,**k):
+    """metal, derives jumelles colorees"""
+    p=Peinture(a,c0)
+    if n:p.poly([(-.05,-.8),(.07,-.8),(.09,1.8),(-.05,1.8)],c1)
+    p.empennage(c1).raccord(c1)
+    if k.get('dv',1):p.derive(c1,-.2,1)
+    if f:p.rect_h(f[0],1,f[1],f[2],c1)
+    p.bout(.88,c1).aile([(-.2,.82),(1.2,.82),(1.2,.86),(-.2,.86)],c2);return p
+
+def rang(*R,c='#14181d'):
+    """hublots en rang : (x0,x1,y,pas m,largeur m,hauteur m)"""
+    def f(p):
+        a=p.a
+        for x0,x1,y,pas,w,h in R:
+            n=int((x1-x0)*a.L/pas)
+            for i in range(n):
+                X=(x0+(x1-x0)*i/n)*1024;Y=y*512;ww=w/a.L*1024;hh=h/a.Ht*512;p.g.append(f'<rect x="{X:.1f}" y="{Y:.1f}" width="{ww:.1f}" height="{hh:.1f}" rx="{ww*.3:.1f}" fill="{c}"/>')
+    return f
+
+def gris4(a,c0,c1,c2,**k):
+    """deux gris sans toucher aux derives (radome au-dessus du fuselage)"""
+    p=Peinture(a,c0);p.sous([(0,.45),(.3,.55),(.7,.55),(1,.45)],c1);p.poly([(-.05,-.8),(.05,-.8),(.065,1.8),(-.05,1.8)],c2);p.rect_h(.86,1,0,1,c1);return p
+
+def pneus(*R,c=None):
+    """roues : (x,y,rx,ry) en fractions ; pneu sombre, moyeu c"""
+    def f(p):
+        for x,y,a,b in R:
+            p.g.append(f'<ellipse cx="{x*1024:.1f}" cy="{y*512:.1f}" rx="{a*1024+2:.1f}" ry="{b*512+2:.1f}" fill="#1c1f22"/><ellipse cx="{x*1024:.1f}" cy="{y*512:.1f}" rx="{a*640:.1f}" ry="{b*320:.1f}" fill="{c}"/>')
+    return f
