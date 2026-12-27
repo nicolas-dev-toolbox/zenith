@@ -1174,6 +1174,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/FLAM_sable.webp` | GPL v2+ | Zénith |
 | `x3d/FOUG_orange.webp` | GPL v2+ | Zénith |
 | `x3d/FOUG_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/FREL_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/FREL_sable.webp` | GPL v2+ | Zénith |
 | `x3d/G109_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/G109_vert.webp` | GPL v2+ | Zénith |
 | `x3d/G120_ecole.webp` | GPL v2+ | Zénith |
@@ -1220,6 +1222,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/H160_argent.webp` | GPL v2+ | Zénith |
 | `x3d/H160_marine.webp` | GPL v2+ | Zénith |
 | `x3d/H160_secours.webp` | GPL v2+ | Zénith |
+| `x3d/H21_arctique.webp` | GPL v2+ | Zénith |
+| `x3d/H21_olive.webp` | GPL v2+ | Zénith |
 | `x3d/H25B_anis.webp` | GPL v2+ | Zénith |
 | `x3d/H25B_grenat.webp` | GPL v2+ | Zénith |
 | `x3d/H25B_tradition.webp` | GPL v2+ | Zénith |
@@ -1227,10 +1231,14 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/H47_gris.webp` | GPL v2+ | Zénith |
 | `x3d/H47_levage.webp` | GPL v2+ | Zénith |
 | `x3d/H47_olive.webp` | GPL v2+ | Zénith |
+| `x3d/H53S_olive.webp` | GPL v2+ | Zénith |
+| `x3d/H53S_sable.webp` | GPL v2+ | Zénith |
 | `x3d/H60_desert.webp` | GPL v2+ | Zénith |
 | `x3d/H60_marine.webp` | GPL v2+ | Zénith |
 | `x3d/H60_noir.webp` | GPL v2+ | Zénith |
 | `x3d/H60_secours.webp` | GPL v2+ | Zénith |
+| `x3d/H64_olive.webp` | GPL v2+ | Zénith |
+| `x3d/H64_sable.webp` | GPL v2+ | Zénith |
 | `x3d/HAR_eclats.webp` | GPL v2+ | Zénith |
 | `x3d/HAR_gris.webp` | GPL v2+ | Zénith |
 | `x3d/HAWK_camouflage.webp` | GPL v2+ | Zénith |
@@ -1267,6 +1275,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/K35R_ardoise.webp` | GPL v2+ | Zénith |
 | `x3d/K35R_epoque.webp` | GPL v2+ | Zénith |
 | `x3d/K35R_lezard.webp` | GPL v2+ | Zénith |
+| `x3d/KA50_gris.webp` | GPL v2+ | Zénith |
+| `x3d/KA50_noir.webp` | GPL v2+ | Zénith |
 | `x3d/L101_turquoise.webp` | GPL v2+ | Zénith |
 | `x3d/L101_violet.webp` | GPL v2+ | Zénith |
 | `x3d/L159_camo.webp` | GPL v2+ | Zénith |
@@ -1327,6 +1337,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/MG21_metal.webp` | GPL v2+ | Zénith |
 | `x3d/MG29_gris.webp` | GPL v2+ | Zénith |
 | `x3d/MG29_grisbleu.webp` | GPL v2+ | Zénith |
+| `x3d/MI24_foret.webp` | GPL v2+ | Zénith |
+| `x3d/MI24_gris.webp` | GPL v2+ | Zénith |
 | `x3d/MI26_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/MI26_camouflage.webp` | GPL v2+ | Zénith |
 | `x3d/MI26_sable.webp` | GPL v2+ | Zénith |
@@ -1466,6 +1478,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/S22T_horizon.webp` | GPL v2+ | Zénith |
 | `x3d/S22T_rubis.webp` | GPL v2+ | Zénith |
 | `x3d/S22T_sport.webp` | GPL v2+ | Zénith |
+| `x3d/S58P_olive.webp` | GPL v2+ | Zénith |
+| `x3d/S58P_sable.webp` | GPL v2+ | Zénith |
+| `x3d/S64_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/S64_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/S6_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/S6_orange.webp` | GPL v2+ | Zénith |
 | `x3d/S6_rouge.webp` | GPL v2+ | Zénith |
@@ -1534,6 +1550,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/TBM9_vert.webp` | GPL v2+ | Zénith |
 | `x3d/TBM_feu.webp` | GPL v2+ | Zénith |
 | `x3d/TBM_uni.webp` | GPL v2+ | Zénith |
+| `x3d/TIGR_gris.webp` | GPL v2+ | Zénith |
+| `x3d/TIGR_sable.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_azur.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_orange.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_sable.webp` | GPL v2+ | Zénith |
@@ -1553,6 +1571,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/UH1_olive.webp` | GPL v2+ | Zénith |
 | `x3d/V10_feu.webp` | GPL v2+ | Zénith |
 | `x3d/V10_gris.webp` | GPL v2+ | Zénith |
+| `x3d/V22_sable.webp` | GPL v2+ | Zénith |
+| `x3d/V22_sombre.webp` | GPL v2+ | Zénith |
 | `x3d/VELO_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/VELO_gris.webp` | GPL v2+ | Zénith |
 | `x3d/VF35_arctique.webp` | GPL v2+ | Zénith |
