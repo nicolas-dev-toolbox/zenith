@@ -60,6 +60,7 @@ class Avion:
         def ferme(a,r):
             q=np.pad(a,r,'edge');m=np.array([q[i:i+2*r+1].max() for i in range(len(a))]);q=np.pad(m,r,'edge');return np.array([q[i:i+2*r+1].min() for i in range(len(a))])
         bot=lisse(ferme(bot,24),9);top=lisse(-ferme(-top,9),5)  # creux dus à l'aile et aux vitres
+        if 'pont' in fix:x0,x1=fix['pont'];k=(xs>x0)&(xs<x1);top[k]=np.interp(xs[k],[x0,x1],[np.interp(x0,xs,top),np.interp(x1,xs,top)])  # creux dû à une verrière
         if 'plat' in fix:top=np.where(xs>.55,np.maximum(top,np.interp(.55,xs,top)),top)  # troisième réacteur sur le dos : il ne compte pas
         if 'haut' in fix:h=np.array(fix['haut']);top=courbe([tuple(q) for q in h],nx)[1] if h[0,0]==0 and h[-1,0]==1 else np.interp(xs,h[:,0],h[:,1])
         if 'bas' in fix:h=np.array(fix['bas']);bot=np.interp(xs,h[:,0],h[:,1])

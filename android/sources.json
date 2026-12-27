@@ -2249,7 +2249,17 @@
   "T38": "tools/legers2.py T38 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), refdata-aircrafts (Eurocontrol), esp32_flight_radar aircraft_specs.csv",
   "BE60": "tools/legers2.py BE60 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
   "BE76": "tools/legers2.py BE76 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "TOBA": "tools/legers2.py TOBA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv"
+  "TOBA": "tools/legers2.py TOBA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "C162": "tools/legers2.py C162 ; dimensions, croisière, autonomie, premier vol : SKYbrary_txt, Touchdown (type_specs, type_wikidata)",
+  "BE77": "tools/legers2.py BE77 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "CH60": "tools/legers2.py CH60 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "G120": "tools/legers2.py G120 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "TB30": "tools/legers2.py TB30 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "TUCA": "tools/legers2.py TUCA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "PTS2": "tools/legers2.py PTS2 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "E300": "tools/legers2.py E300 ; dimensions, croisière, autonomie, premier vol : planesdb/database",
+  "M4": "tools/legers2.py M4 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "MU2": "tools/legers2.py MU2 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
