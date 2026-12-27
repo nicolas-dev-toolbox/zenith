@@ -717,6 +717,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/A400_camouflage.webp` | GPL v2+ | Zénith |
 | `x3d/A400_sable.webp` | GPL v2+ | Zénith |
 | `x3d/A400_sombre.webp` | GPL v2+ | Zénith |
+| `x3d/A6_desert.webp` | GPL v2+ | Zénith |
+| `x3d/A6_gris.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_orange.webp` | GPL v2+ | Zénith |
 | `x3d/AC50_bordeaux.webp` | GPL v2+ | Zénith |
@@ -904,6 +906,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C295_foret.webp` | GPL v2+ | Zénith |
 | `x3d/C295_gris.webp` | GPL v2+ | Zénith |
 | `x3d/C295_patrouille.webp` | GPL v2+ | Zénith |
+| `x3d/C2_gris.webp` | GPL v2+ | Zénith |
+| `x3d/C2_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/C303_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/C303_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/C30J_blanc.webp` | GPL v2+ | Zénith |
@@ -1036,6 +1040,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/DHC2_lac.webp` | GPL v2+ | Zénith |
 | `x3d/DHC3_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/DHC3_jaune.webp` | GPL v2+ | Zénith |
+| `x3d/DHC4_foret.webp` | GPL v2+ | Zénith |
+| `x3d/DHC4_orange.webp` | GPL v2+ | Zénith |
 | `x3d/DHC6_gris.webp` | GPL v2+ | Zénith |
 | `x3d/DHC6_lagon.webp` | GPL v2+ | Zénith |
 | `x3d/DHC6_polaire.webp` | GPL v2+ | Zénith |
@@ -1058,6 +1064,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/E290_prune.webp` | GPL v2+ | Zénith |
 | `x3d/E295_mauve.webp` | GPL v2+ | Zénith |
 | `x3d/E295_petrole.webp` | GPL v2+ | Zénith |
+| `x3d/E2_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/E2_gris.webp` | GPL v2+ | Zénith |
 | `x3d/E300_damier.webp` | GPL v2+ | Zénith |
 | `x3d/E300_soleil.webp` | GPL v2+ | Zénith |
 | `x3d/E300_violet.webp` | GPL v2+ | Zénith |
@@ -1108,6 +1116,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/EXPL_azur.webp` | GPL v2+ | Zénith |
 | `x3d/EXPL_secours.webp` | GPL v2+ | Zénith |
 | `x3d/EXPL_titane.webp` | GPL v2+ | Zénith |
+| `x3d/F104_gris.webp` | GPL v2+ | Zénith |
+| `x3d/F104_metal.webp` | GPL v2+ | Zénith |
 | `x3d/F117_gris.webp` | GPL v2+ | Zénith |
 | `x3d/F117_nuit.webp` | GPL v2+ | Zénith |
 | `x3d/F14_desert.webp` | GPL v2+ | Zénith |
@@ -1135,6 +1145,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/F4_gris.webp` | GPL v2+ | Zénith |
 | `x3d/F70_ardoise.webp` | GPL v2+ | Zénith |
 | `x3d/F70_corail.webp` | GPL v2+ | Zénith |
+| `x3d/F86_foret.webp` | GPL v2+ | Zénith |
+| `x3d/F86_rouge.webp` | GPL v2+ | Zénith |
 | `x3d/F8_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/F8_camo.webp` | GPL v2+ | Zénith |
 | `x3d/F900_ardoise.webp` | GPL v2+ | Zénith |
@@ -1311,6 +1323,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/MD90_safran.webp` | GPL v2+ | Zénith |
 | `x3d/MG15_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/MG15_desert.webp` | GPL v2+ | Zénith |
+| `x3d/MG21_foret.webp` | GPL v2+ | Zénith |
+| `x3d/MG21_metal.webp` | GPL v2+ | Zénith |
 | `x3d/MG29_gris.webp` | GPL v2+ | Zénith |
 | `x3d/MG29_grisbleu.webp` | GPL v2+ | Zénith |
 | `x3d/MI26_bleu.webp` | GPL v2+ | Zénith |
@@ -1489,6 +1503,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/STAR_graphite.webp` | GPL v2+ | Zénith |
 | `x3d/SU25_camo.webp` | GPL v2+ | Zénith |
 | `x3d/SU25_desert.webp` | GPL v2+ | Zénith |
+| `x3d/SU27_bleu.webp` | GPL v2+ | Zénith |
+| `x3d/SU27_sable.webp` | GPL v2+ | Zénith |
 | `x3d/SW4_fret.webp` | GPL v2+ | Zénith |
 | `x3d/SW4_gris.webp` | GPL v2+ | Zénith |
 | `x3d/SW4_prune.webp` | GPL v2+ | Zénith |
@@ -1535,6 +1551,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/UH1_incendie.webp` | GPL v2+ | Zénith |
 | `x3d/UH1_montagne.webp` | GPL v2+ | Zénith |
 | `x3d/UH1_olive.webp` | GPL v2+ | Zénith |
+| `x3d/V10_feu.webp` | GPL v2+ | Zénith |
+| `x3d/V10_gris.webp` | GPL v2+ | Zénith |
 | `x3d/VELO_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/VELO_gris.webp` | GPL v2+ | Zénith |
 | `x3d/VF35_arctique.webp` | GPL v2+ | Zénith |
@@ -1546,6 +1564,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/Y130_sable.webp` | GPL v2+ | Zénith |
 | `x3d/Y18T_bleu.webp` | GPL v2+ | Zénith |
 | `x3d/Y18T_rouge.webp` | GPL v2+ | Zénith |
+| `x3d/YS11_corail.webp` | GPL v2+ | Zénith |
+| `x3d/YS11_sapin.webp` | GPL v2+ | Zénith |
 | `x3d/ZERO_gris.webp` | GPL v2+ | Zénith |
 | `x3d/ZERO_vert.webp` | GPL v2+ | Zénith |
 | `x3d/a10.glb` | GPL-2.0 | Lee Elliott, Alexis Bory, David Bastien |
