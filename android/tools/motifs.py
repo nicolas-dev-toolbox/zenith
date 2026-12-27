@@ -59,3 +59,55 @@ def deuxgris(a,c0,c1,c2,**k):
 def escadre(a,c0,c1,c2,**k):
     """métal ou gris uni, dérive, nez et bouts d'aile colorés"""
     p=Peinture(a,c0);p.poly([(-.05,-.8),(.07,-.8),(.09,1.8),(-.05,1.8)],c1);p.derive(c1,.30,1).derive(c2,.22,.30).derive(c2,.60,.68);p.bout(.88,c1).aile([(-.2,.82),(1.2,.82),(1.2,.86),(-.2,.86)],c2);return p
+# ── deuxième série ──
+def eclair(a,c0,c1,c2,**k):
+    """ligne brisée des années 60, dérive à deux traits"""
+    p=Peinture(a,c0);p.poly([(-.05,.42),(.34,.40),(.31,.60),(.66,.46),(.63,.62),(1.05,.30),(1.05,.52),(.60,.86),(.63,.68),(.27,.86),(.30,.66),(-.05,.68)],c1);p.poly([(-.05,.72),(.285,.71),(.255,.93),(.60,.75),(.57,.90),(1.05,.56),(1.05,.62),(.55,.98),(.58,.82),(.235,1.0),(.265,.77),(-.05,.77)],c2)
+    p.derive(c1,.10,.46).derive(c2,.52,.60).derive(c1,.80,1);p.bout(.84,c1,.05).aile([(-.2,.76),(1.2,.81),(1.2,.84),(-.2,.79)],c2);return queue(p,c0)
+def degrade(a,c0,c1,c2,**k):
+    """arrière et dérive en dégradé, filet clair"""
+    p=Peinture(a,c0);g=p.degrade((0,c0),(.34,c0),(.72,c1),(1,c1));p.g.append(f'<rect width="1024" height="512" fill="{g}"/>');p.filet([(.18,.70),(.45,.60),(.75,.38),(1,.02)],.05,c2,.3);p.derive(c2,.30,.36);p.bord(c1,.13).bout(.86,c1);return queue(p,c1)
+def fleche(a,c0,c1,c2,**k):
+    """grande pointe qui part du nez et s'ouvre vers la dérive"""
+    p=Peinture(a,c0);p.entre([(.02,.56),(.35,.44),(.70,.10),(1,-1.1)],[(.02,.58),(.35,.72),(.70,.74),(1,.66)],c1);p.entre([(.10,.60),(.40,.64),(.72,.50),(1,.10)],[(.10,.62),(.40,.78),(.72,.70),(1,.42)],c2)
+    p.derive(c1,.22,1).derive(c2,.12,.20);p.aile([(-.3,.55),(.45,.50),(1.2,.98),(1.2,1.1),(-.3,1.1)],c1).aile([(.45,.44),(.52,.44),(1.2,.90),(1.2,.96)],c2).bout(.985,c1);return queue(p,c1)
+def nez(a,c0,c1,c2,**k):
+    """nez et ventre colorés, trois barres sur la dérive"""
+    p=Peinture(a,c0);p.entre([(-.05,-1),(.10,-.6),(.22,.30),(.45,.74),(.80,.86),(1.05,.90)],[(-.05,2),(.10,2),(.22,2),(.45,2),(.80,2),(1.05,2)],c1);p.filet([(.10,-.42),(.225,.22),(.45,.66),(.80,.78),(1,.82)],.07,c2)
+    for i in range(3):p.derive(c1 if i!=1 else c2,.28+i*.22,.42+i*.22)
+    p.bout(.80,c1,-.06).aile([(-.2,.75),(1.2,.69),(1.2,.72),(-.2,.78)],c2);return queue(p,c0)
+def double(a,c0,c1,c2,**k):
+    """trois filets parallèles qui montent dans la dérive"""
+    p=Peinture(a,c0)
+    for d,e,c in((0,.13,c1),(.16,.05,c2),(.26,.05,c1)):p.filet([(.02,.52+d),(.30,.54+d),(.62,.48+d),(.84,.22+d*.8),(1,-.55+d*.8)],e*a.L/8,c,.55)
+    p.derive(c1,.56,1).derive(c2,.46,.51);p.aile([(-.2,.80),(1.2,.80),(1.2,.92),(-.2,.92)],c1).aile([(-.2,.74),(1.2,.74),(1.2,.77),(-.2,.77)],c2).bout(.965,c1);return queue(p,c0)
+def soleil(a,c0,c1,c2,**k):
+    """rayons qui partent de la queue"""
+    p=Peinture(a,c0);p.derive(c1)
+    for i in range(5):s=-.35+i*.42;p.poly([(1.06,.25+i*.05),(.30+.05*i,s-.05),(.30+.05*i,s+.17)],c1 if i%2==0 else c2)
+    p.derive(c2,.36,.46).derive(c0,.60,.68)
+    for i in range(4):p.aile([(1.25,.10+i*.24),(-.2,.02+i*.26),(-.2,.12+i*.26)],c1 if i%2==0 else c2)
+    p.bout(.95,c1);return queue(p,c1)
+# ── hélicoptères : pales, mât et patins gardent leur couleur ──
+def _h(a,c0,q=None):return Peinture(a,c0,heli=True,empennage=q)
+def hvirgule(a,c0,c1,c2,**k):
+    """virgule qui part du ventre et couvre la poutre et la dérive"""
+    p=_h(a,c0,c1);p.entre([(-.05,.80),(.18,.72),(.38,.40),(.56,-.02),(.70,-.4),(1.1,-3)],[(-.05,.95),(.18,.98),(.38,1.02),(.56,1.2),(.70,3),(1.1,5)],c1);p.filet([(-.02,.72),(.18,.63),(.37,.30),(.55,-.12)],.022*a.L,c2,.4);p.derive(c1,-1,2,-1,2).derive(c2,.58,.72,-1,2);return p
+def hbande(a,c0,c1,c2,**k):
+    """larges bandes obliques derrière la cabine, dérive colorée"""
+    p=_h(a,c0,c0);t=k.get('t',.40);p.poly([(t+.10,-1.2),(t+.24,-1.2),(t+.10,2),(t-.04,2)],c1);p.poly([(t+.26,-1.2),(t+.30,-1.2),(t+.16,2),(t+.12,2)],c2);p.poly([(t+.05,-1.2),(t+.08,-1.2),(t-.06,2),(t-.09,2)],c2)
+    p.poly([(.86,-4),(1.1,-4),(1.1,5),(.80,5)],c1);p.poly([(.83,-4),(.86,-4),(.80,5),(.77,5)],c2);return p
+def hbicolore(a,c0,c1,c2,**k):
+    """bas coloré, filet, poutre couverte"""
+    p=_h(a,c0,c1);L=[(-.05,.60),(.20,.60),(.40,.52),(.56,.10),(.66,-.3),(1.1,-4)];p.sous(L,c1).filet(L,.030*a.L,c2);p.derive(c1,-1,2,-1,2).derive(c0,.30,.44,-1,2);return p
+def hnez(a,c0,c1,c2,**k):
+    """avant et toit colorés, filets fins jusqu'à la queue"""
+    p=_h(a,c0,c0);p.sur([(-.05,1.2),(.06,1.05),(.16,.86),(.30,.52),(.46,.22),(.62,-.2),(1.1,-3)],c1);p.filet([(.02,1.12),(.10,.99),(.19,.86),(.33,.60),(.52,.32),(.70,.35),(1,.35)],.024*a.L,c2);p.poly([(.88,-4),(1.1,-4),(1.1,5),(.84,5)],c1);return p
+def hmilitaire(a,c0,c1,c2=None,**k):
+    """camouflage à grandes taches ; c2 : ventre"""
+    p=_h(a,c0,c1);p.camo([c1]+k.get('cs',[]),k.get('g',3),k.get('t',a.L/7),h=False)
+    if c2:p.sous([(-.05,.82),(.5,.84),(.7,1.1),(1.1,1.1)],c2)
+    return p
+def huni(a,c0,c1,c2,**k):
+    """une couleur, nez c1, bande c2 sur la poutre"""
+    p=_h(a,c0,c0);p.poly([(-.05,-1),(.08,-1),(.05,2),(-.05,2)],c1);p.poly([(.72,-4),(.78,-4),(.78,5),(.72,5)],c2);p.derive(c1,.55,2,-1,2);return p
