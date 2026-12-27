@@ -11311,16 +11311,16 @@
    "n": 4834
   },
   "vignettes/FA8X_anthracite.webp": {
-   "sha": "4fe8eb4a103e8ed98fecc5b1dba533ce13389b1678555e9d48ccd66764b6dcad",
-   "n": 5690
+   "sha": "e2d140cf285a628f64ba5ab115821a846b5530e031690cc9e1564849bc799e28",
+   "n": 5370
   },
   "vignettes/FA8X_azur.webp": {
-   "sha": "ddc906a6c989fa68fbc02a238bc5fad0b21f0be1d883850c254a506f605af462",
-   "n": 5600
+   "sha": "3b6ffdf3810a2f55d8fb13143740bcce35657bb78e5ec45ffe2893137b93f1e6",
+   "n": 5888
   },
   "vignettes/FA8X_bordeaux.webp": {
-   "sha": "a618dea7261f7c439efa0fd57b4d7bfa33f58210c8f5097e0aeb91b6fc0d920a",
-   "n": 5478
+   "sha": "63118a3c68b442a110f2860b3b3c5238632c0175a5f8f3d3e1ed35a5892f6bdb",
+   "n": 5708
   },
   "vignettes/FBU-A359.webp": {
    "sha": "87845cbec77a1b06b1b05df4b2c7f16b50dffeb988656f3c7a9b73d78c75cacb",
@@ -15203,16 +15203,16 @@
    "n": 15894
   },
   "x3d/FA8X_anthracite.webp": {
-   "sha": "dd3abe08c10acd91762f994cb208c1e0371712e7f55f9ab0c182871d68423b0b",
-   "n": 16366
+   "sha": "e791d04c14507e62fd7c1725afdb339670addea1b51a4100ae9fa129d3de1138",
+   "n": 12062
   },
   "x3d/FA8X_azur.webp": {
-   "sha": "1027edde882b25e4e0cedd0d99ed105f3fa2b2ad81cde87c8d7fddb4c05c67ae",
-   "n": 15748
+   "sha": "d565f805a8887a200afa95cd14ed6c47616e5ae614eec384eae2c182d37bc937",
+   "n": 17348
   },
   "x3d/FA8X_bordeaux.webp": {
-   "sha": "159504d22c9e81eed01ed5c0b813b275bdd34ea25cf132f9453601723345456c",
-   "n": 15894
+   "sha": "b45e5d608aec644791002c74154eba3ffce9ce3faf3e791c66e61cc8624e0524",
+   "n": 15204
   },
   "x3d/FK9_jaune.webp": {
    "sha": "47d4400d5779e743eeabf071f639e9da577b7de60114798098f42953572df91e",
@@ -23791,17 +23791,20 @@
     "k": "azur",
     "n": "Bleu nuit et or",
     "en": "Navy and gold",
+    "l": 1.42,
     "d": 1
    },
    {
     "k": "anthracite",
-    "n": "Anthracite et orange",
-    "en": "Charcoal and orange"
+    "n": "Anthracite et argent",
+    "en": "Charcoal and silver",
+    "l": 1.42
    },
    {
     "k": "bordeaux",
-    "n": "Crème et bordeaux",
-    "en": "Cream and burgundy"
+    "n": "Bordeaux et champagne",
+    "en": "Burgundy and champagne",
+    "l": 1.42
    }
   ],
   "C68A": [
