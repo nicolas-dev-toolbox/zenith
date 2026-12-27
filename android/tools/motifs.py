@@ -116,8 +116,9 @@ def _l(a,c0,k):
     p=Peinture(a,c0,aile=k.get('aile','#d9dde0'));p.empennage(k.get('emp','#e6e8ea'));return p
 def _fin(p,c,k):
     """bouts d'aile, moteurs et milieu du plan horizontal"""
-    if k.get('mot',1):p.nacelles(c);p.moteurs(c,k.get('m0',0),k.get('m1',.55))
-    p.bout(k.get('bout',.955),c)
+    if k.get('mot',1):p.nacelles(c,k.get('mn',.012));p.moteurs(c,k.get('m0',0),k.get('m1',.55)) if k.get('mot',1)==1 else None
+    if k.get('bout',.955)<1:p.bout(k.get('bout',.955),c)
+    else:p.rect_h(.45,.80,k['bout']-1,1,c)
     if k.get('T'):p.empennage(c)
     p.raccord(c if k.get('T') else k.get('emp','#e6e8ea'));return p
 def lvague(a,c0,c1,c2,**k):
