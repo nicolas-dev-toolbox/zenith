@@ -290,7 +290,6 @@ body:not(.aim) #cal{display:none}
 /* rangées qui défilent de gauche à droite : jamais de haut en bas (overflow-x seul rend aussi la hauteur défilable) */
 .chp,#ths,.vt{overflow-y:hidden;overscroll-behavior-x:contain}
 
-.tr3{position:absolute;left:0;right:0;bottom:2px;margin:0;text-align:center;font-size:14px;line-height:18px;color:#c9d2e0;opacity:0;transition:opacity .3s .4s;pointer-events:none;z-index:4}.ouv .tr3{opacity:1}
 .leg.ouv.gy .ho:before{transform:translateX(calc(-31% + var(--hs,0%)))}.leg.gy .ho:after{will-change:transform}
 #rw:empty{display:none}.rv:not(.pk) .rm{padding-bottom:24px}
 
@@ -375,3 +374,4 @@ body:not(.aim) #cal{display:none}
 .rv.z6:not(.pk) .acr button{background:#1f1146;box-shadow:inset 0 0 0 1px #6a45d8}.rt>.rn>b{padding:0 3cqw}
 /* carte agrandie, tous les thèmes : elle prend l'écran ; dessous, seulement les flèches, le trajet et l'appareil */
 .compact :is(#ph,#nums,#zn,#note,#acts){display:none!important}.compact #info{padding-bottom:14px}
+.rt .nw>canvas{animation:vient .35s ease-out}
