@@ -240,8 +240,8 @@ function photosFi(o,t,cie){var T=TYPES[t],g=GLO[t],c=cie&&anom(cie),id=o.plane&&
  if(o.photo&&!o.photo.none)R.push(function(){return Promise.resolve(o.photo)});
  var L=Object.keys(V).filter(function(i){return id?i===id:V[i].type===t&&(!o.livree||Col.al(V[i].call)===cie)}).sort(function(a,b){return(Col.al(V[b].call)===cie)-(Col.al(V[a].call)===cie)||!!V[b].pic-!!V[a].pic||V[b].l-V[a].l}).slice(0,3);
  L.forEach(function(i){R.push(function(){return V[i].pic?Promise.resolve({src:V[i].pic,cr:V[i].cr||'Planespotters',link:V[i].link}):spot(i)})});
- R.push(function(){return c&&T?ZENITH.commons(c,T[0],'',t):non()},function(){return ZENITH.wiki(T&&T[1],mm,t)},function(){return ZENITH.wikiq(t,mm)},function(){return g?ZENITH.commons(g.f,g.n,mm,t):non()});return R}
-function spot(id){return/^[0-9a-f]{6}$/.test(id||'')?ZENITH.get('https://api.planespotters.net/pub/photos/hex/'+id).then(function(j){var f=(j.photos||[]).find(function(f){return Media.photo(f.link,(Col.get('v',id)||{}).type)});if(!f)throw 0;var u=(f.thumbnail_large||f.thumbnail).src,cr='© '+f.photographer+', Planespotters';Col.pic(id,u,cr,f.link);return{src:u,cr:cr,link:f.link}}):Promise.reject()}
+ R.push(function(){return c&&T?ZENITH.commons(c,T[0],'',t):non()},function(){return ZENITH.phototype(t,mm)},function(){return ZENITH.wiki(T&&T[1],mm,t)},function(){return ZENITH.exact(t,mm)},function(){return ZENITH.wikiq(t,mm)},function(){return g?ZENITH.commons(g.f,g.n,mm,t):non()});return R}
+function spot(id){return/^[0-9a-f]{6}$/.test(id||'')?ZENITH.get('https://api.planespotters.net/pub/photos/hex/'+id).then(function(j){var f=(j.photos||[]).find(function(f){return Media.photo(f.link,(Col.get('v',id)||{}).type,null,(Col.get('v',id)||{}).reg)});if(!f)throw 0;var u=(f.thumbnail_large||f.thumbnail).src,cr='© '+f.photographer+', Planespotters';Col.pic(id,u,cr,f.link);return{src:u,cr:cr,link:f.link}}):Promise.reject()}
 /* la photo trouvée est retenue : la petite carte montre la même que la grande (silhouettes sur des cartes dont la photo existait) */
 function photoDe(x){return photoDe0(x).then(function(p){if(x.k==='t')Col.photo(x.id,p.src,p.cr);return p})}
 /* petites cartes sans image : la photo est cherchée quand la carte arrive à l'écran, une à la fois */
@@ -257,7 +257,7 @@ var sit=0;new MutationObserver(function(){clearTimeout(sit);sit=setTimeout(sansI
 function photoDe0(x){var w=vu1(x.id),non=function(){return Promise.reject()};var T=TYPES[w.type],g=GLO[w.type],c=cieDe(w);
  if(w.pic)return Promise.resolve({src:w.pic,cr:w.cr||'Planespotters'});
  return spot(w.id)
- .catch(function(){return c&&T?ZENITH.commons(c,T[0],'',w.type):non()}).catch(function(){return T?ZENITH.wiki(T[1],'Même modèle',w.type):non()}).catch(function(){return ZENITH.wikiq(w.type,'Même modèle')}).catch(function(){return g?ZENITH.commons(g.f,g.n,'Même modèle',w.type):non()})}
+ .catch(function(){return c&&T?ZENITH.commons(c,T[0],'',w.type):non()}).catch(function(){return ZENITH.phototype(w.type,'Même modèle')}).catch(function(){return T?ZENITH.wiki(T[1],'Même modèle',w.type):non()}).catch(function(){return ZENITH.exact(w.type,'Même modèle')}).catch(function(){return ZENITH.wikiq(w.type,'Même modèle')}).catch(function(){return g?ZENITH.commons(g.f,g.n,'Même modèle',w.type):non()})}
 /* le vrai modèle 3D de ce qu'on vient de croiser ; rien si sa livrée n'existe pas, on garde alors l'image */
 function mod(x){if(x.k==='s'){var f=fam((Col.get('s',x.id)||{}).kind);return f.flat?null:{d:{x:f.k,rot:f.rot},f:'',sp:1}}
  var t=x.id,a=last(t)||vueAvec(t);if(neutre(t,a)&&pic(function(v){return v.type===t}))return null;var m=habille(model3d(t,a?a+'1':'')||blanc(t),t);return m?{d:m.def,f:m.file}:null}

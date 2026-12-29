@@ -224,7 +224,7 @@ AT1|Antoniewski|AT-1|P1
 AT2P|Air Tractor|AT-250|P1
 AT3|AIDC|AT-3 Tzu-Chung|J2
 AT3P|Air Tractor|AT-300|P1
-AT3T|Air Tractor|AT-302|T1
+AT3T|Air Tractor|AT-402|T1
 AT43|ATR|42-300|T2
 AT44|ATR|ATR-42-400|T2
 AT45|ATR|42-500|T2
@@ -255,7 +255,7 @@ AUS7|Auster|Q|P1
 AUS9|Auster|B5|P1
 AV68|Alpla|AVO-68 Samburo|P1
 AVAM|Avid|Catalina|P1
-AVID|Airdale|Flyer|P1
+AVID|Avid|Flyer|P1
 AVIN|Avro|594 Avian|P1
 AVTR|Aero Adventure|Aventura 2|P1
 AXE|SKYFLY|Axe|E8
@@ -363,7 +363,7 @@ BD4|Bede|BD-4|P1
 BD5|Bede|BD-5B Micro|P1
 BD5J|Alturair|BD-5J Micro|J1
 BD5T|BD Micro Technologies|BD-5T Micro|T1
-BDOG|Scottish Aviation|Sk61|P1
+BDOG|Scottish Aviation|Bulldog|P1
 BE10|Beechcraft|King Air 100|T2
 BE12|Beriev|Be-12 Tchaika|T2
 BE17|Beechcraft|17 Staggerwing|P1
@@ -445,7 +445,7 @@ BTB2|BAYKAR|Bayraktar TB-2|P1
 BTB3|BAYKAR|Bayraktar TB-3|P1
 BTUB|Kimbrel|Dormoy Bathtub|P1
 BU20|Aircraft Hydro-Forming|Bushmaster 2000|P3
-BU31|Dornier|DoBü-131 Lerche|P1
+BU31|Bücker|Bü 131 Jungmann|P1
 BU33|Bitz|Bü-133 Jungmeister|P1
 BU81|Zlin|C-6|P1
 BUC|Hawker Siddeley|Buccaneer|J2
@@ -566,7 +566,7 @@ CABN|Paramount|Cabinaire|P1
 CAD2|Class|Bush Caddy|P1
 CAD4|Class|Bush Caddy|P1
 CAML|Sopwith|Camel|P1
-CAMP|Grega|GN-1 Aircamper|P1
+CAMP|Pietenpol|Air Camper|P1
 CAN4|Campana|AN-4|P1
 CAPL|Capella|Capella|P1
 CAR|Aerocar|Aerocar|P1
@@ -629,7 +629,7 @@ CHR4|Elmwood|CH-8 Christavia Mk4|P1
 CHSY|Chayair|Sycamore|G1P
 CICA|Hydroplane|Cicada|P2
 CJ1|Corby|CJ-1 Starlet|P1
-CJ6|Hongdu|BT-6|P1
+CJ6|Nanchang|CJ-6|P1
 CKUO|AIDC|F-CK-1 Ching-Kuo|J2
 CL2P|Canadair|CL-215|P2
 CL2T|Canadair|CL-415|T2
@@ -993,7 +993,7 @@ FA04|Fläming Air|FA-04 Peregrine|P1
 FA10|Dassault|Falcon 10|J2
 FA11|Fairchild (Canada)|F-11 Husky|P1
 FA20|Dassault|Falcon 20|J2
-FA24|Fairchild|UC-61|P1
+FA24|Fairchild|24|P1
 FA50|Dassault|Falcon 50|J3
 FA62|Fairchild|M-62 Cornell|P1
 FA6X|Dassault|Falcon 6X|J2
@@ -1046,7 +1046,7 @@ FNKB|Akron|Funk B|P1
 FOOF|Donald Stewart|JD-2 Foo Fighter|P1
 FORT|Fleet|60 Fort|P1
 FOUG|IAI|CM-170R|J2
-FOX|Skyfox|CA-25|P1
+FOX|Denney|Kitfox|P1
 FOXT|Team Tango|Gavilán|P1
 FRBD|Northrop Grumman|H-03 Firebird|P1
 FREE|Cabrinha|423 Free Spirit|P1
@@ -2239,7 +2239,7 @@ SL1|Star-Lite|SL-1 Star-Lite|P1
 SL39|MAPO|SL-39|P1
 SL90|Aviotechnica|SL-90 Leshii|P1
 SLCH|Scaled|351 Stratolaunch|J6
-SLG2|Sonaca|S-2|P1
+SLG2|Airplane Factory|Sling 2|P1
 SLG4|Airplane Factory|Sling 4|P1
 SLH4|Sling Aircraft|Sling 4 High Wing|P1
 SLK3|Slick|360|P1
@@ -2369,7 +2369,7 @@ T101|Aeroprogress|T-101 Grach|T1
 T134|Tupolev|Tu-134|J2
 T154|Tupolev|Tu-154|J3
 T160|Tupolev|Tu-160|J4
-T18|Classic Sport|S-18|P1
+T18|Thorp|T-18|P1
 T19|THK|T-19|P1
 T2|North American|T-2 Buckeye|J2
 T204|Tupolev|Tu-204|J2

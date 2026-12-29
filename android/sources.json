@@ -3554,5 +3554,8 @@
   "A169": "nombre de pales du rotor de queue non vérifié",
   "C42": "vitesse de croisière introuvable",
   "MickWest/Sitrec2": "licence restrictive : aucun modèle repris"
+ },
+ "references": {
+  "mode_d_emploi": "pour chaque modèle ajouté ou vérifié après le 29/12/2026 : photo (titre ou adresse) réellement regardée et vu = ce qui a été comparé. Exigé par test/catalogue.js. node tools/reference.js <CODES>"
  }
 }
