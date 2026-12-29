@@ -53,8 +53,9 @@ adb install -r zenith.apk
 - Signing: `ZENITH_KS` and `ZENITH_KS_PASS`, or a `signature.conf` (ignored by git). With neither, a test key is made.
 - `targetSdkVersion` is 35. Play Protect blocks a first install when it falls more than two versions behind the phone. Raising it changes system behaviour (watch, alarms, screen edges): read the Android notes first.
 - Version: `versionCode` (+1) and `versionName` (+0.01: 1.01, 1.02…) in `AndroidManifest.xml`.
-- `livre.sh "v1.02 : summary"` is the owner's release script: build, checks, secret scan, commit, push.
+- `livre.sh "v1.02"` is the owner's release script: build, checks, secret scan, commit, push.
 - Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes both files with the version of `AndroidManifest.xml`. An assistant prepares the version, it does not publish. The app is only ever handed over through the releases: never send an APK in a chat.
+- Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
 - The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
 
 ## iOS
