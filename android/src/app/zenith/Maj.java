@@ -62,10 +62,10 @@ public class Maj extends BroadcastReceiver {
     /** Une version n'est annoncée qu'une fois, puis rappelée tous les trois jours tant qu'elle n'est pas installée ; jamais la nuit. */
     static boolean dire(String v, String deja, long quand, long now, int heure) { return heure >= 9 && heure < 21 && (!v.equals(deja) || now - quand > 3 * 86400000L); }
 
-    /** Appelée par la veille : toutes les 3 h, regarde s'il y a du nouveau, l'installe si c'est permis, sinon prévient. */
+    /** Appelée par la veille : toutes les 30 min, regarde s'il y a du nouveau, l'installe si c'est permis, sinon prévient. */
     static void veille(final Context c, final org.json.JSONObject cfg) {
         final android.content.SharedPreferences p = Store.p(c); final long now = System.currentTimeMillis();
-        if (occupe || Math.abs(now - p.getLong("majT", 0)) < 3 * 3600000L) return;
+        if (occupe || Math.abs(now - p.getLong("majT", 0)) < 1800000L) return;
         occupe = true; p.edit().putLong("majT", now).apply();
         new Thread(new Runnable() { public void run() {
             android.os.PowerManager.WakeLock w = ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(1, "zenith:maj");
@@ -75,7 +75,7 @@ public class Maj extends BroadcastReceiver {
                 if (auto && wifi(c) && !r[0].equals(prete(c))) telecharge(c, "v" + r[0], r[1]);
                 if (auto && Build.VERSION.SDK_INT >= 31 && droit(c) && !MainActivity.visible && r[0].equals(prete(c)) && !r[0].equals(p.getString("majEssai", ""))) { p.edit().putString("majEssai", r[0]).commit(); installe(c); Thread.sleep(45000); } // réussie, l'appli s'arrête ici
                 annonce(c, r[0]);
-            } catch (Exception e) { p.edit().putLong("majT", now - 9000000L).apply(); /* pas de réseau : nouvel essai dans 30 min */ }
+            } catch (Exception e) { p.edit().putLong("majT", now - 1200000L).apply(); /* pas de réseau : nouvel essai dans 10 min */ }
             finally { occupe = false; if (w.isHeld()) w.release(); }
         } }).start();
     }
