@@ -3,6 +3,7 @@
 Installed apps read `catalogue.json` and the files it lists directly from this repository, at most every 30 minutes. **Merging a model is enough: no new version of the app is needed.**
 
 - [Principles](#principles)
+- [The right aircraft](#the-right-aircraft)
 - [Avoid duplicates](#avoid-duplicates)
 - [Sources](#sources)
 - [Making a model](#making-a-model)
@@ -20,6 +21,17 @@ Installed apps read `catalogue.json` and the files it lists directly from this r
 - **Real size**, landing gear up if it is up in flight, blades at rest.
 - **Light**: 3 MB if possible, 15 MB at most, textures up to 1024 px (2048 for an airliner livery), 60,000 triangles for a small aircraft.
 - Facts (length, span, cruise, range, first flight) come from a named source. Unknown means blank.
+
+## The right aircraft
+
+The model must match what is written on the card **and** what a photo of that exact type shows. Same rule as for photos: a close cousin is wrong.
+
+1. `node tools/reference.js <CODES>` gives the exact name expected, a checked reference photo, and the list of points to compare.
+2. Look at that photo before drawing, then side by side with the renders. A photo of a neighbour in the same family does not count.
+3. Write it in `sources.json`, section `references`: `"RV6": {"photo": "<title or address>", "vu": "<what was compared>"}`. `test/catalogue.js` refuses a new type without it.
+4. No photo could be seen: do not publish, note it and move on. The app then shows the photo listed in `app/photos.js`.
+
+Models published before this rule are being checked: `node tools/reference.js --a-verifier 30`.
 
 ## Avoid duplicates
 
