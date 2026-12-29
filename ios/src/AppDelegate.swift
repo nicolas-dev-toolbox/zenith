@@ -5,7 +5,7 @@ import WebKit
 @main final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self; SkyWatch.visible = a.applicationState != .background; Lang.initiated(); Notices.prepare(); a.isIdleTimerDisabled = true
-        Walkthrough.note("départ", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") ?? "?"), langue \(Lang.code)")
+        Walkthrough.note("start", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") ?? "?"), language \(Lang.code)")
         if Place.hereNow.allowed { SkyWatch.hereNow.granted() } // Restarted by iOS after a move: the watch takes over again.
         return true
     }

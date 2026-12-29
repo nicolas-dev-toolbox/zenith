@@ -40,7 +40,7 @@ final class Place: NSObject, CLLocationManagerDelegate {
         Storage.store("lat", "\(l.coordinate.latitude)"); Storage.store("lon", "\(l.coordinate.longitude)"); Storage.store("alt", "\(alt)")
         if SkyWatch.visible { page?("window.__loc(" + Place.textOf((l.coordinate.latitude, l.coordinate.longitude, alt), l.horizontalAccuracy) + ")") }
     }
-    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { if (e as? CLError)?.code == .denied { page?("window.__loc(null,'\(droit ? "off" : "denied")')") } }
+    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { if (e as? CLError)?.code == .denied { page?("window.__loc(null,'\(allowed ? "off" : "denied")')") } }
 }
 
 // Orientation of the phone, given as on Android: device -> world matrix (East, North, Up).

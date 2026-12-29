@@ -30,7 +30,7 @@ final class SkyWatch {
                 do { try await aircraftList(cfg); errorCount = 0; pause = suite } catch { errorCount += 1; NSLog("Zenith releve %@", "\(error)"); pause = min(120000, 30000 * Double(errorCount)) }
             }
             RunLog.activity(nowMs(), Int64(Date().timeIntervalSince(t0) * 1000))
-            Walkthrough.note("veille", "relevé, prochain dans \(Int(pause / 1000)) s, visible \(SkyWatch.visible), suivis \(earlierObs.count), vus \(seenSet.count)")
+            Walkthrough.note("watch", "reading, next in \(Int(pause / 1000)) s, visible \(SkyWatch.visible), followed \(earlierObs.count), seen \(seenSet.count)")
             let s = Task { _ = try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000)) }; sum = s; hourOf = Date().addingTimeInterval(pause / 1000); await s.value; hourOf = .distantFuture
         }
     }
@@ -232,7 +232,7 @@ enum RunLog {
     static func newOne(_ type: String) -> Bool { lockBox.withLock { if type.isEmpty { return false }; let c = parseJSON(Storage.s("col", "{}")) as? Record; let hadBefore = Array(((c?["t"] as? Record) ?? [:]).keys) + (taken() + pauseMs).map { txt($0["type"]) }, n = AircraftNames.type(type); return !hadBefore.contains { $0 == type || !n.isEmpty && AircraftNames.type($0) == n } } }
     static func catches(_ h: String, _ type: String, _ call: String, _ reg: String, _ alt: Double, _ t: Int64, _ d: Double) {
         lockBox.withLock { let p = lastOne[h]; lastOne[h] = t; if let p = p, t - p < 3600000 { return }; pauseMs.append(["id": h, "type": type, "call": call, "reg": reg, "alt": Int(alt.rounded()), "t": t, "d": (d * 100).rounded() / 100]) }
-        Walkthrough.note("capté", h + " " + type + " " + call)
+        Walkthrough.note("caught", h + " " + type + " " + call)
     }
     static func closestPass(_ h: String, _ seg: Double, _ fwd: Double) {
         lockBox.withLock { let r = min(realOne[h] ?? seg, seg); realOne[h] = r; let d = (min(r, fwd) * 100).rounded() / 100; var a = taken(); if let i = a.lastIndex(where: { txt($0["id"]) == h }), nb(a[i]["d"]) != d { a[i]["d"] = d; Storage.store("caught", json(a)) } }
