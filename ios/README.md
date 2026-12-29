@@ -27,7 +27,7 @@ On a Mac with Xcode and Node:
 
 ```bash
 bash ios/build.sh                # Zenith.ipa, unsigned
-bash ios/build.sh simulateur && bash ios/walkthrough.sh    # simulator walk-through: screenshots and log in ios/essai
+bash ios/build.sh simulator && bash ios/walkthrough.sh    # simulator walk-through: screenshots and log in ios/walkthrough
 ```
 
 No Mac: fork the repository, enable Actions, run the **iOS** workflow. For AI assistants: see [AGENTS.md](../AGENTS.md#ios).

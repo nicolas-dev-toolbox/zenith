@@ -718,7 +718,7 @@ public class Watch extends Service {
   private static long srcAt = 0,
     thinAt = 0,
     ctrlAt = 0,
-    videAt = 0,
+    emptyAt = 0,
     ognAt = 0;
   private static int turnIndex = 0;
 
@@ -770,7 +770,7 @@ public class Watch extends Service {
       int v = flying(L);
       if (v == 0) {
         emptyCount++;
-        if (valid != null || emptyCount > 2 || now - videAt < 900000) break;
+        if (valid != null || emptyCount > 2 || now - emptyAt < 900000) break;
         continue;
       }
       if (isThin(L)) {
@@ -807,7 +807,7 @@ public class Watch extends Service {
       return better;
     }
     if (emptyCount > 0) {
-      if (emptyCount > 1) videAt = now;
+      if (emptyCount > 1) emptyAt = now;
       return new JSONArray();
     }
     throw err;
@@ -1053,7 +1053,7 @@ public class Watch extends Service {
       if (landed) continue;
       if (d < 60) Store.add(hex, la, lo, alt, now);
       /* Since the previous reading: did it cross the circle, and how far away? The position may have moved, compute again. */
-      long quand = now;
+      long passTime = now;
       double seg = d,
         highestAlt = alt,
         radius = Store.reachKm(alt);
@@ -1063,7 +1063,7 @@ public class Watch extends Service {
         if (c[0] < seg) {
           seg = c[0];
           if (!inside) {
-            quand = (long) c[1];
+            passTime = (long) c[1];
             highestAlt = c[2];
             radius = Store.reachKm(highestAlt);
           }
@@ -1074,7 +1074,7 @@ public class Watch extends Service {
         double[] c = blurred || inside ? null : Planner.earlier(o, elapsed);
         if (c != null && c[0] < radius) {
           seg = c[0];
-          quand = (long) c[1];
+          passTime = (long) c[1];
           highestAlt = c[2];
         }
       } // Took off between two readings, or passed during an interruption.
@@ -1098,11 +1098,11 @@ public class Watch extends Service {
         learn(hex, a);
       }
       boolean[] fresh = Store.fresh(this, type, Names.sure(this, type, call));
-      Store.caught(hex, type, call, a.optString("r"), alt, quand, Math.min(seg, fwd));
+      Store.caught(hex, type, call, a.optString("r"), alt, passTime, Math.min(seg, fwd));
       boolean nu = fresh[0];
       double km = Math.min(seg, fwd);
       Alerts.record(this, Names.type(this, type), nu, Names.rare(this, type, ""));
-      if (MainActivity.visible || now - quand > 300000 || !Alerts.aircraft(this, cfg, type, nu, km)) continue; // Counted, without disturbing.
+      if (MainActivity.visible || now - passTime > 300000 || !Alerts.aircraft(this, cfg, type, nu, km)) continue; // Counted, without disturbing.
       Alerts.tally(this);
       tell(a, type, call, alt, fresh, Math.min(seg, fwd));
     }

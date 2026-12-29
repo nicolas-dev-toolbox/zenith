@@ -144,7 +144,7 @@ enum AlertRules {
         Storage.store("bd", dayOf()); let k = Storage.i("bn"), u = Storage.i("bu"), r = Storage.i("br"), top = Storage.s("bt")
         var s = u == 0 ? Lang.t("No new finds.") : u == 1 ? Lang.t("1 new find.") : Lang.f("{0} new finds.", u)
         if r > 1 && !top.isEmpty { s += " " + Lang.t("The rarest:") + " " + top + ", " + Lang.t(AircraftNames.LEVELS[r]).lowercased() + "." }
-        Notices.send(id: "bilan", titleOf: Lang.f(k > 1 ? "{0} passes today" : "{0} pass today", k), texte: s)
+        Notices.send(id: "bilan", titleOf: Lang.f(k > 1 ? "{0} passes today" : "{0} pass today", k), body: s)
     }
 }
 

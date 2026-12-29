@@ -68,7 +68,7 @@ var SPEC = (function () {
   a('PC21', '2', 685, 1330, 2002);
   return o;
 })();
-/* compagnies : [nom, pays, site officiel] */
+/* airlines: [name, country, official site] */
 var CIE = (function () {
   var o = {};
   (

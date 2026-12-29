@@ -152,7 +152,7 @@ def bush(a, c0, c1, c2, **k):
     """coloured top, light bottom, wide visibility bands on the wing"""
     p = Paint(a, c0, wing=c0)
     L = [(0, 0.70), (0.14, 0.62), (0.30, 0.52), (0.60, 0.50), (1, 0.36)]
-    p.sur(L, c1).stripe(L, 0.07, c2)
+    p.on(L, c1).stripe(L, 0.07, c2)
     p.tailfin(c1).tailfin(c2, 0.72, 0.86)
     p.wing([(-0.2, 0.62), (1.2, 0.62), (1.2, 0.80), (-0.2, 0.80)], c1).tip(0.92, c2)
     return tail_(p, c1)
@@ -345,7 +345,7 @@ def h_two_tone(a, c0, c1, c2, **k):
 def hnez(a, c0, c1, c2, **k):
     """coloured front and roof, thin stripes down to the tail"""
     p = _h(a, c0, c0)
-    p.sur([(-0.05, 1.2), (0.06, 1.05), (0.16, 0.86), (0.30, 0.52), (0.46, 0.22), (0.62, -0.2), (1.1, -3)], c1)
+    p.on([(-0.05, 1.2), (0.06, 1.05), (0.16, 0.86), (0.30, 0.52), (0.46, 0.22), (0.62, -0.2), (1.1, -3)], c1)
     p.stripe(
         [(0.02, 1.12), (0.10, 0.99), (0.19, 0.86), (0.33, 0.60), (0.52, 0.32), (0.70, 0.35), (1, 0.35)], 0.024 * a.L, c2
     )
@@ -485,7 +485,7 @@ def l_livery(a, c0, c1, c2, **k):
     f = k.get("f", 0.50)
     p = _l(a, c0, k)
     L = [(0, f + 0.12), (0.10, f - 0.02), (0.80, f - 0.02), (1, f - 0.18)]
-    p.sur(L, c1).stripe(L, 0.026 * a.Ht, c2)
+    p.on(L, c1).stripe(L, 0.026 * a.Ht, c2)
     p.tailfin(c1).tailfin(c2, 0.40, 0.46).tailfin(c0, 0.52, 0.80)
     return _fin(p, c1, k)
 

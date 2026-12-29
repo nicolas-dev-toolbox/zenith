@@ -1,4 +1,4 @@
-// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node test/ui.js apercus; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
+// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node test/ui.js previews; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
 const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
@@ -81,7 +81,7 @@ fs.mkdirSync(W, { recursive: true });
     out.z = L.map((x, i) => x.map((t) => [t, c('t', t, '')]).slice(0, 40));
     return out;
   });
-  if (process.argv[2] === 'liste') {
+  if (process.argv[2] === 'list') {
     console.log(C.l.map((x, i) => i + 1 + ' : ' + x).join('\n'));
     process.exit();
   }
@@ -186,10 +186,10 @@ fs.mkdirSync(W, { recursive: true });
         Col.game().q = [];
         return JSON.stringify({
           types3D: Object.keys(MODELS).length,
-          livrees: Object.values(FLEET).reduce((a, x) => a + x.length, 0),
-          peintures: Object.values(STYLES).reduce((a, x) => a + x.length, 0),
-          compagnies: Object.keys(AIRLINES).length,
-          modeles: Object.keys(GLO).length,
+          liveries: Object.values(FLEET).reduce((a, x) => a + x.length, 0),
+          paints: Object.values(STYLES).reduce((a, x) => a + x.length, 0),
+          airlines: Object.keys(AIRLINES).length,
+          models: Object.keys(GLO).length,
         });
       }),
     );

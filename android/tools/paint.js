@@ -1,7 +1,7 @@
 // Styles of an aircraft without an airline (private, air ambulance, police, army…), with the real rendering of the app. From android/:
-//   node tools/paint.js gabarit <TYPE> <output.png>         the three strips to paint, with the aircraft below: see MODELS.md
-//   node tools/paint.js pose <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../vignettes/<TYPE>_<k>.webp
-//   node tools/paint.js planche <output.jpg> <TYPE_k> [...]   3/4 front, 3/4 rear, left side, right side, top, night: one line per style (ZOOM=2: twice as large)
+//   node tools/paint.js template <TYPE> <output.png>         the three strips to paint, with the aircraft below: see MODELS.md
+//   node tools/paint.js place <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../vignettes/<TYPE>_<k>.webp
+//   node tools/paint.js sheet <output.jpg> <TYPE_k> [...]   3/4 front, 3/4 rear, left side, right side, top, night: one line per style (ZOOM=2: twice as large)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),
@@ -63,13 +63,13 @@ const { chromium } = require('playwright'),
       return Object.assign({}, d, { st: t + '_' + k, sl: s.l || 0, sb: s.b || 0 });
     };
   });
-  if (mode === 'gabarit') {
+  if (mode === 'template') {
     const u = await p.evaluate(
       async ([t, W, H]) => {
         const d = MODELS[t];
         if (!d || !d.x) throw Error('type sans modèle x3d : ' + t);
         const T = Plane.T,
-          M = await Plane.modele(d),
+          M = await Plane.modelOf(d),
           B = M.box,
           z = B.getSize(new T.Vector3()),
           c = B.getCenter(new T.Vector3()),
@@ -122,13 +122,13 @@ const { chromium } = require('playwright'),
     console.log(
       'longueur, hauteur, largeur (m) :',
       u.t.join(' x '),
-      '; fuselage : moins de',
+      '; fuselage: less than',
       u.l,
-      "m de l'axe (ligne jaune), réglable par « l »",
+      'm from the axis (yellow line), adjustable with "l"',
     );
     return finish();
   }
-  if (mode === 'pose') {
+  if (mode === 'place') {
     const [t, k, f] = A;
     if (!/^[A-Z0-9]{2,4}$/.test(t) || !/^[a-z0-9]{2,16}$/.test(k)) throw Error('type ou nom de style');
     let u,
@@ -168,7 +168,7 @@ const { chromium } = require('playwright'),
     console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' Ko');
     return finish();
   }
-  if (mode === 'planche') {
+  if (mode === 'sheet') {
     const [o, ...S] = A,
       u = await p.evaluate(
         async ([S, g]) => {
@@ -199,7 +199,7 @@ const { chromium } = require('playwright'),
                 x.fillRect(j * w, i * h, w, h);
               }
               const im = new Image();
-              im.src = await Plane.vue(v, hab(t, n), L, a);
+              im.src = await Plane.drawView(v, hab(t, n), L, a);
               await im.decode();
               const s = Math.min(w / im.width, h / im.height);
               x.drawImage(

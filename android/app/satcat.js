@@ -237,7 +237,7 @@ var Satcat = (function () {
       A: A,
       C: C,
       f: f,
-      etage: stage,
+      stage: stage,
       sentence: d
         ? (stage ? (f ? 'Rocket: ' + f.n + ', launched' : 'Launched') : 'Launched') +
           ' in ' +

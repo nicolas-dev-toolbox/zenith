@@ -10,34 +10,52 @@ Zénith is an Android app. It watches a 25 km circle around the user and turns e
 
 ```
 android/app/          interface (classic scripts, one global per file, no bundler, no framework)
-  app.js              screens, settings, plane services in relay (RADAR, releve)      global ZENITH
+  app.js              screens, settings, plane services in relay (RADAR, readSky)     global ZENITH
   sky.js              geometry, sun, moon, satellites, route checks                   global Sky
   media.js            is this photo really this model? the only judge                 global Media
-  updates.js              app update from the GitHub releases                             global Maj
-  collection.js              the collection                                                  global Col
-  game.js rarity.js    points, levels, medals, versions; world rarity table            globals Jeu, RARE
+  updates.js          app update from the GitHub releases                             global Updates
+  collection.js       the collection                                                  global Col
+  game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
   hangar.js           card album, detail page, card opening, showcase                 global Hangar
-  card.js            card drawing (SVG, one frame per rarity)                        global Carte
-  friends.js relays.js   friends screens; Nostr, encryption, signatures                  globals Amis, Relais
-  plane.js scenery.js   3D (three.js), the only ES modules                              global Plane
-  photos.js           one checked photo per type without a 3D model            global PHOTOS
+  card.js             card drawing (SVG, one frame per rarity)                        global Card
+  live-view.js        when a picture turns into the live 3D model, everywhere         global LiveView
+  friends.js relays.js   friends screens; Nostr, encryption, signatures               globals Friends, Relays
+  plane.js scenery.js 3D (three.js), the only ES modules                              global Plane
+  photos.js           one checked photo per type without a 3D model                   global PHOTOS
   data.js models.js families.js glossary.js airlines.js   facts, types, airlines
-  alerts.js credits.js language.js live.js                    alerts, credits, languages, downloaded models
+  alerts.js credits.js language.js live.js changelog.js   alerts, credits, languages, downloaded models, what is new
 android/src/app/zenith/   Java shell
   MainActivity        WebView and the bridge `N` (every method the page can call)
-  Watch Plan Rythme   background watch, when to look next, quiet hours learnt locally
+  Watch Planner Rhythm    background watch, when to look next, quiet hours learnt locally
   Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
-  Store Coffre        data; keys encrypted with the phone's Keystore
-  Live Partage Sauvegarde Notif Route Lang    models, sharing, backup, alerts, routes, translations
+  Store Vault         data; keys encrypted with the phone's Keystore
+  LiveModels ShareProvider Backup Alerts Route Lang Updater    models, sharing, backup, alerts, routes, translations, app update
 ios/                  Swift shell for iPhone, see below
-android/langues/      one file per language: French text -> translation
+android/languages/    one file per translation, French included
 android/test tools/   checks, generators
 catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
 docs/                 web page (GitHub Pages), in English, also opened by friend links
 resources/            example of a scheduled task for an AI agent that adds models
 ```
 
-Names in the code are French. Keep them that way, comments included.
+## Code rules
+
+1. **English everywhere**: names of variables, functions, files and folders, comments, texts, commit names. The only French is in `languages/`, in the French part of `changelog.js`, and in the data listed below. `node tools/english.js`, part of `check.sh`, refuses the rest.
+2. **Names that say what the thing is**: `readSky`, `sureAirline`, `publishProfile`. A very short name is fine for a coordinate or inside three lines, nowhere else.
+3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 9 below.
+4. **Small functions, early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
+5. **No new dependency** and no build step for the page. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
+6. **Never a regression**: run the checks before changing anything, and the same ones after. For a refactoring, prove that nothing changed (same screens, same texts, same generated files) rather than hope so. A failed check is fixed, never disabled.
+7. **A new case of an old bug means the rule was wrong**: look for every case of the same kind, and add a check that covers them all.
+8. **Every version has its changelog entry**, in every language.
+
+### Data that keeps its French names
+
+These names are stored on phones or read live by apps already installed. Renaming them would lose cards or break old versions, so do not touch them without a migration.
+
+- Published folders and their contents: `modeles/`, `espace/`, `vignettes/`, `catalogue.json` (keys, and names in French translated by the app), material names inside the 3D files (`peint`, `verre`).
+- Storage keys: `potes`, `ouvert`, `regl`, `satVu`, `zn.non`…, settings (`theme: 'affiche'`, `majAuto`, `neuf`, `jours`…), fields of the collection, notification ids and channels.
+- Options of the modelling tools in Python (`efface=`, `blanc=1`…): each file explains its own.
 
 ## Build and check (Android)
 
@@ -46,8 +64,8 @@ sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 cd android
 bash build.sh                       # zenith.apk
 npm i -g playwright && npx playwright install chromium   # once, for the checks
-bash check.sh                    # languages, screens in French and English, friends, watch, catalogue: about 1 min
-node test/quick.js liste           # names of the longer check blocks; pass a word to run one
+bash check.sh                       # languages, screens in French and English, friends, watch, catalogue: about 1 min
+node test/quick.js list             # names of the longer check blocks; pass a word to run one
 adb install -r zenith.apk
 ```
 
@@ -67,24 +85,24 @@ adb install -r zenith.apk
 `ios/` holds a Swift shell (iOS 16.4+) around the very same `android/app`. No Xcode project, no paid Apple account.
 
 ```
-ios/build.sh          Zenith.ipa, unsigned; with "simulateur": an app for the simulator
-ios/walkthrough.sh          simulator walk-through with live data: screenshots and log in ios/essai
-ios/bridge.js           the bridge `N` in the page
-ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
-        Appli Lieu    app life cycle, automatic walk-through; position, motion sensors
-        Veille Regles background watch, notifications, aircraft services; pure rules
-        Reseau Modeles Reserve Langue   hosts and budgets, 3D models, storage, translations
+ios/build.sh          Zenith.ipa, unsigned; with "simulator": an app for the simulator
+ios/walkthrough.sh    simulator walk-through with live data: screenshots and log in ios/walkthrough
+ios/bridge.js         the bridge `N` in the page
+ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
+        AppDelegate Place    app life cycle, automatic walk-through; position, motion sensors
+        SkyWatch Rules       background watch, notifications, aircraft services; pure rules
+        Network Models Storage Language   hosts and budgets, 3D models, storage, translations
 ```
 
 - No Mac needed: the `iOS` GitHub workflow builds it on every push that touches it and keeps `Zenith.ipa`. Started by hand (Run workflow), it also runs the walk-through; screenshots are in the job log as base64 `IMAGE` lines. Still to confirm there: at least two background readings after the location settings were fixed. Installing it: [ios/README.md](ios/README.md).
-- `N` calls that return a value go through `prompt()`, which WKWebView answers synchronously. A new method in `MainActivity` needs a line in `bridge.js` and a case in `Ecran.swift`. In the page, `N.ios` is true there.
+- `N` calls that return a value go through `prompt()`, which WKWebView answers synchronously. A new method in `MainActivity` needs a line in `bridge.js` and a case in `Screen.swift`. In the page, `N.ios` is true there.
 - The background watch lives on continuous location updates, the only thing that keeps an iOS app running. It stops if the user swipes the app away. There is no permanent notification, so the page hides that block (`N.hideOngoing` is missing).
 - The App Store would need a paid account, and its terms add restrictions the GPL models do not allow: get the authors' agreement or use other models.
 
 ## Rules that must not break
 
-0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. The caption is scored against **every** known type and the photo is shown only if ours wins (`porte` and `note`); no caption, no photo; a family article or a generic picture never stands in for a model (`media.js`, `Media.java`, `Regles.swift`, one shared file `motifs.txt` made by `tools/patterns.js`). Every type that can be met has a 3D model or a photo: `photos.js` holds one hand-checked photo per type without a model (`tools/reference.js --sans` lists what is left). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
-1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank. A type that no longer flies, or that no tracker has ever seen, is not offered as something to find (`introuvable` in `families.js`).
+0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. The caption is scored against **every** known type and the photo is shown only if ours wins (`gate` and `note`); no caption, no photo; a family article or a generic picture never stands in for a model (`media.js`, `Media.java`, `Rules.swift`, one shared file `patterns.txt` made by `tools/patterns.js`). Every type that can be met has a 3D model or a photo: `photos.js` holds one hand-checked photo per type without a model (`tools/reference.js --without` lists what is left). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
+1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank. A type that no longer flies, or that no tracker has ever seen, is not offered as something to find (`unfindable` in `families.js`).
 2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
 3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position.
 4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.
@@ -92,20 +110,20 @@ ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
-9. **Copies of the same rule**: `cieSure` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Regles.swift`, `Veille.swift`).
+9. **Copies of the same rule**: `sureAirline` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Alerts.java`, `readSky()` and `Watch.readSky`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Rules.swift`, `SkyWatch.swift`).
 
 ## Interface
 
 - Buttons are as wide as their text. Actions go in the header as icons, settings in lists. No full-width bars.
-- One idea per screen, plain words, no jargon. In French use « ami », and do not use « verticale » for a distance: say how far to the side it passed.
+- One idea per screen, plain words, no jargon. In French, write "ami" for a friend, and never "verticale" for a distance: say how far to the side it passed.
 - Text contrast at least 4.5:1, touch targets at least 44 px, no text over a picture.
-- Animate `transform` and `opacity` only. Nothing heavy on the main thread: long computations go to a Worker, card artwork is painted once before a pack opens (`Carte.prepare`).
+- Animate `transform` and `opacity` only. Nothing heavy on the main thread: long computations go to a Worker, card artwork is painted once before a pack opens (`Card.prepare`).
 - Before adding a CSS class, `grep` it: short names are often taken.
-- Every text is written in French in the code, then added to every file in `langues/`. For a sentence with a value, use `PHR('il y a {0} min', n)`, never glued pieces. `node tools/languages.js --manque` must print 0.
+- Every text is written in English in the code, then translated in every file of `languages/`, French included. For a sentence with a value, use `PHR('{0} min ago', n)`, never glued pieces. Two uses of the same English text that differ elsewhere are told apart by a context that is never displayed: `'Back¦go back'`, `'Back¦other side'`. `node tools/languages.js --missing` must print 0.
 
 ## Adding a language
 
-Copy `langues/en.json` to `langues/<code>.json`, translate the right-hand side, add the code to `LANGS` in `app.js`, then run the checks with `LANGUE=<code>`.
+Copy `languages/es.json` to `languages/<code>.json`, translate the right-hand side, add the code to `LANGS` in `app.js`, then run the checks with `APP_LANG=<code>`. The header of `tools/languages.js` explains the three parts of the file.
 
 ## Tone with the owner
 

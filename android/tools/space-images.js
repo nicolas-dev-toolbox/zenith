@@ -38,7 +38,7 @@ const app = path.join(__dirname, '../app'),
         const T = Plane.T,
           W = 1200,
           H = 760,
-          M = await Plane.modele({ x: k, rot }),
+          M = await Plane.modelOf({ x: k, rot }),
           R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
         R.setSize(W * 3, H * 3);
         /* three times too large then reduced: beams and panels without jagged edges */ R.toneMapping =

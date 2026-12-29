@@ -8,7 +8,7 @@ for (const f of ['airlines', 'data']) vm.runInContext(fs.readFileSync(R + 'app/'
 const A = vm.runInContext('AIRLINES', w),
   D = Object.assign({}, vm.runInContext('CIE', w), JSON.parse(fs.readFileSync(R + '../catalogue.json', 'utf8')).cie),
   L = Object.keys(D).filter((k) => A[k] !== D[k][0]);
-if (process.argv[2] === '--ecart') {
+if (process.argv[2] === '--check') {
   vm.runInContext(
     ['rarity', 'models', 'hangar']
       .slice(0, 2)
@@ -40,12 +40,12 @@ if (process.argv[2] === '--ecart') {
       ['TUX12', '', 'TUX12'],
     ].filter((x) => flight(x[0], x[1]) !== x[2]),
     col = ['TKJ', 'LVL', 'LAV'].filter((k) => AL[k]);
-  console.log(Object.keys(A).length + ' compagnies vérifiées');
+  console.log(Object.keys(A).length + ' airlines checked');
   if (wrongOnes.length || both.length || testCase.length || col.length) {
-    console.log('ECHEC', wrongOnes.slice(0, 20), both, testCase, col);
+    console.log('FAILED', wrongOnes.slice(0, 20), both, testCase, col);
     process.exit(1);
   }
-  console.log(L.length + ' nom(s) différent(s) ' + L.join(' '));
+  console.log(L.length + ' different name(s) ' + L.join(' '));
   process.exit(L.length ? 1 : 0);
 }
 L.forEach((k) => (A[k] = D[k][0]));
@@ -53,4 +53,4 @@ const s = fs.readFileSync(R + 'app/airlines.js', 'utf8'),
   i = s.indexOf('{'),
   j = s.lastIndexOf('}') + 1;
 fs.writeFileSync(R + 'app/airlines.js', s.slice(0, i) + JSON.stringify(A) + s.slice(j));
-console.log(L.length + ' nom(s) alignés');
+console.log(L.length + ' name(s) aligned');

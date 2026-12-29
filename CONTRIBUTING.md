@@ -5,7 +5,7 @@ Fork, change, open a pull request. Only the owner merges into `main` and publish
 1. Open an issue first for anything bigger than a fix.
 2. One subject per pull request.
 3. In `android/`, run `bash check.sh` (about one minute). It must be green.
-4. Interface change: add a screenshot. New text: add it to `langues/en.json`.
+4. Interface change: add a screenshot. New text: add it to `languages/`.
 5. New 3D model or livery: follow [MODELS.md](MODELS.md).
 6. To have an AI agent add models regularly, start from [resources/scheduled-task.txt](resources/scheduled-task.txt).
 

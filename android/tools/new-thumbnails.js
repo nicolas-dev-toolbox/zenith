@@ -1,6 +1,6 @@
 // Missing thumbnails only (10 s instead of 4 min): node tools/new-thumbnails.js <atlaspop models>
-// --appli: those shipped in the APK (app/vignettes) instead of the catalogue
-// Uses test/thumbnails.js --lot and skips those that already exist: delete a thumbnail to make it again.
+// --app: those shipped in the APK (app/vignettes) instead of the catalogue
+// Uses test/thumbnails.js --batch and skips those that already exist: delete a thumbnail to make it again.
 const fs = require('fs'),
   path = require('path'),
   Module = require('module'),
@@ -10,8 +10,8 @@ const a = 'const shot=(t,c)=>p.evaluate(',
 if (!s.includes(a) || !s.includes('shot(t,c);save(t,u)') || !s.includes("shot(t,a);save(a+'-'+t,u)"))
   throw Error('test/thumbnails.js a changé : adapter ce script');
 const la = "fs.existsSync(out+'/'+";
-if (process.argv.includes('--appli')) process.argv.splice(process.argv.indexOf('--appli'), 1);
-else process.argv.push('--lot');
+if (process.argv.includes('--app')) process.argv.splice(process.argv.indexOf('--app'), 1);
+else process.argv.push('--batch');
 const m = new Module(f, module);
 m.filename = f;
 m.paths = Module._nodeModulePaths(path.dirname(f));

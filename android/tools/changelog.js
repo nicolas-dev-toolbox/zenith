@@ -37,7 +37,7 @@ if (mode === '--notes') {
 } else {
   const found = problems();
   if (found.length) {
-    console.error(found.map((line) => `ECHEC changelog: ${line}`).join('\n'));
+    console.error(found.map((line) => `FAILED changelog: ${line}`).join('\n'));
     process.exit(1);
   }
   if (mode !== '--check') {

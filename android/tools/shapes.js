@@ -42,7 +42,7 @@ const { chromium } = require('playwright'),
   for (const t of L) {
     const r = await p.evaluate(async (t) => {
       const T = Plane.T,
-        M = await Plane.modele(MODELS[t]),
+        M = await Plane.modelOf(MODELS[t]),
         B = M.box,
         z = B.getSize(new T.Vector3()),
         mz = (B.min.z + B.max.z) / 2,

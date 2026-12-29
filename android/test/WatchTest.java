@@ -8,7 +8,7 @@ public class WatchTest {
   static int bad = 0;
 
   static void ok(String n, boolean c) {
-    System.out.println((c ? "ok " : "ECHEC ") + n);
+    System.out.println((c ? "ok " : "FAILED ") + n);
     if (!c) bad++;
   }
 
@@ -185,6 +185,13 @@ public class WatchTest {
   }
 
   public static void main(String[] x) throws Exception {
+    /* The texts checked below are the French ones; the test JSONObject does not read a file by itself. */
+    org.json.JSONObject french = new org.json.JSONObject();
+    java.util.regex.Matcher texts = java.util.regex.Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\":\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(
+      new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("build/assets/fr/native.json")), "UTF-8")
+    );
+    while (texts.find()) french.put(texts.group(1), texts.group(2));
+    Lang.use("fr", french);
     sources();
     double[] landed = { -21.5, 12.7, 20, 150, 0, 0, 1 },
       flight = { -23, 15, 160, 310, 300, 60000, 0 };

@@ -29,7 +29,7 @@ public class Updater extends BroadcastReceiver {
 
   static final String BASE = "https://github.com/nicolas-dev-toolbox/zenith/releases/download/";
   static volatile int pct = -1; // -1: no download in progress
-  static volatile String fault = ""; // '', reseau, fichier, refus
+  static volatile String fault = ""; // '', network, file, refused
   static volatile MainActivity screen;
 
   static File document(Context c) {
@@ -95,15 +95,15 @@ public class Updater extends BroadcastReceiver {
     return (
       "{\"v\":\"" +
       version(c) +
-      "\",\"pret\":\"" +
+      "\",\"ready\":\"" +
       (pct < 0 ? ready(c) : "") +
-      "\",\"droit\":" +
+      "\",\"allowed\":" +
       allowed(c) +
       ",\"wifi\":" +
       wifi(c) +
       ",\"pct\":" +
       pct +
-      ",\"faute\":\"" +
+      ",\"fault\":\"" +
       fault +
       "\"}"
     );
@@ -140,8 +140,8 @@ public class Updater extends BroadcastReceiver {
   }
 
   /** A version is announced only once, then every three days until it is installed; never at night. */
-  static boolean say(String v, String deja, long quand, long now, int hourOf) {
-    return hourOf >= 9 && hourOf < 21 && (!v.equals(deja) || now - quand > 3 * 86400000L);
+  static boolean say(String v, String deja, long passTime, long now, int hourOf) {
+    return hourOf >= 9 && hourOf < 21 && (!v.equals(deja) || now - passTime > 3 * 86400000L);
   }
 
   /** Called by the background watch: every quarter of an hour, looks for something new, installs it if allowed, otherwise notifies. */
@@ -329,16 +329,16 @@ public class Updater extends BroadcastReceiver {
       StringBuilder s = new StringBuilder();
       for (byte b : d.digest()) s.append(String.format("%02x", b));
       if (!s.toString().equals(sha)) {
-        fault = "fichier";
+        fault = "file";
         throw new Exception("empreinte");
       }
       f.delete();
       if (!t.renameTo(f) || ready(c).length() == 0) {
-        fault = "fichier";
+        fault = "file";
         throw new Exception("contrôle");
       }
     } catch (Exception e) {
-      if (fault.length() == 0) fault = "reseau";
+      if (fault.length() == 0) fault = "network";
       android.util.Log.w("Zenith", "mise à jour : " + e.getMessage());
     } finally {
       t.delete();
@@ -349,7 +349,7 @@ public class Updater extends BroadcastReceiver {
 
   static void saysAloud() {
     MainActivity m = screen;
-    if (m != null) m.js("window.__maj&&window.__maj()");
+    if (m != null) m.js("window.__updated&&window.__updated()");
   }
 
   /** App left for 20 s: a version that is ready installs itself, if allowed and possible without a question (Android 12). */
@@ -416,7 +416,7 @@ public class Updater extends BroadcastReceiver {
         s.close();
       }
     } catch (Exception e) {
-      fault = "refus";
+      fault = "refused";
       android.util.Log.w("Zenith", "installation", e);
       saysAloud();
     }
@@ -432,7 +432,7 @@ public class Updater extends BroadcastReceiver {
       if (q != null && MainActivity.visible && m != null) try {
         m.startActivity(q);
       } catch (Exception e) {
-        fault = "refus";
+        fault = "refused";
       }
       else try {
         c.getPackageManager().getPackageInstaller().abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0));
@@ -447,7 +447,7 @@ public class Updater extends BroadcastReceiver {
         }
       }
     } else if (k != PackageInstaller.STATUS_SUCCESS && k != PackageInstaller.STATUS_FAILURE_ABORTED) {
-      fault = "refus";
+      fault = "refused";
       android.util.Log.w("Zenith", "installation : " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
     }
     saysAloud();

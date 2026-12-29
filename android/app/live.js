@@ -195,7 +195,7 @@ var Live = (function () {
   } catch (e) {}
   return {
     refuse: function (t) {
-      Rejected.modele(t, cat && cat.files);
+      Rejected.modelRejected(t, cat && cat.files);
     },
     sentence: sentence,
     hist: function () {

@@ -44,7 +44,7 @@ const app = path.join(__dirname, '../app'),
       R.setSize(W, H);
       R.setClearColor('#bcd');
       for (let i = 0; i < G.length; i++) {
-        const M = await Plane.modele({ x: 'g' + i });
+        const M = await Plane.modelOf({ x: 'g' + i });
         const s = new T.Scene();
         s.add(M.o);
         s.add(new T.HemisphereLight('#fff', '#778', 2.2));

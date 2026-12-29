@@ -312,7 +312,7 @@ def door(z, y, po, zc, yc, w, h, r=0.12):
     po(np.abs(d) - 0.008, (0.55, 0.57, 0.6))
 
 
-# ── avions d'affaires ──
+# ── business jets ──
 def jet(
     g,
     L,

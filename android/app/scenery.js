@@ -2,7 +2,7 @@
    Everything is computed by the graphics chip from the viewing direction, so the scenery turns with the camera. */
 import * as T from 'three';
 const VS = 'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}';
-const FS = `precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,ciel,nuit,lin,eclair,pluie,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
+const FS = `precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,skyAmount,nightAmount,lin,eclair,rainAmount,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 /* stars: one per cell of the sphere, plus the Milky Way */
 vec3 stars(vec3 d){vec3 c=vec3(0.);vec3 a=abs(d);vec2 u;float f;if(a.x>a.y&&a.x>a.z){u=d.yz/d.x;f=1.+step(0.,d.x);}else if(a.y>a.z){u=d.xz/d.y;f=3.+step(0.,d.y);}else{u=d.xy/d.z;f=5.+step(0.,d.z);}
@@ -14,22 +14,22 @@ float haut(vec2 p,float x){return (textureLod(N,p*.085,max(0.,log2(max(x,1.)*.09
 float dens(vec3 q,float y,float h,float x){float l=log2(max(x,1.)*.26);vec2 g=vec2(y*.21,-y*.17);float b=textureLod(N,q.xz*.30+g,max(0.,l)).b*.62+textureLod(N,q.zx*.71-g*1.9,max(0.,l+1.25)).b*.38;return h-y-(1.-b)*.62*(.35+y*.65);}
 vec3 soleil(vec3 d){return mix(hor,hso,pow(max(0.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(S.x,0.,S.z)+1e-4)))*.5+.5,3.));}
 vec3 fond(vec3 d){float y=max(d.y,0.);vec3 H=soleil(d);vec3 c=mix(H,zen,1.-exp(-y*5.2));float m=max(0.,dot(d,S));
- float vis=(1.-nuit)*(1.-ciel*.94);vec3 gs=hso*(pow(m,7.)*.14+pow(m,90.)*.30)+vec3(1.,.95,.82)*(pow(m,1500.)*.75+smoothstep(.99972,.99984,m));c=1.-(1.-min(c,1.))*(1.-min(gs*vis,1.));
- if(nuit>.02&&ciel<.9){c+=stars(d)*nuit*(1.-ciel)*smoothstep(-.02,.22,d.y);float k=dot(d,Lu);float disc=smoothstep(.99968,.99976,k);vec2 q=vec2(dot(d,normalize(cross(Lu,vec3(0.,1.,0.)))),d.y-Lu.y)*20.;c+=vec3(.55,.65,.95)*(pow(max(k,0.),420.)*.30+pow(max(k,0.),22.)*.12)*nuit*(1.-ciel*.7);c=mix(c,vec3(1.,.97,.88)*(.60+.42*texture2D(N,q*.6+.2).g),disc*nuit*(1.-ciel));}
+ float vis=(1.-nightAmount)*(1.-skyAmount*.94);vec3 gs=hso*(pow(m,7.)*.14+pow(m,90.)*.30)+vec3(1.,.95,.82)*(pow(m,1500.)*.75+smoothstep(.99972,.99984,m));c=1.-(1.-min(c,1.))*(1.-min(gs*vis,1.));
+ if(nightAmount>.02&&skyAmount<.9){c+=stars(d)*nightAmount*(1.-skyAmount)*smoothstep(-.02,.22,d.y);float k=dot(d,Lu);float disc=smoothstep(.99968,.99976,k);vec2 q=vec2(dot(d,normalize(cross(Lu,vec3(0.,1.,0.)))),d.y-Lu.y)*20.;c+=vec3(.55,.65,.95)*(pow(max(k,0.),420.)*.30+pow(max(k,0.),22.)*.12)*nightAmount*(1.-skyAmount*.7);c=mix(c,vec3(1.,.97,.88)*(.60+.42*texture2D(N,q*.6+.2).g),disc*nightAmount*(1.-skyAmount));}
  /* high veil, or ceiling when the weather is overcast */
- if(d.y>.005){vec2 p=d.xz/(d.y+.10);vec2 w=p*vec2(.055,.17)+vec2(t*.0012,0.);float n=texture2D(N,w).g*.65+texture2D(N,p*vec2(.12,.42)+.3).g*.35;float ci=smoothstep(.50,.95,n)*.62*smoothstep(0.,.16,d.y);c=mix(c,mix(lit,H,.25)+hso*pow(m,10.)*.2*vis,ci*(1.-ciel)*(1.-nuit*.75));
-  if(ciel>.02){float a=texture2D(N,p*.11+vec2(t*.004,0.)).r,b=texture2D(N,p*.27+vec2(t*.006,.4)).b;float z=a*.7+b*.35;vec3 pl=mix(omb,mix(zen,lit,.45),smoothstep(.15,.95,z));pl+=vec3(.62,.66,1.)*eclair*pow(max(0.,dot(d,ecP)),7.)*(.4+z)*1.5;c=mix(c,mix(H,pl,smoothstep(.0,.30,d.y)),ciel);}}
+ if(d.y>.005){vec2 p=d.xz/(d.y+.10);vec2 w=p*vec2(.055,.17)+vec2(t*.0012,0.);float n=texture2D(N,w).g*.65+texture2D(N,p*vec2(.12,.42)+.3).g*.35;float ci=smoothstep(.50,.95,n)*.62*smoothstep(0.,.16,d.y);c=mix(c,mix(lit,H,.25)+hso*pow(m,10.)*.2*vis,ci*(1.-skyAmount)*(1.-nightAmount*.75));
+  if(skyAmount>.02){float a=texture2D(N,p*.11+vec2(t*.004,0.)).r,b=texture2D(N,p*.27+vec2(t*.006,.4)).b;float z=a*.7+b*.35;vec3 pl=mix(omb,mix(zen,lit,.45),smoothstep(.15,.95,z));pl+=vec3(.62,.66,1.)*eclair*pow(max(0.,dot(d,ecP)),7.)*(.4+z)*1.5;c=mix(c,mix(H,pl,smoothstep(.0,.30,d.y)),skyAmount);}}
  return c;}
 /* wall of cumulus far away, all around the horizon */
 vec4 loin(vec3 d,float k,float hh){float a=atan(d.z,d.x)*.159155+.5;vec2 p=vec2(a*k+t*.0002*k,k*.21);float y=max(d.y,0.)/hh;float base=textureLod(N,p*vec2(1.,1.)+vec2(0.,.13),1.).g;vec2 w=vec2(a*k*2.+t*.0004*k,d.y*k*.42+k*.21);float r=textureLod(N,w,0.).r,u=textureLod(N,w*3.+.4,1.).b;float to=smoothstep(.30,.95,base)*(.35+.65*cov)+(r-.5)*.62+(u-.5)*.20;float al=smoothstep(.0,.10,to-y);float g=textureLod(N,w+vec2(.010*clamp(dot(d,vec3(-S.z,0.,S.x))*5.,-1.,1.),.022),1.).r;float l=clamp(.42+(r-g)*2.6+y*.75,0.,1.);return vec4(mix(omb,lit,l),al);}
 vec3 sousSol(vec3 d,vec2 p,float dist){float g=texture2D(N,p*.013+.11).g,f=texture2D(N,p*.09).g;float land=smoothstep(.49,.515,g+.06*(f-.5));vec3 mer=sol;vec3 r=reflect(d,normalize(vec3((texture2D(N,p*2.6+t*.02).b-.5)*.07,1.,(texture2D(N,p*2.1-t*.017).b-.5)*.07)));float gl=pow(max(0.,dot(r,S)),130.);
- mer=mix(mer,soleil(d),pow(1.+d.y,5.)*.55)+hso*gl*1.1*(1.-nuit)*(1.-ciel);vec3 ch=mix(vec3(.30,.36,.22),vec3(.56,.50,.36),texture2D(N,p*.21).r)*(.62+.5*f+.12*texture2D(N,p*.9).b)*mix(vec3(1.),hso*1.15,.35);ch*=mix(1.,.10,nuit)*mix(1.,.6,ciel);vec3 c=mix(mer,ch,land);
- if(nuit>.02){float z=smoothstep(.52,.82,texture2D(N,p*.055+.6).r)*land;vec2 q=p*9.,i=floor(q),o=fract(q)-.5;float on=step(.42,h2(i))*smoothstep(.36,.02,length(o-(vec2(h2(i+2.),h2(i+4.))-.5)*.6));c+=mix(vec3(1.,.62,.25),vec3(1.,.88,.66),h2(i+9.))*smoothstep(.25,.7,texture2D(N,p*.31+.8).b)*(on*z*2.1+z*.20+on*land*.10)*nuit*smoothstep(16.,3.,dist);}
+ mer=mix(mer,soleil(d),pow(1.+d.y,5.)*.55)+hso*gl*1.1*(1.-nightAmount)*(1.-skyAmount);vec3 ch=mix(vec3(.30,.36,.22),vec3(.56,.50,.36),texture2D(N,p*.21).r)*(.62+.5*f+.12*texture2D(N,p*.9).b)*mix(vec3(1.),hso*1.15,.35);ch*=mix(1.,.10,nightAmount)*mix(1.,.6,skyAmount);vec3 c=mix(mer,ch,land);
+ if(nightAmount>.02){float z=smoothstep(.52,.82,texture2D(N,p*.055+.6).r)*land;vec2 q=p*9.,i=floor(q),o=fract(q)-.5;float on=step(.42,h2(i))*smoothstep(.36,.02,length(o-(vec2(h2(i+2.),h2(i+4.))-.5)*.6));c+=mix(vec3(1.,.62,.25),vec3(1.,.88,.66),h2(i+9.))*smoothstep(.25,.7,texture2D(N,p*.31+.8).b)*(on*z*2.1+z*.20+on*land*.10)*nightAmount*smoothstep(16.,3.,dist);}
  return c;}
-vec3 bas(vec3 d,vec3 c){float iy=1./max(-d.y,.012),t0=.76*iy,t1=1.12*iy;vec2 o=vec2(t*.20,0.);vec3 H=soleil(d);float n=pas,ds=(t1-t0)/n,x=t0+ds*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 acc=vec3(0.);float A=0.;vec2 sl=normalize(mix(S.xz,Lu.xz,step(.5,nuit))+1e-4)*.42;
+vec3 bas(vec3 d,vec3 c){float iy=1./max(-d.y,.012),t0=.76*iy,t1=1.12*iy;vec2 o=vec2(t*.20,0.);vec3 H=soleil(d);float n=pas,ds=(t1-t0)/n,x=t0+ds*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 acc=vec3(0.);float A=0.;vec2 sl=normalize(mix(S.xz,Lu.xz,step(.5,nightAmount))+1e-4)*.42;
  for(int i=0;i<26;i++){if(float(i)>=n||A>.97)break;vec3 q=d*x;float y=(q.y+1.12)/.36;float h=haut(q.xz+o,x);if(h<y){x+=ds;continue;}vec3 w=vec3(q.x+o.x,q.y,q.z);float de=dens(w,y,h,x),k=clamp(de*5.,0.,1.);
-  if(k>.01){float so=dens(w+vec3(sl.x,.0,sl.y)*.55,y+.16,haut(q.xz+o+sl*.55,x),x);float l=clamp(.60-so*.85+y*.42,0.,1.);vec3 cc=mix(omb,lit,l*l*(3.-2.*l));cc+=hso*pow(max(0.,dot(d,S)),5.)*(1.-k)*.55*(1.-nuit)*(1.-ciel);cc+=vec3(.66,.66,1.)*eclair*exp(-dot(q.xz-ecP.xz*7.,q.xz-ecP.xz*7.)*.09)*1.3;cc=mix(cc,H,1.-exp(-x*x*.0032*brume));float a=k*clamp(ds*7.,.30,1.);acc+=(1.-A)*a*cc;A+=(1.-A)*a;}x+=ds;}
- float dist=1.9*iy;vec3 g=vec3(0.);if(A<.97){vec2 p=d.xz*dist*1.6+o*1.3;g=sousSol(d,p,iy);float s=haut(d.xz*t1+o+sl*1.5,t1);g*=1.-.45*clamp(s,0.,1.)*(1.-nuit);g=mix(g,H,1.-exp(-iy*iy*.0042*brume));}
+  if(k>.01){float so=dens(w+vec3(sl.x,.0,sl.y)*.55,y+.16,haut(q.xz+o+sl*.55,x),x);float l=clamp(.60-so*.85+y*.42,0.,1.);vec3 cc=mix(omb,lit,l*l*(3.-2.*l));cc+=hso*pow(max(0.,dot(d,S)),5.)*(1.-k)*.55*(1.-nightAmount)*(1.-skyAmount);cc+=vec3(.66,.66,1.)*eclair*exp(-dot(q.xz-ecP.xz*7.,q.xz-ecP.xz*7.)*.09)*1.3;cc=mix(cc,H,1.-exp(-x*x*.0032*brume));float a=k*clamp(ds*7.,.30,1.);acc+=(1.-A)*a*cc;A+=(1.-A)*a;}x+=ds;}
+ float dist=1.9*iy;vec3 g=vec3(0.);if(A<.97){vec2 p=d.xz*dist*1.6+o*1.3;g=sousSol(d,p,iy);float s=haut(d.xz*t1+o+sl*1.5,t1);g*=1.-.45*clamp(s,0.,1.)*(1.-nightAmount);g=mix(g,H,1.-exp(-iy*iy*.0042*brume));}
  vec3 r=acc+(1.-A)*g;return mix(r,c,smoothstep(-.055,-.012,d.y));}
 /* view from orbit: the Earth, its clouds, its thin layer of air */
 /* nebulae and Milky Way: coloured gas, dark dust, golden core */
@@ -66,9 +66,9 @@ vec3 orbite(vec3 d){float lever=step(1.5,esp)*step(esp,2.5),nu3=step(2.5,esp)*st
   c+=(vec3(.12,1.,.52)*ri*(.40+.95*ray)+vec3(.20,.95,.80)*ri*exp(-max(k,0.)*150.)*.35+vec3(.62,.12,.66)*smoothstep(.010,.055,k)*exp(-max(k,0.)*15.)*.34*(.4+ray))*pa*(1.-.45*fi);}}
  return c;}
 void main(){vec4 q=iP*vec4(v,1.,1.);vec3 d=normalize(cR*(q.xyz/q.w));vec3 c;
- if(esp>.5)c=orbite(d);else{c=fond(d);if(d.y<.34){vec4 a=loin(d,6.,.10);c=mix(c,mix(a.rgb,soleil(d),.58),a.a*.8*smoothstep(-.03,.0,d.y)*(1.-ciel*.35));a=loin(d,4.,.055);c=mix(c,mix(a.rgb,soleil(d),.30),a.a*.95*smoothstep(-.04,-.01,d.y));}
+ if(esp>.5)c=orbite(d);else{c=fond(d);if(d.y<.34){vec4 a=loin(d,6.,.10);c=mix(c,mix(a.rgb,soleil(d),.58),a.a*.8*smoothstep(-.03,.0,d.y)*(1.-skyAmount*.35));a=loin(d,4.,.055);c=mix(c,mix(a.rgb,soleil(d),.30),a.a*.95*smoothstep(-.04,-.01,d.y));}
   if(eclair>.01&&d.y>-.05&&d.y<.30){float az=atan(d.z,d.x)-atan(ecP.z,ecP.x);float z=(texture2D(N,vec2(d.y*1.7+ecP.x,ecP.z)).g-.5)*.16+(texture2D(N,vec2(d.y*7.,ecP.z+.3)).g-.5)*.045;float w=abs(az-z);c+=vec3(.86,.86,1.)*eclair*(smoothstep(.0045,.0,w)*2.2+exp(-w*38.)*.40)*smoothstep(-.05,-.01,d.y)*smoothstep(.30,.16,d.y);}
-  if(d.y<-.010)c=bas(d,c);c=mix(c,soleil(d),pluie*.22);}
+  if(d.y<-.010)c=bas(d,c);c=mix(c,soleil(d),rainAmount*.22);}
  c+=(h2(gl_FragCoord.xy+.5)-.5)/255.;c=clamp(c,0.,4.);if(lin>.5)c=pow(c,vec3(2.2));gl_FragColor=vec4(c,1.);}`;
 let noise = null;
 function tex() {
@@ -152,12 +152,12 @@ export async function decor(L, sun, space) {
           ? 0.7
           : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * L.cloud + (L.am ? 0.16 : 0) - (night > 0.5 ? 0.05 : 0))),
     },
-    ciel: { value: L.rain ? 1 : g },
-    nuit: { value: night },
+    skyAmount: { value: L.rain ? 1 : g },
+    nightAmount: { value: night },
     lin: { value: 0 },
     lightning: { value: 0 },
     ecP: { value: new T.Vector3(1, 0.1, 0) },
-    pluie: { value: L.rain ? 1 : 0 },
+    rainAmount: { value: L.rain ? 1 : 0 },
     esp: { value: space ? L.esp || 1 : 0 },
     pas: { value: 22 },
     brume: { value: L.rain ? 2.4 : L.am ? 1.9 : 1 + g * 0.5 },

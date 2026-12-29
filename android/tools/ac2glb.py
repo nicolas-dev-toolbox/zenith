@@ -1273,7 +1273,7 @@ if len(P) > TRI:
     fl_ = B_ > F_
     P[fl_] = P[fl_][:, ::-1]
     U[fl_] = U[fl_][:, ::-1]  # lightening can flip faces
-# nez vers +z, haut +y
+# nose towards +z, up +y
 P = np.stack([-P[..., 1], P[..., 2], -P[..., 0]], -1)
 for ax, k in (([1, 0, 0], "rx"), ([0, 1, 0], "ry"), ([0, 0, 1], "rz")):
     if k in O:

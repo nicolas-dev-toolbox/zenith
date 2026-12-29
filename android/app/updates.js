@@ -78,7 +78,7 @@ var Updates = (function () {
     if (!force && Math.abs(Date.now() - (S.t || 0)) < (wait || 12e4)) return nextPart(e);
     inProgress = 1;
     ko = 0;
-    if (force) window.__maj();
+    if (force) window.__updated();
     ZENITH.get(API)
       .then(function (j) {
         var r = parse(j);
@@ -95,7 +95,7 @@ var Updates = (function () {
         var e = statusText();
         nextPart(e);
         if (force && !isNew(e)) ZENITH.toast(ko ? 'GitHub is not answering' : 'Zénith is up to date');
-        window.__maj();
+        window.__updated();
       });
   }
   function keep() {
@@ -117,12 +117,12 @@ var Updates = (function () {
     var e = statusText(),
       v = isNew(e);
     return v
-      ? '<button class="notice maj" data-pg="updates">' +
+      ? '<button class="notice update" data-pg="updates">' +
           ico +
           '<span><b>' +
           PHR('Zénith {0} is available', v) +
           '</b><small>' +
-          (e.pct >= 0 ? PHR('Downloading: {0}%', e.pct) : e.pret === v ? 'Ready, tap to install' : 'Tap to see') +
+          (e.pct >= 0 ? PHR('Downloading: {0}%', e.pct) : e.ready === v ? 'Ready, tap to install' : 'Tap to see') +
           '</small></span>' +
           chevron +
           '</button>'
@@ -132,7 +132,7 @@ var Updates = (function () {
     badge();
     var v = isNew(e);
     if (!v) return;
-    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.pret !== v && e.pct < 0 && S.sha) isLoading();
+    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.ready !== v && e.pct < 0 && S.sha) isLoading();
     if (S.describe !== v) {
       S.describe = v;
       keep();
@@ -158,7 +158,7 @@ var Updates = (function () {
       o +=
         e.pct >= 0
           ? '<div class="ln"><span><b>' + PHR('Downloading: {0}%', e.pct) + '</b></span></div>'
-          : v && e.pret === v
+          : v && e.ready === v
             ? act('mjp', PHR('Install version {0}', v), 'Zénith closes for a few seconds, your cards stay')
             : v
               ? act('mjt', PHR('Download version {0}', v), S.mo ? PHR('{0} Mo', S.mo) : '')
@@ -168,7 +168,7 @@ var Updates = (function () {
                   ko ? 'GitHub is not answering' : 'Zénith is up to date',
                 );
       o +=
-        right(e.droit, 'mjd', 'Installation by Zénith', 'Android asks only once', 'Allowed') +
+        right(e.allowed, 'mjd', 'Installation by Zénith', 'Android asks only once', 'Allowed') +
         sw('majNotif', 'Alert me', 'A notification when a version is available') +
         sw('majAuto', 'Automatic update', 'Downloaded on Wi-Fi, installed when Zénith is closed');
     }
@@ -177,9 +177,9 @@ var Updates = (function () {
       '</div>' +
       (e.fault
         ? '<p class="txt0 al">' +
-          (e.fault === 'reseau'
+          (e.fault === 'network'
             ? 'The download failed. Try again with a better connection.'
-            : e.fault === 'fichier'
+            : e.fault === 'file'
               ? 'The file received was not the right one: it was deleted.'
               : 'Android refused the installation.') +
           '</p>'
@@ -197,7 +197,7 @@ var Updates = (function () {
     on('mjt', isLoading);
     on('mjp', function () {
       var e = statusText();
-      if (e.droit) N.updateInstall();
+      if (e.allowed) N.updateInstall();
       else N.updatePermission();
     });
     on('mjd', function () {
@@ -212,7 +212,7 @@ var Updates = (function () {
     resume: resume,
     page: page,
     clicks: bindClicks,
-    etat: statusText,
+    statusText: statusText,
     parse: parse,
     plus: isHigher,
   };

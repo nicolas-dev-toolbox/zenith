@@ -12,9 +12,9 @@ xcrun simctl install booted build/Zenith.app; xcrun simctl privacy booted grant 
 SIMCTL_CHILD_ZENITH_WALKTHROUGH=1 xcrun simctl launch booted app.zenith
 photo() { xcrun simctl io booted screenshot walkthrough/$1.png >/dev/null 2>&1; }
 D=$(xcrun simctl get_app_container booted app.zenith data); J="$D/Documents/walkthrough.txt"
-for n in 1-paquet 2-ciel 3-hangar 4-fiche 5-vitrine 6-veille fin; do for i in $(seq 1 120); do grep -q "photo : $n" "$J" 2>/dev/null && break; sleep 1; done; [ $n = fin ] || photo $n; done
+for n in 1-pack 2-sky 3-hangar 4-details 5-showcase 6-watch end; do for i in $(seq 1 120); do grep -q "photo : $n" "$J" 2>/dev/null && break; sleep 1; done; [ $n = end ] || photo $n; done
 # App in the background: the watch must go on.
-xcrun simctl launch booted com.apple.Preferences >/dev/null; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) background" > walkthrough/background.txt; sleep ${DUREE:-390}
+xcrun simctl launch booted com.apple.Preferences >/dev/null; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) background" > walkthrough/background.txt; sleep ${DURATION:-390}
 xcrun simctl launch booted app.zenith >/dev/null; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) back" >> walkthrough/background.txt; sleep 8; photo 7-back
 cp "$J" walkthrough/log.txt; cat walkthrough/background.txt >> walkthrough/log.txt; sort -o walkthrough/log.txt walkthrough/log.txt
 cp ~/Library/Logs/DiagnosticReports/Zenith* walkthrough/ 2>/dev/null; xcrun simctl shutdown booted; cat walkthrough/log.txt | cut -c1-900

@@ -23,7 +23,7 @@ enum Models3D {
         var i = 0
         while true {
             do {
-                let d = try await Api.oneOf(AppFiles.conf("modeles") + p, delai: 40)
+                let d = try await Api.oneOf(AppFiles.conf("modeles") + p, timeout: 40)
                 if SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() != s { throw Refusal("fichier abîmé") }
                 try d.write(to: folder.appendingPathComponent(s), options: .atomic); lockBox.withLock { doneFiles += 1 }; return
             } catch let e as Http where e.code < 500 { throw e } catch { if i >= 2 { throw error }; i += 1; try await Task.sleep(nanoseconds: 1_500_000_000 * UInt64(i)) }
@@ -35,7 +35,7 @@ enum Models3D {
         if busy { return "ok" }
         defer { lockBox.withLock { running = false; totalBytes = 0 } }
         do {
-            let b = try await Api.oneOf(AppFiles.conf("modeles") + "catalogue.json", delai: 40)
+            let b = try await Api.oneOf(AppFiles.conf("modeles") + "catalogue.json", timeout: 40)
             if String(data: b, encoding: .utf8) == catalogue() { return "ok" }
             guard let j = parseJSON(b) as? Record, let F = j["files"] as? Record else { throw Refusal("catalogue") }
             var keepIt: Set<String> = ["catalogue.json"], missing: [String: String] = [:], o = 0
@@ -62,7 +62,7 @@ enum Models3D {
         if let d = AppFiles.readValue("modeles/" + p) { return d }
         let D = Storage.base.appendingPathComponent("modeles"), f = D.appendingPathComponent(p.replacingOccurrences(of: "/", with: "_"))
         if let d = try? Data(contentsOf: f), !d.isEmpty { return d }
-        let d = try await Api.oneOf(ATLAS + p.replacingOccurrences(of: " ", with: "%20"), delai: 40)
+        let d = try await Api.oneOf(ATLAS + p.replacingOccurrences(of: " ", with: "%20"), timeout: 40)
         try? FileManager.default.createDirectory(at: D, withIntermediateDirectories: true); try? d.write(to: f, options: .atomic); return d
     }
 }

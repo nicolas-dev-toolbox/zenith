@@ -86,7 +86,7 @@ var Friends = (function () {
       .trim()
       .slice(0, 20);
   }
-  /* ── mon profil ── */
+  /* ── my profile ── */
   function profile() {
     var o = { v: 1, n: S.n, pt: Game.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
       T = Col.all('t'),
@@ -470,7 +470,7 @@ var Friends = (function () {
       w = week(L),
       p = pointsOf(w);
     return (
-      '<button class="ln qpl" data-ami="' +
+      '<button class="ln qpl" data-friend="' +
       a.p +
       '">' +
       (i == null ? '' : '<em class="v qrk' + (i < 3 ? ' r' + (i + 1) : '') + '">' + (i + 1) + '</em>') +
@@ -512,9 +512,9 @@ var Friends = (function () {
       '</span></div>'
     );
   }
-  function accueil() {
+  function welcome() {
     var p = $('po');
-    if (!S.n && !S.L.length) return debut();
+    if (!S.n && !S.L.length) return firstSteps();
     var A = friends(),
       M = S.n ? [self()] : [],
       T = M.concat(A)
@@ -653,7 +653,7 @@ var Friends = (function () {
           '</button>'
       : '';
   }
-  function debut() {
+  function firstSteps() {
     place(
       'Friends',
       S.L.length ? 1 : 0,
@@ -676,7 +676,7 @@ var Friends = (function () {
       S.h = '';
       keep();
       st = [];
-      accueil();
+      welcome();
       publishProfile(true).then(function () {
         S.L.forEach(word);
       });
@@ -757,12 +757,12 @@ var Friends = (function () {
       return p !== q.p;
     });
     keep();
-    st = [{ k: 'ami', p: a.p }];
+    st = [{ k: 'friend', p: a.p }];
     show();
     readAgain();
     word(a);
   }
-  var VUE = 'vit';
+  var VIEW = 'vit';
   function friendPage(s) {
     var a = s.p
       ? friends().filter(function (x) {
@@ -771,7 +771,7 @@ var Friends = (function () {
       : self();
     if (!a) {
       st = [];
-      return accueil();
+      return welcome();
     }
     var L = list(a.d),
       n = Game.level((a.d && +a.d.pt) || 0),
@@ -795,7 +795,7 @@ var Friends = (function () {
           })[0];
         })
         .filter(Boolean),
-      V = me ? 'vit' : VUE,
+      V = me ? 'vit' : VIEW,
       h =
         '<div class="pfl">' +
         (me ? '<button class="pfb" data-act="avc" aria-label="Choose my profile picture">' : '') +
@@ -1177,13 +1177,13 @@ var Friends = (function () {
     var s = st[st.length - 1],
       p = $('po');
     p.hidden = false;
-    if (!s) accueil();
-    else if (s.k === 'ami') friendPage(s);
+    if (!s) welcome();
+    else if (s.k === 'friend') friendPage(s);
     else if (s.k === 'carte') cardPage(s);
     else if (s.k === 'lien') profileLink();
     else if (s.k === 'avc') avatarP();
     else if (s.k === 'reg') pickPicture();
-    else if (s.k === 'debut') debut();
+    else if (s.k === 'debut') firstSteps();
     ZENITH.paint();
   }
   function here() {
@@ -1321,27 +1321,27 @@ var Friends = (function () {
       st = [];
       show();
     } else if (d.view) {
-      VUE = d.view;
+      VIEW = d.view;
       show();
     } else if (d.present) {
       var k = d.present.split('|');
       reveal(k[0], k[1]);
     } else if (d.mine) va({ k: 'carte', p: '', c: d.mine });
-    else if (d.ami !== undefined) va({ k: 'ami', p: d.ami });
+    else if (d.friend !== undefined) va({ k: 'friend', p: d.friend });
     else {
       var f = b.closest('.qfi');
       if (f) va({ k: 'carte', p: f.dataset.cp, c: f.dataset.ck });
     }
   });
   function onClick(b, t) {
-    if (b.dataset.sur) return true;
-    b.dataset.sur = 1;
+    if (b.dataset.armed) return true;
+    b.dataset.armed = 1;
     var x = b.innerHTML,
       q = b.querySelector('b') || b;
     q.textContent = t;
     setTimeout(function () {
       if (b.isConnected) {
-        delete b.dataset.sur;
+        delete b.dataset.armed;
         b.innerHTML = x;
       }
     }, 4000);
@@ -1369,7 +1369,7 @@ var Friends = (function () {
     list: list,
     readAgain: readAgain,
     publishProfile: publishProfile,
-    etat: function () {
+    statusText: function () {
       return { S: S, D: D, err: err };
     },
   };

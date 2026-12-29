@@ -140,7 +140,7 @@ svg {
   overflow: hidden;
   order: 3;
 }
-/* carte */
+/* map */
 #stage canvas,
 #stage video {
   position: absolute;
@@ -930,7 +930,7 @@ svg {
   padding: 22px 0;
   color: var(--m);
 }
-/* fiche */
+/* detail page */
 .fi {
   padding: 0;
 }
@@ -1167,7 +1167,7 @@ svg {
   padding: 0 10px;
   flex: none;
 }
-/* mon niveau */
+/* my level */
 #hnb {
   display: flex;
   align-items: center;
@@ -1914,7 +1914,7 @@ svg {
     transform: translateY(14px);
   }
 }
-/* paquet */
+/* pack */
 #pq {
   position: relative;
   width: min(240px, 64vw);
@@ -2211,7 +2211,7 @@ svg {
   clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 94%, 50% 100%, 0 94%);
   background: linear-gradient(115deg, transparent 36%, #fff 48%, transparent 60%) 40% 0/260% 100%;
 }
-/* en grand */
+/* large */
 #rc {
   width: min(320px, 82vw, calc(62vh * 300 / 470));
   height: auto;
@@ -3796,7 +3796,7 @@ body:not(.empty) #sub {
 #rw.lgw {
   font-size: min(26px, 7vw) !important;
 }
-/* grande carte : actions */
+/* large card: actions */
 .acr {
   display: flex;
   gap: 8px;
@@ -4021,7 +4021,7 @@ body:not(.empty) #sub {
 .pk.opening .pa.pc {
   opacity: 0;
 }
-/* vitrine */
+/* showcase */
 /* Profile: chosen picture, instead of the level alone. */
 .pfl {
   display: flex;
@@ -4425,7 +4425,7 @@ body:not(.empty) #sub {
   width: 22px;
   height: 22px;
 }
-/* Amis */
+/* friends */
 #po .hd {
   justify-content: flex-start;
   min-height: 60px;
@@ -4978,7 +4978,7 @@ body:not(.empty) #sub {
 .btn.report[hidden] {
   display: none;
 }
-.notice.maj {
+.notice.update {
   background: var(--i);
   color: var(--a);
   margin-bottom: 10px;

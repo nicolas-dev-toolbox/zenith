@@ -1,5 +1,5 @@
 // Runs test/ui.js as if it were 1.30 pm: in the evening, "vite" can fail (ISS card not counted, cards opened on top) even without a change.
-//   MODELES=<atlaspop models> node tools/ui-daytime.js vite
+//   MODELES=<atlaspop models> node tools/ui-daytime.js fast
 const fs = require('fs'),
   path = require('path'),
   os = require('os'),

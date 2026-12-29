@@ -46,13 +46,13 @@ enum Walkthrough {
         let free = "Col.game().q=[];if(!document.getElementById('hg').hidden)Hangar.close();"
         let P: [(Double, String, String)] = [
             (14, "JSON.stringify({sur:isSecureContext,subtle:!!(window.crypto&&crypto.subtle),media:!!navigator.mediaDevices,inset:N.inset(),sante:N.health(),lang:N.langTel(),pos:N.lastPos(),compress:typeof CompressionStream})", ""),
-            (6, "'paquet'", "1-paquet"), (1, free, ""),
-            (16, "JSON.stringify({texte:document.getElementById('main').innerText.slice(0,300),plane:!!window.Plane,vivant:!!document.querySelector('#viv canvas')})", "2-ciel"),
+            (6, "'paquet'", "1-pack"), (1, free, ""),
+            (16, "JSON.stringify({body:document.getElementById('main').innerText.slice(0,300),plane:!!window.Plane,vivant:!!document.querySelector('#viv canvas')})", "2-sky"),
             (1, free + "document.getElementById('hangar').click()", ""), (5, "document.getElementById('hg').innerText.slice(0,200)", "3-hangar"),
-            (1, free + "Hangar.open({type:'A388'})", ""), (12, "'fiche, 3D : '+!!document.querySelector('#hv canvas')", "4-fiche"),
-            (1, free + "document.getElementById('amis').click()", ""), (1, "document.querySelector('.vac').click()", ""), (10, "'vitrine, 3D : '+!!document.querySelector('.vpl canvas')", "5-vitrine"),
-            (1, free + "document.getElementById('gear').click();document.querySelector('#set [data-pg=veille]').click();document.querySelector('[data-sw=collect]').click()", ""), (3, "document.getElementById('set').innerText.slice(0,400)", "6-veille"),
-            (1, "JSON.stringify(window.__er||[]).slice(0,3000)", "fin")]
+            (1, free + "Hangar.open({type:'A388'})", ""), (12, "'fiche, 3D : '+!!document.querySelector('#hv canvas')", "4-details"),
+            (1, free + "document.getElementById('amis').click()", ""), (1, "document.querySelector('.vac').click()", ""), (10, "'vitrine, 3D : '+!!document.querySelector('.vpl canvas')", "5-showcase"),
+            (1, free + "document.getElementById('gear').click();document.querySelector('#set [data-pg=veille]').click();document.querySelector('[data-sw=collect]').click()", ""), (3, "document.getElementById('set').innerText.slice(0,400)", "6-watch"),
+            (1, "JSON.stringify(window.__er||[]).slice(0,3000)", "end")]
         Task { @MainActor in
             for (t, s, n) in P {
                 try? await Task.sleep(nanoseconds: UInt64(t * 1e9))

@@ -1051,8 +1051,8 @@ async function live(box, def, file, L, opt) {
     B0.s.add(me.rain);
   }
   if (B0.dc && !opt.space) {
-    me.vol = swirls(B0.R, B0.c, B0, L);
-    B0.s.add(me.vol);
+    me.volumes = swirls(B0.R, B0.c, B0, L);
+    B0.s.add(me.volumes);
   }
   const fixed = !me.auto,
     sun0 = B0.d.intensity;
@@ -1188,9 +1188,9 @@ async function live(box, def, file, L, opt) {
       }
       me.av = now;
     }
-    if (me.vol && !fixed) {
-      const u = me.vol.userData;
-      me.vol.children.forEach((k) => {
+    if (me.volumes && !fixed) {
+      const u = me.volumes.userData;
+      me.volumes.children.forEach((k) => {
         k.position.x -= dt * u.R * k.userData.v;
         const e = (k.position.x - u.x) / (u.R * 2.4);
         if (e < -1) {
@@ -1250,7 +1250,7 @@ function stop() {
     m.rain.geometry.dispose();
     m.rain.material.dispose();
   }
-  if (m.vol) m.vol.children.forEach((k) => k.material.dispose());
+  if (m.volumes) m.volumes.children.forEach((k) => k.material.dispose());
   if (m.B) m.B.end();
   const el = r.domElement;
   el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = el.onclick = null;
@@ -1285,7 +1285,7 @@ window.Plane = {
   free() {
     return !busy && !wait.length && (!LV || LV.eco);
   },
-  modele: model,
+  modelOf: model,
   T,
   state() {
     return LV && { yaw: LV.yaw, pit: LV.pit, zoom: LV.zoom, auto: LV.auto };
@@ -1324,7 +1324,7 @@ window.Plane = {
     }
     return null;
   },
-  vue: (v, def, L, turnAround) => draw(v, def, '', L, turnAround),
+  drawView: (v, def, L, turnAround) => draw(v, def, '', L, turnAround),
   async test(v, def, file, L) {
     const u = await draw(v, def, file, L),
       s = cur.box.getSize(new T.Vector3());

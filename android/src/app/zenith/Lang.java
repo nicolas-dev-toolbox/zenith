@@ -29,6 +29,11 @@ final class Lang {
     } catch (Exception e) {
       l = "en";
     }
+    use(l, d);
+  }
+
+  /** Also called by the watch test, which runs without Android. */
+  static synchronized void use(String l, JSONObject d) {
     D = d;
     code = l;
     Names.types = null;

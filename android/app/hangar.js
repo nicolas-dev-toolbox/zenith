@@ -454,7 +454,7 @@ var Hangar = (function () {
   function level(x) {
     return x && x.l ? rank(x) : ro(x);
   }
-  /* sauf = ignored setting, to count what each choice would give. */
+  /* except = ignored setting, to count what each choice would give. */
   function keep(f, except) {
     var J = new Date();
     J.setHours(0, 0, 0, 0);
@@ -1230,7 +1230,7 @@ var Hangar = (function () {
   }
   /* Monthly series. */
   function seriesHeader() {
-    var S = Game.serie(),
+    var S = Game.series(),
       G = Col.game();
     if (!S) return '';
     var n = S.L.filter(function (t) {
@@ -1307,7 +1307,7 @@ var Hangar = (function () {
       return b.z - a.z || b.l - a.l;
     });
     var nv = Game.level(Game.points()),
-      pr = Game.RANG.find(function (r) {
+      pr = Game.RANKS.find(function (r) {
         return r[0] > nv.n;
       });
     return (
@@ -1462,7 +1462,7 @@ var Hangar = (function () {
       '"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4c0 4 1 5 3.500 5.500M17 5h3c0 4-1 5-3.500 5.500M12 14v4M8 20h8"/></svg></i>'
     );
   }
-  /* mon niveau */
+  /* my level */
   function levelName() {
     var n = Game.level(Game.points());
     return (
@@ -1695,7 +1695,7 @@ var Hangar = (function () {
       Object.assign({}, ZENITH.FIT[ZENITH.cfg.theme], { cut: id === 'hh' ? ($('hn') ? 122 : $('hx') ? 60 : 0) : 0 }),
     );
   }
-  /* ── fiche ── */
+  /* ── detail page ── */
   var LUM = [
     ['now', 'Now'],
     ['matin', 'Morning'],
@@ -1936,7 +1936,7 @@ var Hangar = (function () {
     }
     if (v.desc && !/^(ultra ?light|microlight|glider|balloon|ulac|glid|ball)/i.test(v.desc)) explain(v.desc);
     else
-      ZENITH.modele(v.id)
+      ZENITH.modelOf(v.id)
         .then(explain)
         .catch(function () {});
   }
@@ -1949,7 +1949,7 @@ var Hangar = (function () {
         .catch(function () {
           if (my === tok && $('rgo')) $('rgo').textContent = 'The space object registry is not answering for now.';
         });
-    else if (!Satcat.info(o.sid).etage)
+    else if (!Satcat.info(o.sid).stage)
       Satcat.operatorOf(o.sid, ZENITH.get)
         .then(function (n) {
           if (n && my === tok && $('rgo')) $('rgo').textContent = 'Operator: ' + n + ' (SatNOGS DB).';
@@ -2212,7 +2212,7 @@ var Hangar = (function () {
       '</div>';
     if ($('hfx'))
       $('hfx').onclick = function () {
-        wrong(o, t, mode, o.vue1);
+        wrong(o, t, mode, o.failedAt);
       };
     if (FAM[t]) exactModel(o, t, my);
     title('hh', ttl);
@@ -2348,7 +2348,7 @@ var Hangar = (function () {
               clearTimeout(tm);
               v.insertBefore(i, v.firstChild);
               ready();
-              o.vue1 = p.src;
+              o.failedAt = p.src;
               if ($('hfx')) $('hfx').hidden = false;
               $('hm').textContent = '';
               var b = document.createElement('button');
@@ -2545,7 +2545,7 @@ var Hangar = (function () {
     if (o.plane) ZENITH.forget(o.plane.id || o.vid);
     o.photo = null;
     o.mode = '';
-    o.vue1 = '';
+    o.failedAt = '';
     Col.save();
     ZENITH.toast(mode === '3d' ? 'Model removed, here is a photo' : 'Photo removed, looking for the next one');
     o.y = 0;
@@ -3624,7 +3624,7 @@ var Hangar = (function () {
         m.d,
         m.f,
         L,
-        Object.assign({ space: !!m.sp, decor: 1, pit: m.sp ? 0.14 : 0.045 }, un ? { enter: 1 } : place.vue || {}),
+        Object.assign({ space: !!m.sp, decor: 1, pit: m.sp ? 0.14 : 0.045 }, un ? { enter: 1 } : place.lastAngle || {}),
       ).then(function (r) {
         if (r && seen) {
           v.appendChild(seen);
@@ -3669,7 +3669,7 @@ var Hangar = (function () {
       if (n) m = n;
       vibrate('0,10');
       var s = window.Plane.state();
-      place.vue = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
+      place.lastAngle = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
       var g = [].map.call(d.querySelectorAll('.chp'), function (w) {
         return w.scrollLeft;
       });
@@ -3682,7 +3682,7 @@ var Hangar = (function () {
       });
     };
     /* On return, the card wears the chosen paint. */
-    d.quitte = function () {
+    d.leave = function () {
       if (!change || !c.isConnected) return;
       var z = c.querySelector('.rt .nw');
       if (z) z.innerHTML = visu(x);
@@ -3716,7 +3716,7 @@ var Hangar = (function () {
       b.disabled = false;
       b.textContent = 'Enter¦go in';
     }
-    if (d.quitte) d.quitte();
+    if (d.leave) d.leave();
     if (c) {
       c.classList.remove('plo');
       if (c.renderInto) c.renderInto();
@@ -4715,7 +4715,7 @@ var Hangar = (function () {
     all: ALL,
     airlines: ACI,
     objs: objs,
-    nom: name,
+    nameOf: name,
     cies: airlines,
     typesOf: typesOf,
     ESP: ESP,

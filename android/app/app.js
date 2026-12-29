@@ -80,7 +80,7 @@
     Object.assign(cfg, JSON.parse(N.getCfg() || '{}'));
   } catch (e) {}
   /* Fixed 25 km circle, not adjustable. Same value in the background watch. */
-  cfg.radius = window.__rayon || 25;
+  cfg.radius = window.__radius || 25;
   /* Before 4.3 an accidental swipe could shift the viewfinder: start again from zero, once. */
   Alerts.get(cfg);
   Alerts.sync(cfg);
@@ -167,7 +167,7 @@
       alt: p.alt + p.vs * dt,
     };
   }
-  /* ── avions ── */
+  /* ── aircraft ── */
   /* Speed (knots) and heading worked out from successive positions when the service does not give them. */
   function measurePass(p) {
     var T = p.tr,
@@ -356,12 +356,12 @@
       if (v != null && cap != null) {
         p.gs = v;
         p.track = cap;
-        p.sur = 1;
-      } else if (!p.sur) {
+        p.measured = 1;
+      } else if (!p.measured) {
         p.gs = 0;
         p.track = 0;
       }
-      p.blur = !p.sur;
+      p.blur = !p.measured;
       if (p.type && !typePossible(p.type, p.gs, p.alt)) p.wrong = p.type;
       if (p.type && p.wrong === p.type) {
         p.type = '';
@@ -578,7 +578,7 @@
   try {
     soundAt = +localStorage.getItem('sonT') + 3e5 || 0;
   } catch (e) {}
-  function urlSondes(q, amateur) {
+  function urlBalloons(q, amateur) {
     return (
       'https://api.v2.sondehub.org/' +
       (amateur ? 'amateur' : 'sondes') +
@@ -637,7 +637,7 @@
     } catch (e) {}
     [0, 1].forEach(function (amateur) {
       setTimeout(function () {
-        getJ(urlSondes(q, amateur))
+        getJ(urlBalloons(q, amateur))
           .then(function (j) {
             if (demo) return;
             var L = balloonsondes(j, Date.now(), amateur);
@@ -675,7 +675,7 @@
       return a.lat != null && a.alt_baro !== 'ground';
     }).length;
   }
-  var ETAT = { n: 0, rep: 0 },
+  var STATUS = { n: 0, rep: 0 },
     ctrlAt = Date.now() - 24e4,
     emptyAt = 0;
   function readSky(q) {
@@ -711,19 +711,19 @@
         if (isGood) {
           keep(isGood.i);
           thinAt = 0;
-          ETAT = { n: isGood.n, rep: rep };
+          STATUS = { n: isGood.n, rep: rep };
           return ok(isGood.L);
         }
         if (better) {
           thinAt = Date.now();
-          ETAT = { n: airborne(better), rep: rep };
+          STATUS = { n: airborne(better), rep: rep };
           return ok(better);
         }
         if (blanks) {
           if (blanks > 1) {
             emptyAt = Date.now();
-            ETAT = { n: 0, rep: blanks };
-          } else if (Date.now() - emptyAt > 3e5 || !ETAT.rep || ETAT.n) ETAT = { n: 0, rep: blanks };
+            STATUS = { n: 0, rep: blanks };
+          } else if (Date.now() - emptyAt > 3e5 || !STATUS.rep || STATUS.n) STATUS = { n: 0, rep: blanks };
           return ok([]);
         }
         ko(err);
@@ -1038,14 +1038,14 @@
   var flightRefused = 0;
   function flight0(p, m) {
     var now = Date.now();
-    if (demo || (m.volT && now - m.volT < 18e4) || flightRefused > 3 || !/^[0-9a-f]{6}$/.test(p.id)) return;
-    m.volT = now;
+    if (demo || (m.flownAt && now - m.flownAt < 18e4) || flightRefused > 3 || !/^[0-9a-f]{6}$/.test(p.id)) return;
+    m.flownAt = now;
     getJ('https://adsb.lol/data/traces/' + p.id.slice(-2) + '/trace_full_' + p.id + '.json')
       .then(function (j) {
         flightRefused = 0;
         var L = flightOf(j, Date.now()),
           z = L[L.length - 1];
-        if (L.length > 1 && Date.now() - z[3] < 27e5) m.vol = L;
+        if (L.length > 1 && Date.now() - z[3] < 27e5) m.trackSeen = L;
       })
       .catch(function (e) {
         if (e !== 404) flightRefused++;
@@ -1057,7 +1057,7 @@
       r = m.route,
       tr = s.tr,
       t0 = tr[0] ? tr[0][3] : Date.now(),
-      V = (m.vol || []).filter(function (k) {
+      V = (m.trackSeen || []).filter(function (k) {
         return k[3] < t0 - 2e3;
       }),
       K = V.concat(tr).concat([[q.lat, q.lon, 0, Date.now()]]),
@@ -1390,7 +1390,7 @@
   function sideText(d) {
     return d < 0.15 ? 'right above you' : metresText(d) + ' from you';
   }
-  function Cote(d) {
+  function SideText(d) {
     var s = sideText(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
@@ -1431,8 +1431,8 @@
       if (!p.type && p.lk.d < 50) complete(p);
       if (now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)))
         Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: near(p) }, now);
-      else if (p.dans && p.type) Col.trace(p.type, p.tr, me, p.dans, p.call);
-      p.dans = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
+      else if (p.inside && p.type) Col.trace(p.type, p.tr, me, p.inside, p.call);
+      p.inside = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
     });
     Game.zone(all());
     visibleOnes.forEach(function (v) {
@@ -1498,7 +1498,7 @@
       })
     )
       return false;
-    if (window.__sansCartes && !ab) return false;
+    if (window.__noCards && !ab) return false;
     propose();
     Hangar.open(ab ? { abs: 1 } : { rev: 1 });
     return true;
@@ -1653,7 +1653,7 @@
         else finished();
       })();
     }
-    if (window.__sansFil) return slow();
+    if (window.__noStream) return slow();
     thread()
       .then(function (w) {
         var n = ++queueLength;
@@ -1759,7 +1759,7 @@
           t: c.t,
           d: c.d,
           text:
-            Cote(c.d) +
+            SideText(c.d) +
             ', à ' +
             hm(c.t) +
             (q && q.lit && Sky.sunAlt(me, c.t) < -6 ? '. Visible to the naked eye, look up' : ''),
@@ -1784,7 +1784,7 @@
       Object.keys(planes).forEach(function (i) {
         var p = planes[i],
           v = Col.get('v', i);
-        if (v && p.type && !p.dans && v.l > Date.now() - 36e5 && !(Col.get('t', p.type) || {}).tr)
+        if (v && p.type && !p.inside && v.l > Date.now() - 36e5 && !(Col.get('t', p.type) || {}).tr)
           Col.trace(p.type, p.tr, me, v.l, p.call);
       });
       if (Game.skies(me, HOURS, Live.hist())) tellNews();
@@ -2101,7 +2101,7 @@
           ? PHR('{0} h ago', Math.round(m / 60))
           : PHR('on {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
   }
-  /* ── rendu ── */
+  /* ── rendering ── */
   /* The real sky gives the app its colours. */
   function languageName(l) {
     var x = LANGS.filter(function (v) {
@@ -2661,10 +2661,10 @@
                     : 'Nothing is passing above you.';
       /* Say what an empty sky is based on. */ if (!off && lastOk && s == null && !PR.length)
         sub =
-          (ETAT.n
-            ? ETAT.n + (ETAT.n > 1 ? ' aircraft¦many' : ' aircraft¦one') + ' in the area, none near you. '
-            : ETAT.rep > 1
-              ? 'No aircraft within 110 km, checked with ' + ETAT.rep + ' services. '
+          (STATUS.n
+            ? STATUS.n + (STATUS.n > 1 ? ' aircraft¦many' : ' aircraft¦one') + ' in the area, none near you. '
+            : STATUS.rep > 1
+              ? 'No aircraft within 110 km, checked with ' + STATUS.rep + ' services. '
               : 'No aircraft reported, but only one service is answering: some may be missing. ') + (nxs ? sub : '');
       if (!off && lastOk && s != null)
         c1 =
@@ -2775,9 +2775,9 @@
     }
     var mt = t && (meta[t.id] || {}),
       bt =
-        mode !== 'circle' && (mode !== 'route' || t.rec || mt.route || mt.vol)
+        mode !== 'circle' && (mode !== 'route' || t.rec || mt.route || mt.trackSeen)
           ? 'Recenter'
-          : t && (t.rec || mt.route || mt.vol)
+          : t && (t.rec || mt.route || mt.trackSeen)
             ? 'Show the route'
             : '';
     put('full', bt);
@@ -3050,8 +3050,8 @@
         [me.lat, me.lon],
       ];
     if (r) L.push([r.o.lat, r.o.lon], [r.d.lat, r.d.lon]);
-    if (m && m.vol) L = L.concat(m.vol);
-    if (!r && !(m && m.vol)) {
+    if (m && m.trackSeen) L = L.concat(m.trackSeen);
+    if (!r && !(m && m.trackSeen)) {
       var g = cfg.radius / 111.2,
         e = g / Math.cos(me.lat / 57.2958);
       L = [
@@ -3569,7 +3569,7 @@
     var h = bad > 3 && !good ? 'Satellite imagery unavailable, trying again' : locErr;
     if ($('hint').textContent !== h) $('hint').textContent = h;
   }
-  /* ── viseur ── */
+  /* ── viewfinder ── */
   var declination = 0,
     drag = null,
     aligned = false;
@@ -4256,7 +4256,7 @@
     SRV.forEach(function (s, i) {
       if (i === 1 && !(N.hasFi && N.hasFi())) return;
       TST[s[0]] = '…';
-      get(RADAR[i] ? RADAR[i](q) : /sondehub/.test(s[0]) ? urlSondes(q) : urlOgn(q))
+      get(RADAR[i] ? RADAR[i](q) : /sondehub/.test(s[0]) ? urlBalloons(q) : urlOgn(q))
         .then(function (t) {
           var n = RADAR[i]
             ? airborne(parse(JSON.parse(t)))
@@ -4786,9 +4786,9 @@
           ) {
             p.gs = m.v;
             p.track = m.c;
-            p.sur = 1;
+            p.measured = 1;
           }
-          p.blur = !p.sur;
+          p.blur = !p.measured;
         }
       });
     } catch (e) {}
@@ -4903,7 +4903,7 @@
     name: name,
     wiki: wiki,
     wikiq: wikiq,
-    modele: model,
+    modelOf: model,
     commonsPhoto: commonsPhoto,
     phototype: phototype,
     exact: exact,
@@ -4953,7 +4953,7 @@
     le: le,
     select: choose,
   };
-  window.__maj = function () {
+  window.__updated = function () {
     Updates.badge();
     if (!$('set').hidden && (PG === 'updates' || !PG)) {
       var y = $('set').scrollTop;

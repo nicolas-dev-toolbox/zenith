@@ -31,7 +31,7 @@ The model must match what is written on the card **and** what a photo of that ex
 3. Write it in `sources.json`, section `references`: `"RV6": {"photo": "<title or address>", "vu": "<what was compared>"}`. `test/catalogue.js` refuses a new type without it.
 4. No photo could be seen: do not publish, note it and move on. The app then shows the photo listed in `app/photos.js`.
 
-Models published before this rule are being checked: `node tools/reference.js --a-verifier 30`.
+Models published before this rule are being checked: `node tools/reference.js --to-check 30`.
 
 ### To redo, and how to look
 
@@ -46,11 +46,11 @@ A key is a type (`A388`), a livery (`a20n/VLG`) or a space object (`esp/sl16`).
 ```bash
 cd android
 node tools/missing.js 60             # types without a model, most flown in the world first
-node test/duplicates.js libre NH90 A388  # free, already published, or reserved
+node test/duplicates.js free NH90 A388  # free, already published, or reserved
 ```
 
 - Read [`android/sources.json`](android/sources.json) before searching. It lists every repository already examined, its licence, the conversion options that worked, and why some were rejected. Add what you examine, including failures.
-- Without write access, open an issue "Model: NH90" before starting. With write access: `node test/duplicates.js reserver <run> <keys>`, then `verifier <run>` before each push and `liberer <run>` at the end.
+- Without write access, open an issue "Model: NH90" before starting. With write access: `node test/duplicates.js reserve <run> <keys>`, then `check <run>` before each push and `release <run>` at the end.
 - A type marked `near` in the catalogue shows a similar model and is still free.
 
 ## Sources
@@ -66,7 +66,7 @@ In this order:
 
 ## Making a model
 
-Tools are in `android/tools`; each file starts with its full instructions (in French).
+Tools are in `android/tools`; each file starts with its full instructions.
 
 | Case | Tool |
 |---|---|
@@ -97,9 +97,9 @@ An `x3d` model never changes for this. A paint is one small image projected on i
 
 ```bash
 cd android
-node tools/paint.js gabarit FA7X /tmp/g.png                         # template: the aircraft under the three bands
-node tools/paint.js pose FA7X anthracite peintures/FA7X_anthracite.svg   # writes the image and its thumbnail
-node tools/paint.js planche /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
+node tools/paint.js template FA7X /tmp/g.png                         # template: the aircraft under the three bands
+node tools/paint.js place FA7X anthracite paints/FA7X_anthracite.svg   # writes the image and its thumbnail
+node tools/paint.js sheet /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
 ```
 
 The drawing is an SVG of 1024 x 1536, kept in `android/peintures/<TYPE>_<k>.svg`, with three bands of 512:
@@ -148,7 +148,7 @@ Rules:
 cd android && bash fetch-models.sh && M=$PWD/.cache/modeles
 node tools/sheet.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
 node tools/nose.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
-node test/gaps.js $M --lot                               # see-through parts
+node test/gaps.js $M --batch                               # see-through parts
 node tools/new-thumbnails.js $M                          # missing thumbnails, for every livery (without one, the card comes out white)
 python3 tools/twins.py 0.93                              # two types that look the same: fix the real differences
 node test/catalogue.js --sha && node test/catalogue.js     # fingerprints, then everything must be ok

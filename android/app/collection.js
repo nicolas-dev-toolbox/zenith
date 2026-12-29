@@ -123,7 +123,7 @@ var Col = (function () {
   }
   /* d = distance on the ground in km: the smallest of the pass for the aircraft, the record for the type and the airline. */
   function near(v) {
-    if (v.d == null || v.d > (window.__rayon || 25)) return;
+    if (v.d == null || v.d > (window.__radius || 25)) return;
     var e = D.v[v.id],
       L = [
         ['t', v.type],
@@ -142,20 +142,20 @@ var Col = (function () {
     });
   }
   /* Two official codes for the same model (E75L and E75S: Embraer 175): the card already owned counts, no identical second one is given. Same rule in the background watch. Returns the code already owned, or ''. */
-  var MEME = null;
+  var SAME = null;
   function eu(t) {
     if (!t || D.t[t]) return t || '';
-    if (!MEME) {
-      MEME = {};
+    if (!SAME) {
+      SAME = {};
       Object.keys(GLO).forEach(function (c) {
         var n = GLO[c].f + ' ' + GLO[c].n;
-        (MEME[n] = MEME[n] || []).push(c);
+        (SAME[n] = SAME[n] || []).push(c);
       });
     }
     var g = GLO[t];
     return (
       (g &&
-        MEME[g.f + ' ' + g.n].find(function (c) {
+        SAME[g.f + ' ' + g.n].find(function (c) {
           return D.t[c];
         })) ||
       ''
@@ -235,7 +235,7 @@ var Col = (function () {
     var G = (D.g.hj = D.g.hj || {}),
       R = { n: 0, k: 0 },
       cum = {},
-      MX = window.__rayon || 25;
+      MX = window.__radius || 25;
     Object.keys(H || {})
       .sort()
       .forEach(function (j) {
@@ -370,7 +370,7 @@ var Col = (function () {
   load();
   /* Distances recorded when the circle was adjustable no longer mean anything: the object stays unlocked, its distance is erased until the next real pass. */
   (function () {
-    var R = window.__rayon || 25;
+    var R = window.__radius || 25;
     ['v', 't', 'a', 's'].forEach(function (k) {
       Object.keys(D[k]).forEach(function (i) {
         if (D[k][i].d > R) delete D[k][i].d;
@@ -439,14 +439,14 @@ var Col = (function () {
 })();
 /* Name of a type: the usual one if it belongs to this code only, otherwise the one of the world glossary. */
 var typeName = (function () {
-  var NOM = { B733: 'Boeing 737-300', AT75: 'ATR 72-500' },
+  var OLD_NAMES = { B733: 'Boeing 737-300', AT75: 'ATR 72-500' },
     c = {};
   Object.keys(TYPES).forEach(function (t) {
     c[TYPES[t][0]] = (c[TYPES[t][0]] || 0) + 1;
   });
   return function (t) {
     var g = GLO[t];
-    return NOM[t] || (g ? (g.f + ' ' + g.n).trim() : TYPES[t] ? TYPES[t][0] : t);
+    return OLD_NAMES[t] || (g ? (g.f + ' ' + g.n).trim() : TYPES[t] ? TYPES[t][0] : t);
   };
 })();
 function kindOf(t) {

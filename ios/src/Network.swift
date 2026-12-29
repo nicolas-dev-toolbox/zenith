@@ -14,9 +14,9 @@ enum Api {
     static func secretKey() -> String { Vault.readValue("fiKey") }
     static func radar(_ u: String) -> Bool { Quota.S[URL(string: u)?.host ?? ""] != nil }
 
-    static func oneOf(_ url: String, delai: TimeInterval? = nil) async throws -> Data {
+    static func oneOf(_ url: String, timeout: TimeInterval? = nil) async throws -> Data {
         guard let u = URL(string: url), u.scheme == "https", let h = u.host else { throw Refusal("adresse") }
-        let r = radar(url); var q = URLRequest(url: u, timeoutInterval: delai ?? (r ? 9 : 16))
+        let r = radar(url); var q = URLRequest(url: u, timeoutInterval: timeout ?? (r ? 9 : 16))
         q.setValue(UA, forHTTPHeaderField: "User-Agent"); q.setValue("*/*", forHTTPHeaderField: "Accept"); if h == KEY { q.setValue(secretKey(), forHTTPHeaderField: "X-Api-Key") }
         let (d, rep) = try await S.data(for: q); let p = rep as? HTTPURLResponse, c = p?.statusCode ?? 0
         if r { let a = p?.value(forHTTPHeaderField: "Retry-After") ?? p?.value(forHTTPHeaderField: "X-Rate-Limit-Retry-After-Seconds"); Quota.record(h, c, Int64(a ?? "") ?? 0, nowMs()) }

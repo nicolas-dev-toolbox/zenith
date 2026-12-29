@@ -24,4 +24,4 @@ for (const f of fs.readdirSync(d).concat(L))
     b += r.length;
     fs.writeFileSync(p, r);
   }
-console.log('scripts et styles : ' + (a >> 10) + ' ko, ' + (b >> 10) + ' ko');
+console.log('scripts and styles: ' + (a >> 10) + ' ko, ' + (b >> 10) + ' ko');

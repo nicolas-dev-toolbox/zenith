@@ -144,7 +144,7 @@ var Sky = (function () {
     }
     if (p.alt > 900 + a * 170 || p.alt > 1500 + b * 110)
       return null; /* Too high to have just taken off or be on approach. */
-    if (b > 250 && a > 60 && p.alt < 2200 && dd > 400) return null; /* trop bas en pleine route */
+    if (b > 250 && a > 60 && p.alt < 2200 && dd > 400) return null; /* too low in the middle of a route */
     if (b < 70 && a > 150 && p.vs > 6) return null;
     if (a < 80 && b > 200 && p.vs < -6) return null;
     return det / limit + (h / 90) * (near > 60 ? 1 : 0.3);
@@ -180,7 +180,7 @@ var Sky = (function () {
     if (/HST/.test(n)) return 'Hubble telescope';
     if (/R\/B/.test(n)) {
       /* The real name of the rocket rather than the American code (SL-14 = Tsyklon-3). */ var f =
-        typeof Satcat !== 'undefined' && Satcat.fusee(n);
+        typeof Satcat !== 'undefined' && Satcat.rocket(n);
       return 'Rocket stage ' + (f ? f.n : n.replace(/\s*R\/B.*$/, ''));
     }
     var b = /^SPACEMOBILE-0*(\d+)/.exec(n);

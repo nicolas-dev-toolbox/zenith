@@ -355,7 +355,7 @@ high(
 )
 
 
-# ── aile basse ──
+# ── low wing ──
 def low(k, L, b, D, za, zr, zq, plane_, der, emp, hel, speed, gear=None, sab=True, yw=None, extra=None, **a):
     def f(g):
         Q = D / 2

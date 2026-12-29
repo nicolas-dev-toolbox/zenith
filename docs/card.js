@@ -3,7 +3,7 @@
 var Card = (function () {
   var P =
     'M16 34Q16 27 23 25.5L143 5.2Q150 4 157 5.2L277 25.5Q284 27 284 34V436Q284 443 277 444.5L157 464.8Q150 466 143 464.8L23 444.5Q16 443 16 436Z';
-  /* ciel (haut, milieu, bas), soleil [y, rayon, couleur], relief, cadre [clair, sombre], panneau */
+  /* sky (top, middle, bottom), sun [y, radius, colour], relief, frame [light, dark], panel */
   var N = [
     null,
     {
@@ -244,7 +244,7 @@ var Card = (function () {
     [['#27324a', '#7488a6', '#e8d8c8'], 'drop'],
     [['#0b2f2a', '#b3202e', '#ffe2a0'], 'star'],
   ];
-  var MOT = {
+  var EMBLEMS = {
     flake: 'M0-9V9M-8-4.500L8 4.500M-8 4.500L8-4.500',
     heart: 'M0 8C-14-2-7-11 0-4C7-11 14-2 0 8Z',
     leaf: 'M0 9C-10 2-7-8 0-10C7-8 10 2 0 9ZM0 9V-4',
@@ -260,7 +260,7 @@ var Card = (function () {
     function p(x, y, k, a) {
       return (
         '<path d="' +
-        MOT[q[1]] +
+        EMBLEMS[q[1]] +
         '" transform="translate(' +
         x.toFixed(0) +
         ' ' +

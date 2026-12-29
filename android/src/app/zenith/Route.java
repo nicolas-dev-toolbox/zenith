@@ -91,7 +91,7 @@ class Route {
           TextRepair.clean(d.optString("municipality"));
       }
     } catch (Exception e) {
-      /* inconnu */
+      /* unknown */
     }
     try {
       JSONArray l = new JSONObject(
@@ -121,7 +121,7 @@ class Route {
         }
       }
     } catch (Exception e) {
-      /* inconnu */
+      /* unknown */
     }
     return best;
   }

@@ -244,7 +244,7 @@ class Paint:
         """heli: blades, mast and skids keep their colour; tailplane = horizontal stabiliser"""
         p.a = a
         p.heli = heli
-        p.tete = ""
+        p.head = ""
         p.tr = 0
         p.g = []
         p.d = []
@@ -293,7 +293,7 @@ class Paint:
         p.g.append(f'<path d="M{p.pt(X,Y)} {X[-1]:.1f} {H} {X[0]:.1f} {H}Z" fill="{c}"/>')
         return p
 
-    def sur(p, A, c):
+    def on(p, A, c):
         X, Y = p._c(A)
         p.g.append(f'<path d="M{p.pt(X,Y)} {X[-1]:.1f} 0 {X[0]:.1f} 0Z" fill="{c}"/>')
         return p
@@ -444,7 +444,7 @@ class Paint:
             not p.heli and len(q) > 50 and np.median(q[:, 1]) < 0.14 * p.a.Ht
         ):  # T-tail: its middle is in the strip of the side
             y = np.percentile(q[:, 1], 97) / p.a.Ht + 0.012
-            p.tete = f'<rect x="{x:.1f}" width="{W-x:.1f}" height="{y*H:.1f}" fill="{c}"/>'
+            p.head = f'<rect x="{x:.1f}" width="{W-x:.1f}" height="{y*H:.1f}" fill="{c}"/>'
         return p
 
     def rect_h(p, x0, x1, y0, y1, c):
@@ -564,7 +564,7 @@ class Paint:
         return p
 
     def write_out(p, f):
-        g = "".join(p.g) + p.tete
+        g = "".join(p.g) + p.head
         if p.heli:
             a = p.a
             i = a.xs < 0.99

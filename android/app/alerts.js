@@ -116,7 +116,7 @@
       var e = S[i];
       if (e.l > J && opened(n, e.l) && spaceItem(n, e.f > J, i === 'sat:25544', e.d == null ? 99 : e.d)) k++;
     });
-    return { k: k, sur: L.length };
+    return { k: k, of: L.length };
   }
   function sw(k, t, d) {
     return (
@@ -242,13 +242,13 @@
     return (
       o +
       '<p class="txt0"><b>' +
-      (r.sur
+      (r.of
         ? r.k
           ? 'About ' + r.k + ' notification' + (r.k > 1 ? 's' : '') + ' in the last 24 h'
           : 'No notifications in the last 24 h'
         : 'No pass to replay yet') +
       '</b>' +
-      (r.sur ? ' with these settings, out of ' + ZENITH.fr(r.sur) + ' aircraft that passed.' : '.') +
+      (r.of ? ' with these settings, out of ' + ZENITH.fr(r.of) + ' aircraft that passed.' : '.') +
       '</p><button class="btn" id="ntest">Send an example</button>'
     );
   }

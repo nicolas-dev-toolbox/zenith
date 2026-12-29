@@ -17,7 +17,7 @@ var Game = (function () {
     M: 'Military and State',
     H: 'Helicopters',
   };
-  var RANG = [
+  var RANKS = [
     [1, 'Curious'],
     [4, 'Lookout'],
     [8, 'Observer'],
@@ -92,7 +92,7 @@ var Game = (function () {
   ];
   /* Versions of a card: the classic one, those given by the real sky, those of the monthly series. Displayed: the classic one, unless another is chosen. */
   var RV = [64, 16, 4, 32, 2, 8, 1],
-    MOIS = [
+    MONTHS = [
       'January',
       'February',
       'March',
@@ -107,7 +107,7 @@ var Game = (function () {
       'December',
     ];
   function monthNumber(m) {
-    return MOIS[+m.slice(5) - 1];
+    return MONTHS[+m.slice(5) - 1];
   }
   function towards(k, id) {
     var L = editions(k, id)
@@ -560,8 +560,8 @@ var Game = (function () {
   function level(p) {
     var n = 1;
     while (threshold(n + 1) <= p) n++;
-    var R = RANG[0][1];
-    RANG.forEach(function (z) {
+    var R = RANKS[0][1];
+    RANKS.forEach(function (z) {
       if (n >= z[0]) R = z[1];
     });
     return { n: n, rank: R, p: p, a: p - threshold(n), b: threshold(n + 1) - threshold(n) };
@@ -1077,7 +1077,7 @@ var Game = (function () {
     card: card,
     pts: pts,
     skies: skies,
-    serie: series,
+    series: series,
     monthNumber: monthNumber,
     PSM: PSM,
     cat: cat,
@@ -1095,7 +1095,7 @@ var Game = (function () {
     tropha: tropha,
     threshold: threshold,
     USE: USE,
-    RANG: RANG,
+    RANKS: RANKS,
     CHALLENGES: CHALLENGES,
     SETS: SETS,
     r: r,

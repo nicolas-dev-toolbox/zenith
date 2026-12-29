@@ -366,8 +366,8 @@ var Media = (function () {
     LNCE: 'lancair-es',
     LNC2: 'lancair-(320|360|235)|320',
   };
-  var MOT = {},
-    VIDE =
+  var WORDS = {},
+    EMPTY_WORDS =
       /^(private|custom|experimental|club|airlines?|airways|super|light|king|air|turbo|model|series|sport|aircraft|helicopters?|industries|general|north|american|star|eagle|twin|special|jet|aero|avion)$/;
   /* "San Francisco" → san-francisco: accents removed, everything else as hyphens. */
   function flatten(s) {
@@ -380,16 +380,16 @@ var Media = (function () {
   }
   /* Expression that recognises this model: its own pattern, otherwise the words of the name; a word with a digit is enough and wins (King Air 200: 200). */
   function motif(t) {
-    if (MOT[t] != null) return MOT[t];
-    if (ALI[t]) return (MOT[t] = ALI[t]);
+    if (WORDS[t] != null) return WORDS[t];
+    if (ALI[t]) return (WORDS[t] = ALI[t]);
     var g = typeof GLO !== 'undefined' && GLO[t];
-    if (!g) return (MOT[t] = '');
+    if (!g) return (WORDS[t] = '');
     var L = [];
     flatten(g.n.replace(/\//g, ' '))
       .split(/-(?=[a-z]{4})|(?<=[a-z]{4})-/)
       .forEach(function (m) {
         m = m.replace(/^-|-$/g, '');
-        if (!m || VIDE.test(m)) return;
+        if (!m || EMPTY_WORDS.test(m)) return;
         L.push(m);
       });
     var C = L.filter(function (m) {
@@ -400,7 +400,7 @@ var Media = (function () {
         : L.filter(function (m) {
             return m.length > 3;
           });
-    return (MOT[t] = W.map(function (m) {
+    return (WORDS[t] = W.map(function (m) {
       return m.replace(/([a-z])-?(\d)/g, '$1-?$2').replace(/(\d)-(\d)/g, '$1-?$2') + (/\d$/.test(m) ? '(?!\\d)' : '');
     }).join('|'));
   }
@@ -499,7 +499,7 @@ var Media = (function () {
       return n + 100;
     return d ? n : 0;
   }
-  /* Best model for this caption? seul = on a tie, only the most common model wins (image found by search). */
+  /* Best model for this caption? alone = on a tie, only the most common model wins (image found by search). */
   function gate(s, t, alone) {
     s = net(s);
     var n = note(s, t);
@@ -628,7 +628,7 @@ var Rejected = (function () {
     non: function (u) {
       return !!D.i[key(u)];
     },
-    modele: function (t, F) {
+    modelRejected: function (t, F) {
       D.m[t] = sha(t, F || {});
       keep();
       delete MODELS[t];

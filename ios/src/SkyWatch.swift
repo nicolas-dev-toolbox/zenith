@@ -43,13 +43,13 @@ final class SkyWatch {
             Storage.store("issLast", t); let id = txt(p["id"])
             if !AlertRules.object(cfg, id, AlertRules.trueOne(p["nu"]), nb(p["d"]) ?? 0) { continue }
             AlertRules.tally(); let m = max(0, Int((Double(t - now) / 60000).rounded()))
-            Notices.send(id: "espace", targetOf: id, titleOf: txt(p["name"]) + " " + (m > 0 ? Lang.f("passes in {0} min", m) : Lang.t("is passing now")), texte: txt(p["text"]))
+            Notices.send(id: "espace", targetOf: id, titleOf: txt(p["name"]) + " " + (m > 0 ? Lang.f("passes in {0} min", m) : Lang.t("is passing now")), body: txt(p["text"]))
         }
     }
 
     // MARK: aircraft services, by order of preference (same list as in app.js)
     static let U = ["https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60", "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111", "https://api.adsb.lol/v2/point/%.2f/%.2f/60", "", "https://avioadsb.org/v1/point/%.2f/%.2f/60"]
-    private var src = 0, srcAt: Int64 = 0, thinAt: Int64 = 0, ctrlAt: Int64 = 0, videAt: Int64 = 0, turnIndex = 0
+    private var src = 0, srcAt: Int64 = 0, thinAt: Int64 = 0, ctrlAt: Int64 = 0, emptyAt: Int64 = 0, turnIndex = 0
     static func withoutSpeed(_ a: Record) -> Bool { (nb(a["gs"]) ?? 0) == 0 && (nb(a["track"]) ?? nb(a["true_heading"]) ?? 0) == 0 }
     static func onGround(_ a: Record) -> Bool { a["alt_baro"] as? String == "ground" }
     static func flying(_ L: [Record]) -> Int { L.filter { $0["lat"] != nil && !onGround($0) }.count }
@@ -110,14 +110,14 @@ final class SkyWatch {
             let i = k == 0 ? i0 : (i0 + 1 + (k - 1 + d) % (n - 1)) % n, L: [Record]
             do { L = try await SkyWatch.queryService(i, lat, lon, km) } catch { if err == nil || (error as? Http)?.code != Quota.REFUSED { err = error }; if better != nil && !everything { break }; continue }
             let v = SkyWatch.flying(L)
-            if v == 0 { emptyCount += 1; if valid != nil || emptyCount > 2 || now - videAt < 900000 { break }; continue }
+            if v == 0 { emptyCount += 1; if valid != nil || emptyCount > 2 || now - emptyAt < 900000 { break }; continue }
             if SkyWatch.isThin(L) { better = better.map { SkyWatch.fusion($0, L) } ?? L; if valid != nil || !everything { break }; continue }
             guard let b = valid else { valid = L; if src != i { src = i; srcAt = now }; if !ctrl || emptyCount > 0 { break }; ctrlAt = now; continue }
             if Double(v) > Double(SkyWatch.flying(b)) * 1.3 + 2 { src = i; srcAt = now; valid = SkyWatch.union(L, b) } else { valid = SkyWatch.union(b, L) }
             break
         }
         if let b = valid { thinAt = 0; return b }; if let m = better { thinAt = now; return m }
-        if emptyCount > 0 { if emptyCount > 1 { videAt = now }; return [] }
+        if emptyCount > 0 { if emptyCount > 1 { emptyAt = now }; return [] }
         throw err ?? Refusal("relevé")
     }
     private func searchEverywhere(_ lat: Double, _ lon: Double, _ km: Double) async throws -> [Record] {
@@ -183,15 +183,15 @@ final class SkyWatch {
             defer { earlierObs[hex] = o }
             let sonde = hex.hasPrefix("so-"), d = hypot(en.0, en.1); la_.insert(hex); if landed { if !sonde { zone.append(o) }; continue }
             if d < 60 { RunLog.trace(hex, la, lo, alt, now) }
-            var quand = now, seg = d, highestAlt = alt; let inside = d <= Planner.RADIUS
-            if let q = p, o.t > q.t, o.t - q.t < (alt > 5000 && q.alt > 5000 ? 1500000 : 480000) { let c = Planner.nearest(q, o); if c.0 < seg { seg = c.0; if !inside { quand = Int64(c.1); highestAlt = c.2 } } }
-            if p == nil && elapsed > 0 { if alt < 5000 && d < 60 && !sonde { appeared += 1 }; if !vc.2, !inside, let c = Planner.earlier(o, elapsed), c.0 < Planner.RADIUS { seg = c.0; quand = Int64(c.1); highestAlt = c.2 } }
+            var passTime = now, seg = d, highestAlt = alt; let inside = d <= Planner.RADIUS
+            if let q = p, o.t > q.t, o.t - q.t < (alt > 5000 && q.alt > 5000 ? 1500000 : 480000) { let c = Planner.nearest(q, o); if c.0 < seg { seg = c.0; if !inside { passTime = Int64(c.1); highestAlt = c.2 } } }
+            if p == nil && elapsed > 0 { if alt < 5000 && d < 60 && !sonde { appeared += 1 }; if !vc.2, !inside, let c = Planner.earlier(o, elapsed), c.0 < Planner.RADIUS { seg = c.0; passTime = Int64(c.1); highestAlt = c.2 } }
             if seg > Planner.RADIUS { if !sonde { zone.append(o) }; continue }
             let fwd = inside && !vc.2 ? Planner.closestApproach(o) : seg; seenSet[hex] = now; o.deja = true; passedAt = now; if !sonde { zone.append(o) }
             if recentlySeen { RunLog.closestPass(hex, seg, fwd); continue }
             alt = highestAlt; if type.isEmpty { type = await identify(hex, &a); if !AircraftNames.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }; learn(hex, &a) }
-            let nu = RunLog.newOne(type), km = min(seg, fwd); RunLog.catches(hex, type, call, txt(a["r"]), alt, quand, km); AlertRules.record(AircraftNames.type(type), nu, AircraftNames.rare(type))
-            if SkyWatch.visible || now - quand > 300000 || !AlertRules.aircraft(cfg, type, nu, km) { continue }
+            let nu = RunLog.newOne(type), km = min(seg, fwd); RunLog.catches(hex, type, call, txt(a["r"]), alt, passTime, km); AlertRules.record(AircraftNames.type(type), nu, AircraftNames.rare(type))
+            if SkyWatch.visible || now - passTime > 300000 || !AlertRules.aircraft(cfg, type, nu, km) { continue }
             AlertRules.tally(); await saysAloud(a, type, call, alt, nu, km)
         }
         if seenSet.count > 600 { seenSet = seenSet.filter { now - $0.value <= 3600000 } }
@@ -215,7 +215,7 @@ final class SkyWatch {
         let qui = carrier.isEmpty ? type : type + ", " + carrier, kmh = Int((gs * 1.852).rounded()); var titleOf = nu ? Lang.t("New!") + " " + qui : qui
         if ra > 2 { titleOf = Lang.t(AircraftNames.LEVELS[ra]) + (Lang.code == "fr" ? " ! " : "! ") + (nu ? Lang.t("New:") + " " + qui : qui) }
         let row = (route.isEmpty ? "" : route + ". ") + Lang.f("At {0} m", Lang.number(Int((alt / 10).rounded() * 10))) + (kmh > 0 ? ", \(kmh) km/h" : "") + (carrier.isEmpty && !reg.isEmpty ? ", " + reg : "") + "."
-        Notices.send(id: "p-" + hex, targetOf: "vu:" + hex, titleOf: titleOf, texte: SkyWatch.gap(km) + " " + row + credit, below: nu ? Lang.t("Added to your collection") : Lang.t("Above you"), photo: photo, pass: true)
+        Notices.send(id: "p-" + hex, targetOf: "vu:" + hex, titleOf: titleOf, body: SkyWatch.gap(km) + " " + row + credit, below: nu ? Lang.t("Added to your collection") : Lang.t("Above you"), photo: photo, pass: true)
     }
 }
 
@@ -257,10 +257,10 @@ enum Notices {
         let pause = UNNotificationAction(identifier: "muet", title: Lang.t("Pause until tomorrow"))
         UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: "passage", actions: [pause], intentIdentifiers: [])])
     }
-    static func send(id: String, targetOf: String = "", titleOf: String, texte: String, below: String = "", photo: Data? = nil, pass: Bool = false) {
-        let c = UNMutableNotificationContent(); c.title = titleOf; c.body = texte; c.subtitle = below; c.userInfo = ["cible": targetOf]; if pass { c.categoryIdentifier = "passage"; c.threadIdentifier = "passages" }
+    static func send(id: String, targetOf: String = "", titleOf: String, body: String, below: String = "", photo: Data? = nil, pass: Bool = false) {
+        let c = UNMutableNotificationContent(); c.title = titleOf; c.body = body; c.subtitle = below; c.userInfo = ["cible": targetOf]; if pass { c.categoryIdentifier = "passage"; c.threadIdentifier = "passages" }
         if nb(AlertRules.de(Storage.cfg())["style"]) != 1 { c.sound = .default }
         if let p = photo { let f = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg"); if (try? p.write(to: f)) != nil, let a = try? UNNotificationAttachment(identifier: "photo", url: f) { c.attachments = [a] } }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: nil)); Walkthrough.note("notification", titleOf + " | " + texte)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: nil)); Walkthrough.note("notification", titleOf + " | " + body)
     }
 }
