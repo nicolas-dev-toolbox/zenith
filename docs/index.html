@@ -1,25 +1,353 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zénith</title><meta name="description" content="A trading-card game about whatever is flying over your head: planes, helicopters, satellites and balloons become cards. Free, for Android and iPhone."><meta property="og:title" content="Zénith"><meta property="og:description" content="Planes, helicopters and satellites that fly over you become cards."><meta property="og:image" content="https://nicolas-dev-toolbox.github.io/zenith/partage.jpg"><link rel="icon" href="logo.png">
-<style>
-@font-face{font-family:Anybody;src:url(anybody.woff2);font-weight:100 900;font-stretch:50% 150%}@font-face{font-family:Mona;src:url(mona.woff2);font-weight:200 900}
-*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{min-height:100vh;font:17px/1.5 Mona,system-ui,sans-serif;color:#fff;background:#060a1c;-webkit-text-size-adjust:100%}
-body.p{background:#0a1330 linear-gradient(#0b1640,#1f4fa8 60%,#6fa9e6) fixed}.p main{width:min(100%,560px);margin:auto;padding:20px 20px 56px}
-header{display:flex;align-items:center;gap:10px;font:800 20px Anybody}header img{width:36px;height:36px;border-radius:10px}
-h1{font:800 clamp(30px,9vw,44px)/1.05 Anybody;margin:30px 0 6px;overflow-wrap:anywhere}h2{font:800 20px/1.2 Anybody;margin:34px 0 14px}p{max-width:34em}.m{color:#d5e2fb}
-/* accueil : la page descend du ciel vers le sol, de l'espace à la brume, comme les niveaux des cartes */
-.ac{overflow-x:clip;background:linear-gradient(#060a1c 0,#150f45 620px,#3b2a86 1250px,#274f9f 2300px,#2f66b4 3600px,#3b78c4 100%)}.ac header{width:min(100%,1080px);margin:auto;padding:20px}
-.he{text-align:center;padding:26px 20px 0;position:relative}.he h1{font-size:clamp(42px,11.5vw,104px);line-height:.98;margin:0 auto;max-width:9.5em;letter-spacing:-.015em;text-wrap:balance}.he p{margin:18px auto 0;font-size:clamp(18px,2.2vw,22px);color:#dcd9fb;max-width:27em;text-wrap:balance}
-.ev{position:relative;height:clamp(330px,56vw,520px);margin-top:26px}.ev img{position:absolute;width:clamp(150px,21vw,232px);left:50%;margin-left:calc(clamp(150px,21vw,232px)/-2);top:26px;transform-origin:50% 270%;transform:rotate(var(--r));transition:translate .3s}@media(hover:hover){.ev img:hover{translate:0 -14px}}
-.bt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}.bt a{padding:14px 24px;border-radius:28px;font-weight:700;text-decoration:none;background:#ffcf4d;color:#2a1c00}.bt a+a{background:rgba(255,255,255,.14);color:#fff}.bt a:focus-visible,.ac a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.se{width:min(100%,1080px);margin:auto;padding:clamp(56px,9vw,110px) 20px 0}.se h2{font-size:clamp(28px,5.4vw,50px);line-height:1.04;margin:0 0 12px;max-width:15em;text-wrap:balance}.se p{font-size:18px;color:#eef3ff;max-width:33em}
-.du{display:grid;gap:34px;align-items:center}@media(min-width:760px){.du{grid-template-columns:1fr 1fr;gap:70px}.du.iv>:first-child{order:2}}.du p+p{margin-top:12px}
-.te,.ca{height:auto}.te{display:block;width:min(74vw,310px);margin:auto;border-radius:34px;border:7px solid #05070f;box-shadow:0 30px 70px rgba(4,8,30,.45)}
-.ra{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;margin:30px calc(50% - 50vw) 0;padding:6px max(20px,calc(50vw - 520px)) 70px;scrollbar-width:none}.ra::-webkit-scrollbar{display:none}.ra>*{flex:none;scroll-snap-align:center}.ra img{display:block}.ra .ca{width:156px}.ra .te{width:236px;border-width:6px;border-radius:30px;margin:0}
-.ra.duo{overflow:visible;margin:0;padding:0;justify-content:center;gap:16px}.ra.duo .te{width:min(42vw,232px);height:auto}
-.pi{background:#0b1640;margin-top:20px;padding:46px 20px 60px;text-align:center}.pi h2{font-size:clamp(28px,5vw,44px);margin:0}.pi small{display:block;max-width:44em;margin:34px auto 0;font-size:14px;line-height:21px;color:#b9c8ea}.pi small a{color:inherit}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ev img{transition:none}}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}.une{width:min(64vw,270px);margin:24px auto 6px}
-.kc{position:relative;aspect-ratio:300/470;container-type:inline-size;background:var(--face) center/100% 100% no-repeat;text-align:center}.kc .im{position:absolute;inset:15% 4% 36%;display:grid;place-items:center}.kc img{max-width:100%;max-height:100%;filter:drop-shadow(0 6cqw 5cqw rgba(0,0,0,.38))}.kc i{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-style:normal;font-weight:700;font-size:7cqw;line-height:1.6;padding:0 4cqw;border-radius:3cqw;background:rgba(0,0,0,.45);white-space:nowrap}.kc b{position:absolute;left:8%;right:8%;top:70%;bottom:8%;display:grid;place-items:center;font:800 9.2cqw/1.12 Anybody;font-stretch:88%}
-a.b{display:block;text-align:center;text-decoration:none;font-weight:700;padding:15px 18px;border-radius:26px;margin-top:12px;background:#fff;color:#0b1640}a.b.s{background:rgba(255,255,255,.16);color:#fff}a.b:focus-visible{outline:3px solid #ffcf4d;outline-offset:3px}
-</style></head><body><main id="z"></main>
-<script src="noble.min.js"></script><script src="relais.js"></script><script src="carte.js"></script><script src="page.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Zénith</title>
+    <meta
+      name="description"
+      content="A trading-card game about whatever is flying over your head: planes, helicopters, satellites and balloons become cards. Free, for Android and iPhone."
+    />
+    <meta property="og:title" content="Zénith" />
+    <meta property="og:description" content="Planes, helicopters and satellites that fly over you become cards." />
+    <meta property="og:image" content="https://nicolas-dev-toolbox.github.io/zenith/partage.jpg" />
+    <link rel="icon" href="logo.png" />
+    <style>
+      @font-face {
+        font-family: Anybody;
+        src: url(anybody.woff2);
+        font-weight: 100 900;
+        font-stretch: 50% 150%;
+      }
+      @font-face {
+        font-family: Mona;
+        src: url(mona.woff2);
+        font-weight: 200 900;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        min-height: 100vh;
+        font:
+          17px/1.5 Mona,
+          system-ui,
+          sans-serif;
+        color: #fff;
+        background: #060a1c;
+        -webkit-text-size-adjust: 100%;
+      }
+      body.p {
+        background: #0a1330 linear-gradient(#0b1640, #1f4fa8 60%, #6fa9e6) fixed;
+      }
+      .p main {
+        width: min(100%, 560px);
+        margin: auto;
+        padding: 20px 20px 56px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 800 20px Anybody;
+      }
+      header img {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      h1 {
+        font: 800 clamp(30px, 9vw, 44px)/1.05 Anybody;
+        margin: 30px 0 6px;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font: 800 20px/1.2 Anybody;
+        margin: 34px 0 14px;
+      }
+      p {
+        max-width: 34em;
+      }
+      .m {
+        color: #d5e2fb;
+      }
+      /* accueil : la page descend du ciel vers le sol, de l'espace à la brume, comme les niveaux des cartes */
+      .ac {
+        overflow-x: clip;
+        background: linear-gradient(
+          #060a1c 0,
+          #150f45 620px,
+          #3b2a86 1250px,
+          #274f9f 2300px,
+          #2f66b4 3600px,
+          #3b78c4 100%
+        );
+      }
+      .ac header {
+        width: min(100%, 1080px);
+        margin: auto;
+        padding: 20px;
+      }
+      .he {
+        text-align: center;
+        padding: 26px 20px 0;
+        position: relative;
+      }
+      .he h1 {
+        font-size: clamp(42px, 11.5vw, 104px);
+        line-height: 0.98;
+        margin: 0 auto;
+        max-width: 9.5em;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      .he p {
+        margin: 18px auto 0;
+        font-size: clamp(18px, 2.2vw, 22px);
+        color: #dcd9fb;
+        max-width: 27em;
+        text-wrap: balance;
+      }
+      .ev {
+        position: relative;
+        height: clamp(330px, 56vw, 520px);
+        margin-top: 26px;
+      }
+      .ev img {
+        position: absolute;
+        width: clamp(150px, 21vw, 232px);
+        left: 50%;
+        margin-left: calc(clamp(150px, 21vw, 232px) / -2);
+        top: 26px;
+        transform-origin: 50% 270%;
+        transform: rotate(var(--r));
+        transition: translate 0.3s;
+      }
+      @media (hover: hover) {
+        .ev img:hover {
+          translate: 0 -14px;
+        }
+      }
+      .bt {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 26px;
+      }
+      .bt a {
+        padding: 14px 24px;
+        border-radius: 28px;
+        font-weight: 700;
+        text-decoration: none;
+        background: #ffcf4d;
+        color: #2a1c00;
+      }
+      .bt a + a {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+      .bt a:focus-visible,
+      .ac a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      .se {
+        width: min(100%, 1080px);
+        margin: auto;
+        padding: clamp(56px, 9vw, 110px) 20px 0;
+      }
+      .se h2 {
+        font-size: clamp(28px, 5.4vw, 50px);
+        line-height: 1.04;
+        margin: 0 0 12px;
+        max-width: 15em;
+        text-wrap: balance;
+      }
+      .se p {
+        font-size: 18px;
+        color: #eef3ff;
+        max-width: 33em;
+      }
+      .du {
+        display: grid;
+        gap: 34px;
+        align-items: center;
+      }
+      @media (min-width: 760px) {
+        .du {
+          grid-template-columns: 1fr 1fr;
+          gap: 70px;
+        }
+        .du.iv > :first-child {
+          order: 2;
+        }
+      }
+      .du p + p {
+        margin-top: 12px;
+      }
+      .te,
+      .ca {
+        height: auto;
+      }
+      .te {
+        display: block;
+        width: min(74vw, 310px);
+        margin: auto;
+        border-radius: 34px;
+        border: 7px solid #05070f;
+        box-shadow: 0 30px 70px rgba(4, 8, 30, 0.45);
+      }
+      .ra {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        margin: 30px calc(50% - 50vw) 0;
+        padding: 6px max(20px, calc(50vw - 520px)) 70px;
+        scrollbar-width: none;
+      }
+      .ra::-webkit-scrollbar {
+        display: none;
+      }
+      .ra > * {
+        flex: none;
+        scroll-snap-align: center;
+      }
+      .ra img {
+        display: block;
+      }
+      .ra .ca {
+        width: 156px;
+      }
+      .ra .te {
+        width: 236px;
+        border-width: 6px;
+        border-radius: 30px;
+        margin: 0;
+      }
+      .ra.duo {
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+        gap: 16px;
+      }
+      .ra.duo .te {
+        width: min(42vw, 232px);
+        height: auto;
+      }
+      .pi {
+        background: #0b1640;
+        margin-top: 20px;
+        padding: 46px 20px 60px;
+        text-align: center;
+      }
+      .pi h2 {
+        font-size: clamp(28px, 5vw, 44px);
+        margin: 0;
+      }
+      .pi small {
+        display: block;
+        max-width: 44em;
+        margin: 34px auto 0;
+        font-size: 14px;
+        line-height: 21px;
+        color: #b9c8ea;
+      }
+      .pi small a {
+        color: inherit;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .ev img {
+          transition: none;
+        }
+      }
+      .g {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 12px;
+      }
+      .une {
+        width: min(64vw, 270px);
+        margin: 24px auto 6px;
+      }
+      .kc {
+        position: relative;
+        aspect-ratio: 300/470;
+        container-type: inline-size;
+        background: var(--face) center/100% 100% no-repeat;
+        text-align: center;
+      }
+      .kc .im {
+        position: absolute;
+        inset: 15% 4% 36%;
+        display: grid;
+        place-items: center;
+      }
+      .kc img {
+        max-width: 100%;
+        max-height: 100%;
+        filter: drop-shadow(0 6cqw 5cqw rgba(0, 0, 0, 0.38));
+      }
+      .kc i {
+        position: absolute;
+        left: 50%;
+        top: 62%;
+        transform: translateX(-50%);
+        font-style: normal;
+        font-weight: 700;
+        font-size: 7cqw;
+        line-height: 1.6;
+        padding: 0 4cqw;
+        border-radius: 3cqw;
+        background: rgba(0, 0, 0, 0.45);
+        white-space: nowrap;
+      }
+      .kc b {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        top: 70%;
+        bottom: 8%;
+        display: grid;
+        place-items: center;
+        font: 800 9.2cqw/1.12 Anybody;
+        font-stretch: 88%;
+      }
+      a.b {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 700;
+        padding: 15px 18px;
+        border-radius: 26px;
+        margin-top: 12px;
+        background: #fff;
+        color: #0b1640;
+      }
+      a.b.s {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+      }
+      a.b:focus-visible {
+        outline: 3px solid #ffcf4d;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="z"></main>
+    <script src="noble.min.js"></script>
+    <script src="relais.js"></script>
+    <script src="carte.js"></script>
+    <script src="page.js"></script>
+  </body>
+</html>

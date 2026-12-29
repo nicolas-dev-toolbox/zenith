@@ -1,0 +1,191 @@
+/* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
+var CHANGELOG = [
+  {
+    version: '1.34',
+    date: '2026-12-29',
+    notes: {
+      en: [
+        'New: this list of changes, in the app and on the release page',
+        'Cards and the Sky screen now switch to 3D in exactly the same way',
+      ],
+      fr: [
+        'Nouveau : cette liste des nouveautés, dans l’appli et sur la page des versions',
+        'Les cartes et l’écran Ciel passent à la 3D exactement de la même façon',
+      ],
+      es: [
+        'Nuevo: esta lista de novedades, en la app y en la página de versiones',
+        'Las cartas y la pantalla Cielo pasan al 3D exactamente igual',
+      ],
+      de: [
+        'Neu: diese Liste der Neuerungen, in der App und auf der Versionsseite',
+        'Karten und Himmel-Ansicht wechseln jetzt genau gleich zu 3D',
+      ],
+      it: [
+        'Novità: questo elenco delle modifiche, nell’app e nella pagina delle versioni',
+        'Le carte e la schermata Cielo passano al 3D esattamente allo stesso modo',
+      ],
+      pt: [
+        'Novo: esta lista de novidades, na app e na página das versões',
+        'As cartas e o ecrã Céu passam ao 3D exatamente da mesma forma',
+      ],
+      nl: [
+        'Nieuw: deze lijst met wijzigingen, in de app en op de versiepagina',
+        'Kaarten en het Hemel-scherm schakelen nu precies hetzelfde naar 3D',
+      ],
+    },
+  },
+  {
+    version: '1.33',
+    date: '2026-12-29',
+    notes: {
+      en: ['Cards turn in 3D by themselves, no tap needed', 'The rotation starts again one second after you let go'],
+      fr: ['Les cartes passent en 3D toutes seules, sans toucher', 'La rotation reprend une seconde après ton geste'],
+      es: ['Las cartas pasan al 3D solas, sin tocar', 'El giro se reanuda un segundo después de soltar'],
+      de: [
+        'Karten drehen sich von selbst in 3D, ohne Antippen',
+        'Die Drehung läuft eine Sekunde nach dem Loslassen weiter',
+      ],
+      it: ['Le carte passano al 3D da sole, senza toccare', 'La rotazione riprende un secondo dopo il rilascio'],
+      pt: ['As cartas passam ao 3D sozinhas, sem tocar', 'A rotação recomeça um segundo depois de largar'],
+      nl: ['Kaarten draaien vanzelf in 3D, zonder tikken', 'De rotatie gaat één seconde na het loslaten verder'],
+    },
+  },
+  {
+    version: '1.29',
+    date: '2026-12-29',
+    notes: {
+      en: ['Moving from one aircraft to the next is smooth', 'The enlarged map really fills the screen'],
+      fr: ['Passer d’un avion à l’autre est fluide', 'La carte agrandie prend vraiment tout l’écran'],
+      es: ['Pasar de un avión a otro es fluido', 'El mapa ampliado ocupa de verdad la pantalla'],
+      de: ['Der Wechsel von Flugzeug zu Flugzeug läuft flüssig', 'Die vergrößerte Karte füllt wirklich den Bildschirm'],
+      it: ['Passare da un aereo all’altro è fluido', 'La mappa ingrandita riempie davvero lo schermo'],
+      pt: ['Passar de um avião para outro é fluido', 'O mapa ampliado ocupa mesmo o ecrã'],
+      nl: ['Van het ene naar het andere vliegtuig gaan verloopt vloeiend', 'De vergrote kaart vult echt het scherm'],
+    },
+  },
+  {
+    version: '1.28',
+    date: '2026-12-29',
+    notes: {
+      en: [
+        'Inside a card, choose the scenery, the paint or the livery',
+        'Fixed: the aircraft could vanish from its card after leaving the 3D view',
+      ],
+      fr: [
+        'Dans une carte, choisis le décor, la peinture ou la livrée',
+        'Corrigé : l’appareil pouvait disparaître de sa carte au retour de la vue 3D',
+      ],
+      es: [
+        'Dentro de una carta, elige el decorado, la pintura o la librea',
+        'Corregido: el aparato podía desaparecer de su carta al salir de la vista 3D',
+      ],
+      de: [
+        'In einer Karte Kulisse, Farbe oder Lackierung wählen',
+        'Behoben: Das Fluggerät konnte nach der 3D-Ansicht von seiner Karte verschwinden',
+      ],
+      it: [
+        'Dentro una carta, scegli lo scenario, la vernice o la livrea',
+        'Corretto: il velivolo poteva sparire dalla carta uscendo dalla vista 3D',
+      ],
+      pt: [
+        'Dentro de uma carta, escolhe o cenário, a pintura ou a da companhia',
+        'Corrigido: a aeronave podia desaparecer da carta ao sair da vista 3D',
+      ],
+      nl: [
+        'Kies in een kaart het decor, de lak of de livrei',
+        'Opgelost: het toestel kon van zijn kaart verdwijnen na de 3D-weergave',
+      ],
+    },
+  },
+  {
+    version: '1.27',
+    date: '2026-12-29',
+    notes: {
+      en: ['New space sceneries: sunrise, northern lights and the Milky Way'],
+      fr: ['Nouveaux décors spatiaux : lever de soleil, aurores et Voie lactée'],
+      es: ['Nuevos decorados espaciales: amanecer, auroras y Vía Láctea'],
+      de: ['Neue Weltraumkulissen: Sonnenaufgang, Polarlichter und Milchstraße'],
+      it: ['Nuovi scenari spaziali: alba, aurore e Via Lattea'],
+      pt: ['Novos cenários espaciais: nascer do sol, auroras e Via Láctea'],
+      nl: ['Nieuwe ruimtedecors: zonsopgang, poollicht en de Melkweg'],
+    },
+  },
+  {
+    version: '1.25',
+    date: '2026-12-29',
+    notes: {
+      en: ['Sharper cards: the shine stays behind the aircraft'],
+      fr: ['Cartes plus nettes : le reflet reste derrière l’appareil'],
+      es: ['Cartas más nítidas: el brillo queda detrás del aparato'],
+      de: ['Klarere Karten: Der Glanz bleibt hinter dem Fluggerät'],
+      it: ['Carte più nitide: il riflesso resta dietro il velivolo'],
+      pt: ['Cartas mais nítidas: o brilho fica atrás da aeronave'],
+      nl: ['Scherpere kaarten: de glans blijft achter het toestel'],
+    },
+  },
+  {
+    version: '1.24',
+    date: '2026-12-29',
+    notes: {
+      en: [
+        'An airline no longer appears on an aircraft it cannot fly',
+        'An aircraft reported at an impossible height or speed is ignored',
+      ],
+      fr: [
+        'Une compagnie ne s’affiche plus sur un appareil qui ne peut pas être le sien',
+        'Un modèle annoncé à une hauteur ou une vitesse impossible est écarté',
+      ],
+      es: [
+        'Una aerolínea ya no aparece en un aparato que no puede ser suyo',
+        'Se descarta un modelo anunciado a una altura o velocidad imposible',
+      ],
+      de: [
+        'Eine Airline erscheint nicht mehr bei einem Typ, den sie nicht fliegen kann',
+        'Ein Typ mit unmöglicher Höhe oder Geschwindigkeit wird verworfen',
+      ],
+      it: [
+        'Una compagnia non appare più su un velivolo che non può essere suo',
+        'Un modello segnalato a quota o velocità impossibile viene scartato',
+      ],
+      pt: [
+        'Uma companhia já não aparece numa aeronave que não pode ser sua',
+        'Um modelo anunciado a uma altura ou velocidade impossível é ignorado',
+      ],
+      nl: [
+        'Een maatschappij verschijnt niet meer bij een toestel dat niet van haar kan zijn',
+        'Een model met een onmogelijke hoogte of snelheid wordt genegeerd',
+      ],
+    },
+  },
+  {
+    version: '1.22',
+    date: '2026-12-29',
+    notes: {
+      en: ['Fixed: “To find” lists every aircraft again', 'The 3D or photo switch only shows when both exist'],
+      fr: [
+        'Corrigé : « À trouver » liste de nouveau tous les appareils',
+        'Le bouton 3D ou photo ne s’affiche que si les deux existent',
+      ],
+      es: [
+        'Corregido: «Por encontrar» vuelve a mostrar todos los aparatos',
+        'El botón 3D o foto solo aparece si existen los dos',
+      ],
+      de: [
+        'Behoben: „Zu finden“ listet wieder alle Fluggeräte',
+        'Der Umschalter 3D oder Foto erscheint nur, wenn es beides gibt',
+      ],
+      it: [
+        'Corretto: «Da trovare» elenca di nuovo tutti i velivoli',
+        'Il pulsante 3D o foto appare solo se esistono entrambi',
+      ],
+      pt: [
+        'Corrigido: «Por encontrar» volta a listar todas as aeronaves',
+        'O botão 3D ou foto só aparece se existirem os dois',
+      ],
+      nl: [
+        'Opgelost: ‘Te vinden’ toont weer alle toestellen',
+        'De knop 3D of foto verschijnt alleen als beide bestaan',
+      ],
+    },
+  },
+];

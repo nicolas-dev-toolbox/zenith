@@ -7,6 +7,7 @@ A=$(gh release view "v$V" --json assets --jq '.assets[].name' 2>/dev/null) && LA
 # déjà publié : on n'y touche plus. Un fichier remplacé n'aurait plus l'empreinte que les téléphones ont lue
 if [ -n "$LA" ] && grep -qx "$N" <<< "$A"; then echo "$N est déjà dans v$V"; exit 0; fi
 { echo 'A trading-card game about whatever is flying over your head.'; echo
+  node android/tools/changelog.js --notes; echo
   echo '**Android 8 or later**: download `zenith.apk` and open it on the phone. Install it over an earlier version to keep your cards.'; echo
   if [ "$N" = Zenith.ipa ] || grep -qx Zenith.ipa <<< "$A"; then echo '**iPhone, iOS 16.4 or later (trial)**: download `Zenith.ipa` and install it from a computer with a free Apple ID: [how to](https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md).'; echo; fi
   echo 'Free, no ads, no account.'; } > notes.md

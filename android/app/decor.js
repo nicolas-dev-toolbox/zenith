@@ -1,8 +1,8 @@
 /* Décor des vues 3D : ciel, nuages en volume, mer, terres, villes, orage, et la Terre vue de l'orbite.
    Tout est calculé par la carte graphique à partir de la direction du regard, donc le décor tourne avec la caméra. */
 import * as T from 'three';
-const VS='varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}';
-const FS=`precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,ciel,nuit,lin,eclair,pluie,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
+const VS = 'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}';
+const FS = `precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,ciel,nuit,lin,eclair,pluie,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 /* étoiles : une par case de la sphère, plus la Voie lactée */
 vec3 stars(vec3 d){vec3 c=vec3(0.);vec3 a=abs(d);vec2 u;float f;if(a.x>a.y&&a.x>a.z){u=d.yz/d.x;f=1.+step(0.,d.x);}else if(a.y>a.z){u=d.xz/d.y;f=3.+step(0.,d.y);}else{u=d.xy/d.z;f=5.+step(0.,d.z);}
@@ -70,19 +70,157 @@ void main(){vec4 q=iP*vec4(v,1.,1.);vec3 d=normalize(cR*(q.xyz/q.w));vec3 c;
   if(eclair>.01&&d.y>-.05&&d.y<.30){float az=atan(d.z,d.x)-atan(ecP.z,ecP.x);float z=(texture2D(N,vec2(d.y*1.7+ecP.x,ecP.z)).g-.5)*.16+(texture2D(N,vec2(d.y*7.,ecP.z+.3)).g-.5)*.045;float w=abs(az-z);c+=vec3(.86,.86,1.)*eclair*(smoothstep(.0045,.0,w)*2.2+exp(-w*38.)*.40)*smoothstep(-.05,-.01,d.y)*smoothstep(.30,.16,d.y);}
   if(d.y<-.010)c=bas(d,c);c=mix(c,soleil(d),pluie*.22);}
  c+=(h2(gl_FragCoord.xy+.5)-.5)/255.;c=clamp(c,0.,4.);if(lin>.5)c=pow(c,vec3(2.2));gl_FragColor=vec4(c,1.);}`;
-let bruit=null;
-function tex(){return bruit||(bruit=new T.TextureLoader().loadAsync('bruit.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return t}).catch(e=>{bruit=null;throw e}))}
+let bruit = null;
+function tex() {
+  return (
+    bruit ||
+    (bruit = new T.TextureLoader()
+      .loadAsync('bruit.webp')
+      .then((t) => {
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.colorSpace = T.NoColorSpace;
+        t.generateMipmaps = true;
+        t.minFilter = T.LinearMipmapLinearFilter;
+        return t;
+      })
+      .catch((e) => {
+        bruit = null;
+        throw e;
+      }))
+  );
+}
 /* couleurs du ciel selon la hauteur du Soleil : [hauteur, zénith, horizon, horizon côté soleil, nuage éclairé, nuage à l'ombre, mer] */
-const CO=[[-9,'#040817','#13204a','#1a2a5a','#8c9dcc','#0b1230','#050a18'],[-4,'#14224f','#4d4a86','#ec7349','#b48db4','#28274f','#0b1630'],[2,'#2c5aa0','#d79a98','#ff9f45','#ffc58c','#6c5a8a','#1d3a5e'],[9,'#2f74c0','#e2cfc4','#ffd08a','#ffe7c4','#8b8fb8','#1c4a74'],[24,'#1a5fb8','#b9daf1','#e4f1fa','#ffffff','#8fafd2','#0f4a7c']],
- AM=['#5189cc','#f2bccb','#ffcdb0','#ffeade','#8d9cc9','#2f5d86'],GR=['#74828f','#bfc8ce','#cfd6d9','#e4e8ea','#7f8d99','#4c5c68'],PL=['#3a4653','#7f8c96','#8f9ba3','#a5b0b8','#3b4652','#2c3843'],OG=['#151b28','#46525f','#566170','#76828f','#171e2a','#141c26'];
-const C=h=>{const n=parseInt(h.slice(1),16);return new T.Vector3((n>>16)/255,(n>>8&255)/255,(n&255)/255)};
-function teintes(L){const e=L.el,n=CO.length;let i=0;while(i<n-2&&e>CO[i+1][0])i++;const a=CO[i],b=CO[i+1],k=Math.max(0,Math.min(1,(e-a[0])/(b[0]-a[0])));let o=a.slice(1).map((c,j)=>C(c).lerp(C(b[j+1]),k));const vers=(P,f)=>{o=o.map((c,j)=>c.lerp(C(P[j]),f))};const day=Math.max(0,Math.min(1,(e+7)/11));
- if(L.am&&e>-3&&e<14)vers(AM,.85);const g=Math.max(0,Math.min(1,(L.cloud-.55)/.35));const f=.16+.84*day;const nu=P=>P.map(h=>'#'+new T.Color(h).multiplyScalar(f*f).getHexString());if(g)vers(nu(GR),g*.95);if(L.orage)vers(nu(OG),1);else if(L.rain)vers(nu(PL),1);return o}
-export async function decor(L,sun,space){const N=await tex(),c=teintes(L),nuit=space?0:1-Math.max(0,Math.min(1,(L.el+9)/7)),g=Math.max(0,Math.min(1,(L.cloud-.55)/.35));
- const U={iP:{value:new T.Matrix4()},cR:{value:new T.Matrix3()},N:{value:N},t:{value:40+Math.random()*400},S:{value:sun.clone().normalize()},Lu:{value:new T.Vector3(-.56,.115,-.80).normalize()},zen:{value:c[0]},hor:{value:c[1]},hso:{value:c[2]},lit:{value:c[3]},omb:{value:c[4]},sol:{value:c[5]},cov:{value:L.orage?.74:L.rain?.70:Math.max(.36,Math.min(.72,.40+.34*L.cloud+(L.am?.16:0)-(nuit>.5?.05:0)))},ciel:{value:L.rain?1:g},nuit:{value:nuit},lin:{value:0},eclair:{value:0},ecP:{value:new T.Vector3(1,.1,0)},pluie:{value:L.rain?1:0},esp:{value:space?(L.esp||1):0},pas:{value:22},brume:{value:L.rain?2.4:L.am?1.9:1+g*.5}};
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));const m=new T.Mesh(geo,new T.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false,toneMapped:false}));m.frustumCulled=false;m.renderOrder=-10;
- m.onBeforeRender=(r,s,cam)=>{U.iP.value.copy(cam.projectionMatrixInverse);U.cR.value.setFromMatrix4(cam.matrixWorld)};
- let pro=1.5,f=0,re=0;
- return{m,U,/* l'avion reflète le décor où il vole */reflets(r){const s=new T.Scene();s.add(m);U.lin.value=1;const p=new T.PMREMGenerator(r),q=p.fromScene(s,0,.1,10);p.dispose();U.lin.value=0;s.remove(m);return q},
- avance(dt,fixe){if(!fixe)U.t.value+=dt;if(L.orage&&!fixe){pro-=dt;if(pro<0){pro=2.6+Math.random()*5;f=1;re=Math.random()<.6?1:0;const a=Math.random()*6.283;U.ecP.value.set(Math.cos(a),.16,Math.sin(a))}f=Math.max(0,f-dt*3.4);if(re&&f<.35){f=.85;re=0}U.eclair.value=f*f}return U.eclair.value},
- fin(){geo.dispose();m.material.dispose()}}}
+const CO = [
+    [-9, '#040817', '#13204a', '#1a2a5a', '#8c9dcc', '#0b1230', '#050a18'],
+    [-4, '#14224f', '#4d4a86', '#ec7349', '#b48db4', '#28274f', '#0b1630'],
+    [2, '#2c5aa0', '#d79a98', '#ff9f45', '#ffc58c', '#6c5a8a', '#1d3a5e'],
+    [9, '#2f74c0', '#e2cfc4', '#ffd08a', '#ffe7c4', '#8b8fb8', '#1c4a74'],
+    [24, '#1a5fb8', '#b9daf1', '#e4f1fa', '#ffffff', '#8fafd2', '#0f4a7c'],
+  ],
+  AM = ['#5189cc', '#f2bccb', '#ffcdb0', '#ffeade', '#8d9cc9', '#2f5d86'],
+  GR = ['#74828f', '#bfc8ce', '#cfd6d9', '#e4e8ea', '#7f8d99', '#4c5c68'],
+  PL = ['#3a4653', '#7f8c96', '#8f9ba3', '#a5b0b8', '#3b4652', '#2c3843'],
+  OG = ['#151b28', '#46525f', '#566170', '#76828f', '#171e2a', '#141c26'];
+const C = (h) => {
+  const n = parseInt(h.slice(1), 16);
+  return new T.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+};
+function teintes(L) {
+  const e = L.el,
+    n = CO.length;
+  let i = 0;
+  while (i < n - 2 && e > CO[i + 1][0]) i++;
+  const a = CO[i],
+    b = CO[i + 1],
+    k = Math.max(0, Math.min(1, (e - a[0]) / (b[0] - a[0])));
+  let o = a.slice(1).map((c, j) => C(c).lerp(C(b[j + 1]), k));
+  const vers = (P, f) => {
+    o = o.map((c, j) => c.lerp(C(P[j]), f));
+  };
+  const day = Math.max(0, Math.min(1, (e + 7) / 11));
+  if (L.am && e > -3 && e < 14) vers(AM, 0.85);
+  const g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
+  const f = 0.16 + 0.84 * day;
+  const nu = (P) => P.map((h) => '#' + new T.Color(h).multiplyScalar(f * f).getHexString());
+  if (g) vers(nu(GR), g * 0.95);
+  if (L.orage) vers(nu(OG), 1);
+  else if (L.rain) vers(nu(PL), 1);
+  return o;
+}
+export async function decor(L, sun, space) {
+  const N = await tex(),
+    c = teintes(L),
+    nuit = space ? 0 : 1 - Math.max(0, Math.min(1, (L.el + 9) / 7)),
+    g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
+  const U = {
+    iP: { value: new T.Matrix4() },
+    cR: { value: new T.Matrix3() },
+    N: { value: N },
+    t: { value: 40 + Math.random() * 400 },
+    S: { value: sun.clone().normalize() },
+    Lu: { value: new T.Vector3(-0.56, 0.115, -0.8).normalize() },
+    zen: { value: c[0] },
+    hor: { value: c[1] },
+    hso: { value: c[2] },
+    lit: { value: c[3] },
+    omb: { value: c[4] },
+    sol: { value: c[5] },
+    cov: {
+      value: L.orage
+        ? 0.74
+        : L.rain
+          ? 0.7
+          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * L.cloud + (L.am ? 0.16 : 0) - (nuit > 0.5 ? 0.05 : 0))),
+    },
+    ciel: { value: L.rain ? 1 : g },
+    nuit: { value: nuit },
+    lin: { value: 0 },
+    eclair: { value: 0 },
+    ecP: { value: new T.Vector3(1, 0.1, 0) },
+    pluie: { value: L.rain ? 1 : 0 },
+    esp: { value: space ? L.esp || 1 : 0 },
+    pas: { value: 22 },
+    brume: { value: L.rain ? 2.4 : L.am ? 1.9 : 1 + g * 0.5 },
+  };
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const m = new T.Mesh(
+    geo,
+    new T.ShaderMaterial({
+      uniforms: U,
+      vertexShader: VS,
+      fragmentShader: FS,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = -10;
+  m.onBeforeRender = (r, s, cam) => {
+    U.iP.value.copy(cam.projectionMatrixInverse);
+    U.cR.value.setFromMatrix4(cam.matrixWorld);
+  };
+  let pro = 1.5,
+    f = 0,
+    re = 0;
+  return {
+    m,
+    U,
+    /* l'avion reflète le décor où il vole */ reflets(r) {
+      const s = new T.Scene();
+      s.add(m);
+      U.lin.value = 1;
+      const p = new T.PMREMGenerator(r),
+        q = p.fromScene(s, 0, 0.1, 10);
+      p.dispose();
+      U.lin.value = 0;
+      s.remove(m);
+      return q;
+    },
+    avance(dt, fixe) {
+      if (!fixe) U.t.value += dt;
+      if (L.orage && !fixe) {
+        pro -= dt;
+        if (pro < 0) {
+          pro = 2.6 + Math.random() * 5;
+          f = 1;
+          re = Math.random() < 0.6 ? 1 : 0;
+          const a = Math.random() * 6.283;
+          U.ecP.value.set(Math.cos(a), 0.16, Math.sin(a));
+        }
+        f = Math.max(0, f - dt * 3.4);
+        if (re && f < 0.35) {
+          f = 0.85;
+          re = 0;
+        }
+        U.eclair.value = f * f;
+      }
+      return U.eclair.value;
+    },
+    fin() {
+      geo.dispose();
+      m.material.dispose();
+    },
+  };
+}

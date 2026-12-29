@@ -1,0 +1,41 @@
+# Changelog
+
+Written by `android/tools/changelog.js` from `android/app/changelog.js`.
+
+## 1.34 (2026-12-29)
+
+- New: this list of changes, in the app and on the release page
+- Cards and the Sky screen now switch to 3D in exactly the same way
+
+## 1.33 (2026-12-29)
+
+- Cards turn in 3D by themselves, no tap needed
+- The rotation starts again one second after you let go
+
+## 1.29 (2026-12-29)
+
+- Moving from one aircraft to the next is smooth
+- The enlarged map really fills the screen
+
+## 1.28 (2026-12-29)
+
+- Inside a card, choose the scenery, the paint or the livery
+- Fixed: the aircraft could vanish from its card after leaving the 3D view
+
+## 1.27 (2026-12-29)
+
+- New space sceneries: sunrise, northern lights and the Milky Way
+
+## 1.25 (2026-12-29)
+
+- Sharper cards: the shine stays behind the aircraft
+
+## 1.24 (2026-12-29)
+
+- An airline no longer appears on an aircraft it cannot fly
+- An aircraft reported at an impossible height or speed is ignored
+
+## 1.22 (2026-12-29)
+
+- Fixed: “To find” lists every aircraft again
+- The 3D or photo switch only shows when both exist
