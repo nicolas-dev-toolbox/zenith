@@ -1,16 +1,16 @@
-// Contrôle à la mesure du changement (cinq minutes de tests pour changer trois mots, ce n'est pas normal).
-//   node test/rapide.js                 passe partout : ouvre chaque écran, cherche les erreurs et les textes cassés (environ 20 s). Suffit pour un texte, une couleur.
-//   node test/rapide.js ballons cartes  en plus, seulement les blocs de « vite » dont le titre contient ces mots
-//   node test/rapide.js liste           titres des blocs
-// La batterie entière (node test/ui.js vite, 5 min) : seulement si on touche à la veille, aux relevés, à la collection ou à plusieurs écrans à la fois.
+// Checks matching the size of the change (five minutes of tests to change three words is not normal).
+//   node test/rapide.js                 general pass: opens every screen, looks for errors and broken texts (about 20 s). Enough for a text or a colour.
+//   node test/rapide.js balloons cards  also runs only the blocks whose title contains these words
+//   node test/rapide.js liste           titles of the blocks
+// The whole battery (node test/ui.js vite, 5 min): only when touching the watch, the readings, the collection or several screens at once.
 const fs=require('fs'),path=require('path'),cp=require('child_process'),t=fs.readFileSync(__dirname+'/ui.js','utf8').split('\n'),mots=process.argv.slice(2);
 const i0=t.findIndex(l=>l.startsWith('/* node test/ui.js lag')),i1=t.findIndex(l=>l.startsWith('/* node test/ui.js vite')),fin=t.findIndex((l,i)=>i>i1&&/TOUT EST VERT/.test(l));
 const B=[];for(let i=i1+1;i<fin;i++){if(/^\}\/\/ fin de vite/.test(t[i]))continue;const l=t[i].replace(/^if\((!only\|\|)?only==='\w+'\)\{?/,'');if(/^\/\* /.test(l)||!B.length||/^\{const q=await neuf/.test(l)&&!/^\/\* /.test(t[i-1]))B.push({n:l.replace(/^\/\* | \*\/.*$/g,'').slice(0,110),c:[]});B[B.length-1].c.push(l)}
-/* un bloc coupé par un commentaire est recollé jusqu'à ce qu'il se tienne seul */
+/* a block cut by a comment is glued back until it stands on its own */
 for(let i=0;i<B.length;i++)for(;;){try{new Function('return async()=>{'+B[i].c.join('\n')+'}');break}catch(e){if(i+1>=B.length)break;const x=B.splice(i+1,1)[0];B[i].n+=' + '+x.n;B[i].c.push(...x.c)}}
-/* les blocs indépendants imbriqués dans un autre en sortent, avec leur titre */
+/* independent blocks nested in another come out of it, with their title */
 const tient=c=>{try{new Function('return async()=>{'+c.join('\n')+'}');return true}catch(e){return false}};
-for(const b of B.slice()){const c=b.c,reste=[c[0]];for(let i=1;i<c.length;i++){let k=0;if(/^(\{const q=|for\(const )/.test(c[i]))for(k=1;k<16&&i+k<=c.length&&!tient(c.slice(i,i+k));k++);if(k&&k<16&&i+k<=c.length&&/await neuf\(/.test(c.slice(i,i+k).join())){const h=/^\/\* /.test(c[i-1])?c[i-1]:c[i];B.push({n:h.replace(/^\/\* | \*\/.*$/g,'').slice(0,110),c:c.slice(i,i+k)});i+=k-1}else reste.push(c[i])}b.c=reste;if(reste.length<c.length)b.suite=1;/* dépend des blocs d'avant : batterie entière seulement */b.n+=reste.filter(l=>/^\/\* /.test(l)).map(l=>' + '+l.slice(3,60)).join('')}
+for(const b of B.slice()){const c=b.c,reste=[c[0]];for(let i=1;i<c.length;i++){let k=0;if(/^(\{const q=|for\(const )/.test(c[i]))for(k=1;k<16&&i+k<=c.length&&!tient(c.slice(i,i+k));k++);if(k&&k<16&&i+k<=c.length&&/await neuf\(/.test(c.slice(i,i+k).join())){const h=/^\/\* /.test(c[i-1])?c[i-1]:c[i];B.push({n:h.replace(/^\/\* | \*\/.*$/g,'').slice(0,110),c:c.slice(i,i+k)});i+=k-1}else reste.push(c[i])}b.c=reste;if(reste.length<c.length)b.suite=1;/* depends on the previous blocks: whole battery only */b.n+=reste.filter(l=>/^\/\* /.test(l)).map(l=>' + '+l.slice(3,60)).join('')}
 {const a=t.findIndex(l=>l.startsWith('/* catalogue en direct */'));if(a>0)B.push({n:'catalogue en direct, rattrapage personnel',c:t.slice(a+1,t.findIndex((l,i)=>i>a&&l.startsWith('/* états')))})}
 if(mots[0]==='liste'){B.filter(b=>!b.suite).forEach(b=>console.log('-',b.n));process.exit()}
 const fumee=`{const T0=Date.now(),q=await neuf({theme:'ciel'},()=>{N.tracks=()=>'{}'}),casse=async n=>{const x=await q.evaluate(()=>document.body.innerText);const m=x.match(/.{0,30}(undefined|NaN|\\[object|null m).{0,20}/);ok(n+(m?' : '+m[0]:''),!m);if(process.env.LANGUE){if(process.env.VOIR)console.log('== '+n+' ::'+x.replace(/\\s*\\n\\s*/g,' ¦ '));const F=x.split('\\n').filter(l=>l.trim()!=='Português').filter(l=>process.env.LANGUE!=='en'?/(^|[ ,.:’'])(les|une|dans|pour|avec|sont|croisé|croisée|aux|points|cartes|aucune?|chez|tes)(?=[ ,.:!]|$)/.test(l):/(^|[ ,.:’'])(le|la|les|du|des|une|et|ou|dans|sur|pour|par|avec|ton|tes|est|sont|croisé|croisée|passe|vers|à|au|aux|en)(?=[ ,.:!]|$)/.test(l)||/[éèêœç]/.test(l.replace(/Zénith|Français|Géoplateforme|Dassault|Écureuil|Genève/g,'')));ok(n+' sans français'+(F.length?' : '+[...new Set(F)].slice(0,12).join(' ¦ '):''),!F.length)}};

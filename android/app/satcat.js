@@ -1,5 +1,5 @@
-/* Registre des objets spatiaux : lancement, pays, orbite et état réels, d'après CelesTrak (SATCAT, groupe « visual » : le même que les orbites, une demande par mois).
-   Avant, toutes les fusées affichaient les chiffres d'un étage Agena et tous les satellites ceux de Jason-2. SatNOGS DB complète avec l'opérateur, quand il le connaît. */
+/* Registry of space objects: real launch, country, orbit and state, from CelesTrak (SATCAT, "visual" group: the same as the orbits, one request a month).
+   SatNOGS DB adds the operator, when it knows it. */
 var Satcat = (function () {
   var K = 'satcat',
     T = {},
@@ -76,7 +76,7 @@ var Satcat = (function () {
     WOMRA: 'Woomera, Australie',
     ANDSP: 'Andøya, Norvège',
   };
-  /* nom de la fusée, d'après celui du registre : les codes SL sont ceux de l'armée américaine pour les fusées soviétiques et russes */
+  /* Name of the rocket, from the registry name: SL codes are the ones the US military gave to Soviet and Russian rockets. */
   var F = [
     [/^SL-3\b/, 'Vostok'],
     [/^SL-4\b/, 'Soyouz'],
@@ -110,7 +110,7 @@ var Satcat = (function () {
     }
     return null;
   }
-  /* une ligne du registre → [nom, pays, jour de lancement, lieu, période, périgée, apogée, état, genre] */
+  /* A registry line → [name, country, launch day, site, period, perigee, apogee, state, kind] */
   function court(j) {
     var o = {};
     (Array.isArray(j) ? j : []).forEach(function (r) {
@@ -159,7 +159,7 @@ var Satcat = (function () {
   function num(id) {
     return String(id || '').replace('sat:', '');
   }
-  /* objet sorti de la liste depuis qu'il a été croisé : demandé seul */
+  /* Object that left the list since it was seen: asked for alone. */
   function un(id, getJ) {
     lire();
     var k = num(id);
@@ -178,7 +178,7 @@ var Satcat = (function () {
   function fr(n) {
     return Math.round(n).toLocaleString(LOC);
   }
-  /* tout ce que l'on sait, en clair ; rien quand on ne sait pas */
+  /* Everything known, in words; nothing when unknown. */
   function info(id, now) {
     lire();
     var r = T[num(id)];
@@ -218,7 +218,7 @@ var Satcat = (function () {
     if (pays) A.push([pays, 'pays ou organisation']);
     if (an >= 1) A.push([Math.floor(an) + (an >= 2 ? ' ans' : ' an'), 'en orbite']);
     if (h) A.push([h, 'altitude']);
-    /* un objet bas est descendu avec les années : son nombre de tours serait surestimé, on ne le donne pas */ if (
+    /* A low object came down over the years: its number of orbits would be overestimated, so it is not given. */ if (
       tours > 100 &&
       ((r[5] + r[6]) / 2 >= 600 || an < 3)
     )
@@ -247,7 +247,7 @@ var Satcat = (function () {
         : '',
     };
   }
-  /* opérateur, s'il est connu de SatNOGS DB (CC BY-SA 4.0) */
+  /* Operator, if SatNOGS DB knows it (CC BY-SA 4.0). */
   function operateur(id, getJ) {
     var k = 'sn:' + num(id),
       c = null;
@@ -264,7 +264,7 @@ var Satcat = (function () {
       return o;
     });
   }
-  /* nom exact du registre : c'est lui qui donne la famille, donc le bon modèle 3D */
+  /* Exact registry name: it gives the family, so the right 3D model. */
   function brut(id) {
     lire();
     var r = T[num(id)];

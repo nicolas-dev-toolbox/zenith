@@ -10,7 +10,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Clés collées par l'utilisateur : chiffrées avec une clé du téléphone (Android Keystore), jamais rendues à la page ni embarquées dans l'appli. */
+/** Keys pasted by the user: encrypted with a key of the phone (Android Keystore), never given back to the page nor shipped in the app. */
 class Coffre {
 
   private static final String A = "zenith";
@@ -31,7 +31,7 @@ class Coffre {
     return g.generateKey();
   }
 
-  /** Vrai si la clé est bien gardée ; vide = retirée. */
+  /** True if the key is really kept; empty = removed. */
   static synchronized boolean met(Context c, String n, String v) {
     v = v.trim();
     try {
@@ -59,7 +59,7 @@ class Coffre {
   static synchronized String lit(Context c, String n) {
     String m = VU.get(n);
     if (m != null) return m;
-    /* clé collée en clair dans une version d'avant la 8.2 : chiffrée au premier passage */
+    /* Key pasted in clear text in a version before 8.2: encrypted on the first run. */
     String vieux = Store.p(c).getString(n, "");
     if (vieux.length() > 0) return met(c, n, vieux) ? vieux.trim() : vieux;
     String s = Store.p(c).getString("c_" + n, ""),

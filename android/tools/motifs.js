@@ -1,4 +1,4 @@
-// node tools/motifs.js <dossier> : motifs.txt, la règle de media.js pour la veille (Media.java, Regles.swift). TYPE<tab>expression complète<tab>noms du constructeur
+// node tools/patterns.js <folder>: motifs.txt, the rule of media.js for the background watch (Media.java, Swift). TYPE<tab>full expression<tab>manufacturer names
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path'),

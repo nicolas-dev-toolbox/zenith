@@ -1,5 +1,5 @@
-// Formes d'un appareil pour tools/pinceau.py : les triangles peints, dans le repère des trois bandes (voir peinture.js).
-//   node tools/formes.js <dossier> <TYPE> [...]   écrit <dossier>/<TYPE>.json (longueur, hauteur, largeur, demi-fuselage) et <TYPE>.f32 (triangles : x, y, z en mètres depuis nez, haut, axe)
+// Shapes of an aircraft for tools/brush.py: the painted triangles, in the frame of the three strips (see paint.js).
+//   node tools/shapes.js <folder> <TYPE> [...]   writes <folder>/<TYPE>.json (length, height, width, half fuselage) and <TYPE>.f32 (triangles: x, y, z in metres from the nose, top, axis)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),

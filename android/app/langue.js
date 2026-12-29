@@ -1,18 +1,18 @@
-/* Langue de cette version. Le français est la source ; tools/langues.js fabrique les autres à partir de langues/<code>.json et remplit LG, DICO et REGL. */
+/* Language of this build. tools fill in LG, DICO and REGL for each language file. */
 var LG = 'fr',
   DICO = {},
   REGL = [];
-/* formats de dates et de nombres : la région du téléphone si elle parle cette langue */
+/* Date and number formats: the region of the phone if it speaks this language. */
 var LOC = (function () {
   var n = typeof navigator === 'undefined' ? '' : navigator.language || '';
   return n.slice(0, 2) === LG ? n : { fr: 'fr-FR', en: 'en-GB' }[LG] || LG;
 })();
-/* phrase à trous : PHR('il y a {0} min',5) ; l'ordre des mots change d'une langue à l'autre */
+/* Sentence with gaps: PHR('{0} min ago', 5); the word order changes from one language to another. */
 function PHR(s) {
   for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]);
   return s;
 }
-/* texte venu des données (catalogue en ligne), donc absent du code */
+/* Text coming from data (online catalogue), so missing from the code. */
 function TD(s) {
   if (LG === 'fr' || typeof s !== 'string') return s;
   if (DICO[s]) return DICO[s];
@@ -20,7 +20,7 @@ function TD(s) {
     if (new RegExp(REGL[i][0]).test(s)) s = s.replace(new RegExp(REGL[i][0], 'g'), REGL[i][1]);
   return s;
 }
-/* nom d'objet spatial déjà enregistré, quand la langue a changé depuis */
+/* Name of a space object already saved, when the language changed since. */
 function TN(n) {
   if (LG !== 'fr') return TD(n);
   return (
@@ -29,7 +29,7 @@ function TN(n) {
   );
 }
 
-/* après la reprise d'une copie : ce que la page gardait elle-même, remis avant tout le reste */
+/* After restoring a copy: what the page kept itself, put back before everything else. */
 try {
   var RP = window.N && N.repris && N.repris();
   if (RP) {

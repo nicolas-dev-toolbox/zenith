@@ -1,4 +1,4 @@
-/* Collection : ce qui est vraiment passé au-dessus de soi. t = types, a = compagnies, p = couples compagnie-type, s = objets spatiaux ; {n passages, f premier, l dernier} */
+/* Collection: what really passed overhead. t = types, a = airlines, p = airline-type pairs, s = space objects; {n passes, f first, l last}. */
 var Col = (function () {
   var D = { t: {}, a: {}, p: {}, s: {}, v: {}, g: {} },
     H = 36e5,
@@ -27,7 +27,7 @@ var Col = (function () {
         trie();
       } catch (e) {}
   }
-  /* une fois : les photos gardées avant la règle de media.js sont relues ; celles d'un autre modèle, ou d'une recherche générale, partent. Aucune carte n'est touchée */
+  /* Once: photos kept before the rule of media.js are read again; those of another model, or of a general search, go. No card is touched. */
   function trie() {
     if (D.g.med >= 3) return;
     Object.keys(D.v).forEach(function (i) {
@@ -52,11 +52,11 @@ var Col = (function () {
         localStorage.setItem('col', j);
       } catch (e) {}
   }
-  /* « au-dessus » = dans le cercle choisi, rien d'autre */
+  /* "Overhead" = inside the circle, nothing else. */
   function over(d, radius) {
     return d <= radius;
   }
-  /* photo de l'appareil croisé, pour la vignette quand sa livrée n'existe pas en 3D */
+  /* Photo of the aircraft that passed, for the thumbnail when its livery does not exist in 3D. */
   function pic(id, src, cr, link) {
     var v = D.v[id];
     if (v && v.pic !== src) {
@@ -66,7 +66,7 @@ var Col = (function () {
       save();
     }
   }
-  /* photo retenue pour un type, quand l'appareil croisé n'en a pas à lui */
+  /* Photo kept for a type, when the aircraft that passed has none of its own. */
   function photo(t, src, cr) {
     var e = D.t[t];
     if (!e || e.im === src) return;
@@ -79,7 +79,7 @@ var Col = (function () {
     }
     lazy = 1;
   }
-  /* o = circonstances de la première rencontre : vol, immatriculation, altitude */
+  /* o = circumstances of the first encounter: flight, registration, altitude. */
   function add(k, id, t, o) {
     if (!id) return false;
     var e = D[k][id],
@@ -92,7 +92,7 @@ var Col = (function () {
     e.l = Math.max(e.l || 0, t);
     return n;
   }
-  /* nouveau : annoncé tout de suite, et gardé pour être révélé dans le Hangar */
+  /* New: announced at once, and kept to be revealed in the Hangar. */
   function neuf(x) {
     fresh.push(x);
     (D.g.q = D.g.q || []).push(x);
@@ -100,12 +100,12 @@ var Col = (function () {
   function al(call) {
     return /^[A-Z]{3}\d/.test(call || '') && AIRLINES[call.slice(0, 3)] ? call.slice(0, 3) : '';
   }
-  /* compagnie d'un appareil, seulement si elle va avec son modèle */
+  /* Airline of an aircraft, only if it goes with its model. */
   function cie(v) {
     return cieSure(v.type, al(v.call));
   }
-  /* v = {id, type, call, reg}. Un même appareil ne recompte qu'après une heure sans passage. */
-  /* éditions gagnées par ce passage : nuit, bas, pile au-dessus (d = distance au sol en km) */
+  /* v = {id, type, call, reg}. The same aircraft counts again only after an hour without a pass. */
+  /* Editions earned by this pass: night, low, right overhead (d = distance on the ground in km). */
   function edit(v, t, A) {
     var h = new Date(t).getHours(),
       b = (h >= 22 || h < 6 ? 1 : 0) | (v.alt > 30 && v.alt < 600 ? 2 : 0) | (v.d != null && v.d <= 0.3 ? 4 : 0);
@@ -121,7 +121,7 @@ var Col = (function () {
       }
     });
   }
-  /* d = écart au zénith en km : le plus petit du passage sur l'appareil, le record sur le type et la compagnie */
+  /* d = distance on the ground in km: the smallest of the pass for the aircraft, the record for the type and the airline. */
   function pres(v) {
     if (v.d == null || v.d > (window.__rayon || 25)) return;
     var e = D.v[v.id],
@@ -141,7 +141,7 @@ var Col = (function () {
       }
     });
   }
-  /* deux codes officiels pour un même modèle (E75L et E75S : Embraer 175) : la carte déjà obtenue compte, on n'en donne pas une deuxième identique. Même règle dans Store.fresh et Journal.nouveau. Renvoie le code déjà obtenu, ou '' */
+  /* Two official codes for the same model (E75L and E75S: Embraer 175): the card already owned counts, no identical second one is given. Same rule in the background watch. Returns the code already owned, or ''. */
   var MEME = null;
   function eu(t) {
     if (!t || D.t[t]) return t || '';
@@ -215,7 +215,7 @@ var Col = (function () {
     save();
     return true;
   }
-  /* un appareil compté sans type vient d'être identifié : sa carte est débloquée, à l'heure de son passage */
+  /* An aircraft counted without a type has just been identified: its card is unlocked, at the time of its pass. */
   function type(id, t, reg) {
     var o = D.v[id];
     if (!o || o.type || !t) return false;
@@ -230,7 +230,7 @@ var Col = (function () {
     save();
     return true;
   }
-  /* rattrapage. H = {jour: {ref: [lat, lon], p: [[id, heure, écart km, altitude m, vol, type, immatriculation]]}}. Jamais de double : pour chaque appareil, on complète jusqu'au nombre réel de passages, sans dépasser. Un jour n'est appliqué que si l'on est à moins de 5 km du point de référence. */
+  /* Catch-up. H = {day: {ref: [lat, lon], p: [[id, time, distance km, altitude m, flight, type, registration]]}}. Never a duplicate: each aircraft is completed up to its real number of passes. A day only applies within 5 km of the reference point. */
   function histo(H, o) {
     var G = (D.g.hj = D.g.hj || {}),
       R = { n: 0, k: 0 },
@@ -314,7 +314,7 @@ var Col = (function () {
     save();
     return true;
   }
-  /* un objet déjà croisé prend son vrai modèle dès qu'il existe, sans attendre un nouveau passage */
+  /* An object already seen takes its real model as soon as it exists, without waiting for another pass. */
   function refam(raw) {
     var ch = 0;
     Object.keys(D.s).forEach(function (i) {
@@ -333,7 +333,7 @@ var Col = (function () {
     if (ch) save();
     return ch;
   }
-  /* trajectoire du dernier passage suivi, en km autour de soi : montrée au dos de la carte. pts = [[lat, lon]…] */
+  /* Path of the last followed pass, in km around the user: shown on the back of the card. pts = [[lat, lon]…]. */
   function trace(t, pts, o, quand, call) {
     var e = D.t[t];
     if (!e || pts.length < 3 || !o) return;
@@ -368,7 +368,7 @@ var Col = (function () {
     return f;
   }
   load();
-  /* les écarts relevés quand le cercle était réglable (jusqu'à 25 km) n'ont plus de sens : l'objet reste débloqué, sa distance s'efface jusqu'au prochain vrai passage */
+  /* Distances recorded when the circle was adjustable no longer mean anything: the object stays unlocked, its distance is erased until the next real pass. */
   (function () {
     var R = window.__rayon || 25;
     ['v', 't', 'a', 's'].forEach(function (k) {
@@ -377,7 +377,7 @@ var Col = (function () {
       });
     });
   })();
-  /* v3.2 avait mis de côté ce que l'ancienne règle avait validé ; tout est remis, rien n'est plus jamais retiré */
+  /* v3.2 had set aside what the old rule had validated; everything is put back, nothing is ever removed. */
   if (D.r !== 3) {
     var old = null;
     try {
@@ -437,7 +437,7 @@ var Col = (function () {
     },
   };
 })();
-/* nom d'un type : usuel s'il est propre à ce code, sinon celui du glossaire mondial */
+/* Name of a type: the usual one if it belongs to this code only, otherwise the one of the world glossary. */
 var nomType = (function () {
   var NOM = { B733: 'Boeing 737-300', AT75: 'ATR 72-500' },
     c = {};

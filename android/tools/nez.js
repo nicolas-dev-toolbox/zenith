@@ -1,5 +1,5 @@
-// Gros plan du nez et des vitres (3 angles) : montre les trous que la planche cache.
-//   node tools/nez.js <sortie.jpg> <fichier.glb> [autre.glb ...]     4 au plus par image conseillé
+// Close-up of the nose and windows (3 angles): shows the holes the sheet hides.
+//   node tools/nose.js <output.jpg> <file.glb> [other.glb ...]     4 at most per image advised
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),

@@ -7,8 +7,8 @@ import java.util.Map;
 import org.json.JSONObject;
 
 /**
- * Copie de l'appli dans un fichier JSON : collection, réglages et profil d'ami, pour changer de téléphone.
- * Les clés de services n'y sont pas (« c_ » : chiffrées pour ce téléphone seulement).
+ * Copy of the app in a JSON file: collection, settings and friends' profile, to change phones.
+ * The service keys are not in it ("c_": encrypted for this phone only).
  */
 class Sauvegarde {
 
@@ -46,7 +46,7 @@ class Sauvegarde {
       .toString();
   }
 
-  /** Nombre de cartes de la copie ; exception si ce n'est pas une copie de Zénith. */
+  /** Number of cards in the copy; exception if it is not a Zénith copy. */
   static int cartes(JSONObject o) throws Exception {
     if (o.getInt("zenith") != 1) throw new Exception("version");
     JSONObject r = o.getJSONObject("reglages"),
@@ -58,7 +58,7 @@ class Sauvegarde {
     return (t == null ? 0 : t.length()) + (s == null ? 0 : s.length());
   }
 
-  /** Remplace tout, sauf les clés de services. Rend ce que la page doit remettre dans sa propre mémoire. */
+  /** Replaces everything except the service keys. Returns what the page has to put back in its own memory. */
   static String reprend(Context c, JSONObject o) throws Exception {
     JSONObject r = o.getJSONObject("reglages");
     SharedPreferences p = Store.p(c);

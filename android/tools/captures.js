@@ -87,7 +87,7 @@ fs.mkdirSync(W, { recursive: true });
   }
   const Z = (i, t) => (C.z[i - 1].find((x) => x[0] === t) || C.z[i - 1][0] || [0, ''])[1],
     six = [C.un.a320, C.un.c172, C.un.h135, C.un.raf, C.un.hub, C.un.iss];
-  /* le site : cartes détourées et écrans, dans chaque langue */
+  /* the site: cut-out cards and screens, in every language */
   await p.setViewportSize({ width: 1700, height: 460 });
   await p.evaluate(
     ([c, h]) => {
@@ -140,7 +140,7 @@ fs.mkdirSync(W, { recursive: true });
     await b.close();
     return;
   }
-  /* vues 3D : une fiche entière pour le site, et une planche de scènes pour le README */
+  /* 3D views: a whole detail page for the site, and a sheet of scenes for the README */
   {
     const q = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     await q.route('**/*', (r) => {

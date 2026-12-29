@@ -1,9 +1,9 @@
 #!/bin/bash
-# Fabrique zenith.apk, sans Gradle : aapt, javac, dx, zipalign, apksigner. Voir README.md pour les paquets à installer.
+# Builds zenith.apk without Gradle: aapt, javac, dx, zipalign, apksigner. See README.md for the packages to install.
 set -e
 cd "$(dirname "$0")"
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
-# manifeste compilé avec les ressources Android 34 (attribut foregroundServiceType)
+# Manifest compiled with the Android 34 resources (foregroundServiceType attribute).
 AR=.cache/android-34.jar
 [ -s "$AR" ] || { mkdir -p .cache && curl -sfL -o "$AR" https://raw.githubusercontent.com/Reginer/aosp-android-jar/main/android-34/android.jar; }
 rm -rf build && mkdir -p build/classes build/gen build/assets
@@ -15,8 +15,8 @@ java -cp /usr/share/java/com.android.dx.jar com.android.dx.command.Main --dex --
 aapt package -f -M AndroidManifest.xml -S res -A build/assets -I $AR -F build/u.apk --min-sdk-version 26 --target-sdk-version 35
 (cd build && aapt add u.apk classes.dex >/dev/null)
 zipalign -f -p 4 build/u.apk build/a.apk
-# signature : variables ZENITH_KS et ZENITH_KS_PASS, sinon signature.conf (non versionné), sinon une clé d'essai créée ici.
-# Android refuse de remplacer une appli signée par une autre clé : une version d'essai ne s'installe donc pas par-dessus la version publiée.
+# Signing: ZENITH_KS and ZENITH_KS_PASS variables, otherwise signature.conf (not versioned), otherwise a test key made here.
+# Android refuses to replace an app signed with another key: a test build cannot be installed over the released version.
 [ -n "$ZENITH_KS_PASS" ] || { [ -s signature.conf ] && . ./signature.conf; }
 if [ -z "$ZENITH_KS_PASS" ]; then ZENITH_KS=.cache/essai.jks; ZENITH_KS_PASS=essai-zenith
   [ -s $ZENITH_KS ] || keytool -genkeypair -keystore $ZENITH_KS -storepass $ZENITH_KS_PASS -keypass $ZENITH_KS_PASS -alias essai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Zenith essai" 2>/dev/null

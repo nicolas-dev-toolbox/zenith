@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 extension Avis {
-    /// Demandées une seule fois d'office ; ensuite, par les réglages de l'iPhone.
+    // Asked only once automatically; then from the iPhone settings.
     static func demande(_ fin: @escaping () -> Void) {
         if Essai.actif { return }
         UNUserNotificationCenter.current().getNotificationSettings { s in
@@ -18,7 +18,7 @@ extension Avis {
     static func etat(_ fin: (() -> Void)? = nil) { UNUserNotificationCenter.current().getNotificationSettings { s in permis = [.authorized, .provisional].contains(s.authorizationStatus); fin?() } }
 }
 
-/// L'écran : la page d'Android dans une WKWebView, et le pont N.
+// The screen: the Android page in a WKWebView, and the N bridge.
 final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKURLSchemeHandler, UIDocumentPickerDelegate {
     static weak var seul: Ecran?
     static var cible = ""
@@ -36,13 +36,13 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         web.allowsLinkPreview = false; if #available(iOS 16.4, *), Essai.actif { web.isInspectable = true }
         web.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(web)
         NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo: view.topAnchor), web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor), web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)])
-        /* iOS n'a pas de bouton retour : glisser depuis le bord gauche fait la même chose */
+        /* iOS has no back button: swiping from the left edge does the same. */
         let g = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(retour)); g.edges = .left; view.addGestureRecognizer(g)
         Lieu.ici.page = { [weak self] s in self?.js(s) }; sens.envoie = { [weak self] s in self?.js("window.__rot('" + s + "')") }
         Avis.etat()
     }
     private var charge = false
-    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); if !charge && view.window != nil { charge = true; web.load(URLRequest(url: Ecran.HOME)) } } // la hauteur de la barre du haut est connue ici
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); if !charge && view.window != nil { charge = true; web.load(URLRequest(url: Ecran.HOME)) } } // The height of the top bar is known here.
     override var preferredStatusBarStyle: UIStatusBarStyle { sombre ? .darkContent : .lightContent }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
     @objc private func retour(_ g: UIGestureRecognizer) { if g.state == .recognized { js("window.__back&&window.__back()") } }
@@ -53,7 +53,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
     func reprend() { Avis.etat { self.js("window.__resume&&window.__resume(true)") } }
     func quitte() { js("window.__resume&&window.__resume(false)"); sens.ecoute(false) }
 
-    // MARK: valeurs rendues tout de suite
+    // MARK: values returned at once
     func webView(_ w: WKWebView, runJavaScriptTextInputPanelWithPrompt p: String, defaultText d: String?, initiatedByFrame f: WKFrameInfo, completionHandler fin: @escaping (String?) -> Void) {
         guard p.hasPrefix("zenith:"), f.isMainFrame, f.request.url?.host == "zenith.local" || f.securityOrigin.host == "zenith.local" else { fin(nil); return }
         let a = lisJSON(d ?? "[]") as? [Any] ?? []; fin(json(rend(String(p.dropFirst(7)), a)))
@@ -78,7 +78,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "takeTarget": let t = Ecran.cible; Ecran.cible = ""; return t
         case "lastPos": return Lieu.texte(Lieu.pos(), 0)
         case "inset": return Double(view.window?.safeAreaInsets.top ?? view.safeAreaInsets.top) * Double(UIScreen.main.scale)
-        case "decl": return 0.0 // le nord donné est déjà le vrai nord
+        case "decl": return 0.0 // The north given is already true north.
         case "focal": if let c = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) { let v = Double(c.activeFormat.videoFieldOfView); if v > 0 { return 1 / (2 * tan(v * .pi / 360)) } }; return 0
         case "coffre": return Coffre.lit("potes")
         case "setCoffre": return Coffre.met("potes", s0)
@@ -92,7 +92,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         }
     }
 
-    // MARK: demandes sans réponse immédiate
+    // MARK: requests without an immediate answer
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard m.frameInfo.isMainFrame, let L = m.body as? [Any], let k = L.first as? String else { return }; let a = Array(L.dropFirst()), s0 = a.first.map(txt) ?? ""
         switch k {
@@ -127,7 +127,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         guard h.hasPrefix("#"), h.count == 7, let v = Int(h.dropFirst(), radix: 16) else { return }
         view.backgroundColor = UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1); sombre = fonce; setNeedsStatusBarAppearanceUpdate()
     }
-    /// « attente,durée,attente,durée… » en ms : la révélation d'une carte.
+    // "wait,duration,wait,duration…" in ms: the reveal of a card.
     private func motif(_ p: String) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }; var t = 0.0, E: [CHHapticEvent] = []
         for (i, x) in p.split(separator: ",").prefix(24).enumerated() { let d = Double(max(0, min(800, Int(x.trimmingCharacters(in: .whitespaces)) ?? 0))) / 1000; if i % 2 == 1 && d > 0 { E.append(CHHapticEvent(eventType: .hapticContinuous, parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.8), CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.4)], relativeTime: t, duration: d)) }; t += d }
@@ -140,7 +140,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         let im = UIGraphicsImageRenderer(bounds: r).image { _ in web.drawHierarchy(in: web.bounds, afterScreenUpdates: false) }; partage(t.isEmpty ? [im] : [im, t])
     }
 
-    // MARK: copie et reprise
+    // MARK: copy and restore
     func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt L: [URL]) {
         if prise != nil { prise = nil; dit("Copie enregistrée"); return }
         guard let u = L.first, let d = try? Data(contentsOf: u), let o = lisJSON(d) as? Fiche, let n = try? Sauvegarde.cartes(o) else { dit("Ce fichier n’est pas une copie de Zénith"); return }
@@ -148,7 +148,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         let v = UIAlertController(title: Lang.t("Reprendre cette collection ?"), message: Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, f.string(from: Date(timeIntervalSince1970: (nb(o["date"]) ?? 0) / 1000))), preferredStyle: .alert)
         v.addAction(UIAlertAction(title: Lang.t("Annuler"), style: .cancel)); v.addAction(UIAlertAction(title: Lang.t("Reprendre"), style: .default) { _ in self.applique(o, n) }); present(v, animated: true)
     }
-    /// La page est d'abord fermée : elle ne peut plus réécrire l'ancienne collection par-dessus.
+    // The page is closed first: it can no longer write the old collection over the new one.
     private func applique(_ o: Fiche, _ n: Int) {
         web.load(URLRequest(url: URL(string: "about:blank")!))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { var ok = false; if let r = try? Sauvegarde.reprend(o) { self.repris = r; ok = true }; Lang.initie(); Veille.ici.accorde(); self.web.load(URLRequest(url: Ecran.HOME))

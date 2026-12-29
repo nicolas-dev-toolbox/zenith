@@ -3,7 +3,7 @@ import Foundation
 struct Http: Error { let code: Int }
 struct Refus: Error { let dit: String; init(_ d: String) { dit = d } }
 
-/// Lecture HTTPS limitée aux sources connues : même liste qu'Api.java.
+// HTTPS reading limited to known sources: same list as Api.java.
 enum Api {
     static let UA = "Zenith/1 (iOS; +https://github.com/nicolas-dev-toolbox/zenith)"
     static let HOSTS: Set<String> = ["hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
@@ -24,7 +24,7 @@ enum Api {
         return d
     }
 
-    /// Dernier relevé de chaque service, partagé entre l'interface et la veille : une seule demande sert aux deux.
+    // Last reading of each service, shared by the interface and the watch: one request serves both.
     private struct Rec { let a: Double, b: Double, t: Int64, o: Data }
     private static var REC: [String: Rec] = [:]; private static let verrou = NSLock()
     private static func lieu(_ u: String) -> (Double, Double)? { let m = cherche("-?\\d+\\.\\d\\d", u); return m.count < 2 ? nil : (Double(m[0][0])!, Double(m[1][0])!) }
@@ -45,12 +45,12 @@ enum Api {
     }
 }
 
-/// Budget de demandes par service d'avions : mêmes limites que Quota.java, communes à l'interface et à la veille.
+// Request budget per aircraft service: same limits as Quota.java, shared by the interface and the watch.
 enum Quota {
     static let NON = -1
     static let ordre = ["opendata.adsb.fi", "api.flyitalyadsb.com", "api.adsb.lol", "opensky-network.org", "avioadsb.org", "api.v2.sondehub.org", "live.glidernet.org"]
     static let S: [String: (max: Int, ecart: Int64)] = ["opendata.adsb.fi": (0, 1100), "api.flyitalyadsb.com": (9500, 2100), "api.adsb.lol": (480, 20000), "opensky-network.org": (390, 20000), "avioadsb.org": (95, 60000), "api.v2.sondehub.org": (240, 1500), "live.glidernet.org": (3000, 15000)]
-    /// jour UTC, demandes, pause jusqu'à, dernière demande, dernière réponse, dernier code
+    // UTC day, requests, paused until, last request, last answer, last code
     private static var E: [String: [Int64]] = [:]; private static let verrou = NSRecursiveLock()
     private static func etat(_ h: String, _ now: Int64) -> [Int64] {
         var e = E[h] ?? { let v = Reserve.s("q:" + h).split(separator: ",").compactMap { Int64($0) }; return v.count == 6 ? v : [0, 0, 0, 0, 0, 0] }()

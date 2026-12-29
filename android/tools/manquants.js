@@ -1,4 +1,4 @@
-// node tools/manquants.js [nombre] : types sans modèle 3D, du plus volé au plus rare dans le monde, avec ce que sources.json en dit déjà
+// node tools/missing.js [number]: types without a 3D model, from the most flown to the rarest in the world, with what sources.json already says about them
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path'),

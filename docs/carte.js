@@ -1,5 +1,5 @@
-/* La carte Zénith : un écusson dont la pointe est le zénith. Plus c'est rare, plus on monte : brume au sol, matin, altitude, crépuscule, plein soleil, espace.
-   Le soleil grimpe avec le niveau ; les cercles autour de lui sont ceux de la carte de l'appli. Tout est dessiné ici, en SVG, une fois pour toutes. */
+/* The Zénith card: a crest whose tip is the zenith. The rarer, the higher: ground mist, morning, altitude, dusk, full sun, space.
+   The sun climbs with the level; the circles around it are those of the app's map. Everything is drawn here, in SVG, once and for all. */
 var Carte = (function () {
   var P =
     'M16 34Q16 27 23 25.5L143 5.2Q150 4 157 5.2L277 25.5Q284 27 284 34V436Q284 443 277 444.5L157 464.8Q150 466 143 464.8L23 444.5Q16 443 16 436Z';
@@ -82,7 +82,7 @@ var Carte = (function () {
       d += 'L' + (x + 22) + ' ' + (y - a * r()) + 'L' + (x + 50) + ' ' + (y + a * 0.6 * r());
     return '<path d="' + d + 'V470H0Z" fill="' + col + '"/>';
   }
-  /* versions : le ciel, le cadre et le panneau restent ceux du niveau (des fonds différents cachaient la rareté). Seul l'astre change, plus un détail clair. v = voile de nuit, d = astre à la place du soleil, x = devant */
+  /* Versions: the sky, the frame and the panel stay those of the level (different backgrounds hid the rarity). Only the star changes, plus one light detail. v = night veil, d = star in place of the sun, x = in front. */
   function etoiles(r, n, h) {
     var o = '';
     for (var i = 0; i < n; i++)
@@ -229,7 +229,7 @@ var Carte = (function () {
       },
     },
   };
-  /* séries du mois : une palette et un motif par mois */
+  /* Monthly series: a palette and a pattern per month. */
   var MO = [
     [['#0d3b66', '#5fb0dc', '#eafaff'], 'flocon'],
     [['#5a1846', '#d9487d', '#ffd9e4'], 'coeur'],
@@ -294,7 +294,7 @@ var Carte = (function () {
       },
     };
   }
-  /* carte en or (dernière évolution) : un filet d'or à l'intérieur du cadre ; la couleur du niveau reste partout */
+  /* Gold card (last evolution): a gold line inside the frame; the colour of the level stays everywhere. */
   function aspect(z, v, or) {
     var n = Object.assign({}, N[z]),
       w = !v ? null : typeof v === 'string' ? mois(+v.slice(5) - 1) : V[v];
@@ -364,8 +364,8 @@ var Carte = (function () {
     if (n.x) o += n.x(r, s);
     return o;
   }
-  /* cadre : chaque niveau gagne une pièce. Gemme au zénith (rare), ailettes (épique), couronne de rayons (légendaire), gemmes aux épaules et au pied (mythique).
-   En bas, six losanges : autant d'allumés que le niveau, pour lire la rareté sans connaître les couleurs */
+  /* Frame: each level gains a part. Gem at the top (rare), fins (epic), crown of rays (legendary), gems at the shoulders and foot (mythic).
+     At the bottom, six diamonds: as many lit as the level, to read the rarity without knowing the colours. */
   var LU = [null, '#dfe8ee', '#5df0a6', '#5aa6ff', '#c070ff', '#ffc23d', '#ff6fd8'];
   function gem(x, y, w, h, c) {
     return (
@@ -579,7 +579,7 @@ var Carte = (function () {
       '</svg>'
     );
   }
-  /* pas encore croisé : le même écusson, vide */
+  /* Not seen yet: the same crest, empty. */
   function creux() {
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><path d="' +
@@ -587,9 +587,9 @@ var Carte = (function () {
       '" fill="#7f8b96" fill-opacity=".16" stroke="#8b97a2" stroke-opacity=".75" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="150" cy="150" r="46" fill="none" stroke="#8b97a2" stroke-opacity=".4"/><circle cx="150" cy="150" r="88" fill="none" stroke="#8b97a2" stroke-opacity=".25"/></svg>'
     );
   }
-  /* dos des cartes et face du paquet : le logo, avion devant le soleil, au centre des cercles */
+  /* Back of the cards and front of the pack: the logo, an aircraft before the sun, in the centre of the circles. */
   var AV = 'M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4-17 4v-5l12-9V60L7 70v-8l38-24V24c0-10 1-20 5-20z';
-  /* le dos raconte l'ascension : les six couches de ciel, du sol à l'espace, gravées autour du soleil ; l'avion y monte vers la pointe */
+  /* The back tells the climb: the six layers of sky, from the ground to space, engraved around the sun; the aircraft climbs to the tip. */
   function dos() {
     var C = [
         [430, '#2c3943', '#45545f'],
@@ -626,7 +626,7 @@ var Carte = (function () {
         '"/><stop offset="1" stop-color="' +
         c[1] +
         '"/></radialGradient>';
-      /* graduations d'altimètre, gravure fine */
+      /* Altimeter marks, fine engraving. */
       var m = Math.round(c[0] / 2.6);
       for (k = 0; k < m; k++) {
         var a = (Math.PI * k) / (m - 1),
@@ -664,14 +664,14 @@ var Carte = (function () {
         '"/>';
     }
     o += '<circle cx="150" cy="66" r="34" fill="#ff8a3c"/><circle cx="150" cy="66" r="26" fill="#ffcf6b"/>';
-    /* traînée puis avion, en pleine montée */
+    /* Trail then aircraft, climbing. */
     o +=
       '<path d="M143 470C141 392 141 330 146 262H154C159 330 159 392 157 470Z" fill="url(#tr)"/><g transform="translate(150 212) scale(1.34) translate(-50 -50)"><path d="' +
       AV +
       '" fill="#04102b" opacity=".4" transform="translate(3 6)"/><path d="' +
       AV +
       '" fill="#fff6e0"/><path d="M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4z" fill="#f0c67c"/></g>';
-    /* cartouche du nom */
+    /* Name plate. */
     o +=
       '<path d="M0 334L150 312L300 334V470H0Z" fill="#081b45"/><path d="M0 334L150 312L300 334" fill="none" stroke="url(#f)" stroke-width="3"/><path d="M0 341L150 319L300 341" fill="none" stroke="#ffd98a" stroke-width=".9" opacity=".6"/>';
     return (
@@ -691,7 +691,7 @@ var Carte = (function () {
   function uri(s) {
     return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace(/(\d\.\d*?)0+(?=["\s])/g, '$1')) + '")';
   }
-  /* classe d'une carte pour un niveau, une version et l'or ; dessinée à la première demande, une seule fois */
+  /* Class of a card for a level, a version and gold; drawn on first request, only once. */
   var FAITES = {};
   function ornS(z, n) {
     return (
@@ -744,7 +744,7 @@ var Carte = (function () {
   css += '.lk0{--face:' + uri(creux()) + '}:root{--dos:' + uri(dos()) + ';--ring:' + uri(anneau()) + '}';
   st.textContent = css;
   document.head.appendChild(st);
-  /* paquet : dessins des cartes peints une fois en images, avant l'ouverture. Sinon le téléphone repeint des SVG chargés à chaque carte, et ça saccade */
+  /* Pack: card drawings painted once as images, before the opening. Otherwise the phone repaints heavy SVG for each card, and it stutters. */
   var PEINT = {},
     ST2 = null;
   function peint(sel, v) {

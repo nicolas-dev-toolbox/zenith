@@ -7,7 +7,7 @@ import java.io.InputStream;
 import java.util.Locale;
 import org.json.JSONObject;
 
-/** Langue de l'appli : celle choisie dans les réglages, sinon celle du téléphone si elle est traduite, sinon l'anglais. Le français est la source ; les autres sont fabriquées par tools/langues.js. */
+/** Language of the app: the one chosen in the settings, otherwise that of the phone if it is translated, otherwise English. */
 final class Lang {
 
   static String code = "fr";
@@ -34,7 +34,7 @@ final class Lang {
     Names.types = null;
   }
 
-  /** Langue du téléphone si elle est traduite, sinon l'anglais. */
+  /** Language of the phone if it is translated, otherwise English. */
   static String tel(Context c) {
     String l = android.content.res.Resources.getSystem().getConfiguration().locale.getLanguage();
     return l.equals("fr") || existe(c, l) ? l : "en";
@@ -48,12 +48,12 @@ final class Lang {
     }
   }
 
-  /** Fichier de l'appli dans la langue choisie, sinon le fichier commun. */
+  /** App file in the chosen language, otherwise the common file. */
   static InputStream open(AssetManager a, String f) throws java.io.IOException {
     if (!code.equals("fr")) try {
       return a.open(code + "/" + f);
     } catch (java.io.IOException e) {
-      /* pas traduit : fichier commun */
+      /* Not translated: common file. */
     }
     return a.open(f);
   }
@@ -62,7 +62,7 @@ final class Lang {
     return D.optString(s.replace('\u2019', '\''), s);
   }
 
-  /** t() avec un trou {0}. */
+  /** t() with a {0} gap. */
   static String f(String s, Object x, Object y) {
     return f(s, x).replace("{1}", String.valueOf(y));
   }

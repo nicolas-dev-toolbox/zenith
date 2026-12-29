@@ -21,14 +21,14 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 
 /**
- * Mise à jour depuis la page « Releases » du dépôt public, la seule source acceptée.
- * Le fichier est gardé seulement si son empreinte est celle publiée par GitHub, et s'il porte le même nom, la même signature et un numéro plus élevé.
- * Android 12 et plus : une appli qui se met à jour elle-même peut le faire sans question. Avant, ou s'il le décide, Android demande une confirmation.
+ * Update from the "Releases" page of the public repository, the only accepted source.
+ * The file is kept only if its fingerprint is the one published by GitHub, and if it carries the same name, the same signature and a higher number.
+ * Android 12 and later: an app that updates itself can do so without a question. Before that, or if it decides so, Android asks for confirmation.
  */
 public class Maj extends BroadcastReceiver {
 
   static final String BASE = "https://github.com/nicolas-dev-toolbox/zenith/releases/download/";
-  static volatile int pct = -1; // -1 : aucun téléchargement en cours
+  static volatile int pct = -1; // -1: no download in progress
   static volatile String faute = ""; // '', reseau, fichier, refus
   static volatile MainActivity ecran;
 
@@ -49,14 +49,14 @@ public class Maj extends BroadcastReceiver {
     return p == null ? "" : p.versionName;
   }
 
-  /** Version téléchargée et vérifiée, prête à installer ; '' sinon. */
+  /** Version downloaded and checked, ready to install; '' otherwise. */
   private static long vuT;
   private static String vu = "";
 
   static synchronized String prete(Context c) {
     File f = fichier(c);
     if (f.length() == 0) return "";
-    if (f.lastModified() == vuT) return vu; // le contrôle relit tout le fichier : une fois suffit
+    if (f.lastModified() == vuT) return vu; // The check reads the whole file again: once is enough.
     PackageInfo n = c.getPackageManager().getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES),
       a = info(c);
     boolean ok =
@@ -64,7 +64,7 @@ public class Maj extends BroadcastReceiver {
       a != null &&
       a.packageName.equals(n.packageName) &&
       n.versionCode > a.versionCode &&
-      // certains Android ne lisent pas la signature d'un fichier : l'installation la contrôle de toute façon
+      // Some Androids do not read the signature of a file: the installation checks it anyway.
       (n.signatures == null || n.signatures.length == 0 || Arrays.equals(n.signatures, a.signatures));
     if (!ok) {
       f.delete();
@@ -124,7 +124,7 @@ public class Maj extends BroadcastReceiver {
     }
   }
 
-  /** Dernière version publiée : {numéro, empreinte}, ou null si le fichier Android n'y est pas encore. Même lecture que maj.js. */
+  /** Latest published version: {number, fingerprint}, or null if the Android file is not there yet. Same reading as in the page. */
   static String[] lis(org.json.JSONObject j) {
     String t = j.optString("tag_name", "");
     if (!t.matches("v\\d{1,3}\\.\\d{1,3}") || j.optBoolean("draft") || j.optBoolean("prerelease")) return null;
@@ -139,12 +139,12 @@ public class Maj extends BroadcastReceiver {
     return null;
   }
 
-  /** Une version n'est annoncée qu'une fois, puis rappelée tous les trois jours tant qu'elle n'est pas installée ; jamais la nuit. */
+  /** A version is announced only once, then every three days until it is installed; never at night. */
   static boolean dire(String v, String deja, long quand, long now, int heure) {
     return heure >= 9 && heure < 21 && (!v.equals(deja) || now - quand > 3 * 86400000L);
   }
 
-  /** Appelée par la veille : tous les quarts d'heure, regarde s'il y a du nouveau, l'installe si c'est permis, sinon prévient. */
+  /** Called by the background watch: every quarter of an hour, looks for something new, installs it if allowed, otherwise notifies. */
   static void veille(final Context c, final org.json.JSONObject cfg) {
     final android.content.SharedPreferences p = Store.p(c);
     final long now = System.currentTimeMillis();
@@ -174,12 +174,12 @@ public class Maj extends BroadcastReceiver {
               p.edit().putString("majEssai", r[0]).commit();
               installe(c);
               Thread.sleep(45000);
-            } // réussie, l'appli s'arrête ici
+            } // If it succeeds, the app stops here.
             annonce(c, r[0]);
           } catch (Exception e) {
             p.edit()
               .putLong("majT", now - 600000L)
-              .apply(); /* pas de réseau : nouvel essai dans 5 min */
+              .apply(); /* No network: another attempt in 5 min. */
           } finally {
             occupe = false;
             if (w.isHeld()) w.release();
@@ -200,7 +200,7 @@ public class Maj extends BroadcastReceiver {
           k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, Lang.t("Mises à jour"), 3)
         );
     } catch (Exception e) {
-      /* Android 7 et avant */
+      /* Android 7 and earlier. */
     }
   }
 
@@ -227,7 +227,7 @@ public class Maj extends BroadcastReceiver {
     montre(c, CH, Lang.f("Zénith {0} est disponible", v), Lang.t("Touche pour l'installer, tes cartes restent"), "maj");
   }
 
-  /** Après une mise à jour : l'annonce est retirée et remplacée, sans bruit, par le numéro installé. */
+  /** After an update: the announcement is removed and replaced, silently, by the installed number. */
   static void faite(Context c) {
     android.app.NotificationManager n = (android.app.NotificationManager) c.getSystemService(
       Context.NOTIFICATION_SERVICE
@@ -270,7 +270,7 @@ public class Maj extends BroadcastReceiver {
     }
   }
 
-  /** tag « v1.08 », empreinte sha-256 en hexadécimal : tous deux donnés par l'API de GitHub. */
+  /** Tag "v1.08", sha-256 fingerprint in hexadecimal: both given by the GitHub API. */
   static void telecharge(Context c, String tag, String sha) {
     synchronized (Maj.class) {
       if (pct >= 0) return;
@@ -352,7 +352,7 @@ public class Maj extends BroadcastReceiver {
     if (m != null) m.js("window.__maj&&window.__maj()");
   }
 
-  /** Appli quittée depuis 20 s : une version prête s'installe d'elle-même, si c'est permis et possible sans question (Android 12). */
+  /** App left for 20 s: a version that is ready installs itself, if allowed and possible without a question (Android 12). */
   static void discret(final Context c) {
     if (Build.VERSION.SDK_INT < 31 || fichier(c).length() == 0) return;
     new Thread(
@@ -366,7 +366,7 @@ public class Maj extends BroadcastReceiver {
               droit(c)
             ) installe(c);
           } catch (Exception e) {
-            /* au prochain départ */
+            /* Next time the app is left. */
           }
         }
       }
@@ -422,7 +422,7 @@ public class Maj extends BroadcastReceiver {
     }
   }
 
-  /** Réponse d'Android. Confirmation demandée : montrée seulement si l'appli est à l'écran, sinon elle attendra le bouton. */
+  /** Answer from Android. Confirmation requested: shown only if the app is on screen, otherwise it waits for the button. */
   @Override
   public void onReceive(Context c, Intent i) {
     int k = i.getIntExtra(PackageInstaller.EXTRA_STATUS, 99);
@@ -437,7 +437,7 @@ public class Maj extends BroadcastReceiver {
       else try {
         c.getPackageManager().getPackageInstaller().abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0));
       } catch (Exception e) {
-        /* déjà fermée */
+        /* Already closed. */
       }
       if (!MainActivity.visible) {
         String v = prete(c);

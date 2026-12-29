@@ -1,11 +1,11 @@
-// Compare sky.js à PyEphem (/tmp/ref.json) + repères connus de la projection
+// Compares sky.js with PyEphem (/tmp/ref.json) + known marks of the projection
 const fs=require('fs'),vm=require('vm');global.window=global;global.self=global;vm.runInThisContext(fs.readFileSync(__dirname+'/../app/satellite.min.js','utf8'));vm.runInThisContext(fs.readFileSync(__dirname+'/../app/sky.js','utf8'));
 const R=JSON.parse(fs.readFileSync('/tmp/ref.json')),o={lat:43.3,lon:5.4,alt:50},s=Sky.parse('ISS (ZARYA)\n'+R.l1+'\n'+R.l2)[0];
 let ma=0,me=0,mr=0,ms=0,le=0;for(const [t,az,el,r,ec,su] of R.r){const q=Sky.sat(s,o,t);if(el<80)ma=Math.max(ma,Math.abs(((q.az-az+540)%360)-180));me=Math.max(me,Math.abs(q.el-el));mr=Math.max(mr,Math.abs(q.range-r));ms=Math.max(ms,Math.abs(Sky.sunAlt(o,t)-su));if(q.lit===ec)le++}
 console.log({name:s.name,azErr:ma,elErr:me,rangeErrKm:mr,sunErr:ms,litMismatch:le,n:R.r.length});
 console.log('passages',Sky.passes(s,o,R.r[0][0],72).map(p=>new Date(p.t).toISOString()+' max '+p.max.toFixed(0)+' '+Sky.dir(p.az)));
 const a=(n,c)=>{if(!c){console.log('ECHEC',n);process.exitCode=1}else console.log('ok',n)};
-const N=[1,0,0, 0,0,-1, 0,1,0]; // téléphone vertical, dos vers le nord
+const N=[1,0,0, 0,0,-1, 0,1,0]; // phone upright, back to the north
 let p=Sky.project(N,0,0,500,400,800);a('nord au centre',p.front&&Math.abs(p.x-200)<.01&&Math.abs(p.y-400)<.01);
 p=Sky.project(N,10,0,500,400,800);a('est à droite',p.x>200);p=Sky.project(N,0,10,500,400,800);a('haut en haut',p.y<400);
 p=Sky.project(N,180,0,500,400,800);a('sud derrière',!p.front&&p.off>179);let m=Sky.aim(N);a('cap',m.az<.01&&Math.abs(m.el)<.01);

@@ -1,4 +1,4 @@
-/* Mise à jour : la dernière version publiée sur GitHub, comparée à celle du téléphone. Android télécharge, vérifie et installe (Maj.java) ; sur iPhone, l'appli ouvre la page de la version. */
+/* App update: the latest version published on GitHub, compared with the one on the phone. Android downloads, checks and installs it natively; on iPhone the app opens the page of the version. */
 var Maj = (function () {
   var API = 'https://api.github.com/repos/nicolas-dev-toolbox/zenith/releases/latest',
     PAGE = 'https://github.com/nicolas-dev-toolbox/zenith/releases/latest',
@@ -20,7 +20,7 @@ var Maj = (function () {
     b = String(b).split('.');
     return (+a[0] - +b[0] || (+a[1] || 0) - (+b[1] || 0)) > 0;
   }
-  /* version plus récente que celle installée, ou '' */
+  /* Newer version than the installed one, or ''. */
   function neuve(e) {
     e = e || etat();
     return e && S.v && plus(S.v, e.v) ? S.v : '';
@@ -71,7 +71,7 @@ var Maj = (function () {
     if (S.sha) N.majCharge('v' + S.v, S.sha);
     else N.open(PAGE);
   }
-  /* à l'ouverture, au retour, puis toutes les 3 min appli ouverte ; tout de suite en ouvrant les réglages. Jamais plus d'une demande par 2 min (1 min dans les réglages), GitHub en accepte 60 par heure. Appli fermée : Maj.veille, tous les quarts d'heure */
+  /* On opening, on return, then every 3 min while the app is open; at once when opening the settings. Never more than one request per 2 min (1 min in the settings), GitHub accepts 60 an hour. App closed: the background watch does it, every quarter of an hour. */
   function check(force, delai) {
     var e = etat();
     if (!e || cours) return;
@@ -103,7 +103,7 @@ var Maj = (function () {
       localStorage.setItem('maj', JSON.stringify(S));
     } catch (e) {}
   }
-  /* pastille sur « Réglages » tant qu'une version attend */
+  /* Badge on "Settings" while a version is waiting. */
   function badge() {
     var b = document.getElementById('gear'),
       v = neuve();
@@ -112,7 +112,7 @@ var Maj = (function () {
     else delete b.dataset.n;
     b.setAttribute('aria-label', v ? 'Réglages, une mise à jour attend' : 'Réglages');
   }
-  /* en haut des réglages */
+  /* At the top of the settings. */
   function avis(ico, chv) {
     var e = etat(),
       v = neuve(e);
@@ -151,7 +151,7 @@ var Maj = (function () {
   function page(act, sw, droit) {
     var e = etat(),
       v = neuve(e);
-    /* le téléphone ne répond pas : la page des versions reste accessible */ if (!e)
+    /* The phone does not answer: the page of versions stays reachable. */ if (!e)
       return '<div class="bx grl">' + act('mjo', 'Ouvrir la page des versions', 'GitHub') + '</div>';
     var o = '<p class="txt0">' + PHR('Version installée : {0}', e.v) + '</p><div class="bx grl">';
     if (e.ios)

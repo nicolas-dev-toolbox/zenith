@@ -1,4 +1,4 @@
-// node tools/allege.js <dossier> : retire commentaires et espaces des .js et .css (appelé par build.sh). Les noms ne changent pas : les scripts se parlent par variables globales.
+// node tools/minify.js <folder>: removes comments and spaces from .js and .css files (called by build.sh). Names do not change: the scripts talk to each other through global variables.
 const fs = require('fs'),
   path = require('path'),
   es = require(path.join(__dirname, '../.cache/esbuild/node_modules/esbuild')),

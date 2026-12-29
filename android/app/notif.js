@@ -1,4 +1,4 @@
-/* Centre de notifications : quoi, quand, combien, comment. Les mêmes règles sont appliquées appli fermée par Notif.java ; les deux doivent rester identiques. */
+/* Notification centre: what, when, how many, how. The native code applies the same rules when the app is closed; both must stay identical. */
 (function () {
   var DEF = {
     on: false,
@@ -42,7 +42,7 @@
     }
     return (c.n = Object.assign({}, DEF, c.n));
   }
-  /* la veille lit aussi ces deux champs pour savoir si elle doit tourner */
+  /* The background watch also reads these two fields to know whether it has to run. */
   function sync(c) {
     var n = get(c);
     c.alerts = n.on && !!(n.neuf || n.rare || n.prox || n.fort);
@@ -56,7 +56,7 @@
       j = ((d.getDay() + 6) % 7) + 1;
     return n.jours.indexOf(j) >= 0 && (n.de < n.a ? h >= n.de && h < n.a : h >= n.de || h < n.a);
   }
-  /* 0 : non ; 1 : oui, dans la limite du temps minimum ; 2 : toujours (nouveauté, légendaire) */
+  /* 0: no; 1: yes, within the minimum time; 2: always (new, legendary). */
   function veut(n, t, nu, rare, km, cats) {
     if (!n.on) return 0;
     if (n.fort && rare >= 5) return 2;
@@ -75,7 +75,7 @@
   function espace(n, nu, iss, km) {
     return n.on && ((n.esp >= 1 && nu) || (n.esp >= 2 && iss) || (n.esp === 3 && km <= 7));
   }
-  /* rejoue les vraies dernières 24 heures avec ces réglages */
+  /* Replays the real last 24 hours with these settings. */
   function rejoue(n) {
     var now = Date.now(),
       J = now - 864e5,
@@ -199,7 +199,7 @@
   function hr(h) {
     return h === 24 || h === 0 ? 'minuit' : h === 12 ? 'midi' : PHR('{0}\u00a0h', h);
   }
-  /* l'état en une ligne, pour l'accueil des réglages */
+  /* The state in one line, for the settings home page. */
   function resume() {
     var n = get(ZENITH.cfg),
       i = pre(),
@@ -254,7 +254,7 @@
       '</p><button class="btn" id="ntest">Envoyer un exemple</button>'
     );
   }
-  /* une ligne, une question, une réponse à droite */
+  /* One line, one question, one answer on the right. */
   function liste(k, t, d, A) {
     return (
       '<label class="ln"><span><b>' +
@@ -337,7 +337,7 @@
       '</div>'
     );
   }
-  /* renvoie vrai si le clic était pour nous */
+  /* Returns true if the click was for us. */
   function clic(e) {
     var n = ZENITH.cfg.n,
       b = e.target.closest('[data-nb],[data-nk],[data-nm],[data-np],#ntest,#nrep');

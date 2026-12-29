@@ -1,7 +1,7 @@
-# Rareté des types et des compagnies : python3 -I tools/rarete.py <dossier> > app/rarete.js
-# <dossier> contient ac.csv.gz et db/ (github.com/wiedehopf/tar1090-db : 650 000 appareils réels, base Mictronics) et vrs/ (vradarserver/standing-data : lignes régulières).
-# Aucun lieu n'entre dans le calcul : la rareté est mondiale, la même partout.
-# Type : heures de vol dans le monde = appareils recensés x heures par an selon l'usage. Compagnie : nombre de lignes connues dans le monde.
+# Rarity of types and airlines: python3 -I tools/rarity.py <folder> > app/rarity.js
+# <folder> holds ac.csv.gz and db/ (github.com/wiedehopf/tar1090-db: 650,000 real aircraft, Mictronics database) and vrs/ (vradarserver/standing-data: scheduled routes).
+# No place enters the computation: rarity is worldwide, the same everywhere.
+# Type: flight hours in the world = known aircraft x hours per year by use. Airline: number of known routes in the world.
 import sys, os, re, gzip, json, csv, glob, collections
 
 D = sys.argv[1]
@@ -58,8 +58,8 @@ MIL = W(
 MILH = W("TIGR H64 NH90 H47 H53 H53S V22 MI24 MI28 KA50 KA52 A129 H1 UH1Y LYNX EH10 H60 PUMA SUCO GAZL RATH")
 LIGNE = W("B190 SF34 JS31 JS32 D228 SW4 SW3 E110 L410 BN2T DHC6 E120 C208 SH33 SH36 BE99 J328 D328 JS41")
 H = {"L": 3000, "A": 420, "G": 90, "M": 190, "H": 260}
-# la base sous-estime les militaires (transpondeur coupé, adresses cachées) : niveau fixé à la main d'après la taille des flottes dans le monde
-# ballons-sondes (SondeHub) : absents de la base des avions, niveau fixé à la main d'après l'usage dans le monde
+# the database underestimates the military (transponder off, hidden addresses): level set by hand from the size of the fleets in the world
+# weather balloons (SondeHub): missing from the aircraft database, level set by hand from their use in the world
 FIX = dict(
     p.split(":")
     for p in "RS41:2 MM10:3 MM20:3 GDFM:3 IMET:4 SOND:5 HAMB:4 RFAL:4 MIR2:5 TIGR:4 NH90:4 AJET:4 EUFI:4 TOR:5 F35:4 F16:3 F15:4 F18H:4 F18S:4 F22:5 A10:4 HAR:5 AV8B:5 SU27:5 SU30:5 MG29:5 E3TF:5 E3CF:5 C5M:4 A124:5 A225:6 B52:5 B1:5 B2:5 U2:5 CONC:6 SR71:6 F117:6 GLID:2 ULAC:2 T154:5 IL76:4 AN12:5 A3ST:5 A337:5 CL2T:4 CL41:5".split()
@@ -132,12 +132,12 @@ def pays(a):
     return ISO.get(c, "")
 
 
-# grandes flottes sans ligne régulière dans la base : fret, affaires, armées
+# large fleets without a scheduled route in the database: freight, business, armies
 FA = dict(
     p.split(":")
     for p in "FDX:1 UPS:1 EJA:1 NJE:2 LXJ:2 VJT:3 BCS:3 GTI:3 RCH:3 CNV:3 RRR:4 FAF:4 CTM:4 GAF:4 IAM:4 AME:4 CFC:4".split()
 )
-# noms de compagnies qui ne volent plus (les lignes de la base datent parfois) : niveau 6
+# names of airlines that no longer fly (the routes of the database are sometimes old): level 6
 MORT = set(
     """Germania|Niki|Germanwings|Hamburg International|Transaero Airlines|Malév Hungarian Airlines|Blue Panorama Airlines|SunExpress Germany|Primera Air Nordic|Air Italy|First Choice Airways|Blue Air|Eurofly|Volare Airlines|XL Airways France|Air Berlin|Monarch Airlines|Thomas Cook Airlines|Flybe|Aigle Azur|Alitalia|Adria Airways|Darwin Airline|VIM Airlines|Orenburg Airlines|Air One|Meridiana|WOW air|Cobalt|Spanair|Air Mediterranee|Hamburg Airways|South African Express|Jet Airways|Swissair|Sabena|Pan American World Airways|Trans World Airlines|Air Littoral|Air Liberte|AOM French Airlines|Skyways|Intairline|Smartavia|US Airways|Midwest Airlines|Shuttle America|Belair Airlines|Intersky|OLT Express Germany|Eurolot|Blue1|JALways|Air VIA|LAN Express""".split(
         "|"
@@ -153,7 +153,7 @@ def niv(a):
     for z, k in ((1, 900), (2, 250), (3, 60), (4, 12), (5, 1)):
         if T[a] >= k:
             return z
-    return 3  # taxi aérien, école, armée : aucune ligne connue, donc ni commun ni légendaire
+    return 3  # air taxi, school, army: no known route, so neither common nor legendary
 
 
 types = ["%s%d%s%s" % (t, niveau(t), usage(t), n[t] or "") for t in sorted(GLO)]

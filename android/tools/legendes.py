@@ -155,7 +155,7 @@ def a337(e, out):
         lambda c, F: ~(
             (c[:, 1] > 1.6) & (np.abs(c[:, 0]) < 11) & (c[:, 2] > -15) | (np.abs(c[:, 0]) < 6) & (c[:, 1] < -5.35)
         )
-    )  # pièces de train et bielles oubliées
+    )  # forgotten gear parts and links
     Z = lambda z: z + 2.14 * ss(z, 12.6, 17) - 2.14 * ss(-z, 7, 12)
 
     def f(P):
@@ -335,7 +335,7 @@ def p8(e, out):
     m = Glb(e)
     m.retire(lambda c, F: np.ones(len(c), bool))
     g = A()
-    for q, p in m.noeuds():  # hublots bouchés : la plaque vient à fleur de la coque
+    for q, p in m.noeuds():  # plugged windows: the plate comes flush with the hull
         M = m.J["materials"][p["material"]]["pbrMetallicRoughness"]
         if "baseColorTexture" not in M and M["baseColorFactor"][0] > 0.5:
             P = m._a(p["attributes"]["POSITION"])

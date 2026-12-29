@@ -1,5 +1,5 @@
 #!/bin/bash
-# Parcours automatique dans le simulateur, avec les vraies données : captures et journal dans essai/.
+# Automatic walk-through in the simulator, with real data: screenshots and log in walkthrough/.
 #   bash build.sh simulateur && bash essai.sh [latitude,longitude]
 cd "$(dirname "$0")"; rm -rf essai; mkdir essai; L=${1:-51.47,-0.45}
 N=$(xcrun simctl list devices available -j | python3 -c "
@@ -13,11 +13,11 @@ SIMCTL_CHILD_ZENITH_ESSAI=1 xcrun simctl launch booted app.zenith
 photo() { xcrun simctl io booted screenshot essai/$1.png >/dev/null 2>&1; }
 D=$(xcrun simctl get_app_container booted app.zenith data); J="$D/Documents/essai.txt"
 for n in 1-paquet 2-ciel 3-hangar 4-fiche 5-vitrine 6-veille fin; do for i in $(seq 1 120); do grep -q "photo : $n" "$J" 2>/dev/null && break; sleep 1; done; [ $n = fin ] || photo $n; done
-# appli en arrière-plan : la veille doit continuer
+# App in the background: the watch must go on.
 xcrun simctl launch booted com.apple.Preferences >/dev/null; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) arrière-plan" > essai/fond.txt; sleep ${DUREE:-390}
 xcrun simctl launch booted app.zenith >/dev/null; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) retour" >> essai/fond.txt; sleep 8; photo 7-retour
 cp "$J" essai/journal.txt; cat essai/fond.txt >> essai/journal.txt; sort -o essai/journal.txt essai/journal.txt
 cp ~/Library/Logs/DiagnosticReports/Zenith* essai/ 2>/dev/null; xcrun simctl shutdown booted; cat essai/journal.txt | cut -c1-900
-# sur GitHub : petites captures dans le journal du passage (base64), lisibles sans télécharger l'archive
+# On GitHub: small screenshots in the job log (base64), readable without downloading the archive.
 if [ -n "$GITHUB_ACTIONS" ]; then for f in essai/*.png; do sips -s format jpeg -s formatOptions 45 -Z 760 $f --out /tmp/p.jpg >/dev/null; echo "IMAGE $(basename $f .png) $(base64 -i /tmp/p.jpg | tr -d '\n')"; done; fi
 [ -s essai/journal.txt ] && [ "$(sed -n "/arrière-plan/,/retour/p" essai/journal.txt | grep -c "visible false")" -ge 2 ]

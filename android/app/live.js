@@ -1,5 +1,5 @@
-/* Modèles ajoutés sans réinstaller : catalogue du dépôt (modeles/catalogue.json), fusionné par-dessus celui de l'APK.
-   types {code: {x|m, real, p, rot, near}}, liv {modèle: {compagnie: n°}}, fleet {compagnie: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {chemin: {sha, n}} */
+/* Models added without reinstalling: catalogue of the repository, merged over the one of the app.
+   types {code: {x|m, real, p, rot, near}}, liv {model: {airline: number}}, fleet {airline: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {path: {sha, n}} */
 var Live = (function () {
   var cat = null,
     at = 0,
@@ -60,7 +60,7 @@ var Live = (function () {
     Refus.trie(c.files);
     return true;
   }
-  /* nouveautés d'un catalogue par rapport au précédent, en clair */
+  /* What a catalogue brings compared with the previous one, in words. */
   function diff(a, b) {
     var o = [];
     a = a || {};
@@ -125,7 +125,7 @@ var Live = (function () {
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   };
-  /* avancement : on dit ce qui arrive et combien il en reste, au lieu d'un silence de plusieurs minutes */
+  /* Progress: say what is coming and how much is left, instead of several minutes of silence. */
   var P = null,
     dit = 0,
     n = 0,

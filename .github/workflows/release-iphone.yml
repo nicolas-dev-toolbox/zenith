@@ -1,5 +1,5 @@
 name: Release iPhone
-# Suit chaque Release réussie et y ajoute Zenith.ipa. À part, car les Mac de GitHub peuvent manquer : dans ce cas la release Android reste complète et ce travail se termine sans erreur.
+# Follows each successful Release and adds Zenith.ipa to it. Separate, because GitHub Macs can be scarce: the Android release then stays complete and this job ends without an error.
 on:
   workflow_run:
     workflows: [Release]

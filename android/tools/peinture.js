@@ -1,7 +1,7 @@
-// Styles d'un appareil sans compagnie (privé, SAMU, police, armée…), par le vrai rendu de l'appli. Depuis android/ :
-//   node tools/peinture.js gabarit <TYPE> <sortie.png>        les trois bandes à peindre, avec l'appareil dessous : voir MODELS.md
-//   node tools/peinture.js pose <TYPE> <k> <dessin.svg|png>   écrit ../x3d/<TYPE>_<k>.webp et ../vignettes/<TYPE>_<k>.webp
-//   node tools/peinture.js planche <sortie.jpg> <TYPE_k> [...]  3/4 avant, 3/4 arrière, flanc gauche, flanc droit, dessus, nuit : une ligne par style (ZOOM=2 : deux fois plus grand)
+// Styles of an aircraft without an airline (private, air ambulance, police, army…), with the real rendering of the app. From android/:
+//   node tools/paint.js gabarit <TYPE> <output.png>         the three strips to paint, with the aircraft below: see MODELS.md
+//   node tools/paint.js pose <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../vignettes/<TYPE>_<k>.webp
+//   node tools/paint.js planche <output.jpg> <TYPE_k> [...]   3/4 front, 3/4 rear, left side, right side, top, night: one line per style (ZOOM=2: twice as large)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),
@@ -55,7 +55,7 @@ const { chromium } = require('playwright'),
       await b.close();
       sv.close();
     };
-  /* habillage : comme dans l'appli, avec le style demandé */
+  /* dressing: as in the app, with the requested style */
   await p.evaluate(() => {
     window.hab = (t, k) => {
       const d = MODELS[t],
@@ -97,7 +97,7 @@ const { chromium } = require('playwright'),
         x.drawImage(r.domElement, 0, 0);
         r.render(s, cam(z.x, z.y, [0, 0, 1], [0, 1, 0]));
         x.drawImage(r.domElement, 0, h);
-        /* moitié gauche vue de dessus : axe en haut, bout d'aile en bas, nez à gauche */
+        /* left half seen from above: axis at the top, wing tip at the bottom, nose on the left */
         const q = cam(z.x, z.z / 2, [0, 1, 0], [0, 0, 1]);
         q.position.z = c.z - z.z / 4;
         q.lookAt(c.x, c.y, c.z - z.z / 4);

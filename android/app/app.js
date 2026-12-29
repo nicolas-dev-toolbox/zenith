@@ -79,9 +79,9 @@
   try {
     Object.assign(cfg, JSON.parse(N.getCfg() || '{}'));
   } catch (e) {}
-  /* cercle fixe de 25 km, non réglable. Même valeur dans Store.RAYON. */
+  /* Fixed 25 km circle, not adjustable. Same value in the background watch. */
   cfg.radius = window.__rayon || 25;
-  /* avant la 4.3, un glissement involontaire décalait le viseur : on repart de zéro une fois */
+  /* Before 4.3 an accidental swipe could shift the viewfinder: start again from zero, once. */
   Notif.get(cfg);
   Notif.sync(cfg);
   cfg.elOff = 0;
@@ -89,14 +89,14 @@
     cfg.vis43 = 1;
     cfg.azOff = 0;
   }
-  /* tout ce qui vole dans le cercle compte, même bas (avions en approche). Même règle : Store.portee */
+  /* Everything flying inside the circle counts, even low (aircraft on approach). Same rule in the background watch. */
   function portee() {
     return cfg.radius;
   }
   function save(restart) {
     N.setCfg(JSON.stringify(cfg), !!restart);
   }
-  /* une image refusée ne ressort pas non plus de la mémoire */
+  /* A rejected picture must not come back from the cache either. */
   function photoGet(k, ms) {
     var c = cacheGet(k, ms);
     return c && c.src && Refus.non(c.src) ? null : c;
@@ -127,7 +127,7 @@
       }
     }
   }
-  /* ── état ── */
+  /* State */
   var view = 'map',
     big = true,
     planes = {},
@@ -168,7 +168,7 @@
     };
   }
   /* ── avions ── */
-  /* vitesse (nœuds) et cap calculés sur les positions relevées, quand le service ne les donne pas */
+  /* Speed (knots) and heading worked out from successive positions when the service does not give them. */
   function mesure(p) {
     var T = p.tr,
       b = T[T.length - 1],
@@ -181,11 +181,11 @@
       v = ((Math.hypot(n, e) / (b[3] - a[3])) * 36e5) / 1.852;
     return v > 900 ? null : { v: v, c: Sky.norm(Math.atan2(e, n) * 57.2958) };
   }
-  /* fiche vide : le service envoie parfois des zéros à la place de ce qu'il ne sait pas (24/12 : tous les avions « non identifiés », à 0 km/h, plein nord) */
+  /* Empty record: the service sometimes sends zeros for what it does not know. */
   function sansAllure(a) {
     return !a.gs && !(a.track != null ? a.track : a.true_heading);
   }
-  /* relevé où la moitié des avions en vol n'ont ni vitesse, ni type : une autre source prend le relais tout de suite */
+  /* A reading where half of the flying aircraft have neither speed nor type: another source takes over at once. */
   function maigre(L) {
     var V = L.filter(function (a) {
       return a.lat != null && a.alt_baro !== 'ground';
@@ -199,7 +199,7 @@
         V.length
     );
   }
-  /* complète les fiches de A avec celles de B, appareil par appareil ; la position de A est gardée */
+  /* Completes the records of A with those of B, aircraft by aircraft; the position of A is kept. */
   function fusion(A, B) {
     var M = {};
     B.forEach(function (b) {
@@ -218,7 +218,7 @@
     });
     return A;
   }
-  /* type et immatriculation d'après le code de l'appareil : base adsbdb, gardés 60 jours */
+  /* Type and registration from the aircraft address: adsbdb, kept for 60 days. */
   var IDF = {};
   function identifie(hex) {
     if (!/^[0-9a-f]{6}$/.test(hex)) return Promise.reject();
@@ -266,7 +266,7 @@
         throw e;
       }));
   }
-  /* modèle exact d'un appareil dont on n'a que la famille (ULM, planeur…), quand une base le connaît */
+  /* Exact model of an aircraft known only by its family (microlight, glider…), when a database has it. */
   function modele(hex) {
     if (!/^[0-9a-f]{6}$/.test(hex)) return Promise.reject();
     var k = 'md:' + hex,
@@ -293,7 +293,7 @@
       })
       .catch(function () {});
   }
-  /* passages déjà comptés sans type : identifiés après coup, la carte manquante est ajoutée */
+  /* Passes counted without a type: identified afterwards, and the missing card is added. */
   function repare() {
     var got = 0,
       V = Col.all('v'),
@@ -326,7 +326,7 @@
       h = home();
     list.forEach(function (a) {
       if (a.lat == null || a.lon == null || a.alt_baro === 'ground' || /^(GND|TWR|SERV|EMER)$/.test(a.t))
-        return; /* véhicules et balises d'aéroport */
+        return; /* Airport vehicles and beacons. */
       var ft = a.alt_geom != null ? a.alt_geom : a.alt_baro;
       if (typeof ft !== 'number') return;
       var p = planes[a.hex] || (planes[a.hex] = { id: a.hex, tr: [] });
@@ -338,7 +338,7 @@
       p.alt = ft * 0.3048;
       p.vs = ((a.baro_rate != null ? a.baro_rate : a.geom_rate || 0) * 0.3048) / 60;
       p.t = now - 1000 * Math.min(60, a.seen_pos || 0);
-      /* une fiche incomplète n'efface jamais ce qu'on savait déjà */ p.reg = a.r || p.reg || '';
+      /* An incomplete record never erases what was already known. */ p.reg = a.r || p.reg || '';
       p.call = vraiVol((a.flight || '').trim(), p.reg) || p.call || '';
       p.type = a.t || p.type || '';
       p.desc = a.desc || p.desc || '';
@@ -376,9 +376,9 @@
       if (now - planes[k].seen > (planes[k].sonde ? 36e4 : serre() ? 15e4 : 7e4)) delete planes[k];
     });
   }
-  /* un relevé à la fois ; après un échec on espace les essais et on passe par l'autre source, pour ne pas se faire refuser */
-  /* Services d'avions, dans l'ordre de préférence (même liste que Watch.U). Sans clé, sauf FlyItalyADSB (clé gratuite, réglages). Budgets et pauses : Quota.java ; code -1 = demande retenue, rien n'est parti.
-   airplanes.live retiré : fermé au public depuis août 2026. ADSB One retiré : il refuse tout le monde (403), vérifié le 29/12/2026. */
+  /* One reading at a time; after a failure the attempts are spaced out and go through the other source, so as not to be refused. */
+  /* Aircraft services, by order of preference (same list in the background watch). No key, except FlyItalyADSB (free key, in the settings). Budgets and pauses are handled natively; code -1 = request held back, nothing was sent.
+     Removed: airplanes.live (closed to the public since August 2026) and ADSB One (refuses everybody with a 403, checked on 2026-12-29). */
   function boite(q, km, f) {
     var a = km / 111,
       o = a / Math.cos(q[0] / 57.2958);
@@ -435,7 +435,7 @@
   function serre() {
     return iRad > 1 && iRad < 5;
   }
-  /* Délai jusqu'au prochain relevé (ms) : les avions avancent seuls à l'écran entre deux, on ne redemande que quand ça apporte quelque chose */
+  /* Delay before the next reading (ms): aircraft move by themselves on screen in between, so ask only when it brings something. */
   function cadence() {
     if (!lastOk || demo) return 0;
     var h = home(),
@@ -445,14 +445,14 @@
     var s = soon();
     return s != null ? Math.max(m, Math.min(3e4, s * 500)) : 3e4;
   }
-  /* liste d'avions d'une réponse, au format commun */
+  /* Aircraft list of a response, in the common format. */
   function lis(j) {
     if ('states' in j) return opensky(j.states, Date.now() / 1e3);
     var L = j.ac || j.aircraft;
     if (!Array.isArray(L)) throw 0;
     return L;
   }
-  /* OpenSky : tableaux en unités métriques, sans modèle d'avion (retrouvé ensuite par le code de l'appareil) */
+  /* OpenSky: arrays in metric units, without the aircraft model (found later from the aircraft address). */
   function opensky(S, now) {
     return (S || [])
       .filter(function (s) {
@@ -475,7 +475,7 @@
         return a;
       });
   }
-  /* Open Glider Network : planeurs, ballons et petits avions absents des autres services (le jour seulement). Même règle que Watch.ogn */
+  /* Open Glider Network: gliders, balloons and small aircraft missing from the other services (daytime only). Same rule in the background watch. */
   function ogn(x) {
     var L = [],
       m,
@@ -511,7 +511,7 @@
     }
     return L;
   }
-  /* appareil sans modèle ni immatriculation : souvent un pilote de loisir suivi par une appli (SafeSky) qui le garde anonyme. Open Glider Network dit au moins ce que c'est ; reconnu à sa place, son altitude, sa vitesse et son cap. Jamais de carte pour autant */
+  /* Aircraft without model or registration: often a leisure pilot tracked by an app (SafeSky) that keeps it anonymous. Open Glider Network at least says what it is; matched by position, altitude, speed and heading. Never worth a card. */
   var SORTE = {
     2: 'Avion remorqueur',
     3: 'Hélicoptère léger',
@@ -566,7 +566,7 @@
       })
       .catch(function () {});
   }
-  /* SondeHub : ballons-sondes météo et ballons amateurs. Le service demande de ne pas l'interroger en boucle : toutes les 30 min, 5 min si un ballon est à moins de 150 km. Une sonde posée au sol est ignorée. Même règle que Watch.sondes */
+  /* SondeHub: weather balloons and amateur balloons. The service asks not to be polled: every 30 min, or 5 min when a balloon is within 150 km. A probe on the ground is ignored. Same rule in the background watch. */
   var TSO = [
       [/RS41/, 'RS41'],
       [/M10/, 'MM10'],
@@ -655,7 +655,7 @@
       }, ham * 1800);
     });
   }
-  /* ajoute à A les appareils que seul B connaît */
+  /* Adds to A the aircraft only B knows. */
   function union(A, B) {
     var h = {};
     A.forEach(function (a) {
@@ -667,9 +667,9 @@
       }),
     );
   }
-  /* Sans réponse en 2,5 s, le service suivant part en même temps.
-   Une liste vide n'est jamais crue sur parole (nuit du 24/12 : cinq heures sans aucun passage) : elle doit être confirmée, par trois services si possible.
-   Relevé vide de sens (maigre) : pareil, et les services se complètent. Toutes les 5 min, un autre service, chacun son tour, ajoute ce qu'il est seul à voir ; s'il voit nettement plus d'avions, il passe devant (15 min). Même règle dans Watch.releve */
+  /* No answer after 2.5 s: the next service is asked at the same time.
+     An empty list is never taken at its word: it has to be confirmed, by three services if possible.
+     A meaningless reading is treated the same way, and the services complete each other. Every 5 min another service, each in turn, adds what it alone can see; if it sees clearly more aircraft it goes first (15 min). Same rule in the background watch. */
   function enVol(L) {
     return L.filter(function (a) {
       return a.lat != null && a.alt_baro !== 'ground';
@@ -777,7 +777,7 @@
       va();
     });
   }
-  /* aucun service ne voit tout : appli ouverte, un deuxième, à tour de rôle parmi ceux au budget large, est lu toutes les 20 s. Avant, un avion que lui seul voyait n'apparaissait qu'une minute sur cinq */
+  /* No service sees everything: while the app is open, a second one, in turn among those with a large budget, is read every 20 s. */
   var DUO = [0, 1],
     duoAt = 0,
     duoN = 0,
@@ -846,7 +846,7 @@
         enCours = 0;
         netErr++;
         pasAvant = Date.now() + Math.min(30, 6 * netErr) * 1e3;
-        /* internet marche-t-il ? on demande à un autre service */ if (Date.now() - lastNet > 1e4)
+        /* Is the internet working? Ask another service. */ if (Date.now() - lastNet > 1e4)
           get('https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&current=cloud_cover')
             .catch(function () {})
             .then(render);
@@ -854,7 +854,7 @@
       },
     );
   }
-  /* '' tant que le dernier relevé a moins de 90 s ; sinon ce qui manque vraiment : internet, ou seulement le service qui suit les avions */
+  /* '' while the last reading is less than 90 s old; otherwise what is really missing: the internet, or only the service that tracks aircraft. */
   function panne() {
     if (!netErr || (lastOk && Date.now() - lastOk < 9e4) || (!lastOk && netErr < 2)) return '';
     return Date.now() - lastNet < 45e3 ? 'service' : 'internet';
@@ -876,8 +876,8 @@
   function sorted() {
     return all().filter(inside);
   }
-  /* avions visibles à l'œil mais hors du cercle (plus de 8° au-dessus de l'horizon, jusqu'à 50 km) : montrés en discret sur la carte et dans le viseur, jamais comptés */
-  /* sur la carte, aucun avion proche n'est caché : hors du cercle, il est dessiné en discret avec sa distance */
+  /* Aircraft visible to the eye but outside the circle (more than 8° above the horizon, up to 50 km): shown discreetly on the map and in the viewfinder, never counted. */
+  /* No nearby aircraft is hidden on the map: outside the circle, it is drawn discreetly with its distance. */
   function proches() {
     return all()
       .filter(function (p) {
@@ -906,7 +906,7 @@
       null
     );
   }
-  /* une seule liste : ISS et stations quand elles passent, puis avions, puis autres satellites visibles */
+  /* A single list: the ISS and stations when they pass, then aircraft, then other visible satellites. */
   function items() {
     return vis.concat(sorted().slice(0, 14));
   }
@@ -934,9 +934,9 @@
     loin = true;
     sel = s ? s.id : null;
   }
-  /* ── fiche : trajet et photo ── */
+  /* Details: route and photo */
   var meta = {};
-  /* un petit avion envoie souvent son immatriculation comme numéro de vol : OMM218 est OM-M218, pas le vol 218 d'une compagnie OMM */
+  /* A small aircraft often sends its registration as its flight number: OMM218 is OM-M218, not flight 218 of an airline called OMM. */
   function vraiVol(c, r) {
     return /^[A-Z]{3}\d/.test(c) && r && r.indexOf('-') > 0 && r.replace(/-/g, '') === c ? r : c;
   }
@@ -971,7 +971,7 @@
     for (var i = 1; i < L.length; i++) o.push({ o: L[i - 1], d: L[i] });
     return o.length ? { legs: o } : null;
   }
-  /* deux bases libres, souvent fausses : on ne garde que ce qui colle au vol observé */
+  /* Two free databases, often wrong: keep only what fits the observed flight. */
   function lookup(p, m) {
     var k = 'c4:' + p.call,
       c = cacheGet(k, 6 * 36e5);
@@ -1016,7 +1016,7 @@
       'vrs',
     );
   }
-  /* route vraiment suivie depuis le décollage : historique public du jour chez adsb.lol, demandé seulement pour l'avion choisi, au plus une fois toutes les 3 min */
+  /* Route really flown since take-off: public history of the day at adsb.lol, asked only for the selected aircraft, at most once every 3 min. */
   function volDe(j, now) {
     var T = (j && j.trace) || [],
       t0 = ((j && j.timestamp) || 0) * 1e3,
@@ -1051,7 +1051,7 @@
         if (e !== 404) volKo++;
       });
   }
-  /* itinéraire complet : [positions relevées (morceaux), partie supposée avant, partie supposée après] */
+  /* Full itinerary: [observed positions (pieces), assumed part before, assumed part after]. */
   function itin(s, q) {
     var m = meta[s.id] || {},
       r = m.route,
@@ -1084,7 +1084,7 @@
     } else if (s.gs > 5 && !s.flou) ap = [[q.lat, q.lon], Sky.move(q.lat, q.lon, s.gs, s.track, 90)];
     return { fait: fait, av: av, ap: ap };
   }
-  /* undefined = en cours, null = inconnu ou incohérent */
+  /* undefined = in progress, null = unknown or inconsistent. */
   function routeOf(p, m) {
     if (m.route0) return m.route0;
     if (!m.cands.length) return m.done < 2 ? undefined : null;
@@ -1135,7 +1135,7 @@
     if (!m.photo) photo(p, m);
     return m;
   }
-  /* photo réelle : l'appareil exact, sinon même compagnie et même modèle, sinon même modèle */
+  /* Real photo: that very aircraft, otherwise same airline and model, otherwise same model. */
   function photo(p, m) {
     function done(o) {
       m.photo = o;
@@ -1235,7 +1235,7 @@
       return o;
     });
   }
-  /* la photo vérifiée de ce modèle (photos.js) */
+  /* The checked photo of this model (photos.js). */
   function phototype(t, tag) {
     var n = PHOTOS[t];
     if (!n) return Promise.reject();
@@ -1266,7 +1266,7 @@
       return Object.assign({}, o, { cr: tag + '. ' + o.a });
     });
   }
-  /* modèle rare : le nom exact doit être dans le titre de l'image, et la règle de Media l'accepter */
+  /* Rare model: the exact name must be in the title of the image, and the rule of Media must accept it. */
   function exact(t, tag) {
     var g = GLO[t];
     if (!g || (FAM[t] && FAM[t].x)) return Promise.reject();
@@ -1319,7 +1319,7 @@
       return o;
     });
   }
-  /* code = type attendu : l'article d'une famille (« Boeing 737 Next Generation ») montre souvent un autre modèle ; il faut que l'article ou le nom de l'image dise bien celui-ci. Ballons-sondes : jamais de photo, ils ont leur modèle 3D */
+  /* code = expected type: the article of a family ("Boeing 737 Next Generation") often shows another model; the article or the image name has to name this one. Weather balloons: never a photo, they have their 3D model. */
   function wiki(title, tag, code) {
     if (!title || (code && FAM[code] && FAM[code].x)) return Promise.reject();
     tag = FAMW[title] || tag;
@@ -1347,7 +1347,7 @@
       return o;
     });
   }
-  /* modèle sans article connu d'avance : premier résultat de Wikipédia, gardé seulement si son titre porte bien le nom du modèle */
+  /* Model with no article known in advance: first Wikipedia result, kept only if its title carries the name of the model. */
   function wikiq(t, tag) {
     var g = GLO[t];
     if (!g) return Promise.reject();
@@ -1373,8 +1373,8 @@
       return o;
     });
   }
-  /* collection : tout ce qui passe au-dessus, appli ouverte ou fermée (relevé du service de veille) */
-  /* écart au zénith : distance au sol entre sa trajectoire et le point juste sous ma verticale, sans l'altitude. t = secondes jusqu'au plus près (négatif : déjà passé) */
+  /* Collection: everything that passes over, app open or closed (reading of the background watch). */
+  /* Distance on the ground between its path and the user, ignoring altitude. t = seconds until the closest point (negative: already passed). */
   function ecart(p) {
     var q = nowPos(p),
       n = (q.lat - me.lat) * 111.2,
@@ -1386,7 +1386,7 @@
       t = v ? -(e * ve + n * vn) / (v * v) : 0;
     return { t: t, d: t > 0 ? Math.hypot(e + ve * t, n + vn * t) : Math.hypot(e, n) };
   }
-  /* écart au sol entre sa trajectoire et toi : « 850 m à côté de toi ». Jamais « verticale », qu'on lit comme une hauteur */
+  /* Distance on the ground between its path and you: "850 m to your side". Never a word that reads as a height. */
   function cote(d) {
     return d < 0.15 ? 'pile au-dessus de toi' : metres(d) + ' à côté de toi';
   }
@@ -1398,7 +1398,7 @@
     var m = km * 1000;
     return fr(m < 1000 ? Math.round(m / 10) * 10 : Math.round(m / 50) * 50) + '\u00a0m';
   }
-  /* distance au sol la plus courte entre deux relevés, en ligne droite */
+  /* Shortest distance on the ground between two readings, in a straight line. */
   function pres(p) {
     var q = nowPos(p),
       n = (q.lat - me.lat) * 111.2,
@@ -1410,7 +1410,7 @@
       t = v ? Math.max(-6, Math.min(6, -(e * ve + n * vn) / (v * v))) : 0;
     return Math.hypot(e + ve * t, n + vn * t);
   }
-  /* un objet spatial compte à la seconde où il passe, même si le relevé des avions est en panne */
+  /* A space object counts the second it passes, even if the aircraft reading is down. */
   function compteSat() {
     if (demo || !me) return;
     var n = 0,
@@ -1470,7 +1470,7 @@
       },
     );
   }
-  /* une carte à découvrir s'ouvre toute seule dès que l'écran Ciel est libre, quel que soit son niveau, à l'ouverture comme en direct. Remise à plus tard : reproposée à la prochaine ouverture, et comptée sur l'onglet Hangar */
+  /* A card to discover opens by itself as soon as the Sky screen is free, whatever its level. Put off: offered again at the next opening, and counted on the Hangar tab. */
   var OFF = {};
   function propose() {
     Jeu.file().forEach(function (x) {
@@ -1510,7 +1510,7 @@
     else delete b.dataset.n;
     b.setAttribute('aria-label', 'Hangar' + (n ? ', ' + n + (n > 1 ? ' cartes' : ' carte') + ' à découvrir' : ''));
   }
-  /* retour dans l'appli : tout ce qui est passé depuis la dernière ouverture, avions (relevés par la veille) et satellites (recalculés) */
+  /* Back in the app: everything that passed since the last opening, aircraft (read by the background watch) and satellites (computed again). */
   var ABS = [],
     ABSI = { from: 0, gap: 0, n: 0 },
     lastUp = +(cacheRaw('ouvert') || 0);
@@ -1522,7 +1522,7 @@
       return null;
     }
   }
-  /* rattrapage : passages réels des jours passés (historique public adsb.lol) que l'appli n'avait pas comptés ; publiés dans le catalogue, appliqués une seule fois */
+  /* Catch-up: real passes of past days (public history of adsb.lol) the app had not counted; published in the catalogue, applied only once. */
   function rattrape() {
     if (demo || !me || !Live.hist()) return;
     var r = Col.histo(Live.hist(), me);
@@ -1583,7 +1583,7 @@
   }
   var scanFrom = 0,
     shown = 0;
-  /* survols calculés dans un fil à part (Worker) : l'écran ne doit jamais attendre ce calcul. Repli si le fil est refusé : une journée d'un seul objet à la fois, et rien pendant que le Hangar est ouvert */
+  /* Passes computed in a Worker: the screen must never wait for them. Fallback if the Worker is refused: one day of one object at a time, and nothing while the Hangar is open. */
   var FIL = null,
     filN = 0,
     filQ = {};
@@ -1679,7 +1679,7 @@
       })
       .catch(lent);
   }
-  /* objets spatiaux passés pendant l'absence : même règle que les avions, le point au sol sous l'objet est entré dans le cercle, de jour comme de nuit, éclairé ou non. « satVu » = jusqu'où ils ont vraiment été comptés : il n'avance qu'une fois le calcul fini avec toutes les orbites, donc rien n'est perdu si l'appli se ferme ou si les orbites manquent (3 jours au plus) */
+  /* Space objects that passed while away: same rule as aircraft, the ground point under the object entered the circle, day or night, lit or not. "satVu" = how far they were really counted: it only moves once the computation ended with every orbit, so nothing is lost if the app closes or orbits are missing (3 days at most). */
   function scanSats() {
     if (!scanFrom || !me || !satAll || demo) return;
     var a = Math.max(scanFrom, Date.now() - 2592e5),
@@ -1733,8 +1733,8 @@
       },
     );
   }
-  /* prochains survols, 5 jours : affichés dans les réglages et les fiches, et confiés à la veille pour prévenir appli fermée */
-  /* annoncé comme jamais vu : seulement le premier passage à venir d'un objet absent de la collection ; aux suivants, sa carte est déjà là */
+  /* Next passes, 5 days: shown in the settings and details, and handed to the background watch. */
+  /* Announced as never seen: only the first coming pass of an object missing from the collection. */
   function inedits() {
     var vu = {};
     passes.forEach(function (p) {
@@ -1774,10 +1774,10 @@
       },
     );
   }
-  /* météo du lieu (Open-Meteo), pour la lumière des modèles et la couleur du ciel */
+  /* Local weather (Open-Meteo), for the light on the models and the colour of the sky. */
   var METEO = { cloud: 0.15, rain: false, t: 0, txt: '' };
   var HEURES = null;
-  /* versions données par le vrai ciel (coucher de soleil, pleine lune, orage, neige) : vérifiées après chaque relevé de la météo */
+  /* Versions given by the real sky (sunset, full moon, storm, snow): checked after each weather reading. */
   function ciels() {
     if (demo || !me) return;
     try {
@@ -1913,7 +1913,7 @@
       sats = a;
       satState = a.length ? 'ok' : 'err';
       satAll = !!r[1];
-      /* les deux listes, sinon on réessaie : l'ISS seule ne suffit pas */ if (!r[0] || !r[1])
+      /* Both lists, otherwise try again: the ISS alone is not enough. */ if (!r[0] || !r[1])
         satTry = setTimeout(loadSats, 12e4);
       prochains();
       updSats();
@@ -1924,7 +1924,7 @@
       render();
     });
   }
-  /* objet spatial suivi : celui d'une notification ou d'un message touché. Un satellite traverse le cercle en quelques secondes : sans ça, on n'arrivait jamais à temps pour le voir. Montré sur la carte de 15 min avant à 15 min après son passage ; au-delà, sa fiche */
+  /* Followed space object: the one of a notification or message that was tapped. A satellite crosses the circle in a few seconds: without this nobody arrives in time. Shown on the map from 15 min before to 15 min after its pass; beyond that, its details. */
   var EPI = null;
   function suivre(id) {
     var s = sats.find(function (q) {
@@ -1967,7 +1967,7 @@
       a.dark = dark;
       a.eye = !!(a.p && dark && a.p.lit && a.p.el > 10);
     });
-    /* seulement ceux dont la trajectoire traverse le cercle, une minute et demie avant et après le passage */
+    /* Only those whose path crosses the circle, a minute and a half before and after the pass. */
     if (EPI && t > EPI.t + 9e5) EPI = null;
     vis = sats
       .filter(function (a) {
@@ -2011,11 +2011,11 @@
       hm(t)
     );
   }
-  /* ── cercle : on ne montre et on ne valide que ce qui passe dedans ── */
+  /* Circle: only what passes inside is shown and counted */
   function inside(p) {
     return p.lk && p.lk.d <= portee(p.alt) + (p.id === sel ? 0.4 : 0);
   }
-  /* prochain passage au plus près dans le cercle, en secondes */
+  /* Next closest pass inside the circle, in seconds. */
   function soon() {
     var b = null,
       h = home();
@@ -2042,7 +2042,7 @@
     soon.t = b == null ? 0 : Date.now() + b * 1e3;
     return b;
   }
-  /* ciel vide : le dernier passé reste en vedette, avec les chiffres du jour (ne jamais laisser un écran vide) */
+  /* Empty sky: the last one that passed stays in front, with the figures of the day (never an empty screen). */
   var GH = {},
     GHR = false,
     JO = { t: 0 };
@@ -2099,7 +2099,7 @@
           : PHR('le {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
   }
   /* ── rendu ── */
-  /* le ciel réel donne ses couleurs à l'appli */
+  /* The real sky gives the app its colours. */
   function nomL(l) {
     var x = LANGS.filter(function (v) {
       return v[0] === l;
@@ -2130,7 +2130,7 @@
   function livery(t) {
     return (t && !t.rec && LIVERY[(t.call || '').slice(0, 3)]) || null;
   }
-  /* thème Affiche : l'aplat sous le paysage prend la couleur du soleil ou de la lune, à l'opposé du bleu de Ciel */
+  /* Poster theme: the flat colour under the landscape takes the colour of the sun or the moon. */
   var SOL = { jour: '#ffd25e', or: '#ffc284', nuit: '#f6d873', gris: '#cbd7da', espace: '#b9c8ff' };
   function paint() {
     pastille();
@@ -2218,7 +2218,7 @@
       settings();
     });
   }
-  /* corps et chasse par thème : nom seul (px à top), villes d'un trajet (v) */
+  /* Size and width per theme: name alone (px at top), cities of a route (v). */
   var FIT = {
     ciel: { px: 34, top: 38, a: 50, b: 120, v: 26 },
     affiche: { px: 36, top: 40, a: 100, b: 100, v: 27, col: 54 },
@@ -2226,7 +2226,7 @@
     livree: { px: 36, top: 40, a: 62, b: 110, v: 27, bi: 17, pad: 36 },
     hublot: { px: 32, top: 34, a: 100, b: 100, v: 25, pad: 22 },
   };
-  /* un nom tient toujours sur sa ligne : on règle la chasse de la police, puis le corps si besoin */
+  /* A name always fits on its line: adjust the font width first, then its size. */
   var fits = {},
     probe = document.createElement('span');
   probe.className = 'big';
@@ -2279,7 +2279,7 @@
     var e = $(i);
     if (e.textContent !== t) e.textContent = t;
   }
-  /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
+  /* The right livery if there is one, otherwise the aircraft in white; the photo only if no model exists. */
   function mod3(t) {
     return habille(model3d(t.type, t.call) || blanc(t.type), t.type, t.call);
   }
@@ -2291,11 +2291,11 @@
     var q = mod3(t),
       k = v + (t.id || '') + q.file;
     if (GOOD[k] && Plane.ciel()) return GOOD[k];
-    /* la vignette publiée d'abord : prête tout de suite, même angle que le modèle vivant qui suit. Rien n'est dessiné pour rien */ var vg =
+    /* The published thumbnail first: ready at once, same angle as the live model that follows. Nothing is drawn for nothing. */ var vg =
       v !== 'top' && vigDe(t);
     if (vg) return vg;
     if (steppedAt + LiveView.CALM_MS > Date.now()) return GOOD[k] || null;
-    /* on fait défiler : rien de lourd */ var u = Plane.get(v, q.def, q.file, lightFor(t));
+    /* Browsing from one to the next: nothing heavy. */ var u = Plane.get(v, q.def, q.file, lightFor(t));
     if (u) GOOD[k] = u;
     return u === null ? GOOD[k] || null : u;
   }
@@ -2318,7 +2318,7 @@
       k = '';
     return k ? 'espace/' + k + '-' + (s.p && s.p.lit ? 'soleil' : 'ombre') + '.webp' : '';
   }
-  /* {src, d3, ph, both} : ce qu'il faut montrer pour cette cible */
+  /* {src, d3, ph, both}: what to show for this target. */
   function visual(t, ph, v) {
     var sp = t && t.rec ? satImg(t) : '',
       c = !!sp || can3d(t),
@@ -2356,14 +2356,14 @@
       im = $('im'),
       V = visual(t, ph, cfg.theme === 'livree' ? 'side' : 'q');
     if (V.none && t && !t.rec && /affiche|livree|hublot/.test(cfg.theme)) {
-      /* ni 3D ni photo : la silhouette, plutôt qu'un paysage vide */ V = { d3: 1, src: silh(t.type), none: false };
+      /* Neither 3D nor photo: the silhouette rather than an empty landscape. */ V = { d3: 1, src: silh(t.type), none: false };
     }
     f.className = V.none || !t ? 'none' : (V.d3 ? 'd3' : 'photo') + (V.both ? ' has' : '');
     put('cr', V.ph && !V.d3 ? V.ph.cr : '');
     $('cr').dataset.link = (V.ph && V.ph.link) || '';
     $('tog').setAttribute('aria-label', V.d3 ? 'Voir la photo' : 'Voir en 3D');
     showSkyModel(t, V.d3 && !(cfg.img === 'photo' && !ph));
-    /* photo choisie et pas encore là : l'image 3D fixe patiente */ var u = V.src || '';
+    /* Photo chosen but not there yet: the still 3D picture waits. */ var u = V.src || '';
     if (im.dataset.u === u) return;
     im.dataset.u = u;
     im.className = '';
@@ -2371,7 +2371,7 @@
     if (u) im.src = u;
     else im.removeAttribute('src');
   }
-  /* écran Ciel : le modèle tourne pour de vrai. Les images fixes (carte, autres appareils) passent d'abord ; arrêté dès qu'une autre page s'ouvre */
+  /* Sky screen: the model really turns. Still pictures (map, other aircraft) go first; stopped as soon as another page opens. */
   var steppedAt = 0; // last move from one aircraft to another
   var skyModel = LiveView.create({
     box: function () {
@@ -2475,7 +2475,7 @@
     });
     return b;
   }
-  /* photo des appareils déjà débloqués qui n'en ont pas encore */
+  /* Photo of the unlocked aircraft that do not have one yet. */
   function fillPics() {
     var V = Col.all('v'),
       L = Object.keys(V)
@@ -2533,7 +2533,7 @@
               : '1' + NB + 'min' + (n > 60 ? NB + (n - 60) : '');
         };
       c1 = t.name;
-      /* un seul discours : quand il passe, puis s'il se voit ou non. Pas de distance en biais (844 km) à côté de l'altitude : on ne sait plus laquelle lire */
+      /* One message: when it passes, then whether it can be seen. No slant distance (844 km) next to the altitude: nobody knows which one to read. */
       cnt =
         qd > 4
           ? 'Passe au-dessus de toi dans ' + aq(qd)
@@ -2655,7 +2655,7 @@
                   : nxs
                     ? 'Prochain objet spatial : ' + nxs.name + ', ' + when(nxs.t) + '.'
                     : 'Rien ne passe au-dessus de toi.';
-      /* dire sur quoi repose un ciel vide */ if (!off && lastOk && s == null && !PR.length)
+      /* Say what an empty sky is based on. */ if (!off && lastOk && s == null && !PR.length)
         sub =
           (ETAT.n
             ? ETAT.n + (ETAT.n > 1 ? ' avions' : ' avion') + ' dans la région, aucun près de toi. '
@@ -2708,7 +2708,7 @@
     if (t && t.rec && t.cp && t.cp.t)
       zt =
         (Date.now() < t.cp.t ? 'Passera ' : 'Passé ') +
-        cote(t.cp.d); /* le plus utile d'abord : où regarder ; toucher la ligne ouvre le viseur */
+        cote(t.cp.d); /* The most useful first: where to look; tapping the line opens the viewfinder. */
     put('znt', oeil || zt);
     put('zns', oeil ? zt : '');
     if (t && !t.rec)
@@ -2794,7 +2794,7 @@
     var z = lastSeen();
     if (z) window.Hangar.open(z.sp ? { obj: z } : { vu: z.id });
   }
-  /* toucher l'image ou le texte ouvre la fiche ; pas de boutons dédiés */
+  /* Tapping the picture or the text opens the details; no dedicated buttons. */
   $('im').onclick = $('card').onclick = function () {
     if (document.body.classList.contains('aim') || Date.now() - glisse < 400) return;
     if (LINK) fiche();
@@ -2805,7 +2805,7 @@
     var l = this.dataset.link;
     if (l) N.open(l);
   };
-  /* passer d'un avion à l'autre : flèches ou glissement sur les informations */
+  /* Move from one aircraft to the next: arrows, or a swipe on the information. */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches,
     sw0 = null,
     glisse = 0;
@@ -2818,7 +2818,7 @@
     if (n < 2) return;
     steppedAt = Date.now();
     choose(L[(i + d + n) % n].id);
-    /* les deux voisins sont prêts avant le prochain appui */ [1, -1].forEach(function (k) {
+    /* Both neighbours are ready before the next tap. */ [1, -1].forEach(function (k) {
       var u = vigDe(L[(i + d + k + 2 * n) % n]);
       if (u) new Image().src = u;
     });
@@ -2860,8 +2860,8 @@
         render();
       });
   }
-  /* avion choisi : la carte recule pour montrer tout son itinéraire, du départ à l'arrivée */
-  /* choisir un appareil ne change pas l'échelle : son trajet se dessine déjà sur la carte telle qu'elle est. Le trajet entier n'arrive qu'avec « Voir le trajet ». Hors de l'écran : retour au cercle, et pour un satellite, lui et moi */
+  /* Selected aircraft: the map steps back to show its whole itinerary, from departure to arrival. */
+  /* Selecting an aircraft does not change the scale: its route is already drawn on the map as it is. The whole route only comes with "Show the route". Off screen: back to the circle, and for a satellite, it and me. */
   var loin = true;
   function choose(id) {
     sel = id;
@@ -2877,7 +2877,7 @@
     }
     render();
   }
-  /* le menu du bas reste visible dans le Hangar et les Réglages ; le viseur est un bouton de la carte */
+  /* The bottom menu stays visible in the Hangar and the Settings; the viewfinder is a button of the map. */
   $('amis').onclick = function () {
     if (!$('hg').hidden) Hangar.close();
     if (!$('set').hidden) closeSet();
@@ -2954,8 +2954,8 @@
     }
     render();
   };
-  /* ── vue du dessus ── */
-  /* circle = mon cercle plein cadre ; route = trajet entier ; free = déplacée au doigt */
+  /* View from above */
+  /* circle = my circle, full frame; route = whole route; free = moved by hand. */
   var tiles = {},
     dpr = Math.min(3, window.devicePixelRatio || 1),
     cam = { x: 0.5, y: 0.36, z: 11 },
@@ -2979,7 +2979,7 @@
     d -= Math.round(d);
     return [W / 2 + d * k, CY() + (Sky.wy(lat) - cam.y) * k];
   }
-  /* cadre une série de points [lat, lon] */
+  /* Frames a series of points [lat, lon]. */
   function frameOf(pts) {
     var x0 = 9,
       x1 = -9,
@@ -3013,10 +3013,10 @@
   }
   function fit(pts) {
     goal = frameOf(pts);
-    /* un peu plus haut : les boutons sont en bas de la carte */ goal.y +=
+    /* Slightly higher: the buttons are at the bottom of the map. */ goal.y +=
       (PETIT ? 0 : Math.min(30, H * 0.1)) / (256 * Math.pow(2, goal.z));
   }
-  /* position d'un satellite à l'instant, et sa trace en temps réel */
+  /* Position of a satellite right now, and its track in real time. */
   function satNow(s) {
     var q = Sky.sat(s, me, Date.now());
     return q || s.p;
@@ -3080,7 +3080,7 @@
       cv.height = Math.round(H * dpr);
     }
   }
-  /* imagerie Esri, repli sur l'IGN ; noms de lieux Esri par-dessus */
+  /* Esri imagery, IGN as a fallback; Esri place names on top. */
   var SRC = {
     sat: [
       function (z, X, Y) {
@@ -3175,7 +3175,7 @@
             break;
           }
         }
-        /* sinon les images plus fines déjà chargées */
+        /* Otherwise the finer images already loaded. */
         if (u > 8 || z - u < 1)
           for (var d = 1; d <= 2; d++) {
             var F = Math.pow(2, d),
@@ -3188,7 +3188,7 @@
           }
       }
   }
-  /* images larges autour de moi, chargées d'avance */
+  /* Wide images around me, loaded ahead. */
   function base() {
     [4, 6, 8].forEach(function (z) {
       var n = Math.pow(2, z),
@@ -3213,7 +3213,7 @@
     x.fill(PL);
     x.restore();
   }
-  /* cap encore inconnu : un point, jamais un avion tourné au hasard */
+  /* Heading still unknown: a dot, never an aircraft turned at random. */
   function rond(X, Y, r, c) {
     x.beginPath();
     x.arc(X, Y, r, 0, 7);
@@ -3227,7 +3227,7 @@
   var BA = new Path2D(
     'M0-15C6.500-15 10-10.500 10-5.500 10 0 4 4.500 1 6.500L1 10 3.500 10 3.500 15-3.500 15-3.500 10-1 10-1 6.500C-4 4.500-10 0-10-5.500-10-10.500-6.500-15 0-15Z',
   );
-  /* un ballon ne pointe nulle part : jamais tourné */
+  /* A balloon points nowhere: never rotated. */
   function estBallon(p) {
     return p && FAM[p.type] && FAM[p.type].i === 'BAL';
   }
@@ -3334,7 +3334,7 @@
     x.fillRect(q[0] - 5, q[1] - 5, 10, 10);
     label(a.c || a.n, q[0], q[1] - 18, { s: 13, b: 1 });
   }
-  /* traitement de l'image satellite selon le thème */
+  /* Treatment of the satellite image per theme. */
   function wash() {
     var T = cfg.theme;
     if (T !== 'format') return;
@@ -3352,7 +3352,7 @@
   var jump = 1,
     TOPS = {},
     TSIZE = { ciel: 78, affiche: 62, format: 66, livree: 62, hublot: 68 };
-  /* l'avion choisi : modèle 3D vu de dessus, sinon silhouette */
+  /* The selected aircraft: 3D model seen from above, otherwise a silhouette. */
   function hero(X, Y, a, t) {
     var z = (PETIT ? 46 : TSIZE[cfg.theme]) * (mode === 'route' ? 0.66 : 1),
       u = can3d(t) ? img3d(t, 'top') : null,
@@ -3390,8 +3390,8 @@
     hits = [];
     var s = live(sel),
       sq = s && s.rec ? satNow(s) : null;
-    /* vue par défaut : mon cercle ; pour un satellite, lui et moi, en le suivant */
-    /* la feuille du thème Ciel recouvre le bas de la carte */ var AU = proches(),
+    /* Default view: my circle; for a satellite, it and me, following it. */
+    /* The sheet of the Sky theme covers the bottom of the map. */ var AU = proches(),
       bas =
         cfg.theme === 'ciel' &&
         !PETIT &&
@@ -3422,7 +3422,7 @@
       });
       jump = 0;
     }
-    /* recalculé à chaque image : suit l'avion, le trajet qui arrive et la taille de la carte */ if (
+    /* Computed again on every frame: follows the aircraft, the incoming route and the size of the map. */ if (
       mode === 'route' &&
       s
     )
@@ -3455,7 +3455,7 @@
       var q = nowPos(s),
         r = (meta[s.id] || {}).route,
         I = itin(s, q);
-      /* tout l'itinéraire, toujours : trait plein orange = route relevée, pointillé orange = début supposé, pointillé blanc = ce qui reste. Les pointillés suivent le cap à la hauteur de l'avion : jamais de faux virage */
+      /* The whole itinerary, always: solid orange = observed route, dotted orange = assumed start, dotted white = what is left. The dots follow the heading at the aircraft: never a false turn. */
       I.av.forEach(function (l) {
         stroke(l, OR, 3, [2, 7]);
       });
@@ -3491,7 +3491,7 @@
       );
     }
     meAt(m[0], m[1]);
-    /* ciel vide : balayage radar dans le cercle, et un repère qui bat là où le prochain va entrer */
+    /* Empty sky: radar sweep in the circle, and a mark that beats where the next one will enter. */
     if (!s && rr > 14 && rr < 3 * W && x.createConicGradient) {
       var tt = Date.now() / 1e3;
       if (!still) {
@@ -3546,7 +3546,7 @@
       avion(p, a[0], a[1], 0.9);
       hits.push([a[0], a[1], p.id]);
     });
-    /* toujours à sa vraie place : hors de l'écran, il n'est pas dessiné */
+    /* Always at its real place: off screen, it is not drawn. */
     vis.forEach(function (v) {
       var S0 = v === s,
         g = S0 ? sq : v.p,
@@ -3589,7 +3589,7 @@
     x.stroke();
   }
   var insetTop = 0;
-  /* un seul instrument : l'anneau se referme en approchant, la pointe indique où tourner */
+  /* One instrument: the ring closes when getting near, the tip shows where to turn. */
   function scope(T, good) {
     var X = W / 2,
       Y = H / 2,
@@ -3633,7 +3633,7 @@
     x.fill();
     x.restore();
   }
-  /* consigne en mots : l'écart le plus grand d'abord */
+  /* Instruction in words: the largest gap first. */
   function cue(T, good) {
     var w = '';
     if (T)
@@ -3756,11 +3756,11 @@
     vis.forEach(function (v) {
       mark(v.id, v.p.az, v.p.el, v.name, fr(v.p.range) + '\u00a0km', v.id === sel ? OR : '#fff');
     });
-    /* l'horizon est à hauteur d'yeux, souvent caché par les arbres ou les murs : on l'écrit */
+    /* The horizon is at eye level, often hidden by trees or walls: write it. */
     var ce = Sky.aim(rot),
       hz = P(ce.az + decl - cfg.azOff, 0);
     if (hz.front && hz.y > 90 && hz.y < H - 14) label('Horizon', 34, hz.y - 14, { s: 12 });
-    /* le Soleil sert de contrôle : s'il n'est pas à sa place, la boussole est décalée */
+    /* The Sun is a check: if it is not in its place, the compass is off. */
     var su = sunNow();
     if (su.alt > 1) {
       var sp = P(su.az, su.alt);
@@ -3778,7 +3778,7 @@
         label('Soleil', sp.x, sp.y + 28, { s: 12 });
       }
     }
-    /* hors du cercle : on aide quand même à le trouver, sans le compter */
+    /* Outside the circle: still help to find it, without counting it. */
     var AU = autour(),
       A0 = null;
     AU.forEach(function (p) {
@@ -3891,7 +3891,7 @@
     updSats();
     render();
   }
-  /* toucher : choisir une cible ; glisser dans le viseur : recaler la boussole */
+  /* Tap: choose a target; drag in the viewfinder: realign the compass. */
   var pts = {},
     tap0 = 0;
   function mid() {
@@ -3946,7 +3946,7 @@
       drag.m = m;
       return;
     }
-    /* seulement pendant un recalage demandé, et seulement gauche-droite : la hauteur vient de la gravité, qui ne se trompe pas */ if (
+    /* Only during a requested realignment, and only left and right: the height comes from gravity, which is never wrong. */ if (
       rot &&
       cale
     ) {
@@ -4091,8 +4091,8 @@
       '</div>'
     );
   }
-  /* Réglages : une page d'accueil courte (apparence, puis une ligne par sujet avec son état), et une page par sujet.
-   Ce qui demande une action est dit en haut ; rien n'est répété d'une page à l'autre (propre et pro) */
+  /* Settings: a short home page (appearance, then one line per subject with its state), and one page per subject.
+     What needs an action is said at the top; nothing is repeated from one page to another. */
   var thX = null,
     PG = '',
     PY = 0,
@@ -4174,7 +4174,7 @@
           d +
           '</small></span><em>Autoriser</em></button>';
   }
-  /* page « Services d'avions » : qui répond, combien de demandes aujourd'hui, essai de tous */
+  /* "Aircraft services" page: who answers, how many requests today, test them all. */
   var TST = {};
   function serv() {
     try {
@@ -4613,7 +4613,7 @@
     settings();
     $('set').scrollTop = y;
   });
-  /* ce que la veille a vraiment fait en 24 h ; le pourcentage de batterie, lui, n'est connu que d'Android */
+  /* What the background watch really did in 24 h; the battery percentage itself is only known by Android. */
   function conso() {
     var n = 0,
       ms = 0,
@@ -4737,7 +4737,7 @@
   }
   var told = 0;
   function seed() {
-    /* reste d'une ouverture d'il y a plus d'une minute : ces avions sont loin */ var nw = Date.now();
+    /* Left over from an opening more than a minute ago: these aircraft are far away. */ var nw = Date.now();
     Object.keys(planes).forEach(function (k) {
       if (nw - planes[k].seen > 6e4) delete planes[k];
     });
@@ -4781,7 +4781,7 @@
           p.type = c[0] || v.type || '';
           p.call = c[1] || '';
           p.reg = c[2] || v.reg || '';
-          /* cap et vitesse d'après sa trace ; sans trace, un point, jamais un avion à 0 km/h tourné vers le nord */ if (
+          /* Heading and speed from its track; without a track, a dot, never an aircraft at 0 km/h facing north. */ if (
             m &&
             m.v > 25
           ) {
@@ -4794,7 +4794,7 @@
       });
     } catch (e) {}
   }
-  /* démo */
+  /* Demo */
   var d0 = 0;
   function demoTick() {
     var h = home(),
@@ -4867,7 +4867,7 @@
     base();
     setTimeout(fillPics, 12000);
     if (cfg.ver !== 33 && !demo) {
-      /* prévenu à chaque passage dans le cercle, collection tenue appli fermée */ cfg.quiet = true;
+      /* Notified for each pass in the circle, collection kept while the app is closed. */ cfg.quiet = true;
       if (cfg.ver === 32) {
         cfg.ver = 33;
         save(true);

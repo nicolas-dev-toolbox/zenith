@@ -1,5 +1,5 @@
-// Lance test/ui.js comme s'il était 13 h 30 : le soir, « vite » échoue (carte ISS non comptée, cartes ouvertes par-dessus) même sans rien changer.
-//   MODELES=<modèles atlaspop> node tools/ui_jour.js vite
+// Runs test/ui.js as if it were 1.30 pm: in the evening, "vite" can fail (ISS card not counted, cards opened on top) even without a change.
+//   MODELES=<atlaspop models> node tools/ui-daytime.js vite
 const fs = require('fs'),
   path = require('path'),
   os = require('os'),

@@ -11,7 +11,7 @@ import java.net.URL;
 import java.util.Arrays;
 import java.util.List;
 
-/** Lecture HTTPS limitée aux sources connues, avec repli DNS-over-HTTPS (Net). */
+/** HTTPS reading limited to known sources, with a DNS-over-HTTPS fallback (Net). */
 class Api {
 
   static final String UA = "Zenith/1 (Android; +https://github.com/nicolas-dev-toolbox/zenith)";
@@ -59,7 +59,7 @@ class Api {
     }
   }
 
-  /** Relevé des positions : prioritaire, délais courts. */
+  /** Position readings: first in line, short timeouts. */
   static boolean radar(String u) {
     try {
       return Quota.S.containsKey(new URL(u).getHost());
@@ -86,7 +86,7 @@ class Api {
         try {
           w = a == null ? 0 : Long.parseLong(a.trim());
         } catch (NumberFormatException e) {
-          /* date : attente par défaut */
+          /* A date: default wait. */
         }
         Quota.note(s, c, w, System.currentTimeMillis());
       }
@@ -97,14 +97,14 @@ class Api {
     }
   }
 
-  /** Service qui demande une clé gratuite : collée dans les réglages, jamais rendue à la page. */
+  /** Service that asks for a free key: pasted in the settings, never given back to the page. */
   static final String KEY = "api.flyitalyadsb.com";
 
   static String cle() {
     return Quota.ctx == null ? "" : Coffre.lit(Quota.ctx, "fiKey");
   }
 
-  /** Dernier relevé de chaque service, partagé entre l'appli et la veille : une seule demande sert aux deux. */
+  /** Last reading of each service, shared by the app and the background watch: one request serves both. */
   private static class Rec {
 
     double a, b;
@@ -130,7 +130,7 @@ class Api {
     return x.getHost() + (x.getHost().endsWith("sondehub.org") ? x.getPath() : "");
   }
 
-  /** Relevé de moins de age ms au même endroit (3 km près) : {contenu, heure}, sinon null. */
+  /** Reading less than "age" ms old at the same place (within 3 km): {content, time}, otherwise null. */
   static Object[] recent(String u, long age) throws Exception {
     Rec r = REC.get(cleRec(u));
     double[] d = lieu(u);
@@ -178,7 +178,7 @@ class Api {
     }
   }
 
-  /** Modèles 3D et livrées : dans l'APK s'ils y sont, sinon téléchargés une fois (version figée) et gardés sur le téléphone. */
+  /** 3D models and liveries: in the APK if they are there, otherwise downloaded once (pinned version) and kept on the phone. */
   static final String MODELS =
     "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/";
 
@@ -191,7 +191,7 @@ class Api {
     try {
       return c.getAssets().open("modeles/" + p);
     } catch (java.io.IOException e) {
-      /* pas dans l'APK */
+      /* Not in the APK. */
     }
     return new FileInputStream(
       keep(new File(c.getFilesDir(), "modeles"), p.replace('/', '_'), MODELS + p.replace(" ", "%20"))

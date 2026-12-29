@@ -133,7 +133,7 @@ def echaps(g, x, y, z, r, l, ex=0.12, ey=0.08):
         g.tube("echap", (s * x, y, -z), (s * (x + ex), y + ey, -z - l), r, 18)
 
 
-def b505(g):  # Bell 505 : bulle très vitrée, poutre ronde, deux pales, une seule tuyère
+def b505(g):  # Bell 505: very glazed bubble, round boom, two blades, a single nozzle
     L = 10.40
 
     def p(z, y, x, po):
@@ -222,7 +222,7 @@ def b505(g):  # Bell 505 : bulle très vitrée, poutre ronde, deux pales, une se
 J["B505"] = b505
 
 
-def a119(g):  # AW119 Koala : nez long et plongeant d'A109, patins, une turbine, rotor de queue à gauche
+def a119(g):  # AW119 Koala: long drooping nose of the A109, skids, one turbine, tail rotor on the left
     L = 11.05
 
     def p(z, y, x, po):
@@ -390,7 +390,7 @@ J["B212"] = lambda g: huey(g, 2, 7.32, 0.59, True, 24)
 J["B412"] = lambda g: huey(g, 4, 7.01, 0.40, False, 18)
 
 
-def nh90(g):  # NH90 : coque à arêtes, rampe arrière, carénages de flanc, rotor de queue à gauche, un seul plan à droite
+def nh90(g):  # NH90: hull with edges, rear ramp, side fairings, tail rotor on the left, a single stabiliser on the right
     V.BL = (0.46, 0.49, 0.46)
     V.uni("peint", tuple(q**2.2 for q in V.BL), 0.0, 0.45)
     L = 14.95
@@ -483,7 +483,7 @@ def nh90(g):  # NH90 : coque à arêtes, rampe arrière, carénages de flanc, ro
 J["NH90"] = nh90
 
 
-def s92(g):  # S-92 : cabine haute, gros carénages de flanc, rotor de queue et plan horizontal à droite
+def s92(g):  # S-92: tall cabin, large side fairings, tail rotor and stabiliser on the right
     L = 15.9
 
     def p(z, y, x, po):
@@ -575,7 +575,7 @@ J["S92"] = s92
 
 def a189(
     g,
-):  # AW189 : grande famille de l'AW139, cinq pales, trains rentrés dans des carénages, plan horizontal à dérives
+):  # AW189: large member of the AW139 family, five blades, gear retracted in fairings, stabiliser with fins
     L = 14.8
 
     def p(z, y, x, po):
@@ -653,7 +653,7 @@ def a189(
 J["A189"] = a189
 
 
-def mi8(g):  # Mi-8 et Mi-17 : hublots ronds, réservoirs de flanc, train fixe, cinq pales, portes arrière en coquille
+def mi8(g):  # Mi-8 and Mi-17: round windows, side tanks, fixed gear, five blades, clamshell rear doors
     V.BL = (0.80, 0.81, 0.80)
     V.uni("peint", tuple(q**2.2 for q in V.BL), 0.0, 0.42)
     L = 17.0
@@ -750,7 +750,7 @@ def mi8(g):  # Mi-8 et Mi-17 : hublots ronds, réservoirs de flanc, train fixe, 
 J["MI8"] = mi8
 
 
-def puma(g):  # Puma : nez rond, cinq pales de queue à droite, plan horizontal à gauche, trains dans des carénages
+def puma(g):  # Puma: round nose, five tail blades on the right, stabiliser on the left, gear in fairings
     V.BL = (0.90, 0.905, 0.91)
     L = 14.06
 

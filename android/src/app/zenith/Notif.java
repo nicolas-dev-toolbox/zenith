@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import java.util.Calendar;
 import org.json.JSONObject;
 
-/** Règles des notifications, choisies dans Réglages > Notifications. Mêmes règles que notif.js. */
+/** Notification rules, chosen in Settings > Notifications. Same rules as in the page. */
 class Notif {
 
   static JSONObject of(JSONObject cfg) {
@@ -35,7 +35,7 @@ class Notif {
     );
   }
 
-  /** 0 : non ; 1 : oui, dans la limite du temps minimum ; 2 : toujours (nouveauté, légendaire). */
+  /** 0: no; 1: yes, within the minimum time; 2: always (new, legendary). */
   static int veut(
     boolean neuf,
     int rare0,
@@ -87,7 +87,7 @@ class Notif {
     return p.getInt("nj", 0) == jour() ? p.getInt("nc", 0) : 0;
   }
 
-  /** Reste-t-il de la place aujourd'hui ? Un légendaire passe toujours. */
+  /** Is there room left today? A legendary always goes through. */
   static boolean place(Context c, JSONObject n, int rare) {
     int m = n.optInt("max", 0);
     return m == 0 || rare >= 5 || faits(c) < m;
@@ -139,7 +139,7 @@ class Notif {
     return n.optBoolean("on", false) && !muet(c) && (ouvert(n) || n.optBoolean("fort", false));
   }
 
-  /** Compteurs du jour pour le résumé, tenus appli ouverte ou fermée. */
+  /** Counters of the day for the summary, kept whether the app is open or closed. */
   static void note(Context c, String nom, boolean nu, int rare) {
     SharedPreferences p = Store.p(c);
     boolean j = p.getInt("bj", 0) == jour();

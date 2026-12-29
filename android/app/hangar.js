@@ -1,4 +1,4 @@
-/* Hangar : inventaire des avions, compagnies et objets spatiaux, avec recherche et vue 3D manipulable */
+/* Hangar: inventory of aircraft, airlines and space objects, with search and a 3D view you can handle. */
 var Hangar = (function () {
   var $ = function (i) {
       return document.getElementById(i);
@@ -12,7 +12,7 @@ var Hangar = (function () {
     q = '',
     lum = 'now',
     tok = 0;
-  /* objets spatiaux : k = famille (image et modèle), id = numéro de catalogue quand l'objet est unique */
+  /* Space objects: k = family (picture and model), id = catalogue number when the object is unique. */
   var ESP = [
     {
       k: 'iss',
@@ -83,7 +83,7 @@ var Hangar = (function () {
       flat: 1,
     },
   ];
-  /* un seul article par modèle affiché, dans l'ordre alphabétique */
+  /* One item per displayed model, in alphabetical order. */
   var CANON = [
     'A318',
     'A319',
@@ -156,7 +156,7 @@ var Hangar = (function () {
       .replace(/[^a-z0-9]+/g, ' ')
       .trim();
   }
-  /* début de mot (« iss » ne trouve pas « Suisse ») ; un nombre se cherche partout (« 320 ») */
+  /* Start of a word ("iss" does not find "Suisse"); a number is searched everywhere ("320"). */
   function hit(s) {
     var n = norm(s);
     return norm(q)
@@ -165,7 +165,7 @@ var Hangar = (function () {
         return /^\d/.test(w) ? n.indexOf(w) >= 0 : (' ' + n).indexOf(' ' + w) >= 0;
       });
   }
-  /* livrées disponibles en 3D pour un type, et types disponibles pour une compagnie */
+  /* Liveries available in 3D for a type, and types available for an airline. */
   function cies(t) {
     var d = MODELS[t];
     if (!d || d.x) return [];
@@ -192,7 +192,7 @@ var Hangar = (function () {
     'A19N A20N A21N A318 A319 A320 A321 A332 A333 A338 A339 AS50 AT75 B37M B38M B407 B737 B738 B744 B748 B752 B763 B772 B77L B77W B788 B789 B78X C172 C182 C550 DH8D DR40 E170 E190 E195 EC35 EC45 GAZL P28A PC12 PC21 SR22'.split(
       ' ',
     );
-  /* vignette du type, sinon celle du type qui partage le même modèle ; vide = affiché en photo */
+  /* Thumbnail of the type, otherwise the one of the type sharing the same model; empty = shown as a photo. */
   function vig(t, a) {
     if (!MODELS[t]) return '';
     var sy = MODELS[t] && MODELS[t].x && styleDe(t);
@@ -211,7 +211,7 @@ var Hangar = (function () {
         })[0];
     return k ? 'vignettes/' + k + '.webp' : '';
   }
-  /* silhouettes vues de dessus pour les types sans vignette */
+  /* Silhouettes seen from above for types without a thumbnail. */
   var SIL = {
     J: 'M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4-17 4v-5l12-9V60L7 70v-8l38-24V24c0-10 1-20 5-20z',
     P: 'M48 8h4l3 10h13v3H55l1 9h38v13H56l-3 32h12v9H35v-9h12l-3-32H6V30h38l1-9H32v-3h13z',
@@ -238,11 +238,11 @@ var Hangar = (function () {
       '"/></svg>'
     );
   }
-  /* une carte : lk = pas encore croisé, donc grisée ; img = vignette, ph = vraie photo */
+  /* A card: lk = not seen yet, so greyed out; img = thumbnail, ph = real photo. */
   function bdg(z) {
     return '<i class="rb r' + z + '">' + Jeu.NIV[z].n + '</i>';
   }
-  /* petites cartes : aucun chiffre sans explication ; la cote de rareté n'est que sur la grande carte, avec son libellé */
+  /* Small cards: no figure without an explanation; the rarity score is only on the large card, with its label. */
   function mdl(m) {
     return m ? '<i class="md m' + m + '" aria-label="Médaille ' + Jeu.MED[m].toLowerCase() + '"></i>' : '';
   }
@@ -260,7 +260,7 @@ var Hangar = (function () {
           '</i>'
       : '';
   }
-  /* apparence d'une carte : version affichée (ou imposée) et évolution (1 relief, 2 reflets, 3 or) */
+  /* Look of a card: displayed (or imposed) version and evolution (1 relief, 2 shine, 3 gold). */
   function look(k, id, c) {
     if (!Col.has(k, id)) return '';
     var m = Jeu.med(k, id).m,
@@ -306,7 +306,7 @@ var Hangar = (function () {
       '</span></button>'
     );
   }
-  /* photo du dernier appareil croisé de ce type ou de cette compagnie */
+  /* Photo of the last aircraft of this type or airline that passed. */
   function pic(f) {
     var V = Col.all('v'),
       b = null;
@@ -319,8 +319,8 @@ var Hangar = (function () {
   function fois(e, f) {
     return (f ? 'croisée' : 'croisé') + (e.n > 1 ? ' ' + e.n + ' fois' : ' une fois');
   }
-  /* dernière compagnie croisée avec ce type, pour la vignette */
-  /* compagnie croisée avec ce type, même sans livrée 3D */
+  /* Last airline seen with this type, for the thumbnail. */
+  /* Airline seen with this type, even without a 3D livery. */
   function vueAvec(t) {
     var P = Col.all('p'),
       b = '',
@@ -350,7 +350,7 @@ var Hangar = (function () {
   function jour(t) {
     return new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   }
-  /* journal : avions et objets spatiaux ensemble, le plus récent d'abord */
+  /* Log: aircraft and space objects together, most recent first. */
   function vus() {
     var L = Col.all('v'),
       S = Col.all('s');
@@ -367,7 +367,7 @@ var Hangar = (function () {
         return b.l - a.l;
       });
   }
-  /* L'onglet dit ce qu'on regarde, les filtres ne font que réduire : « croisé ou non » n'est jamais un filtre, chaque réglage n'existe qu'à un endroit, et on ne propose que ce qui a un sens et au moins un résultat dans l'onglet. */
+  /* The tab says what is being looked at, the filters only reduce: "seen or not" is never a filter, each setting exists in one place only, and only what makes sense and has at least one result in the tab is offered. */
   var F0 = function () {
       return { tri: '', r: [], f: '', per: '', d3: false };
     },
@@ -406,7 +406,7 @@ var Hangar = (function () {
   function nbf(f) {
     return f.r.length + (f.f ? 1 : 0) + (f.per ? 1 : 0) + (f.d3 ? 1 : 0) + (f.nv ? 1 : 0);
   }
-  /* un appareil est un code (« A320 »), un objet spatial est un objet {id, n, k} : une seule liste, filtrée par catégorie */
+  /* An aircraft is a code ("A320"), a space object is an object {id, n, k}: a single list, filtered by category. */
   var CATS = [
     ['', 'Tous', 'J'],
     ['L', 'Avions de ligne', 'J'],
@@ -441,7 +441,7 @@ var Hangar = (function () {
   function rowo(x) {
     return typeof x === 'string' ? rType(x) : rObj(x);
   }
-  /* le contenu d'un onglet, pour une catégorie, avant tout filtre */
+  /* The content of a tab, for a category, before any filter. */
   function base(t, c) {
     return t === 'vus'
       ? vus().filter(function (v) {
@@ -454,7 +454,7 @@ var Hangar = (function () {
   function niveau(x) {
     return x && x.l ? rang(x) : ro(x);
   }
-  /* sauf = réglage ignoré, pour compter ce que chaque choix donnerait */
+  /* sauf = ignored setting, to count what each choice would give. */
   function garde(f, sauf) {
     var J = new Date();
     J.setHours(0, 0, 0, 0);
@@ -572,7 +572,7 @@ var Hangar = (function () {
       return [rowo, x];
     });
   }
-  /* les catégories, communes aux trois onglets ; le nombre est celui de l'onglet ouvert */
+  /* The categories, shared by the three tabs; the number is that of the open tab. */
   function cats() {
     return (
       '<div class="chp ca" id="hk" role="group" aria-label="Catégorie">' +
@@ -611,7 +611,7 @@ var Hangar = (function () {
           ? ' à trouver'
           : ' carte';
   }
-  /* une ligne : combien, dans quel ordre, quels filtres ; chaque filtre posé se retire d'un toucher */
+  /* One line: how many, in which order, which filters; each filter is removed with one tap. */
   function barre(n) {
     var f = F[tab],
       b = base(tab, catg).length,
@@ -676,7 +676,7 @@ var Hangar = (function () {
       o = document.createElement('div');
     fermeF();
     o.id = 'fs';
-    /* choix possibles avec leur nombre, en tenant compte des autres filtres posés */
+    /* Possible choices with their number, taking the other filters into account. */
     function compte(k, fn) {
       var m = {};
       base(t, catg)
@@ -859,7 +859,7 @@ var Hangar = (function () {
   function efface() {
     F[tab] = Object.assign(F0(), { tri: F[tab].tri });
   }
-  /* photo de carte introuvable : la silhouette, jamais une image cassée */
+  /* Card photo not found: the silhouette, never a broken image. */
   document.addEventListener(
     'error',
     function (e) {
@@ -883,7 +883,7 @@ var Hangar = (function () {
     return true;
   }
   var maj = function () {};
-  /* tous les types du monde : les plus courants d'abord, puis par constructeur */
+  /* All the types in the world: the most common first, then by manufacturer. */
   var ALL = (function () {
     var a = CANON.filter(function (t) {
         return GLO[t];
@@ -926,7 +926,7 @@ var Hangar = (function () {
   function anom(a) {
     return CIE[a] ? CIE[a][0] : AIRLINES[a] || a;
   }
-  /* dernier passage de ce type, et sa compagnie si on la connaît : une information sur l'avion, pas une chose à collectionner */
+  /* Last pass of this type, and its airline if known: information about the aircraft, not something to collect. */
   function vu1(t) {
     var V = Col.all('v'),
       w = { type: t };
@@ -939,8 +939,8 @@ var Hangar = (function () {
     var a = Col.cie(w);
     return a ? anom(a) : '';
   }
-  /* même choix que la fiche : la 3D si le type a son modèle ou la livrée croisée, sinon la photo de l'appareil croisé ; la photo d'abord si Photo est choisi */
-  /* bonne livrée, sinon avion blanc, sinon rien (photo) */
+  /* Same choice as the details: 3D if the type has its model or the livery seen, otherwise the photo of the aircraft that passed. */
+  /* The right livery, otherwise a white aircraft, otherwise nothing (photo). */
   function vig3(t, a) {
     var d = MODELS[t];
     return !d ? '' : d.x ? vig(t) : (a && vig(t, a)) || (blanc(t) ? vig(t, 'BLC') : '');
@@ -955,7 +955,7 @@ var Hangar = (function () {
             })
           : '',
       im = px ? '' : !e || (MODELS[t] && MODELS[t].x) ? vig(t) : (l && vig(t, l)) || (blanc(t) ? vig(t, 'BLC') : ''),
-      /* une carte montre toujours la 3D quand elle existe : le choix « Photo » de l'écran Ciel ne la concerne pas */ ph =
+      /* A card always shows 3D when it exists: the "Photo" choice of the Sky screen does not apply to it. */ ph =
         px ||
         (e && !im
           ? pic(function (v) {
@@ -966,7 +966,7 @@ var Hangar = (function () {
           : '');
     return row('type', t, nom(t), e ? fois(e) : genre(t), im, !e, sil(t), ph, 0, Jeu.r('t', t));
   }
-  /* espace : objets connus, puis tout ce que CelesTrak donne comme visible à l'œil nu, puis ce qu'on a déjà croisé */
+  /* Space: known objects, then everything CelesTrak lists as visible to the naked eye, then what was already seen. */
   function objs() {
     var o = {},
       L = [];
@@ -1006,7 +1006,7 @@ var Hangar = (function () {
       f = fam(o.k);
     var rg = e && GEN(f) && Satcat.info(o.id),
       an = rg && rg.C[0] && rg.C[0][1] === 'lancement' ? 'lancé en ' + rg.C[0][0] + ', ' : '';
-    /* deux objets du même modèle : l'année de lancement les distingue */ return row(
+    /* Two objects of the same model: the launch year tells them apart. */ return row(
       'obj',
       o.id + '|' + o.k,
       o.n.replace(/-/g, '-\u2060'),
@@ -1082,7 +1082,7 @@ var Hangar = (function () {
       rang(v),
     );
   }
-  /* liste paresseuse : [fonction, argument] ou titre ; rendue par tranches pendant le défilement */
+  /* Lazy list: [function, argument] or a title; rendered in slices while scrolling. */
   function part(L, k, f, id) {
     var a = L.filter(function (x) {
         return Col.has(k, id(x));
@@ -1181,7 +1181,7 @@ var Hangar = (function () {
         : '')
     );
   }
-  /* liste vide : dire pourquoi, et proposer la suite */
+  /* Empty list: say why, and offer what comes next. */
   function rien() {
     var c = CATS.find(function (c) {
         return c[0] === catg;
@@ -1201,7 +1201,7 @@ var Hangar = (function () {
       (tab === 'col' ? '<button class="btn" data-vt="todo">Voir ce qu\u2019il y a à trouver</button>' : '')
     );
   }
-  /* défis : avis de recherche de la semaine, séries à compléter, paliers */
+  /* Challenges: weekly wanted notices, series to complete, milestones. */
   function jauge(v, m) {
     return '<span class="jg"><i style="width:' + Math.min(100, Math.round((v / m) * 100)) + '%"></i></span>';
   }
@@ -1224,7 +1224,7 @@ var Hangar = (function () {
       '</b></span></button>'
     );
   }
-  /* série du mois */
+  /* Monthly series. */
   function serieH() {
     var S = Jeu.serie(),
       G = Col.game();
@@ -1443,7 +1443,7 @@ var Hangar = (function () {
       .replace(/^(Citation|Falcon|Global|King Air) /, '$1 ')
       .replace(/ (Fighting Falcon|Super Hercules|Hercules|Skyhawk|Skylane|Cherokee)$/, '');
   }
-  /* singulier pour un palier à 1 */
+  /* Singular for a milestone of 1. */
   function sg(d, n) {
     return LG !== 'fr' || n > 1
       ? d
@@ -1477,7 +1477,7 @@ var Hangar = (function () {
       ' points</small></span></div>'
     );
   }
-  /* carte d'un profil (Amis) : c = {k, id, z, n fois, a compagnie, e versions, m médaille, nm nom, kd genre}. Dessinée comme les miennes, sans lire ma collection */
+  /* Card of a profile (Friends): c = {k, id, z, n times, a airline, e versions, m medal, nm name, kd kind}. Drawn like mine, without reading my collection. */
   function pnom(c) {
     return c.k === 't'
       ? nom(c.id)
@@ -1654,7 +1654,7 @@ var Hangar = (function () {
       var g = e.target.closest('[data-g]'),
         x = e.target.closest('[data-rx]'),
         v = e.target.closest('[data-vt]');
-      /* changer de catégorie retire les filtres d'avant : jamais un filtre invisible ou impossible */
+      /* Changing category removes the previous filters: never an invisible or impossible filter. */
       if (g) {
         catg = g.dataset.g;
         ['col', 'todo', 'vus'].forEach(function (t) {
@@ -1700,7 +1700,7 @@ var Hangar = (function () {
     ['orage', 'Orage'],
     ['nuit', 'Nuit'],
   ];
-  /* décors de l'espace : esp = scène, sol = direction du Soleil */
+  /* Space sceneries: esp = scene, sol = direction of the Sun. */
   var LUE = [
       ['orbite', 'Orbite'],
       ['lever', 'Lever de soleil'],
@@ -1733,11 +1733,11 @@ var Hangar = (function () {
     var c = Sky.tint(L.el, L.cloud);
     return 'linear-gradient(' + c.a + ',' + c.b + ')';
   }
-  /* objet sans fiche à lui : ses chiffres viennent du registre, jamais du modèle 3D d'exemple */
+  /* Object without a record of its own: its figures come from the registry, never from the sample 3D model. */
   function GEN(e) {
     return e.k === 'fusee' || e.k === 'satellite' || !!e.g;
   }
-  /* chiffres du registre, puis ceux de l'étage ou du satellite lui-même (jamais ceux d'un modèle d'exemple) */
+  /* Registry figures, then those of the stage or satellite itself (never those of a sample model). */
   function chif(e, rg) {
     return (rg ? rg.A : []).concat(e.g ? e.spec : []);
   }
@@ -1758,7 +1758,7 @@ var Hangar = (function () {
       '</div>'
     );
   }
-  /* rareté en clair : niveau, points, ce qu'on sait du nombre */
+  /* Rarity in words: level, points, what is known of the number. */
   function rl(k, id, kind) {
     var z = Jeu.r(k, id, kind),
       q = k !== 's' && RARE[k][id],
@@ -1828,7 +1828,7 @@ var Hangar = (function () {
       '</small></span></button></div>'
     );
   }
-  /* pas encore croisé : aperçu grisé et rien d'autre */
+  /* Not seen yet: greyed preview and nothing else. */
   function clos(o) {
     tok++;
     window.Plane && window.Plane.stop();
@@ -1889,7 +1889,7 @@ var Hangar = (function () {
     $('hb').onclick = back;
     h.scrollTop = 0;
   }
-  /* famille sans modèle connu : ce que c'est, ce qu'on sait de l'appareil croisé, et ce qu'on ne sait pas */
+  /* Family without a known model: what it is, what is known of the aircraft that passed, and what is not. */
   function duType(o, t) {
     var V = Col.all('v'),
       i =
@@ -1955,7 +1955,7 @@ var Hangar = (function () {
         })
         .catch(function () {});
   }
-  /* styles au choix d'un appareil sans compagnie */
+  /* Paints to choose from for an aircraft without an airline. */
   function styles9(t, mode) {
     var L = t && mode === '3d' && Col.has('t', t) && MODELS[t] && MODELS[t].x && STYLES[t];
     if (!L || !L.length) return '';
@@ -2130,7 +2130,7 @@ var Hangar = (function () {
     }
     L = light(
       ex ? ex.track : 200,
-    ); /* sw : le bouton 3D / Photo n'existe que si la 3D est la bonne. Sans ses couleurs en 3D : la photo seule, et le modèle blanc uniquement si aucune photo n'est trouvée */
+    ); /* sw: the 3D / Photo switch only exists if the 3D is the right one. Without its colours in 3D: the photo alone, and the white model only if no photo is found. */
     var has = !!d,
       nu = has && !e && !!t && neutre(t, cie),
       sw = has && !nu,
@@ -2216,7 +2216,7 @@ var Hangar = (function () {
     FO = true;
     ZENITH.paint();
     $('hb').onclick = back;
-    /* pendant la recherche : le modèle en image (blanc si la livrée manque, jamais une autre compagnie) ou la silhouette, nette tout de suite, sans roue d'attente ; le texte ne vient que si ça dure. Jamais un cadre vide */
+    /* While searching: the picture of the model (white if the livery is missing, never another airline) or the silhouette, sharp at once, without a spinner; the text only comes if it lasts. Never an empty frame. */
     var gx3 = t && MODELS[t] && MODELS[t].x,
       av = e ? '' : nu || bl ? vig(t, 'BLC') : vig(t, gx3 ? '' : cie),
       at = document.createElement('div');
@@ -2266,12 +2266,12 @@ var Hangar = (function () {
             ]
           : photosFi(o, t, cie),
         pi = 0;
-      /* couleurs absentes en 3D : seule la photo de cet appareil, ou de sa compagnie sur ce modèle, vaut mieux que le modèle blanc */ if (
+      /* Colours missing in 3D: only the photo of this aircraft, or of its airline on this model, is better than the white model. */ if (
         nu &&
         !o.horsLigne
       )
         P = P.slice(0, P.length - 5);
-      /* une image qui ne charge pas compte comme absente. Au bout de 3 s sans réponse, la source suivante part aussi, mais aucune n'est abandonnée : la recherche va toujours au bout. Après 6 s, l'image du modèle passe en clair en attendant. Tout a échoué : le modèle 3D, sinon la silhouette et « Réessayer » */
+      /* An image that does not load counts as missing. After 3 s without an answer the next source starts too, but none is dropped: the search always goes to the end. After 6 s, a line says the search goes on. Everything failed: the 3D model, otherwise the silhouette and "Try again". */
       var vu = false,
         enc = 0,
         mort = setTimeout(function () {
@@ -2400,7 +2400,7 @@ var Hangar = (function () {
     $('hb').onclick = back;
     h.scrollTop = 0;
   }
-  /* au retour : ce qui est passé depuis la dernière ouverture */
+  /* On return: what passed since the last opening. */
   function dur(m) {
     return m < 60
       ? m + '\u00a0min'
@@ -2467,7 +2467,7 @@ var Hangar = (function () {
           ' : il peut manquer des passages. Mets la batterie sur «\u00a0Sans restriction\u00a0» pour Zénith.</p><button class="btn" id="habat">Régler la batterie</button></div>'
       : '';
   }
-  /* nouveautés de la dernière absence, et rien d'autre : les passages déjà connus sont dans le Journal */
+  /* News of the last absence and nothing else: passes already known are in the Log. */
   function absence() {
     tok++;
     window.Plane && window.Plane.stop();
@@ -2499,7 +2499,7 @@ var Hangar = (function () {
       };
     h.scrollTop = absence.y || 0;
   }
-  /* révélation : une carte à retourner par découverte, de la plus commune à la plus rare */
+  /* Reveal: one card to turn per discovery, from the most common to the rarest. */
   function visu(x) {
     var h =
         x.k === 't'
@@ -2516,7 +2516,7 @@ var Hangar = (function () {
     });
     return d.querySelector('.nw').innerHTML.replace(/loading="lazy"/g, '');
   }
-  /* « c'est faux » : l'image disparaît partout tout de suite et la suivante la remplace */
+  /* "This is wrong": the picture disappears everywhere at once and the next one replaces it. */
   function faux(o, t, mode, u) {
     var V = Col.all('v');
     if (mode === '3d') Live.refuse(t);
@@ -2545,7 +2545,7 @@ var Hangar = (function () {
     o.y = 0;
     fiche(o);
   }
-  /* photos d'une fiche, de la plus fidèle à la plus générale : la même que sur la carte (l'appareil croisé), puis la compagnie, puis le modèle. Livrée choisie à la main : jamais la photo d'une autre compagnie sans le dire */
+  /* Photos of the details, from the most faithful to the most general: the same as on the card (the aircraft that passed), then the airline, then the model. Livery chosen by hand: never the photo of another airline without saying so. */
   function photosFi(o, t, cie) {
     var T = TYPES[t],
       g = GLO[t],
@@ -2613,14 +2613,14 @@ var Hangar = (function () {
         })
       : Promise.reject();
   }
-  /* la photo trouvée est retenue : la petite carte montre la même que la grande (silhouettes sur des cartes dont la photo existait) */
+  /* The photo found is kept: the small card shows the same as the large one. */
   function photoDe(x) {
     return photoDe0(x).then(function (p) {
       if (x.k === 't') Col.photo(x.id, p.src, p.cr);
       return p;
     });
   }
-  /* petites cartes sans image : la photo est cherchée quand la carte arrive à l'écran, une à la fois */
+  /* Small cards without a picture: the photo is searched when the card comes on screen, one at a time. */
   var PQ = [],
     PV = {},
     pq = 0,
@@ -2654,7 +2654,7 @@ var Hangar = (function () {
           if (t && (b.querySelector('.nw>.sil') || nue(b, t))) IO.observe(b);
         });
   }
-  /* carte d'un avion de ligne sans livrée : seule la photo de l'appareil croisé peut remplacer le modèle neutre */
+  /* Card of an airliner without a livery: only the photo of the aircraft that passed can replace the neutral model. */
   function nue(b, t) {
     return b.querySelector('.nw>img') && Col.has('t', t) && neutre(t, last(t));
   }
@@ -2741,7 +2741,7 @@ var Hangar = (function () {
         return g ? ZENITH.commons(g.f, g.n, 'Même modèle', w.type) : non();
       });
   }
-  /* le vrai modèle 3D de ce qu'on vient de croiser ; rien si sa livrée n'existe pas, on garde alors l'image */
+  /* The real 3D model of what just passed; nothing if its livery does not exist, the picture is kept then. */
   function mod(x) {
     if (x.k === 's') {
       var f = fam((Col.get('s', x.id) || {}).kind);
@@ -2759,12 +2759,12 @@ var Hangar = (function () {
     var m = habille(model3d(t, a ? a + '1' : '') || blanc(t), t);
     return m ? { d: m.def, f: m.file } : null;
   }
-  /* la phrase qui dit pourquoi c'est commun ou exceptionnel : seulement des faits de la base */
+  /* The sentence that says why it is common or exceptional: only facts from the database. */
   function fait(x) {
     var q = x.k !== 's' && RARE[x.k][x.id];
     if (x.k === 't') {
       if (x.z === 6) return 'Aucun autre recensé en vol';
-      /* la compagnie écrite est celle de l'image (avion Royal Air Maroc, texte Air Europa) */ var la =
+      /* The airline written is the one of the picture. */ var la =
           !(MODELS[x.id] && MODELS[x.id].x) && last(x.id),
         qui = la && vig(x.id, la) ? anom(la) : cieDe(vu1(x.id));
       if (qui) return 'Vu chez ' + qui;
@@ -2776,7 +2776,7 @@ var Hangar = (function () {
     }
     return 'Croisé presque au-dessus de ta tête';
   }
-  /* quatre valeurs réelles, comme au dos d'une carte ; rien d'inventé quand on ne sait pas */
+  /* Four real values, as on the back of a card; nothing invented when unknown. */
   function stats(x) {
     var o = [];
     if (x.k === 't') {
@@ -2824,7 +2824,7 @@ var Hangar = (function () {
       '</span>'
     );
   }
-  /* le nom tient toujours sur une ligne : on réduit la taille plutôt que de couper ; en dernier recours, le modèle sans son constructeur */
+  /* The name always fits on one line: reduce the size rather than cut; as a last resort, the model without its manufacturer. */
   function nomTient(b, sec) {
     if (!b) return;
     b.style.whiteSpace = 'nowrap';
@@ -2841,7 +2841,7 @@ var Hangar = (function () {
     b.style.overflow = 'hidden';
     b.style.textOverflow = 'ellipsis';
   }
-  /* indices avant une grosse carte : du plus vague au plus précis */
+  /* Hints before a big card: from the vaguest to the most precise. */
   function indices(x) {
     if (x.k === 's') return ['Il vient de l\u2019espace'];
     var g = GLO[x.id] || { f: '' },
@@ -2858,8 +2858,8 @@ var Hangar = (function () {
       g.f,
     ].filter(Boolean);
   }
-  /* où et quand on l'a débloqué */
-  /* numéro militaire, pas une immatriculation */
+  /* Where and when it was unlocked. */
+  /* Military number, not a registration. */
   function num(g) {
     return /^\d{1,4}$/.test(g || '') ? 'n°\u00a0' + g : g;
   }
@@ -2907,7 +2907,7 @@ var Hangar = (function () {
       fx = FX[x ? x.z : 1],
       so = o.solo;
     if (!x) {
-      /* cartes gagnées pendant l'ouverture (satellites recalculés, avions identifiés après coup) : ajoutées au paquet, jamais laissées dans le Hangar */
+      /* Cards earned during the opening (satellites computed again, aircraft identified afterwards): added to the pack, never left in the Hangar. */
       var tard = so
         ? []
         : Jeu.file()
@@ -2936,7 +2936,7 @@ var Hangar = (function () {
       fx = FX[x.z];
     }
     var my = tok;
-    /* paquet (3 cartes ou plus) ou téléphone qui peine : version légère, sans effet permanent ni 3D pour les cartes courantes (ça laguait tout le long) */
+    /* Pack (3 cards or more) or struggling phone: light version, without permanent effects or 3D for common cards. */
     var lot = !so && n > 2,
       leg = true,
       vo =
@@ -3047,7 +3047,7 @@ var Hangar = (function () {
       o.i++;
       rev(o);
     }
-    /* la carte s'envole du côté où on la pousse et découvre la suivante, posée sur la pile */
+    /* The card flies off to the side it is pushed to and uncovers the next one, laid on the pile. */
     function envole(s) {
       if (parti) return;
       au.classList.add('off');
@@ -3077,7 +3077,7 @@ var Hangar = (function () {
           'px';
         c.parentNode.insertBefore(q, c);
       }
-      /* glisser à gauche ou à droite passe à la suivante, même en partant du modèle 3D (qui tourne tout seul) */
+      /* Swiping left or right moves on to the next, even starting from the 3D model (which turns by itself). */
       c.addEventListener('dragstart', function (e) {
         e.preventDefault();
       });
@@ -3153,7 +3153,7 @@ var Hangar = (function () {
         vib(fx.v);
         eclats($('rp'), fx.p, x.z);
       }
-      /* jamais de carte sans image : 3D, sinon la photo de l'appareil croisé, sinon une photo de la même compagnie, sinon du même modèle ; toujours avec son crédit */
+      /* Never a card without a picture: 3D, otherwise the photo of the aircraft that passed, otherwise a photo of the same airline, otherwise of the same model; always with its credit. */
       if (x.k !== 's' && !mod(x))
         photoDe(x)
           .then(function (p) {
@@ -3252,7 +3252,7 @@ var Hangar = (function () {
     c.onkeydown = function (e) {
       if (e.key === 'Enter' || e.key === ' ') touche();
     };
-    /* la carte suit le doigt ou l'inclinaison du téléphone, et sa matière glisse à l'opposé */
+    /* The card follows the finger or the tilt of the phone, and its texture slides the opposite way. */
     var ho = h.querySelector('.ho'),
       doigt = false,
       BASE = 180,
@@ -3264,7 +3264,7 @@ var Hangar = (function () {
         ho.style.setProperty('--hy', (-py * 38).toFixed(1) + 'px');
         ho.style.setProperty('--hs', (px * 56).toFixed(1) + '%');
       }
-      /* carte évoluée : l'avion flotte devant le fond */ if (nwr)
+      /* Evolved card: the aircraft floats in front of the background. */ if (nwr)
         nwr.style.transform = 'translate3d(' + (px * 26).toFixed(1) + 'px,' + (py * 20).toFixed(1) + 'px,0)';
       h.classList.add('gy');
     }
@@ -3287,7 +3287,7 @@ var Hangar = (function () {
           if (nwr) nwr.style.transform = '';
           h.classList.remove('gy');
         };
-    /* gyroscope : mêmes effets qu'au doigt. L'écart avec la position de départ est lu sur la matrice du capteur, donc juste quelle que soit la façon de tenir le téléphone ; le repos se recale doucement. Rien n'est redessiné quand le téléphone ne bouge pas. */
+    /* Gyroscope: same effects as with a finger. The difference from the starting position is read on the sensor matrix, so it is right however the phone is held; the rest position drifts slowly. Nothing is redrawn when the phone does not move. */
     var R0 = null,
       o1 = 0,
       o2 = 0,
@@ -3340,7 +3340,7 @@ var Hangar = (function () {
       } catch (e) {}
       requestAnimationFrame(incline);
     }
-    /* au dos : le souvenir du passage. Version : fait défiler celles qu'on a gagnées. Entrer : on passe dans le décor */
+    /* On the back: the memory of the pass. Version: goes through those earned. Enter: step into the scenery. */
     if (so) {
       var dos = false,
         cv = Jeu.cur(x.k, x.id).c,
@@ -3408,7 +3408,7 @@ var Hangar = (function () {
         rev(o);
       };
     if (so) face(true);
-    /* dans un paquet, on ne retourne que la première : les suivantes arrivent déjà face visible, avec l'effet de leur niveau */
+    /* In a pack only the first one is turned: the next ones arrive face up, with the effect of their level. */
     else if (o.i > 0) {
       h.classList.add('dj');
       Jeu.vide([x]);
@@ -3416,8 +3416,8 @@ var Hangar = (function () {
     }
     h.scrollTop = 0;
   }
-  /* paquet : trois découvertes ou plus s'ouvrent ensemble ; sa teinte laisse deviner la meilleure carte */
-  /* dos de la carte : ce qu'on sait vraiment de la rencontre, rien d'inventé */
+  /* Pack: three or more discoveries open together; its tint hints at the best card. */
+  /* Back of the card: what is really known of the encounter, nothing invented. */
   var WMO = function (c) {
     return c >= 95
       ? 'temps orageux'
@@ -3505,7 +3505,7 @@ var Hangar = (function () {
       '</span></span>'
     );
   }
-  /* entrer dans la carte : le décor se charge pendant que la carte reste affichée, puis on plonge dedans */
+  /* Enter the card: the scenery loads while the card is still displayed, then we dive into it. */
   function entre(x, m, c, b, cv) {
     if ($('imm') || b.disabled) return;
     var my = tok,
@@ -3529,7 +3529,7 @@ var Hangar = (function () {
       '</p><div id="imt"></div></div>';
     h.appendChild(d);
     var v = d.firstChild;
-    /* peintures d'un appareil sans compagnie, ou livrées croisées d'un avion de ligne : les mêmes choix que sur la fiche */
+    /* Paints of an aircraft without an airline, or liveries seen of an airliner: the same choices as in the details. */
     function choix() {
       var P = (t && MODELS[t] && MODELS[t].x && STYLES[t]) || [],
         S = P.length && styleDe(t),
@@ -3668,7 +3668,7 @@ var Hangar = (function () {
         if (my === tok && d.isConnected) ZENITH.toast('Modèle 3D indisponible sans connexion');
       });
     };
-    /* au retour, la carte porte la peinture choisie */
+    /* On return, the card wears the chosen paint. */
     d.quitte = function () {
       if (!change || !c.isConnected) return;
       var z = c.querySelector('.rt .nw');
@@ -3760,7 +3760,7 @@ var Hangar = (function () {
       );
     };
     h.scrollTop = 0;
-    /* la bande se détache sous le doigt, dans un sens ou dans l'autre ; un simple appui ouvre aussi */
+    /* The strip comes off under the finger, either way; a simple tap opens too. */
     var p = $('pq'),
       D = null,
       cr = 0,
@@ -3822,7 +3822,7 @@ var Hangar = (function () {
     p.addEventListener('pointerup', lachp);
     p.addEventListener('pointercancel', lachp);
   }
-  /* mise en scène par niveau : ms d'attente, éclats, vibration pendant l'attente (c) puis à la révélation (v) */
+  /* Staging per level: ms of waiting, sparks, vibration while waiting (c) then at the reveal (v). */
   var FX = [
     null,
     { ms: 0, p: 0, v: '0,18', c: '' },
@@ -3832,7 +3832,7 @@ var Hangar = (function () {
     { ms: 2900, p: 150, v: '0,80,50,80,50,80,50,320', c: '0,15,200,20,170,25,140,30,110,40,80,50,50,60' },
     { ms: 3900, p: 240, v: '0,120,40,120,40,120,40,600', c: '0,20,240,25,210,30,180,40,150,50,110,60,80,80,50,100' },
   ];
-  /* rayons dessinés une seule fois, puis simplement tournés */
+  /* Rays drawn only once, then simply rotated. */
   function rayons(h, z) {
     var c = h.querySelector('.ry');
     if (!c) return;
@@ -3857,7 +3857,7 @@ var Hangar = (function () {
     x.fillStyle = g;
     x.fillRect(0, 0, N0, N0);
   }
-  /* ondes de choc et braises, plus nombreuses avec le niveau */
+  /* Shock waves and embers, more numerous with the level. */
   var GYR = 0;
   function ECO() {
     try {
@@ -3866,7 +3866,7 @@ var Hangar = (function () {
       return false;
     }
   }
-  /* une seconde d'images mesurées après la révélation : sous 40 par seconde, les cartes suivantes passent en version légère */
+  /* One second of frames measured after the reveal: under 40 per second, the next cards use the light version. */
   function mesureF(tk) {
     var n = 0,
       t0 = 0;
@@ -4083,7 +4083,7 @@ var Hangar = (function () {
     };
     h.scrollTop = 0;
   }
-  /* vitrine : une carte à la une, en grand et en 3D, et huit autres ; les cartes au choix, dans l'ordre voulu */
+  /* Showcase: one featured card, large and in 3D, and eight others; cards of your choice, in the order you want. */
   function vitr() {
     var G = Col.game(),
       a = G.vt || [],
@@ -4092,7 +4092,7 @@ var Hangar = (function () {
       var c = a[i] && a[i].split('|');
       o.push(c && Col.has(c[0], c[1]) ? a[i] : null);
     }
-    /* rien de choisi : les neuf plus belles */ if (!o.some(Boolean))
+    /* Nothing chosen: the nine finest. */ if (!o.some(Boolean))
       miennes()
         .slice(0, 9)
         .forEach(function (x, i) {
@@ -4113,7 +4113,7 @@ var Hangar = (function () {
     });
   }
   var PAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></svg>';
-  /* place vide : la forme d'une carte, gravée dans le fond */
+  /* Empty place: the shape of a card, engraved in the background. */
   var VIDE9 =
     '<svg class="vvi" viewBox="0 0 300 470" aria-hidden="true"><path d="M8 46L150 8l142 38v378l-142 38L8 424z"/><path d="M150 205v60M120 235h60"/></svg>';
   var CORB =
@@ -4178,7 +4178,7 @@ var Hangar = (function () {
       po = h.querySelector('.vpo'),
       D = null,
       saute = false;
-    /* la carte à la une tourne vraiment, dès que l'écran est calme */
+    /* The featured card really turns, as soon as the screen is calm. */
     function unE() {
       var c = A[0] && S9[0].querySelector('.kc');
       if (!c || !window.Plane || CALME()) return;
@@ -4212,7 +4212,7 @@ var Hangar = (function () {
       if (!A[i]) return push({ k: 'vch', i: i });
       menu9(p, i);
     });
-    /* une carte touchée : trois actions, sous elle */
+    /* A tapped card: three actions, below it. */
     function menu9(p, i) {
       var v = h.querySelector('.vme');
       if (v) v.remove();
@@ -4249,7 +4249,7 @@ var Hangar = (function () {
       };
     }
     menu9.i = -1;
-    /* déplacement : au doigt, on garde appuyé (sinon l'écran défile) ; la carte visée glisse vers la place libérée, on voit donc le résultat avant de lâcher */
+    /* Moving: with a finger, press and hold (otherwise the screen scrolls); the target card slides to the freed place, so the result shows before letting go. */
     g.addEventListener('dragstart', function (e) {
       e.preventDefault();
     });
@@ -4299,7 +4299,7 @@ var Hangar = (function () {
         g.setPointerCapture(D.id);
       } catch (x) {}
       vib('0,18');
-      /* prise par le haut de l'affiche, la grande carte se réduit sous le doigt */
+      /* Taken from the top of the poster, the large card shrinks under the finger. */
       var a = centre(D.p),
         w = S9[8].offsetWidth,
         r = g.getBoundingClientRect();
@@ -4413,7 +4413,7 @@ var Hangar = (function () {
         garde9();
         vib('0,14');
       }
-      /* une fois l'animation finie, les cartes changent vraiment de place, sans redessiner l'écran */
+      /* Once the animation is over the cards really swap places, without redrawing the screen. */
       setTimeout(
         function () {
           if (my !== tok) return;
@@ -4636,13 +4636,13 @@ var Hangar = (function () {
       fiche(s);
     }
   });
-  /* retour en haut dès qu'on a défilé */
+  /* Back to top as soon as the page is scrolled. */
   var HT = $('haut');
   function ht() {
     var h = $('hg');
     HT.hidden = h.hidden || h.scrollTop < 700 || !!$('fs') || / fi| rv/.test(' ' + h.className);
   }
-  /* image sombre sous l'heure et la batterie : elles passent en blanc, puis reprennent leur couleur quand on descend dans la fiche */
+  /* Dark picture under the clock and battery: they turn white, then get their colour back when scrolling down. */
   var FO = false;
   function fonce() {
     var h = $('hg'),

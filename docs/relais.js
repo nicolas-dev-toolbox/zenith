@@ -1,4 +1,4 @@
-/* Relais publics Nostr : on dépose un texte chiffré et signé, on le relit. Aucun compte, aucun serveur à nous. Sert à l'appli et à la page web (docs/). */
+/* Public Nostr relays: we drop an encrypted, signed text and read it back. No account, no server of ours. Used by the app and the web page (docs/). */
 var Relais = (function () {
   var U = window.__relais || [
     'wss://relay.damus.io',
@@ -8,7 +8,7 @@ var Relais = (function () {
     'wss://nos.lol',
     'wss://offchain.pub',
   ];
-  var GENRE = 30078; /* donnée d'application, remplacée par la suivante du même auteur et du même nom (NIP-78) */
+  var GENRE = 30078; /* Application data, replaced by the next one from the same author with the same name (NIP-78). */
   function b64(u) {
     var s = '';
     for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
@@ -30,7 +30,7 @@ var Relais = (function () {
   function cle(K, q) {
     return crypto.subtle.importKey('raw', de64(K), 'AES-GCM', false, [q]);
   }
-  /* objet → comprimé, chiffré (AES-GCM, clé de 16 octets en base 64) */
+  /* object → compressed, encrypted (AES-GCM, 16-byte key in base 64) */
   function chiffre(K, o) {
     return flux(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream('deflate')).then(function (z) {
       return cle(K, 'encrypt').then(function (c) {
@@ -83,7 +83,7 @@ var Relais = (function () {
     })[0];
     return t ? t[1] : '';
   }
-  /* un relais : ouvre, parle, ferme. Jamais plus de ms millisecondes. */
+  /* One relay: opens, talks, closes. Never more than ms milliseconds. */
   function parle(u, dire, ecoute, ms) {
     return new Promise(function (fin) {
       var w,
@@ -124,7 +124,7 @@ var Relais = (function () {
       };
     });
   }
-  /* dépose sur tous les relais ; rend le nombre de ceux qui ont accepté */
+  /* Drops on every relay; returns the number of those that accepted. */
   function depose(e) {
     return Promise.all(
       U.map(function (u) {
@@ -143,7 +143,7 @@ var Relais = (function () {
       return R.filter(Boolean).length;
     });
   }
-  /* demande à tous ; garde, par auteur et par nom, le plus récent dont la signature est bonne. n = relais qui ont répondu */
+  /* Asks all of them; keeps, per author and name, the most recent one with a valid signature. n = relays that answered. */
   function lit(filtres) {
     var M = {},
       n = 0;

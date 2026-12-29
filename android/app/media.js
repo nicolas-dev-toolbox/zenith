@@ -1,9 +1,9 @@
-/* Le bon média pour le bon appareil. Règle : une photo n'est montrée que si sa légende dit bien ce modèle.
-   Le même numéro peut désigner deux appareils (Marine nationale : le Rafale 9 et l'Atlantique 9), et la recherche d'images renvoie parfois un voisin (A319 pour A320).
-   La légende est comparée à TOUS les modèles connus : le nôtre doit être celui qui lui correspond le mieux. Dans le doute, pas de photo.
-   Planespotters écrit immatriculation, opérateur et modèle dans l'adresse de la photo ; Wikimedia, dans le titre. Même règle dans Media.java et Regles.swift, avec le même fichier de motifs (motifs.txt). */
+/* The right picture for the right aircraft. Rule: a photo is shown only if its caption really names this model.
+   The same number can belong to two aircraft (French Navy: Rafale 9 and Atlantique 9), and image search sometimes returns a neighbour (A319 for A320).
+   The caption is compared with ALL known models: ours has to be the best match. In doubt, no photo.
+   Planespotters writes registration, operator and model in the address of the photo; Wikimedia, in the title. Same rule in the Java and Swift code, with the same patterns file. */
 var Media = (function () {
-  /* motifs propres à un code, quand le nom ne suffit pas : adresse en minuscules, mots séparés par des tirets */
+  /* Patterns of their own for a code, when the name is not enough: lowercase address, words separated by hyphens. */
   var ALI = {
     A318: 'a318',
     A319: 'a319-\\d{3}(?!n)|a319$',
@@ -301,7 +301,7 @@ var Media = (function () {
     PARA: '.',
     DRON: '.',
     ZZZZ: '.',
-    /* jumeaux d'une même famille, départagés un par un */
+    /* Twins of the same family, told apart one by one. */
     C182: '[a-qsu-z]?182(?!-?rg)',
     C82S: 't182(?!-?rg)',
     C82R: 'r182|182-?rg',
@@ -369,7 +369,7 @@ var Media = (function () {
   var MOT = {},
     VIDE =
       /^(private|custom|experimental|club|airlines?|airways|super|light|king|air|turbo|model|series|sport|aircraft|helicopters?|industries|general|north|american|star|eagle|twin|special|jet|aero|avion)$/;
-  /* « San Francisco » → san-francisco : accents retirés, tout le reste en tirets */
+  /* "San Francisco" → san-francisco: accents removed, everything else as hyphens. */
   function plat(s) {
     return String(s || '')
       .normalize('NFD')
@@ -378,7 +378,7 @@ var Media = (function () {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
   }
-  /* expression qui reconnaît ce modèle : motif propre, sinon les mots du nom ; un mot avec un chiffre suffit et prime (King Air 200 : 200) */
+  /* Expression that recognises this model: its own pattern, otherwise the words of the name; a word with a digit is enough and wins (King Air 200: 200). */
   function motif(t) {
     if (MOT[t] != null) return MOT[t];
     if (ALI[t]) return (MOT[t] = ALI[t]);
@@ -404,7 +404,7 @@ var Media = (function () {
       return m.replace(/([a-z])-?(\d)/g, '$1-?$2').replace(/(\d)-(\d)/g, '$1-?$2') + (/\d$/.test(m) ? '(?!\\d)' : '');
     }).join('|'));
   }
-  /* début de mot obligatoire : « 172 » n'est pas trouvé dans « n9172x » */
+  /* Start of a word required: "172" is not found in "n9172x". */
   function expr(t) {
     var m = motif(t);
     return m
@@ -414,7 +414,7 @@ var Media = (function () {
   function net(s) {
     return s.replace(/^n\d[a-z0-9]*-/, '');
   }
-  /* constructeurs qui ont changé de nom ou se sont rachetés : la légende peut porter l'un ou l'autre */
+  /* Manufacturers that changed name or bought each other: the caption can carry either. */
   var GRP = [
       'airbus eurocopter aerospatiale mbb bolkow messerschmitt sud nord',
       'boeing mcdonnell douglas',
@@ -467,7 +467,7 @@ var Media = (function () {
       return o.indexOf(w) === i;
     }));
   }
-  /* accord entre une légende et un modèle : 0 = aucun ; un chiffre reconnu compte triple, le bon constructeur l'emporte */
+  /* Match between a caption and a model: 0 = none; a recognised figure counts three times, the right manufacturer wins. */
   var RX = {};
   function note(s, t) {
     var x = RX[t];
@@ -499,7 +499,7 @@ var Media = (function () {
       return n + 100;
     return d ? n : 0;
   }
-  /* meilleur modèle pour cette légende ? seul = à égalité, seul le modèle le plus répandu l'emporte (image trouvée par recherche) */
+  /* Best model for this caption? seul = on a tie, only the most common model wins (image found by search). */
   function porte(s, t, seul) {
     s = net(s);
     var n = note(s, t);
@@ -520,12 +520,12 @@ var Media = (function () {
     var m = /planespotters\.net\/photo\/\d+\/([^?#]+)/.exec(u || '');
     return m ? plat(decodeURIComponent(m[1])) : '';
   }
-  /* immatriculation civile, donc unique au monde : F-GKXY, N707JT, EC-ISI. Un simple numéro militaire ne l'est pas */
+  /* Civil registration, so unique in the world: F-GKXY, N707JT, EC-ISI. A plain military number is not. */
   function civile(r) {
     return /^([A-Z0-9]{1,2}-[A-Z0-9]{3,5}|N\d[A-Z0-9]{1,5})$/.test(r || '');
   }
-  /* photo de cet appareil ? u = page de la photo, t = code du modèle, r = immatriculation si la recherche s'est faite par elle */
-  /* reg = immatriculation de l'appareil : si la légende la porte et cite le bon constructeur, c'est bien lui, même quand son modèle y est écrit autrement ; sauf si elle nomme clairement un autre modèle (immatriculation réattribuée) */
+  /* Photo of this aircraft? u = page of the photo, t = model code, r = registration if the search was made with it. */
+  /* reg = registration of the aircraft: if the caption carries it and names the right manufacturer it is the right one, even when the model is written differently; unless it clearly names another model (reassigned registration). */
   function photo(u, t, r, reg) {
     if (r != null && !civile(r)) return false;
     if (!t) return true;
@@ -543,7 +543,7 @@ var Media = (function () {
     for (var k in GLO) if (k !== t && !VAGUE.test(k) && note(net(s), k) >= 100) return false;
     return true;
   }
-  /* image trouvée par recherche : le titre doit nommer le modèle */
+  /* Image found by search: the title must name the model. */
   function titre(n, t) {
     if (!t) return true;
     if (typeof FAM !== 'undefined' && FAM[t]) {
@@ -562,7 +562,7 @@ var Media = (function () {
     }
     return porte(plat(n), t, 1);
   }
-  /* image trouvée par recherche : le titre nomme le modèle, les catégories parlent bien d'un aéronef, et on voit l'appareil de l'extérieur (jamais une éclipse pour l'avion Eclipse, ni un tableau de bord) */
+  /* Image found by search: the title names the model, the categories are about an aircraft, and it is seen from outside (never an eclipse for the Eclipse jet, nor a cockpit). */
   var DEDANS =
       /logo|cabin|interior|\bseat|cockpit|scale model|lounge|\bmap\b|users|crew|drawing|3-view|line art|diagram|schema|esquema|instrument|dashboard|panel|wreck|crash|accident|dismantl|scrap|report|undercarriage|landing gear|chassis|fahrwerk|propeller|\bengine|nose art|information board|plaque|overhead|museum display case|\.(svg|pdf|tiff?|ogv|webm|gif)$/i,
     VOLE =
@@ -593,7 +593,7 @@ var Media = (function () {
   };
 })();
 
-/* images et modèles 3D que l'utilisateur a signalés comme faux : plus jamais montrés, la source suivante prend la place. Un modèle refait depuis (autre empreinte) revient */
+/* Pictures and 3D models the user reported as wrong: never shown again, the next source takes over. A model redone since (another fingerprint) comes back. */
 var Refus = (function () {
   var K = 'zn.non',
     D = { i: {}, m: {} };

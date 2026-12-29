@@ -1,5 +1,5 @@
-/* Le jeu autour de la collection : rareté, points, niveaux, découvertes à révéler, avis de recherche, défis.
-   Tout se recalcule à partir de la collection : rien de ce qui est débloqué ne peut se perdre. D.g = état propre au jeu. */
+/* The game around the collection: rarity, points, levels, discoveries to reveal, wanted notices, challenges.
+   Everything is computed again from the collection: nothing unlocked can be lost. D.g = state of the game itself. */
 var Jeu = (function () {
   var NIV = [
     null,
@@ -53,8 +53,8 @@ var Jeu = (function () {
     });
     return { x: x, n: n };
   }
-  /* un point par passage, les points de rareté à la première rencontre, les défis et les avis de recherche */
-  /* médaille de chaque fiche, selon le nombre de passages ; plus c'est rare, moins il en faut */
+  /* One point per pass, rarity points at the first encounter, challenges and wanted notices. */
+  /* Medal of each item, by number of passes; the rarer it is, the fewer it takes. */
   var MED = ['', 'Bronze', 'Argent', 'Or'],
     MX = [0, 1, 3, 8];
   function seuils(z) {
@@ -80,7 +80,7 @@ var Jeu = (function () {
     });
     return t;
   }
-  /* éditions : versions spéciales d'une fiche, gagnées par les vraies conditions du passage. Bits de e.e */
+  /* Editions: special versions of an item, earned by the real conditions of the pass. Bits of e.e. */
   var ED = [
     { b: 1, n: 'Nuit', d: 'croisé entre 22 h et 6 h', x: 1 },
     { b: 2, n: 'Rase-mottes', d: 'croisé à moins de 600 m d\u2019altitude', x: 2 },
@@ -90,7 +90,7 @@ var Jeu = (function () {
     { b: 16, n: 'Orage', d: 'croisé pendant un orage', x: 4 },
     { b: 64, n: 'Neige', d: 'croisé pendant qu\u2019il neigeait', x: 5 },
   ];
-  /* versions d'une carte : la classique, celles que le vrai ciel a données, celles des séries du mois. Affichée : la classique, sauf si on en choisit une autre */
+  /* Versions of a card: the classic one, those given by the real sky, those of the monthly series. Displayed: the classic one, unless another is chosen. */
   var RV = [64, 16, 4, 32, 2, 8, 1],
     MOIS = [
       'janvier',
@@ -140,7 +140,7 @@ var Jeu = (function () {
     (G.vc = G.vc || {})[k + id] = c;
     Col.save();
   }
-  /* une carte à révéler : toujours une carte neuve. Les évolutions et versions d'une carte déjà obtenue sont dites en une ligne, jamais remises dans un paquet */
+  /* A card to reveal: always a new card. Evolutions and versions of an owned card are told in one line, never put back in a pack. */
   function cle(x) {
     return x.k + x.id + (x.ev ? '|e' + x.ev : '') + (x.ed ? '|v' + x.ed : '');
   }
@@ -158,7 +158,7 @@ var Jeu = (function () {
     }
     return b;
   }
-  /* cartes déjà obtenues qui ont gagné une médaille ou une version depuis la dernière fois. Au tout premier passage, l'existant est noté sans rien annoncer */
+  /* Owned cards that gained a medal or a version since last time. On the very first run, what exists is noted without announcing anything. */
   function evol() {
     var G = g(),
       nu = !G.ev,
@@ -192,7 +192,7 @@ var Jeu = (function () {
     });
     return { n: n, M: M };
   }
-  /* ce que le ciel faisait vraiment pendant un passage : Soleil et Lune calculés, météo relevée (Open-Meteo, heure par heure). Seulement si l'on sait qu'on était là : depuis qu'on est ici, ou jour déjà vérifié par le rattrapage. o = position, T = {heure: [code météo, température]} */
+  /* What the sky was really doing during a pass: Sun and Moon computed, weather recorded (Open-Meteo, hour by hour). Only if we know the user was there. o = position, T = {hour: [weather code, temperature]}. */
   function ciels(o, T, H) {
     var G = g(),
       now = Date.now(),
@@ -242,7 +242,7 @@ var Jeu = (function () {
     if (n) Col.save();
     return n;
   }
-  /* série du mois : huit appareils tirés de ce qui passe vraiment ici ; croisés pendant le mois, ils gagnent son cadre pour toujours */
+  /* Monthly series: eight aircraft drawn from what really passes here; seen during the month, they earn its frame forever. */
   function serie() {
     var G = g(),
       d = new Date(Date.now()),
@@ -287,7 +287,7 @@ var Jeu = (function () {
       1,
     );
     un(A.slice(0, 30), 8 - L.length);
-    /* première série : elle compte à partir de maintenant ; les suivantes, depuis le premier du mois */
+    /* First series: it counts from now; the next ones, from the first of the month. */
     if (G.sm) (G.sh = G.sh || []).push({ m: G.sm.m, n: Object.keys(G.sm.f).length, t: G.sm.L.length });
     G.sm = { m: m, t: G.sm ? +new Date(d.getFullYear(), d.getMonth(), 1) : Date.now(), L: L, f: {} };
     Col.save();
@@ -341,7 +341,7 @@ var Jeu = (function () {
     });
     return t;
   }
-  /* cote de 40 à 99 : le niveau donne la tranche, le nombre d'exemplaires ou de lignes place dedans */
+  /* Score from 40 to 99: the level gives the range, the number of aircraft or routes places it inside. */
   var TR = [0, [40, 54], [55, 67], [68, 78], [79, 87], [88, 94], [95, 99]],
     RG = {};
   function cote(k, id, kind) {
@@ -365,7 +365,7 @@ var Jeu = (function () {
     }
     return Math.round(T[0] + (T[1] - T[0]) * (RG[k][id] || 0));
   }
-  /* missions du jour : trois petites, tirées au sort chaque matin, plus un coffre si les trois sont faites */
+  /* Daily missions: three small ones, drawn each morning, plus a chest if all three are done. */
   function duJour() {
     var V = Col.all('v'),
       m = jour1();
@@ -507,7 +507,7 @@ var Jeu = (function () {
   var MPT = 40,
     COFFRE = 100;
   var PAL = ['Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Maître'];
-  /* les compagnies ne se collectionnent plus : les points qu'elles avaient rapportés sont comptés une fois pour toutes, le niveau ne baisse pas */
+  /* Airlines are no longer collected: the points they had earned are counted once and for all, the level does not drop. */
   function avant() {
     var G = g();
     if (G.an == null) {
@@ -549,7 +549,7 @@ var Jeu = (function () {
     });
     return t;
   }
-  /* calibré par simulation (test/ui.js sim) : niveau 3 le premier jour, 11 en une semaine, 19 en un mois, 41 en un an */
+  /* Calibrated by simulation (node test/ui.js sim): level 3 on the first day, 11 in a week, 19 in a month, 41 in a year. */
   function seuil(n) {
     return Math.round((160 * Math.pow(n - 1, 1.8)) / 10) * 10;
   }
@@ -580,7 +580,7 @@ var Jeu = (function () {
       );
     }, 0);
   }
-  /* catégories d'objets : L ligne, A affaires, G légers, M militaires et État, H hélicoptères (militaires compris), S espace */
+  /* Object categories: L airliners, A business, G light, M military and state, H helicopters (military included), S space. */
   function cat(x, c) {
     if (!c) return true;
     if (typeof x !== 'string') return c === 'S';
@@ -828,7 +828,7 @@ var Jeu = (function () {
       },
     },
   ];
-  /* séries d'appareils à compléter */
+  /* Series of aircraft to complete. */
   var SETS = [
     ['a320', 'La famille A320', 'A318 A319 A320 A321 A19N A20N A21N', 300],
     ['b737', 'La famille 737', 'B737 B738 B739 B37M B38M', 300],
@@ -854,7 +854,7 @@ var Jeu = (function () {
       x: s[3],
     };
   });
-  /* la valeur la plus haute jamais atteinte fait foi */
+  /* The highest value ever reached is the reference. */
   function val(d) {
     var m = g().m || (g().m = {}),
       v = d.v();
@@ -870,7 +870,7 @@ var Jeu = (function () {
   function prix(d, i) {
     return [40, 80, 150, 300, 600, 1000][i];
   }
-  /* ce qui circule en ce moment autour de la vraie position (zone relevée, plus large que le cercle) : sert seulement à proposer des cibles atteignables */
+  /* What is flying right now around the real position (reading area, wider than the circle): only used to offer reachable targets. */
   function zone(L) {
     var G = g(),
       p = G.pr || (G.pr = {}),
@@ -884,7 +884,7 @@ var Jeu = (function () {
     if (Object.keys(p).length > 400) G.pr = {};
     if (n) Col.save();
   }
-  /* avis de recherche : trois cibles par semaine, de la plus commune à la plus rare, renouvelées le lundi */
+  /* Wanted notices: three targets a week, from the most common to the rarest, renewed on Monday. */
   function lundi(t) {
     var d = new Date(t);
     d.setHours(0, 0, 0, 0);
@@ -938,7 +938,7 @@ var Jeu = (function () {
   function bonus(c) {
     return 2 * NIV[r(c[0], c[1])].x + 40;
   }
-  /* à appeler après chaque ajout : coche les cibles et les séries ; renvoie ce qui vient d'être réussi, en clair */
+  /* Call after each addition: ticks the targets and series; returns what was just achieved, in words. */
   function jour0(t) {
     var d = new Date(t);
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
@@ -1017,7 +1017,7 @@ var Jeu = (function () {
     if (ch) Col.save();
     return o;
   }
-  /* découvertes pas encore révélées */
+  /* Discoveries not revealed yet. */
   function file() {
     return (g().q || []).filter(function (x) {
       return x.k !== 'a' && !x.ev && !x.ed && Col.has(x.k, x.id);
@@ -1036,7 +1036,7 @@ var Jeu = (function () {
       if (window.ZENITH && ZENITH.pastille) ZENITH.pastille();
     }, 400);
   }
-  /* hauteur maximale d'un satellite vu d'ici : certains ne montent jamais assez */
+  /* Highest elevation of a satellite seen from here: some never climb enough. */
   function maxEl(s, lat) {
     var i = s.rec.inclo;
     if (i > Math.PI / 2) i = Math.PI - i;

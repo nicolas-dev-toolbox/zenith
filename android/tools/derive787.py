@@ -91,7 +91,7 @@ W = V[I9]
 F9 = I9[
     (W[:, :, 1].max(1) > 5) & (np.abs(W[:, :, 2]).max(1) < 1.2) & (W[:, :, 0].mean(1) < -15) & (W[:, :, 1].min(1) > 3.2)
 ]
-# 787-9 et 787-10 : coque d'origine à facettes (nez pointu) ; on allonge celle du 787-8, lisse, devant et derrière l'aile. u = 0,015 x sur les quatre bandes du fuselage.
+# 787-9 and 787-10: original hull with facets (pointed nose); stretch that of the 787-8, smooth, in front of and behind the wing. u = 0.015 x on the four strips of the fuselage.
 import copy
 
 J8, D8 = M["b788"]
@@ -139,7 +139,7 @@ for m in ("b789", "b78x"):
             y = prim(J, D, at, acc(J, D, p["indices"]).reshape(-1, 3).astype(int), p["material"])
             p.clear()
             p.update(y)
-    for x in J["nodes"]:  # axes des pièces mobiles (roulette rentrée, gouvernes)
+    for x in J["nodes"]:  # axes of the moving parts (retracted nose wheel, control surfaces)
         for q in x.get("extras", {}).get("an", []):
             if q["t"] == "r":
                 q["c"][0] += float(av if q["c"][0] > 9 else ar if q["c"][0] < -9 else 0)
@@ -181,7 +181,7 @@ for m, (J, D) in M.items():
                 & (U[:, :, 0].max(1) < 0.98)
                 & (U[:, :, 1].min(1) > 0.91)
                 & (U[:, :, 1].max(1) < 1)
-            )  # anneau sous les capots, visible par leurs échancrures
+            )  # ring under the cowlings, visible through their notches
             if not c.any() and not g.any():
                 continue
             b = {k: v.copy() for k, v in at.items()}
@@ -204,7 +204,7 @@ for m, (J, D) in M.items():
         b = {k: v.copy() for k, v in at9.items()}
         b["POSITION"][:, 0] += q - q9
         J["meshes"][0]["primitives"].append(prim(J, D, b, F9, fus["material"]))
-    # panneaux de soute doublés à l'envers (carré gris près du nez) : on garde celui qui regarde dehors
+    # cargo panels doubled inside out (grey square near the nose): keep the one looking outwards
     at = {k: acc(J, D, v) for k, v in fus["attributes"].items()}
     I = acc(J, D, fus["indices"]).reshape(-1, 3).astype(int)
     Q = at["POSITION"][I]
@@ -226,7 +226,7 @@ for m, (J, D) in M.items():
         y = prim(J, D, at, I[g], fus["material"])
         fus.clear()
         fus.update(y)
-    # tampon remis à plat : seulement ce qui sert
+    # buffer flattened again: only what is used
     N = bytearray()
     vues = []
     ac = []

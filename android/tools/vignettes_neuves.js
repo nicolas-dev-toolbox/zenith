@@ -1,6 +1,6 @@
-// Vignettes manquantes seulement (10 s au lieu de 4 min) : node tools/vignettes_neuves.js <modèles atlaspop>
-// --appli : celles livrées dans l'APK (app/vignettes) au lieu du catalogue
-// Reprend test/vignettes.js --lot et saute celles qui existent déjà : effacer une vignette pour la refaire.
+// Missing thumbnails only (10 s instead of 4 min): node tools/new-thumbnails.js <atlaspop models>
+// --appli: those shipped in the APK (app/vignettes) instead of the catalogue
+// Uses test/thumbnails.js --lot and skips those that already exist: delete a thumbnail to make it again.
 const fs = require('fs'),
   path = require('path'),
   Module = require('module'),

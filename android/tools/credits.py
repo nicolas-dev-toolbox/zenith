@@ -30,7 +30,7 @@ o = [
     "| Model or livery | Author | Licence | Source |",
     "|---|---|---|---|",
 ]
-# le catalogue est écrit en français (l'appli l'affiche ainsi) ; CREDITS.md est en anglais
+# the catalogue is written in French; CREDITS.md is in English
 EN = [
     (r"^Livrée (.+) \(([^()]+)\), reportée d(?:u |e l[’\'])(.+)$", r"\1 livery (\2), carried over from the \3"),
     (r"^Livrée (.+) \(([^()]+)\)$", r"\1 livery (\2)"),

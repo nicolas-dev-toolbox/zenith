@@ -204,7 +204,7 @@ def cylindres(z, x, y, r=0.10):
     return f
 
 
-# Aeronca Champion : deux places en tandem, fuselage haut et étroit, capot rond, dérive ronde
+# Aeronca Champion: two seats in tandem, tall narrow fuselage, round cowling, round fin
 haut(
     "CH7A",
     6.55,
@@ -229,7 +229,7 @@ haut(
     exp=2.5,
     di=1.4,
 )
-# Piper PA-11 : le Cub à capot fermé ; aile à bouts ronds, long vitrage, dérive ronde
+# Piper PA-11: the Cub with a closed cowling; round wing tips, long glazing, round fin
 haut(
     "PA11",
     6.83,
@@ -255,7 +255,7 @@ haut(
     extra=cylindres(0.62, 0.40, 0.02),
     di=1.2,
 )
-# Aviat Husky : capot long, vitrage jusque derrière l'aile, bouts d'aile carrés, grandes roues
+# Aviat Husky: long cowling, glazing to behind the wing, square wing tips, large wheels
 haut(
     "HUSK",
     6.88,
@@ -279,7 +279,7 @@ haut(
     strut=(2.95, 0.12, True),
     exp=2.7,
 )
-# Maule M-4 : quatre places, trois vitres, dérive haute arrondie, aile courte à bouts relevés
+# Maule M-4: four seats, three windows, tall rounded fin, short wing with raised tips
 haut(
     "M4",
     6.71,
@@ -303,7 +303,7 @@ haut(
     exp=2.7,
     arete=(4.75, 1.35, 0.26, 0.26),
 )
-# Cessna 162 : petit biplace à train tricycle, une grande porte, lunette arrière, dérive en flèche
+# Cessna 162: small two-seater with a tricycle gear, one large door, rear window, swept fin
 haut(
     "C162",
     6.95,
@@ -328,7 +328,7 @@ haut(
     arete=(4.85, 1.5, 0.18, 0.26),
     di=1.5,
 )
-# Cessna 170 : quatre places, train classique, dérive ronde à arête
+# Cessna 170: four seats, conventional gear, round fin with a fillet
 haut(
     "C170",
     7.61,
@@ -384,7 +384,7 @@ def bas(k, L, b, D, za, zr, zq, plan, der, emp, hel, vit, train=None, sab=True, 
     J[k] = f
 
 
-# Socata TB-10 : cabine large à portes papillon, dérive en flèche placée devant le plan horizontal
+# Socata TB-10: wide cabin with gull-wing doors, swept fin placed ahead of the stabiliser
 def toba(g):
     b, D, L = 9.89, 1.34, 7.70
     Q = D / 2
@@ -419,7 +419,7 @@ def toba(g):
 
 
 J["TOBA"] = toba
-# Beechcraft Skipper : biplace école, vitrage tout autour, plan horizontal au sommet de la dérive
+# Beechcraft Skipper: two-seat trainer, glazing all around, stabiliser on top of the fin
 bas(
     "BE77",
     7.32,
@@ -442,7 +442,7 @@ bas(
     ty="T",
     dos=-0.10,
 )
-# Zodiac CH 601 XL : aile effilée épaisse, verrière bulle, gouverne de direction d'une pièce
+# Zodiac CH 601 XL: thick tapered wing, bubble canopy, one-piece rudder
 bas(
     "CH60",
     6.10,
@@ -466,7 +466,7 @@ bas(
     H=1.0,
     exp=2.9,
 )
-# Grob G 120 : biplace côte à côte en composite, grande verrière, train rentré, hélice tripale
+# Grob G 120: side-by-side composite two-seater, large canopy, retracted gear, three-blade propeller
 bas(
     "G120",
     8.11,
@@ -490,7 +490,7 @@ bas(
     H=1.02,
     exp=2.3,
 )
-# Socata TB 30 Epsilon : biplace en tandem, verrière en gouttes, train rentré
+# Socata TB 30 Epsilon: tandem two-seater, teardrop canopy, retracted gear
 bas(
     "TB30",
     7.59,
@@ -517,7 +517,7 @@ bas(
 )
 
 
-# Embraer Tucano : turbopropulseur long, deux sièges étagés sous une seule verrière, arête dorsale
+# Embraer Tucano: long turboprop, two stepped seats under a single canopy, dorsal fillet
 def tucano(g):
     L = 9.86
     y = -0.40
@@ -649,7 +649,7 @@ def extra(g):
 J["E300"] = extra
 
 
-# ── bimoteurs légers ──
+# ── light twins ──
 def bi(k, mt, carter=1.0, extra=None, **a):
     """comme legers.bi, avec la queue de M ; mt (x, z hélice, y, longueur, rayon nacelle, pales, rayon hélice[, turbine])"""
 
@@ -703,7 +703,7 @@ def bi(k, mt, carter=1.0, extra=None, **a):
     J[k] = f
 
 
-# Piper Twin Comanche : fuselage de Comanche, nez pointu, capots plats et fins
+# Piper Twin Comanche: Comanche fuselage, pointed nose, flat thin cowlings
 bi(
     "PA30",
     (1.80, 1.42, -0.26, 2.35, 0.30, 2, 0.91),
@@ -733,7 +733,7 @@ bi(
     yn=-0.18,
     nezr=0.40,
 )
-# Beechcraft Duchess : plan horizontal au sommet de la dérive, capots ronds
+# Beechcraft Duchess: stabiliser on top of the fin, round cowlings
 bi(
     "BE76",
     (1.84, 1.52, -0.24, 2.45, 0.33, 2, 0.965),
@@ -767,7 +767,7 @@ bi(
 )
 
 
-# Beechcraft Duke : nez très long, grande dérive en flèche à arête, hublots
+# Beechcraft Duke: very long nose, large swept fin with a fillet, cabin windows
 def duke(g):
     g.aile([(0, 5.55, 0.44, 3.4, 0.02), (0, 8.25, 1.02, 0.35, 0.05)], "peint", 12, False, 0, 8)
 
@@ -794,7 +794,7 @@ bi(
     yn=-0.24,
     nezr=0.34,
 )
-# Beechcraft Twin Bonanza : fuselage haut et large, aile longue, dérive droite, capots proéminents
+# Beechcraft Twin Bonanza: tall wide fuselage, long wing, straight fin, prominent cowlings
 bi(
     "BE50",
     (2.28, 1.62, -0.20, 2.95, 0.42, 3, 1.16),
@@ -824,7 +824,7 @@ bi(
     yn=-0.24,
     nezr=0.44,
 )
-# Cessna Crusader : plan horizontal à mi-dérive, quatre vitres carrées, nez pointu
+# Cessna Crusader: stabiliser halfway up the fin, four square windows, pointed nose
 bi(
     "C303",
     (1.88, 1.62, -0.18, 2.70, 0.35, 3, 0.94),
@@ -846,7 +846,7 @@ bi(
     yn=-0.24,
     nezr=0.34,
 )
-# Cessna Conquest I : cellule du 421 à turbines, plan horizontal en V ouvert, hublots ronds
+# Cessna Conquest I: airframe of the 421 with turbines, stabiliser in an open V, round windows
 bi(
     "C425",
     (2.05, 1.80, -0.18, 4.0, 0.37, 3, 1.19, 1),
@@ -870,7 +870,7 @@ bi(
 )
 
 
-# Mitsubishi MU-2 : aile haute courte, réservoirs de bout d'aile, train dans des carénages de flanc
+# Mitsubishi MU-2: short high wing, wing-tip tanks, gear in side fairings
 def mu2(g):
     L = 12.02
     y = 0.92
@@ -916,7 +916,7 @@ J["MU2"] = mu2
 
 
 # ── jets ──
-def ea50(g):  # Eclipse 500 : très petits réacteurs, petits réservoirs de bout d'aile
+def ea50(g):  # Eclipse 500: very small engines, small wing-tip tanks
     fc, ft, fh, ff = 1.95, 1.10, 1.62, 42
     ec, et, eb, ef = 1.0, 0.60, 4.35, 14
     L = 10.21
@@ -941,7 +941,7 @@ def ea50(g):  # Eclipse 500 : très petits réacteurs, petits réservoirs de bou
 
 
 J["EA50"] = ea50
-# Falcon 20 et 10 : plan horizontal à mi-dérive, aile en flèche
+# Falcon 20 and 10: stabiliser halfway up the fin, swept wing
 V.e(
     "FA20",
     L=17.15,
@@ -976,7 +976,7 @@ V.e(
     qu=0.61,
 )
 J["FA10"] = V.J["FA10"]
-# Learjet 40 : le 45 raccourci, un hublot de moins
+# Learjet 40: the 45 shortened, one window fewer
 V.e(
     "LJ40",
     L=16.92,
@@ -995,7 +995,7 @@ V.e(
 J["LJ40"] = V.J["LJ40"]
 
 
-def t38(g):  # Talon : taille de guêpe, prises d'air de flanc, deux tuyères, plan horizontal bas
+def t38(g):  # Talon: wasp waist, side air intakes, two nozzles, low stabiliser
     L = 13.35
     top = [
         (0, -0.24),
@@ -1082,8 +1082,8 @@ def t38(g):  # Talon : taille de guêpe, prises d'air de flanc, deux tuyères, p
 
 
 J["T38"] = t38
-# ── complément : Cessna 140 et 175, Seminole, Cessna 340, Superjet ──
-# Cessna 140 : biplace à train classique, une seule vitre par côté, dérive ronde, aile à bouts arrondis et deux mâts
+# ── addition: Cessna 140 and 175, Seminole, Cessna 340, Superjet ──
+# Cessna 140: two-seater with a conventional gear, a single window per side, round fin, rounded wing tips and two struts
 haut(
     "C140",
     6.55,
@@ -1106,7 +1106,7 @@ haut(
     exp=2.6,
     di=1.4,
 )
-# Cessna 175 : cellule du 172 des débuts, capot bossu du moteur à réducteur, dérive droite, sans lunette arrière
+# Cessna 175: airframe of the early 172, humped cowling of the geared engine, straight fin, no rear window
 haut(
     "C175",
     8.08,
@@ -1128,7 +1128,7 @@ haut(
     di=1.7,
     sab=True,
 )
-# Piper Seminole : cabine du Cherokee, aile à bouts effilés, plan horizontal au sommet de la dérive
+# Piper Seminole: Cherokee cabin, tapered wing tips, stabiliser on top of the fin
 bi(
     "PA44",
     (1.86, 1.46, -0.26, 2.35, 0.32, 2, 0.94),
@@ -1169,7 +1169,7 @@ bi(
 )
 
 
-# Cessna 340 : bimoteur pressurisé court, hublots ronds, réservoirs de bout d'aile
+# Cessna 340: short pressurised twin, round windows, wing-tip tanks
 def c340(g):
     for s in (-1, 1):
         g.ellip("peint", (s * 5.55, 0.04, -3.95), (0.44, 0.44, 3.10))
@@ -1197,7 +1197,7 @@ bi(
     yn=-0.25,
     nezr=0.34,
 )
-# Superjet 100 : court et ventru, gros réacteurs proches du sol, aile en flèche de 25 degrés
+# Superjet 100: short and plump, large engines close to the ground, wing swept by 25 degrees
 J["SU95"] = lambda g: V.ligne(
     g,
     L=29.94,

@@ -1,4 +1,4 @@
-// node tools/compagnies.js : une compagnie, un nom. Les noms choisis à la main (data.js, catalogue.json) remplacent ceux de la liste générale (airlines.js), lue aussi par les notifications.
+// node tools/airline-names.js: one airline, one name. Names chosen by hand (data.js, catalogue.json) replace those of the general list (airlines.js), also read by the notifications.
 const vm = require('vm'),
   fs = require('fs'),
   R = __dirname + '/../',

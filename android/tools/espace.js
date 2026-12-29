@@ -1,4 +1,4 @@
-// Images d'objets spatiaux (soleil et ombre) : node tools/espace.js <dossier modeles> <nom> <rx,ry,rz> [<nom> <rx,ry,rz>...]   -> espace/<nom>-soleil.webp et -ombre.webp
+// Images of space objects (sun and shade): node tools/space-images.js <models folder> <name> <rx,ry,rz> [<name> <rx,ry,rz>...]   -> espace/<name>-soleil.webp and -ombre.webp
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),
@@ -41,7 +41,7 @@ const app = path.join(__dirname, '../app'),
           M = await Plane.modele({ x: k, rot }),
           R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
         R.setSize(W * 3, H * 3);
-        /* trois fois trop grand puis réduit : poutres et panneaux sans crénelage */ R.toneMapping =
+        /* three times too large then reduced: beams and panels without jagged edges */ R.toneMapping =
           T.NeutralToneMapping;
         const c = M.box.getCenter(new T.Vector3()),
           cam = new T.PerspectiveCamera(24, W / H, 0.01, 900),
@@ -87,7 +87,7 @@ const app = path.join(__dirname, '../app'),
         for (const s of [1, 0]) {
           const S = new T.Scene();
           S.add(M.o);
-          /* reflets : la Terre bleue en bas, le Soleil en haut, le noir ailleurs (les métaux sont noirs sans cela) */
+          /* reflections: the blue Earth below, the Sun above, black elsewhere (metals are black without it) */
           {
             const c = document.createElement('canvas');
             c.width = 512;

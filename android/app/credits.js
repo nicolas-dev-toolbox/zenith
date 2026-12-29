@@ -1,4 +1,4 @@
-/* Crédits, licences et vie privée (Réglages). Une ligne = [nom, à quoi ça sert, licence ou condition, adresse]. Toute nouvelle source doit être ajoutée ici. */
+/* Credits, licences and privacy (Settings). One line = [name, what it is for, licence or condition, address]. Every new source must be added here. */
 var Credits = (function () {
   var L = [
     [

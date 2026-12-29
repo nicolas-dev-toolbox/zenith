@@ -1,4 +1,4 @@
-/* code OACI du modèle -> [nom affiché, article Wikipédia (en) pour la photo de secours] */
+/* ICAO code of the model -> [displayed name, Wikipedia article (en) for the fallback photo] */
 var TYPES = (function () {
   var o = {};
   function a(c, n, w) {

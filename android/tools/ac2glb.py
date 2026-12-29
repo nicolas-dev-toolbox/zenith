@@ -74,9 +74,9 @@ VERRE = re.compile(O["verre"], re.I) if "verre" in O else None
 PLEIN = re.compile(O["plein"], re.I) if "plein" in O else None
 SERRE = O.get("serre", "").split(",", 2) if "serre" in O else None
 manq = set()
-TEXDIR = []  # <texture-path> des modèles AI de fgdata : dossier de la livrée, prioritaire
+TEXDIR = []  # <texture-path> of the AI models of fgdata: the livery folder comes first
 
-# ── fichiers : la casse des noms FlightGear n'est pas toujours la bonne ──
+# ── files: the case of FlightGear names is not always right ──
 IDX = {}
 BASE = {}
 for d, ds, fs in os.walk(ROOT):
@@ -111,7 +111,7 @@ def trouve(p, ici):
     return None
 
 
-# ── XML de propriétés ──
+# ── property XML ──
 def lit(path, prof=0):
     try:
         t = ET.fromstring(re.sub(rb"^\s+", b"", open(path, "rb").read()))
@@ -128,7 +128,7 @@ def lit(path, prof=0):
         t = t.find("PropertyList") if t.find("PropertyList") is not None else t
     if prof < 8:
         inclus(t, os.path.dirname(path), prof)
-    q = t.find("params")  # <property alias="/params/x"/> : valeur prise dans les paramètres du fichier
+    q = t.find("params")  # <property alias="/params/x"/>: value taken from the parameters of the file
     if q is not None:
         for e in t.iter():
             m = re.search(r"params/(.+)$", e.get("alias") or "") if isinstance(e.tag, str) else None
@@ -138,7 +138,7 @@ def lit(path, prof=0):
     return t
 
 
-def numero(l):  # l'inclusion fusionne nœud à nœud, comme FlightGear : on numérote de chaque côté
+def numero(l):  # the inclusion merges node by node, like FlightGear: each side is numbered
     c = {}
     for x in l:
         if isinstance(x.tag, str):
@@ -209,9 +209,9 @@ def prop(p):
     if p in PROPS:
         return PROPS[p]
     if p == "sim/current-view/view-number":
-        return 1  # vu de dehors : beaucoup de modèles cachent leurs vitres en vue cockpit (0)
+        return 1  # seen from outside: many models hide their windows in cockpit view (0)
     if p.endswith("serviceable"):
-        return VAL.get(p, 1)  # rien n'est cassé (ailes du Viggen cachées sinon)
+        return VAL.get(p, 1)  # nothing is broken (the wings of the Viggen would be hidden otherwise)
     if (
         re.search(r"gear/gear(\[\d+\])?/position-norm", p)
         or re.search(r"gear.*position|gear.*(extend|down)", p, re.I)
@@ -387,7 +387,7 @@ def tr(v):
 
 AC2X = np.array(
     [[1, 0, 0], [0, 0, -1], [0, 1, 0]], float
-)  # AC3D (arrière, haut, gauche) vers XML (arrière, droite, haut)
+)  # AC3D (back, up, left) to XML (back, right, up)
 
 
 def lire_ac(path):
@@ -843,7 +843,7 @@ if "peinture" in O:
     aplat(lit(trouve(O["peinture"], ROOT) or sys.exit("livrée introuvable")), "", VAL)
 rac = charge(p)
 
-# ── mise à plat ──
+# ── flattening ──
 TEX = {}
 
 
@@ -883,7 +883,7 @@ def image(t, ici):
 
 
 MIL = None
-FA = []  # nom, fichier, sommets, triangles (ref), uv, lissage, matière, texture
+FA = []  # name, file, vertices, triangles (ref), uv, smoothing, material, texture
 
 
 def plat(n, M, tex, noms, ici):
@@ -992,7 +992,7 @@ def oreilles(P):
 
 
 plat(rac, np.eye(4), None, [], ROOT)
-if SERRE:  # plan de symétrie = milieu de l'envergure, puis second passage
+if SERRE:  # plane of symmetry = middle of the wingspan, then a second pass
     y = np.concatenate([o["V"][o["T"]].reshape(-1, 3)[:, 1] for o in FA])
     MIL = (y.min() + y.max()) / 2
     FA.clear()
@@ -1056,7 +1056,7 @@ nn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
 garde(np.linalg.norm(nn, axis=1) > 1e-9)
 
 
-# parties invisibles dans la texture (alpha nul) : ni affichées ni comptées
+# parts invisible in the texture (zero alpha): neither shown nor counted
 def alpha(t):
     return np.asarray(TEX[t].getchannel("A"), dtype=np.uint8)
 
@@ -1093,7 +1093,7 @@ BAR = [
 al = np.max([echant(np.arange(len(P)), b) for b in BAR], axis=0)
 garde(al > 10)
 
-# ── ce qui se voit de dehors, et de quel côté ──
+# ── what is seen from outside, and from which side ──
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 
@@ -1146,7 +1146,7 @@ P[fl_] = P[fl_][:, ::-1]
 U[fl_] = U[fl_][:, ::-1]
 
 
-# un point de couture a plusieurs places dans l'image : garder celles qui vont ensemble pour chaque triangle, sinon la peinture bave
+# a seam point has several places in the image: keep those that go together for each triangle, otherwise the paint bleeds
 def imagettes(F, uv, o, db):
     import itertools
 
@@ -1208,7 +1208,7 @@ if "boucle" in O:
             print("bouche", np.round(m, 2), round(float(d), 2))
     FA.append(dict(FA[0], nom="vitres ajoutées", tex=None))
     print("ouvertures bouchées", nb)
-# allègement : vitres et petites pièces intactes, bords (contours de vitres, coutures d'image) jamais bougés, sinon des trous s'ouvrent
+# lightening: windows and small parts untouched, edges (window outlines, image seams) never moved, otherwise holes open
 if len(P) > TRI:
     import pyfqmr
     from scipy.spatial import cKDTree
@@ -1226,7 +1226,7 @@ if len(P) > TRI:
     np.maximum.at(hi, np.repeat(inv, 3), P.reshape(-1, 3))
     fin = (
         (np.linalg.norm(hi - lo, axis=1) < big * 0.035) & ~vi_ & (nb >= 60)
-    )  # détails minuscules et nombreux (cylindres d'un moteur, mitrailleuses) : allégés d'abord
+    )  # tiny, numerous details (engine cylinders, machine guns): lightened first
     for se in (900, 600, 400, 250, 120):
         pro = vi_ | (~fin & (nb < se)) | (nb < 60)
         if nb[pro].sum() < TRI * 0.55:
@@ -1274,7 +1274,7 @@ if len(P) > TRI:
     F_, B_ = vue(P, 36)
     fl_ = B_ > F_
     P[fl_] = P[fl_][:, ::-1]
-    U[fl_] = U[fl_][:, ::-1]  # l'allègement peut retourner des faces
+    U[fl_] = U[fl_][:, ::-1]  # lightening can flip faces
 # nez vers +z, haut +y
 P = np.stack([-P[..., 1], P[..., 2], -P[..., 0]], -1)
 for ax, k in (([1, 0, 0], "rx"), ([0, 1, 0], "ry"), ([0, 0, 1], "rz")):
@@ -1355,7 +1355,7 @@ if "rotor" in O:
     c = q.mean(0)
     for i in range(1, 3000):
         d = q - c
-        c = c + d[np.argmax((d**2).sum(1))] / (i + 1)  # plus petit cercle
+        c = c + d[np.argmax((d**2).sum(1))] / (i + 1)  # smallest circle
     D = 2 * float(np.sqrt(((q - c) ** 2).sum(1).max()))
     k = float(O["rotor"]) / D
     print("rotor : %.2f m -> %s m (x%.3f), centre %s" % (D, O["rotor"], k, np.round(c, 2)), file=sys.stderr)
@@ -1372,7 +1372,7 @@ if "rotor" in O:
     lo, hi = q.min(0), q.max(0)
     P = P - (lo + hi) / 2
     brut = [round(float(hi[2] - lo[2]), 2), round(float(hi[0] - lo[0]), 2)]
-# normales : lissées sous l'angle « crease »
+# normals: smoothed below the "crease" angle
 n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
 ln = np.linalg.norm(n, axis=1)
 nu = n / ln[:, None]
@@ -1395,7 +1395,7 @@ for a, b in zip(bord[:-1], bord[1:]):
     l = np.linalg.norm(s, axis=1)
     g = l > 1e-12
     NR[c[g]] = s[g] / l[g][:, None]
-# ── écriture ──
+# ── writing ──
 if O.get("m"):
     R9 = rot([0, 1, 0], 90)[:3, :3].T
     P = P @ R9
@@ -1441,7 +1441,7 @@ def webp(t, lim=None):
     cut = bool((a[..., 3] < 10).mean() > 0.0005)
     rgb = a[..., :3]
     f = np.clip((al - 0.35) / 0.55, 0, 1)
-    rgb = np.array([8, 11, 16.0]) * (1 - f) + rgb * f  # à demi transparent = vitre sombre
+    rgb = np.array([8, 11, 16.0]) * (1 - f) + rgb * f  # half transparent = dark window
     out = np.concatenate([rgb, np.where(al < 0.04, 0, 255)], 2).clip(0, 255).astype(np.uint8)
     b = io.BytesIO()
     (Image.fromarray(out, "RGBA") if cut else Image.fromarray(out[..., :3], "RGB")).save(
@@ -1527,7 +1527,7 @@ for k, ids in grp.items():
                 mm["alphaCutoff"] = 0.5
     mj.append(mm)
     prim.append({"attributes": att, "indices": len(acc) - 1, "material": len(mj) - 1})
-# silhouette : points extrêmes, triangles d'aire nulle, pour le cadrage et les feux de plane.js
+# silhouette: extreme points, zero-area triangles, for the framing and the lights of plane.js
 i = np.arange(240) + 0.5
 ph = np.arccos(1 - 2 * i / 240)
 th = math.pi * (1 + 5**0.5) * i

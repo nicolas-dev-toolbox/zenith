@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-/// Modèles 3D ajoutés sans réinstaller, lus dans le dépôt public (Live.java).
+// 3D models added without reinstalling, read from the public repository (LiveModels.java).
 enum Modeles {
     private static let verrou = NSRecursiveLock()
     private static var fichiers: [String: String]?
@@ -29,7 +29,7 @@ enum Modeles {
             } catch let e as Http where e.code < 500 { throw e } catch { if i >= 2 { throw error }; i += 1; try await Task.sleep(nanoseconds: 1_500_000_000 * UInt64(i)) }
         }
     }
-    /// Tout est téléchargé et vérifié avant d'activer le nouveau catalogue. Rend « neuf », « ok » ou une erreur.
+    // Everything is downloaded and checked before the new catalogue is activated. Returns "neuf", "ok" or an error.
     static func sync() async -> String {
         let occupe: Bool = verrou.withLock { if enCours { return true }; enCours = true; return false }
         if occupe { return "ok" }
@@ -55,7 +55,7 @@ enum Modeles {
         } catch let e as Http { return "http-\(e.code)" } catch { NSLog("Zenith modeles %@", "\(error)"); return "reseau" }
     }
 
-    /// Modèles FlightGear et livrées : dans l'appli s'ils y sont, sinon téléchargés une fois (version figée) et gardés.
+    // FlightGear models and liveries: in the app if they are there, otherwise downloaded once (pinned version) and kept.
     static let ATLAS = "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/"
     static func atlas(_ p: String) async throws -> Data {
         guard colle("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)", p), !p.contains("..") else { throw Refus("modèle") }

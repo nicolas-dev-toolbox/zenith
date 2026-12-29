@@ -1,7 +1,7 @@
-# Une compagnie, un nom, le bon : python3 -I tools/compagnies.py <dossier>
-# <dossier> contient operators.js (github.com/wiedehopf/tar1090-db, tenu à jour), airlines.dat et routes.dat (github.com/jpatokal/openflights, ancien).
-# Les codes à trois lettres sont réattribués avec le temps. Un nom de notre liste est remplacé quand il vient de l'ancienne liste et que la base à jour donne ce code à une autre compagnie
-# (autre pays, ou même pays et compagnie arrêtée). Un nom choisi à la main (data.js, catalogue.json) ou plus récent que l'ancienne liste est gardé. Les codes inconnus sont ajoutés.
+# One airline, one name, the right one: python3 -I tools/airline-names.py <folder>
+# <folder> holds operators.js (github.com/wiedehopf/tar1090-db, up to date), airlines.dat and routes.dat (github.com/jpatokal/openflights, old).
+# Three-letter codes are reassigned over time. A name of our list is replaced when it comes from the old list and the up-to-date database gives this code to another airline
+# (another country, or the same country and a closed airline). A name chosen by hand (data.js, catalogue.json) or newer than the old list is kept. Unknown codes are added.
 import sys, re, json, gzip, csv, html, os, unicodedata, difflib
 from collections import Counter, defaultdict
 
@@ -74,7 +74,7 @@ for k, o in O.items():
         continue
     autre = not any(x[1] == "" or n(x[1]) == n(o["c"]) for x in v)
     if not autre and len(ra[k]) > 3:
-        continue  # même pays et lignes régulières connues : souvent le nom légal de la même maison
+        continue  # same country and known scheduled routes: often the legal name of the same company
     if autre or not FORCE.search(A[k]) and not any(x[2] == "Y" or RT[x[3]] for x in v):
         ch.append((k, A[k], net(o["n"]), o["c"]))
         A[k] = net(o["n"])

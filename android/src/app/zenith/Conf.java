@@ -3,7 +3,7 @@ package app.zenith;
 import android.content.Context;
 import org.json.JSONObject;
 
-/** Réglages de fabrication (assets/config.json) : adresses publiques seulement, jamais de secret. */
+/** Build settings (assets/config.json): public addresses only, never a secret. */
 class Conf {
 
   private static JSONObject j;

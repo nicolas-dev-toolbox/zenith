@@ -1,6 +1,6 @@
 import Foundation
 
-/// Fichiers de l'interface, copiés dans l'appli par build.sh : exactement ceux d'Android.
+// Interface files, copied into the app by build.sh: exactly those of Android.
 enum Fichiers {
     static let racine = Bundle.main.resourceURL!.appendingPathComponent("app")
     static func lit(_ f: String) -> Data? { try? Data(contentsOf: racine.appendingPathComponent(f)) }
@@ -8,7 +8,7 @@ enum Fichiers {
     static func conf(_ k: String) -> String { txt((lisJSON(lit("config.json") ?? Data()) as? Fiche)?[k]) }
 }
 
-/// Même règle que Lang.java : langue choisie, sinon celle du téléphone si elle est traduite, sinon l'anglais. Le français est la source.
+// Same rule as Lang.java: chosen language, otherwise that of the phone if it is translated, otherwise English.
 enum Lang {
     private(set) static var code = "fr"
     private static var D: [String: String] = [:]
@@ -27,14 +27,14 @@ enum Lang {
     static func nombre(_ n: Int) -> String { let k = NumberFormatter(); k.locale = loc; k.numberStyle = .decimal; return k.string(from: NSNumber(value: n)) ?? "\(n)" }
 }
 
-/// Expressions régulières : groupes de chaque résultat.
+// Regular expressions: groups of each result.
 func cherche(_ motif: String, _ s: String) -> [[String]] {
     guard let r = try? NSRegularExpression(pattern: motif) else { return [] }; let n = s as NSString
     return r.matches(in: s, range: NSRange(location: 0, length: n.length)).map { m in (0..<m.numberOfRanges).map { m.range(at: $0).location == NSNotFound ? "" : n.substring(with: m.range(at: $0)) } }
 }
 func colle(_ motif: String, _ s: String) -> Bool { s.range(of: "^(?:" + motif + ")$", options: .regularExpression) != nil }
 
-/// Noms, raretés et catégories pour les notifications, lus dans les fichiers de l'interface (Names.java).
+// Names, rarities and categories for the notifications, read from the files of the interface (Names.java).
 enum Noms {
     static let NIV = ["", "Commun", "Peu commun", "Rare", "Épique", "Légendaire", "Mythique"]
     private static let verrou = NSRecursiveLock()
@@ -58,7 +58,7 @@ enum Noms {
     }
     static func rare(_ t: String) -> Int { verrou.lock(); defer { verrou.unlock() }; charge(); return rares?[t] ?? 0 }
     static func cats(_ t: String) -> String { verrou.lock(); defer { verrou.unlock() }; charge(); return cat?[t] ?? "" }
-    /// Même règle que cieSure et typePossible (models.js) et Names.java.
+    // Same rules as models.js and Names.java.
     private static var lgn: [String: Int] = [:], mot: [String: String] = [:]
     static func sure(_ t: String, _ call: String) -> String {
         let a = code(call); if a.isEmpty || t.isEmpty || colle("LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\\w*|KAL [A-Z]\\w*", a + " " + t) { return a }
@@ -78,7 +78,7 @@ enum Noms {
     }
 }
 
-/// Textes mal encodés par les bases d'où ils viennent (Txt.java, propre() dans data.js).
+// Texts badly encoded by the databases they come from (TextRepair.java, data.js).
 func propre(_ s0: String) -> String {
     var s = s0
     for _ in 0..<2 {

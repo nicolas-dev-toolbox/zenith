@@ -1,5 +1,5 @@
-# Lettres accentuées d'Europe centrale et de l'Est (ł č š ő ş ț…), absentes des polices de base : python3 tools/polices.py <dossier des paquets npm @fontsource décompressés>
-# Produit app/<police>-x.woff2, déclarées avec unicode-range (voir style.css et themes.css). Chaque paquet : npm pack @fontsource-variable/<nom>.
+# Accented letters of Central and Eastern Europe (ł č š ő ş ț…), missing from the base fonts: python3 tools/fonts.py <folder of the unpacked @fontsource npm packages>
+# Produces app/<font>-x.woff2, declared with unicode-range (see style.css and themes.css). Each package: npm pack @fontsource-variable/<name>.
 import sys, os, subprocess
 from fontTools.ttLib import TTFont
 

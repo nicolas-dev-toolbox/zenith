@@ -1,4 +1,4 @@
-/* Géométrie du ciel : azimuts, projection caméra, Soleil, satellites. Aucune dépendance au DOM. */
+/* Sky geometry: azimuths, camera projection, Sun, satellites. No dependency on the DOM. */
 var Sky = (function () {
   var R = Math.PI / 180,
     RE = 6371;
@@ -31,7 +31,7 @@ var Sky = (function () {
       Math.cos(a * R) * Math.cos(c * R) * Math.pow(Math.sin(((d - b) * R) / 2), 2);
     return 2 * RE * Math.asin(Math.min(1, Math.sqrt(s)));
   }
-  /* m = matrice Android appareil->monde (Est, Nord magnétique, Haut) ; rend la direction dans le repère de l'appareil */
+  /* m = Android matrix device->world (East, magnetic North, Up); returns the direction in the device frame. */
   function toDev(m, azMag, el) {
     var c = Math.cos(el * R),
       w = [Math.sin(azMag * R) * c, Math.cos(azMag * R) * c, Math.sin(el * R)];
@@ -79,7 +79,7 @@ var Sky = (function () {
       az: norm(Math.atan2(Y, -Math.sin(la) * X + Math.cos(la) * Z) / R),
     };
   }
-  /* Lune : direction (même repère que sun), à environ un demi-degré près ; assez pour savoir si elle est pleine et levée */
+  /* Moon: direction (same frame as sun), within about half a degree; enough to know whether it is full and up. */
   function moon(date) {
     var T = (date / 864e5 + 2440587.5 - 2451545) / 36525,
       s = function (a, b) {
@@ -107,7 +107,7 @@ var Sky = (function () {
       z = Math.sin(b);
     return [x, y * Math.cos(e) - z * Math.sin(e), y * Math.sin(e) + z * Math.cos(e)];
   }
-  /* hauteur de la Lune et écart au Soleil : 180° = pleine */
+  /* Height of the Moon and distance to the Sun: 180° = full. */
   function lune(o, date) {
     var s = moon(date),
       u = sun(date),
@@ -127,7 +127,7 @@ var Sky = (function () {
   function turn(a, b) {
     return Math.abs(((a - b + 540) % 360) - 180);
   }
-  /* le trajet annoncé colle-t-il à ce que fait l'avion ? position, cap, altitude, montée. Renvoie un score (plus petit = mieux) ou null */
+  /* Does the announced route fit what the aircraft does? Position, heading, altitude, climb. Returns a score (smaller = better) or null. */
   function fits(r, p) {
     var a = km(r.o.lat, r.o.lon, p.lat, p.lon),
       b = km(p.lat, p.lon, r.d.lat, r.d.lon),
@@ -143,7 +143,7 @@ var Sky = (function () {
       if (b > 70 && a > 45 && h > 95) return null;
     }
     if (p.alt > 900 + a * 170 || p.alt > 1500 + b * 110)
-      return null; /* trop haut pour venir de décoller ou être en approche */
+      return null; /* Too high to have just taken off or be on approach. */
     if (b > 250 && a > 60 && p.alt < 2200 && dd > 400) return null; /* trop bas en pleine route */
     if (b < 70 && a > 150 && p.vs > 6) return null;
     if (a < 80 && b > 200 && p.vs < -6) return null;
@@ -179,7 +179,7 @@ var Sky = (function () {
     if (/^CSS \(TIANHE/.test(n)) return 'Station Tiangong';
     if (/HST/.test(n)) return 'Télescope Hubble';
     if (/R\/B/.test(n)) {
-      /* le vrai nom de la fusée plutôt que le code américain (SL-14 = Tsiklon-3) */ var f =
+      /* The real name of the rocket rather than the American code (SL-14 = Tsyklon-3). */ var f =
         typeof Satcat !== 'undefined' && Satcat.fusee(n);
       return 'Étage de fusée ' + (f ? f.n : n.replace(/\s*R\/B.*$/, ''));
     }
@@ -213,7 +213,7 @@ var Sky = (function () {
       lit: lit(pv.position, sunv || sun(date)),
     };
   }
-  /* passages visibles à l'œil nu : satellite éclairé, ciel sombre, plus de 10° de hauteur */
+  /* Passes visible to the naked eye: lit satellite, dark sky, more than 10° high. */
   function passes(s, o, from, hours) {
     var out = [],
       p = null,
@@ -237,7 +237,7 @@ var Sky = (function () {
     }
     return out;
   }
-  /* survols : moments où le point au sol sous l'objet passe à moins de R0 km. Un relevé par minute, puis resserrage au dixième de seconde. Ni lumière, ni heure, ni météo. */
+  /* Overflights: moments when the ground point under the object passes within R0 km. One reading a minute, then narrowed to a tenth of a second. No light, time or weather involved. */
   function survols(s, o, a, b, R0) {
     var out = [],
       st = 6e4;
@@ -299,7 +299,7 @@ var Sky = (function () {
     }
     return o;
   }
-  /* ligne souple d'un point à un autre sur le globe : part au cap ca et/ou arrive au cap cb (null = plus court chemin). Jamais de cassure à la hauteur de l'avion */
+  /* Smooth line from one point to another on the globe: leaves on heading ca and/or arrives on heading cb (null = shortest path). Never a kink at the aircraft. */
   function lien(a, b, c, d, ca, cb, n) {
     var w = km(a, b, c, d) / RE;
     if (w < 2e-4)
@@ -322,7 +322,7 @@ var Sky = (function () {
     var dA = bearing(a, b, c, d),
       dB = norm(bearing(c, d, a, b) + 180),
       A = arc(a, b, c, d, n);
-    /* écart ajouté au plus court chemin, nul aux deux bouts : le cap est respecté près de l'avion, puis la ligne rejoint l'arc */
+    /* Offset added to the shortest path, zero at both ends: the heading is respected near the aircraft, then the line joins the arc. */
     function ec(c0, dir) {
       return c0 == null ? 0 : Math.tan(Math.max(-70, Math.min(70, ((c0 - dir + 540) % 360) - 180)) * R);
     }
@@ -344,7 +344,7 @@ var Sky = (function () {
       return [Math.atan2(X[2], Math.hypot(X[0], X[1])) / R, Math.atan2(X[1], X[0]) / R];
     });
   }
-  /* couleur du ciel selon la hauteur du soleil : [hauteur, haut, horizon]. Deux familles (encre sombre le jour, blanche la nuit), sans fondu entre elles pour que le texte reste lisible. */
+  /* Sky colour by height of the sun: [height, top, horizon]. Two families (dark ink by day, white by night), without fading between them so that the text stays readable. */
   var DAY = [
       [-2, '#9fb0d0', '#ffbf8c'],
       [3, '#8fb6da', '#ffd9a6'],

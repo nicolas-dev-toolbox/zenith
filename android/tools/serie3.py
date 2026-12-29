@@ -222,7 +222,7 @@ def turbo(g, x, y, z, Ln, R, n, Rh, c=0.30, h=1.0, sig=0, ogive=None, ex="bas"):
             g.tube("echap", (s * x, y - R * 0.30, -z - Ln * 0.80), (s * x, y - R * 0.36, -z - Ln * 1.02), R * 0.30, 18)
 
 
-# Comac C919 : moyen-courrier à nez arrondi et quatre grandes glaces, ailettes fondues, plan horizontal bas
+# Comac C919: medium-haul with a rounded nose and four large windows, blended winglets, low stabiliser
 def c919(g):
     D = 3.96
     R = D / 2
@@ -252,7 +252,7 @@ def c919(g):
 J["C919"] = c919
 
 
-# Tupolev Tu-204 : long fuselage fin, nez pointu, grande dérive droite, ailettes hautes, plan horizontal bas
+# Tupolev Tu-204: long thin fuselage, pointed nose, large straight fin, tall winglets, low stabiliser
 def tu204(g):
     D = 3.8
     R = D / 2
@@ -359,7 +359,7 @@ def centre(g, L, zi, ri, zs):
         g.cyl("fond", ri * 0.82, -0.40, -0.38, 32)
 
 
-# DC-9 : nez court et bombé, glaces petites, réacteurs fuselés très en arrière, T en flèche ; -10 et -30 : mêmes sections, longueur et envergure propres
+# DC-9: short rounded nose, small windows, slim engines far at the back, swept T-tail; -10 and -30: same sections, own length and wingspan
 def dc9(L, Lf, b, n, zw, zm, k, sl):
     arriere(
         k,
@@ -386,7 +386,7 @@ def dc9(L, Lf, b, n, zw, zm, k, sl):
 
 dc9(36.37, 33.2, 28.47, 33, 14.6, 22.6, "DC93", 0)
 dc9(31.82, 28.7, 27.25, 24, 11.6, 18.3, "DC91", 0)
-# Fokker F28 : nez long, aile presque droite, dérive très inclinée à longue arête, aérofreins de queue
+# Fokker F28: long nose, almost straight wing, very swept fin with a long fillet, tail air brakes
 arriere(
     "F28",
     L=29.61,
@@ -409,7 +409,7 @@ arriere(
     qu=0.68,
     bulbe=0.36,
 )
-# Comac C909 (ARJ21) : fuselage court de DC-9, aile à ailettes, gros réacteurs, haute dérive droite et large
+# Comac C909 (ARJ21): short DC-9 fuselage, wing with winglets, large engines, tall straight wide fin
 arriere(
     "AJ27",
     L=33.46,
@@ -430,7 +430,7 @@ arriere(
     relev=0.16,
     qu=0.72,
 )
-# Yak-42 : trois réacteurs, fuselage large, entrée d'air dorsale, dérive basse et large, tuyère au bout du fuselage
+# Yak-42: three engines, wide fuselage, dorsal air intake, low wide fin, nozzle at the end of the fuselage
 arriere(
     "YK42",
     L=36.38,
@@ -455,7 +455,7 @@ arriere(
     bulbe=0.50,
     ep=0.13,
 )
-# Yak-40 : petit triréacteur à aile droite sans flèche, dérive fortement inclinée
+# Yak-40: small three-engine jet with an unswept straight wing, strongly swept fin
 arriere(
     "YK40",
     L=20.36,
@@ -482,7 +482,7 @@ arriere(
 )
 
 
-# Lockheed L-188 Electra : quatre turbopropulseurs aux larges pales sur une aile courte, plan horizontal relevé, dérive arrondie à arête
+# Lockheed L-188 Electra: four turboprops with wide blades on a short wing, raised stabiliser, rounded fin with a fillet
 def l188(g):
     D = 3.45
     R = D / 2
@@ -514,7 +514,7 @@ def l188(g):
 J["L188"] = l188
 
 
-# Fokker F27 et Fairchild F-27 : aile haute à grand allongement, deux Dart sous l'aile, grands hublots ovales, longue arête dorsale
+# Fokker F27 and Fairchild F-27: high wing with a large aspect ratio, two Darts under the wing, large oval windows, long dorsal fillet
 def f27(g):
     D = 2.70
     R = D / 2
@@ -546,7 +546,7 @@ def f27(g):
 J["F27"] = f27
 
 
-# PZL M28 : aile haute haubanée, deux dérives en bout de plan horizontal, train fixe sur consoles, nez plongeant
+# PZL M28: braced high wing, two fins at the ends of the stabiliser, fixed gear on stubs, drooping nose
 def m28(g):
     L = 13.1
     D = 1.92
@@ -606,7 +606,7 @@ def m28(g):
 J["M28"] = m28
 
 
-# Iliouchine Il-18 : quatre turbopropulseurs AI-20 devant une aile effilée, grande dérive droite à longue arête, hublots ronds espacés
+# Ilyushin Il-18: four AI-20 turboprops ahead of a tapered wing, large straight fin with a long fillet, round spaced windows
 def il18(g):
     D = 3.23
     R = D / 2
@@ -638,7 +638,7 @@ def il18(g):
 J["IL18"] = il18
 
 
-# Iliouchine Il-62 : quatre réacteurs accolés par paires à l'arrière, aile en flèche à décrochement, haute dérive en T à gros fuseau
+# Ilyushin Il-62: four engines paired at the back, swept wing with a dogtooth, tall T-tail with a large bullet
 def il62(g):
     D = 3.75
     R = D / 2
@@ -674,7 +674,7 @@ def il62(g):
 J["IL62"] = il62
 
 
-# Antonov An-148 : aile haute à dièdre négatif, réacteurs pendus sous l'aile, empennage en T, train dans des consoles de flanc
+# Antonov An-148: high wing with anhedral, engines hung under the wing, T-tail, gear in side pods
 def an148(g):
     D = 3.35
     R = D / 2
@@ -716,7 +716,7 @@ def an148(g):
 J["A148"] = an148
 
 
-# Antonov An-72 : deux énormes réacteurs posés sur l'aile contre le fuselage, aile haute à dièdre négatif, grande dérive en T, soute relevée
+# Antonov An-72: two huge engines set on the wing against the fuselage, high wing with anhedral, large T-tail, raised cargo hold
 def an72(g):
     D = 3.1
     R = D / 2
@@ -753,8 +753,8 @@ def an72(g):
 J["AN72"] = an72
 
 
-# ── légers ──
-# CT/4 Airtrainer : biplace côte à côte sous une grande verrière bulle, aile basse courte, train tricycle fixe, dérive en flèche à arête
+# ── light aircraft ──
+# CT/4 Airtrainer: side-by-side two-seater under a large bubble canopy, short low wing, fixed tricycle gear, swept fin with a fillet
 def ct4x(g):
     g.aile([(0, 4.35, 0.30, 1.9, 0.03), (0, 5.75, 0.72, 0.35, 0.05)], "peint", 12, False, 0, 6)
 
@@ -780,7 +780,7 @@ bas(
     extra=ct4x,
 )
 J["CT4"] = J2["CT4"]
-# Cessna 210 : aile haute sans hauban, train rentré ; porte avant vitrée puis une seule longue vitre arrondie, comme sur la photo
+# Cessna 210: high wing without struts, retracted gear; glazed front door then a single long rounded window, as in the photo
 haut(
     "C210",
     8.59,
@@ -802,7 +802,7 @@ haut(
 J["C210"] = J2["C210"]
 
 
-# Cessna 411 : quatre hublots ovales, réservoirs de bout d'aile inclinés, dérive en flèche, nez long et pointu
+# Cessna 411: four oval windows, slanted wing-tip tanks, swept fin, long pointed nose
 def c411(g):
     for s in (-1, 1):
         g.ellip("peint", (s * 5.98, 0.10, -4.55), (0.46, 0.46, 3.6))
@@ -834,7 +834,7 @@ bi(
 J["C411"] = J2["C411"]
 
 
-# Embraer 110 Bandeirante : biturbopropulseur à aile basse, hublots carrés, dérive en flèche à arête et quille ventrale
+# Embraer 110 Bandeirante: low-wing twin turboprop, square windows, swept fin with a fillet and a ventral keel
 def e110(g):
     g.aile([(0, 10.0, 0.72, 3.0, 0.02), (0, 12.2, 1.35, 0.5, 0.05)], "peint", 12, False, 0, 8)
     g.aile([(0, 11.4, -0.10, 2.6, 0.05), (0, 12.6, -0.78, 1.5, 0.05)], "peint", 12, False, 0, 5)
@@ -866,7 +866,7 @@ bi(
 J["E110"] = J2["E110"]
 
 
-# Partenavia P.68 : aile haute sans hauban, nez vitré en obus, deux moteurs à plat devant l'aile, train fixe caréné
+# Partenavia P.68: high wing without struts, glazed bullet nose, two flat engines ahead of the wing, fixed faired gear
 def p68(g):
     L = 9.55
     D = 1.30
@@ -938,10 +938,10 @@ def p68(g):
 J["P68"] = p68
 
 
-# ── hélicoptères ──
+# ── helicopters ──
 def a109(
     g,
-):  # AW109 : nez long et plongeant, haut capot du rotor, deux turbines, train rentré, dérive et quille en flèche, rotor de queue à gauche
+):  # AW109: long drooping nose, tall rotor cowling, two turbines, retracted gear, swept fin and keel, tail rotor on the left
     L = 10.95
 
     def p(z, y, x, po):
@@ -1035,7 +1035,7 @@ def a109(
 J["A109"] = a109
 
 
-def a119(g):  # AW119 Koala : cellule d'AW109 à une seule turbine, sur patins, tuyère sur le côté droit du capot
+def a119(g):  # AW119 Koala: AW109 airframe with a single turbine, on skids, nozzle on the right side of the cowling
     L = 10.95
 
     def p(z, y, x, po):
@@ -1132,7 +1132,7 @@ J["A119"] = a119
 
 def b429(
     g,
-):  # Bell 429 : cabine haute et bulbeuse, poutre très relevée, dérives de bout de plan, dérive en flèche, quatre pales de queue à gauche
+):  # Bell 429: tall bulbous cabin, very raised boom, fins at the ends of the stabiliser, swept fin, four tail blades on the left
     L = 11.0
 
     def p(z, y, x, po):
@@ -1226,7 +1226,7 @@ J["B429"] = b429
 
 def eh10(
     g,
-):  # AW101 Merlin : trois turbines, cinq pales, cabine à flancs droits, gros carénages de train, rampe, rotor de queue à gauche
+):  # AW101 Merlin: three turbines, five blades, cabin with straight sides, large gear fairings, ramp, tail rotor on the left
     L = 18.6
 
     def p(z, y, x, po):
@@ -1316,7 +1316,7 @@ def eh10(
 
 def as50(
     g,
-):  # AS350 Écureuil : bulle ronde très vitrée, capot turbine étroit, poutre conique, dérive haute et quille en flèche, trois pales, rotor de queue à droite
+):  # AS350 Écureuil: very glazed round bubble, narrow turbine cowling, conical boom, tall swept fin and keel, three blades, tail rotor on the right
     L = 10.55
 
     def p(z, y, x, po):

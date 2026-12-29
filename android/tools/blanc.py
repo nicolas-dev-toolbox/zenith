@@ -10,8 +10,8 @@ from PIL import Image, ImageFilter
 
 S, O, *K = sys.argv[1:]
 ici = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../modeles/modeles")
-# A330-300 : pas de blanc à lui, l'appli prend l'A330-200 allongé (BLANC dans models.js)
-# hublots absents des livrées de la source : dessinés (rangées x0, x1, y, nombre, largeur, hauteur, en fraction de l'image)
+# A330-300: no white of its own, the app uses the stretched A330-200 (models.js)
+# windows missing from the source liveries: drawn (rows x0, x1, y, count, width, height, as a fraction of the image)
 HUB = {
     "e190": [(0.232, 0.742, 0.430, 28, 0.0062, 0.0190), (0.247, 0.750, 0.826, 28, 0.0062, 0.0190)],
     "e195": [(0.229, 0.742, 0.430, 31, 0.0056, 0.0190), (0.247, 0.753, 0.826, 31, 0.0056, 0.0190)],
@@ -37,13 +37,13 @@ for m in K:
     A = np.stack(A)
     lum = A.astype("float32").mean(-1)
     n = len(A)
-    if m in GARDE:  # hublots en volume à part : tout est blanchi, sauf les pièces mécaniques
+    if m in GARDE:  # windows as separate volumes: everything is whitened, except the mechanical parts
         v = np.full(lum.shape[1:], 1.0)
         H, W = v.shape
         for x0, y0, x1, y1 in GARDE[m]:
             q = (slice(int(y0 * H), int(y1 * H)), slice(int(x0 * W), int(x1 * W)))
             v[q] = np.median(lum, 0)[q] / 245
-    else:  # sombre sur la plupart des livrées = hublot, vitre ou porte ; ailleurs, la livrée la plus claire
+    else:  # dark on most liveries = window or door; elsewhere, the lightest livery
         q = lum.max(0)
         r = np.percentile(q, 90)
         v = np.clip(q / r, 0, 1.02)

@@ -23,7 +23,7 @@ for k, v in O:
     if k == "peint":
         q = list(map(int, v.split(",")))
         d.rectangle(q[:4], fill=tuple(q[4:]))
-for k, v in O:  # avec=autre.png : point le plus clair de plusieurs livrées du même modèle = avion sans marque
+for k, v in O:  # with=other.png: lightest point of several liveries of the same model = unmarked aircraft
     if k == "avec":
         im = Image.fromarray(
             np.maximum(np.asarray(im), np.asarray(Image.open(v).convert("RGB").resize(im.size, Image.LANCZOS)))

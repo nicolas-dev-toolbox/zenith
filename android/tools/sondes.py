@@ -123,7 +123,7 @@ def m20(g, y):
     g.tube("fil", (0, y - h, 0), (0, y - h - 0.55, 0), 0.006, 6)
 
 
-def plate(d, L):  # boîte allongée et longue languette plate (DFM, iMet)
+def plate(d, L):  # long box and long flat tongue (DFM, iMet)
     def f(g, y):
         w, h, e = boite(g, d, y)
         lame(g, w * 0.18, y - 0.02, L, 0.075, 0, 24)

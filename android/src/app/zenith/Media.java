@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Le bon média pour le bon appareil : la légende est comparée à tous les modèles, le nôtre doit être le meilleur. Même règle que app/media.js (porte, note), motifs dans motifs.txt (tools/motifs.js). */
+/** The right picture for the right aircraft: the caption is compared with every model, ours has to be the best match. Same rule as app/media.js, patterns in the generated patterns file. */
 class Media {
 
   private static Map<String, Object[]> M;
@@ -32,7 +32,7 @@ class Media {
     M = o;
   }
 
-  /** accord entre une légende et un modèle : un chiffre reconnu compte triple, le bon constructeur l'emporte */
+  /** Match between a caption and a model: a recognised figure counts three times, the right manufacturer wins. */
   static int note(String s, Object[] t) {
     if (t == null) return 0;
     Matcher m = ((Pattern) t[0]).matcher(s);

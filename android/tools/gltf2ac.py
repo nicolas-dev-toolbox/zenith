@@ -62,7 +62,7 @@ def conv(f):
             continue
         M = mat(i)
         for q in J["meshes"][n["mesh"]]["primitives"]:
-            lig = q.get("mode", 4) in (1, 3)  # axes d'animation dessinés en lignes
+            lig = q.get("mode", 4) in (1, 3)  # animation axes drawn as lines
             if q.get("mode", 4) != 4 and not lig:
                 continue
             P = acc(q["attributes"]["POSITION"]).astype(float)

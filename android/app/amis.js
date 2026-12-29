@@ -1,5 +1,5 @@
-/* Amis : montrer ses cartes, suivre celles des autres, comparer. Le profil part chiffré sur des relais publics (relais.js) ; seul qui a le lien peut le lire.
-   Ne quittent jamais le téléphone : la position, l'heure des passages, la distance, l'immatriculation. Avec plusieurs passages datés et mesurés, on retrouverait l'adresse. */
+/* Friends: show your cards, follow those of others, compare. The profile goes encrypted to public relays (relays.js); only who has the link can read it.
+   Never leave the phone: position, time of the passes, distance, registration. Several dated and measured passes would be enough to find the address. */
 var Amis = (function () {
   var $ = function (i) {
       return document.getElementById(i);
@@ -18,7 +18,7 @@ var Amis = (function () {
     enc = 0,
     dep = 0,
     err = '';
-  /* S = secrets (clés, liens), chiffrés par le téléphone ; D = ce qu'on a reçu, relisible hors ligne */
+  /* S = secrets (keys, links), encrypted by the phone; D = what was received, readable offline. */
   function charge() {
     var j = '';
     try {
@@ -99,7 +99,7 @@ var Amis = (function () {
       var c = P[i];
       o.s[i] = [c.n, jour(c.f), c.name || '', c.kind || ''];
     });
-    /* de quoi dessiner la vitrine et les dernières cartes dans un navigateur, sans l'appli */
+    /* What a browser needs to draw the showcase and the latest cards, without the app. */
     var L = liste(o),
       V = o.vt.length ? o.vt : L.slice().sort(rare).slice(0, 9).map(cle);
     if (!o.vt.length) o.vt = V;
@@ -128,7 +128,7 @@ var Amis = (function () {
   function recent(a, b) {
     return b.j - a.j || b.z - a.z;
   }
-  /* cartes d'un profil, prêtes à montrer */
+  /* Cards of a profile, ready to show. */
   function liste(o) {
     var R = [];
     if (!o) return R;
@@ -187,7 +187,7 @@ var Amis = (function () {
       return s + Jeu.NIV[c.z].x;
     }, 0);
   }
-  /* ── échanges ── */
+  /* Exchanges */
   function envoie(force) {
     if (!S.n || dep) return Promise.resolve();
     var o = profil(),
@@ -213,7 +213,7 @@ var Amis = (function () {
         err = 'envoi';
       });
   }
-  /* un mot à un ami, chiffré avec sa clé : mon lien (pour qu'il puisse me suivre) et mes bravos */
+  /* A word to a friend, encrypted with their key: my link (so they can follow me) and my congratulations. */
   function mot(a) {
     if (!S.n) return Promise.resolve();
     var B = (S.b && S.b[a.p]) || {};
@@ -314,7 +314,7 @@ var Amis = (function () {
     envoie();
     relis();
   }
-  /* ── ce qui est nouveau ── */
+  /* What is new */
   function fil() {
     var R = [];
     amis().forEach(function (a) {
@@ -375,7 +375,7 @@ var Amis = (function () {
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
   }
-  /* ── écrans ── */
+  /* Screens */
   var CHV = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     RET = '<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',
     BR =
@@ -489,7 +489,7 @@ var Amis = (function () {
       '</button>'
     );
   }
-  /* ma vitrine, sur l'accueil : les trois premières cartes, en éventail */
+  /* My showcase, on the home page: the first three cards, fanned out. */
   function vitA() {
     var L = liste(profil()),
       V = Hangar.vitr().map(function (k) {
@@ -881,7 +881,7 @@ var Amis = (function () {
         '</div>',
     );
   }
-  /* image de profil : un appareil débloqué, en 3D */
+  /* Profile picture: an unlocked aircraft, in 3D. */
   function avatarP() {
     var L = liste(profil()).sort(rare),
       k = cle(phare(profil()) || {});
@@ -910,7 +910,7 @@ var Amis = (function () {
   function carteB(a, c, s) {
     return '<div class="qfi" data-cp="' + a.p + '" data-ck="' + e(cle(c)) + '">' + mini(c, s) + '</div>';
   }
-  /* le duel : par rareté, puis ce que l'un a et pas l'autre, puis qui l'a eue en premier */
+  /* The duel: by rarity, then what one has and the other does not, then who got it first. */
   function compare(a, L) {
     var M = liste(profil()),
       A = {},
@@ -1000,7 +1000,7 @@ var Amis = (function () {
     }
     return h + bloc(PHR('{0} l\u2019a, pas toi', e(a.n)), lui, a) + bloc('Toi seul l\u2019as', seul, { p: '' });
   }
-  /* une carte d'un ami en grand */
+  /* A friend's card, full size. */
   function carteP(s) {
     var a = s.p
         ? amis().filter(function (x) {
@@ -1068,7 +1068,7 @@ var Amis = (function () {
         : '',
     );
   }
-  /* ── image à envoyer ── */
+  /* Picture to send */
   function affiche(c, L) {
     var h = $('af'),
       z = c ? c.z : L[0] ? L[0].z : 3,
@@ -1147,7 +1147,7 @@ var Amis = (function () {
         .filter(Boolean),
     );
   }
-  /* pas de modèle 3D : la photo du modèle, comme dans le Hangar */
+  /* No 3D model: the photo of the model, as in the Hangar. */
   var PH = {},
     PHF = Promise.resolve();
   function photos(o) {
@@ -1357,7 +1357,7 @@ var Amis = (function () {
   setInterval(function () {
     if (!document.hidden && S.n) envoie();
   }, 6e4);
-  /* onglet ouvert : les cartes des amis arrivent toutes seules */ setInterval(function () {
+  /* Tab open: the friends' cards arrive by themselves. */ setInterval(function () {
     var a = document.activeElement;
     if (!document.hidden && !$('po').hidden && !(a && a.tagName === 'INPUT') && Date.now() - (D.lu || 0) > 55e3)
       relis();

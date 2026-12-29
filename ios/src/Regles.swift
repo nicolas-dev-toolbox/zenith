@@ -1,6 +1,6 @@
 import Foundation
 
-/// Quand relever le ciel, et qui a traversé le cercle entre deux relevés. Même calcul que Plan.java : changer les deux.
+// When to read the sky, and who crossed the circle between two readings. Same computation as Planner.java: change both.
 enum Plan {
     struct Obs { var e, n, gs, tr, alt, t: Double; var sol: Bool; var la, lo: Double; var flou = false, annonce = false, deja = false }
     static let RAYON = 25.0, PRES = 7.0, ZONE = 111.0, LARGE = 250.0
@@ -39,7 +39,7 @@ enum Plan {
         let off = abs(c.truncatingRemainder(dividingBy: 360) - 180) - asin(min(1, r / d)) * 180 / .pi
         return off <= 0 ? go : max(go, off / min(5, 324 / (v * 1000)) + 0.7 * go)
     }
-    /// Au plus près entre deux relevés du même appareil : écart km, temps ms, altitude m.
+    // Closest point between two readings of the same aircraft: distance km, time ms, altitude m.
     static func proche(_ a: Obs, _ b: Obs) -> (Double, Double, Double) {
         let dt = (b.t - a.t) / 1000
         if a.sol {
@@ -55,7 +55,7 @@ enum Plan {
         }
         return (best, at, alt)
     }
-    /// Vitesse et cap, tirés des deux dernières positions quand le service ne les donne pas ; vrai si inconnus.
+    // Speed and heading, from the last two positions when the service does not give them; true if unknown.
     static func allure(_ p: inout Obs?, _ e: Double, _ n: Double, _ t: Double, _ gs: Double, _ tr: Double) -> (Double, Double, Bool) {
         func cap(_ x: Double, _ y: Double) -> Double { (atan2(x, y) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360) }
         var v = -1.0, c = 0.0
@@ -68,7 +68,7 @@ enum Plan {
     }
 }
 
-/// Habitudes du ciel là où se trouve le téléphone (Rythme.java).
+// Habits of the sky where the phone is (Rhythm.java).
 struct Rythme {
     var o = [Double](repeating: 0, count: 48), s = [Double](repeating: 0, count: 48), lieu = ""
     static func lieu(_ a: Double, _ b: Double) -> String { pf("%.1f,%.1f", (a * 2).rounded() / 2, (b * 2).rounded() / 2) }
@@ -81,7 +81,7 @@ struct Rythme {
     static func creneau() -> Int { let c = Calendar.current.dateComponents([.weekday, .hour], from: Date()); return (c.weekday == 1 || c.weekday == 7 ? 24 : 0) + (c.hour ?? 0) }
 }
 
-/// Le trajet annoncé colle-t-il au vol observé ? Même règle que Route.java et Sky.fits.
+// Does the announced route fit the observed flight? Same rule as Route.java and Sky.fits.
 enum Route {
     static func km(_ a: Double, _ b: Double, _ c: Double, _ d: Double) -> Double { let R = Double.pi / 180, s = pow(sin((c - a) * R / 2), 2) + cos(a * R) * cos(c * R) * pow(sin((d - b) * R / 2), 2); return 12742 * asin(min(1, s.squareRoot())) }
     static func cap(_ a: Double, _ b: Double, _ c: Double, _ d: Double) -> Double { let R = Double.pi / 180; return (atan2(sin((d - b) * R) * cos(c * R), cos(a * R) * sin(c * R) - sin(a * R) * cos(c * R) * cos((d - b) * R)) / R + 360).truncatingRemainder(dividingBy: 360) }
@@ -105,7 +105,7 @@ enum Route {
     }
 }
 
-/// Règles des notifications : mêmes que Notif.java et notif.js.
+// Notification rules: same as Alerts.java and the page.
 enum Annonces {
     static func de(_ cfg: Fiche) -> Fiche { cfg["n"] as? Fiche ?? ["on": vrai(cfg["alerts"]) || vrai(cfg["issAlerts"])] }
     static func vrai(_ x: Any?, _ d: Bool = false) -> Bool { (x as? NSNumber)?.boolValue ?? d }
@@ -148,7 +148,7 @@ enum Annonces {
     }
 }
 
-/// Le bon média pour le bon appareil : la légende est comparée à tous les modèles, le nôtre doit être le meilleur. Même règle que app/media.js et Media.java, motifs dans motifs.txt.
+// The right picture for the right aircraft: the caption is compared with every model, ours has to be the best match. Same rule as app/media.js and Media.java, same patterns file.
 enum Media {
     struct Motif { let x: NSRegularExpression; let f: [String] }
     static let vagues: Set<String> = ["ULAC", "GLID", "GLIM", "BALL", "SHIP", "GYRO", "PARA", "DRON", "ZZZZ"]
@@ -164,7 +164,7 @@ enum Media {
         guard let r = u.range(of: "planespotters\\.net/photo/[0-9]+/[^?#]+", options: .regularExpression), let n = u[r].split(separator: "/").last else { return "" }
         return n.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
     }
-    /// Accord entre une légende et un modèle : un chiffre reconnu compte triple, le bon constructeur l'emporte.
+    // Match between a caption and a model: a recognised figure counts three times, the right manufacturer wins.
     static func note(_ s: String, _ t: Motif?) -> Int {
         guard let t = t else { return 0 }
         let z = s as NSString; var n = 0, mot = false

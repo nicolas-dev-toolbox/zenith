@@ -114,7 +114,7 @@ def bords(T, M, n=60):
         if len(x):
             A[i] = x.max()
             B[i] = x.min()
-    # bords droits : ajustés entre 25 et 90 % de la hauteur, sans les points aberrants
+    # straight edges: fitted between 25 and 90 % of the height, without the outliers
     v = (Y - Y[0]) / (Y[-1] - Y[0])
     R = []
     for E in (A, B):
@@ -190,7 +190,7 @@ def main():
     Td, Ud = charge(dst, mats)
     S = mesures(Ts)
     D = mesures(Td)
-    for q, v in O:  # mesures imposées : S.R=2.9 D.yc=0.1 (source, arrivée)
+    for q, v in O:  # imposed measures: S.R=2.9 D.yc=0.1 (source, target)
         if q[:2] in ("S.", "D."):
             (S if q[0] == "S" else D)[q[2:]] = float(v)
     k = S["R"] / D["R"]
@@ -201,7 +201,7 @@ def main():
         )
     I = np.asarray(lit(ps), float)
     V = np.asarray(lit(vs).resize((I.shape[1], I.shape[0]), Image.LANCZOS), float)
-    # la peinture sans hublots, portes ni joints : tout ce qui est foncé sur l'avion vierge est repris au plus proche voisin
+    # the paint without windows, doors or joints: whatever is dark on the blank aircraft is taken from the nearest neighbour
     tr = V.min(-1) < np.percentile(V.min(-1), 60) - float(o.get("seuil", 55))
     tr = nd.binary_dilation(tr, iterations=max(1, I.shape[1] // 1000))
     big = nd.binary_opening(tr, iterations=I.shape[1] // 40)
@@ -211,7 +211,7 @@ def main():
 
     blS = np.median(V[V.min(-1) > 200], 0)
     I = np.clip(I * (244 / blS), 0, 255)
-    # vues de la source : côté gauche, côté droit, dessous, dessus (fuselage seul)
+    # views of the source: left side, right side, bottom, top (fuselage only)
     Z = 52
     Ls = S["L"]
     Wp = int(Ls * Z)
@@ -243,13 +243,13 @@ def main():
                 ya = int((2 * S["R"] - d) * Z)
                 yb = int((2 * S["R"] - c) * Z)
                 im[ya:yb, int(a * Z) : int(b * Z)] = im[ya:yb, int(a * Z) - 3 : int(a * Z) - 2]
-        if "net" in o:  # gris et noir du fuselage : hublots, portes, trappes et marques techniques de l'avion source
+        if "net" in o:  # grey and black of the fuselage: windows, doors, hatches and technical marks of the source aircraft
             x = (im.max(-1) - im.min(-1) < 0.22 * im.max(-1)) & (im.max(-1) < 200) & g
             x = nd.binary_dilation(x, iterations=3)
             g &= ~x
         q = nd.distance_transform_edt(~g, return_distances=False, return_indices=True)
         vues[nom] = im[q[0], q[1]]
-    for q, v in O:  # le titre déborde souvent sur le dessus : il est repris en entier par les flancs
+    for q, v in O:  # the title often runs over the top: it is taken whole from the sides
         if q == "titre":
             a, b = [int(float(w) * Z) for w in v.split(",")[:2]]
             vues["h"][:, a:b] = vues["h"][:, max(a - 9, 0) : max(a - 9, 0) + 1]
@@ -285,7 +285,7 @@ def main():
         Image.fromarray(np.concatenate([der["g"], der["d"]], 1).clip(0, 255).astype("uint8")).save(
             o["vues"].replace(".", "_d.")
         )
-    # arrivée
+    # target
     E = lit(vd)
     W = 2048
     E = np.asarray(E.resize((W, W * E.size[1] // E.size[0]), Image.LANCZOS) if E.size[0] != W else E, float)
@@ -304,7 +304,7 @@ def main():
     dy = float(o.get("dy", 0))
     xk = S["L"]
     Fs = S["nez"] - As[0]
-    Fd = D["nez"] - Ad[0]  # distances du nez au pied de la dérive
+    Fd = D["nez"] - Ad[0]  # distances from the nose to the foot of the fin
 
     def xs(d):
         a = mi * Fd

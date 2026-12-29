@@ -3,7 +3,7 @@ import Security
 
 typealias Fiche = [String: Any]
 
-/// Nombre lu dans du JSON, comme optDouble en Java : accepte aussi un nombre écrit entre guillemets.
+// Number read from JSON, like optDouble in Java: also accepts a number written between quotes.
 func nb(_ x: Any?) -> Double? {
     if let n = x as? NSNumber { return n.doubleValue }
     if let s = x as? String { return Double(s) }
@@ -19,7 +19,7 @@ func lisJSON(_ d: Data) -> Any? { try? JSONSerialization.jsonObject(with: d, opt
 func maintenant() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 func pf(_ f: String, _ a: CVarArg...) -> String { String(format: f, locale: Locale(identifier: "en_US_POSIX"), arguments: a) }
 
-/// Réglages et collection. Un fichier par clé, avec les mêmes noms et les mêmes types que sur Android : une copie faite d'un côté se reprend de l'autre.
+// Settings and collection. One file per key, with the same names and types as on Android: a copy made on one side can be restored on the other.
 enum Reserve {
     enum Val { case s(String), l(Int64), i(Int), b(Bool) }
     private static let verrou = NSRecursiveLock()
@@ -66,12 +66,12 @@ enum Reserve {
     static func met(_ k: String, _ v: Bool) { met(k, .b(v)) }
     static func enleve(_ k: String) { met(k, nil) }
     static func tout() -> [String: Val] { verrou.lock(); defer { verrou.unlock() }; charge(); return M }
-    /// Attend que tout soit écrit, avant que l'appli parte en arrière-plan.
+    // Waits until everything is written, before the app goes to the background.
     static func finit() { disque.sync { } }
     static func cfg() -> Fiche { lisJSON(s("cfg", "{}")) as? Fiche ?? [:] }
 }
 
-/// Clés collées par l'utilisateur et profil d'ami : dans le trousseau de l'iPhone, jamais dans un fichier.
+// Keys pasted by the user and friends' profile: in the iPhone keychain, never in a file.
 enum Coffre {
     private static var vu: [String: String] = [:]
     private static let verrou = NSLock()
@@ -94,7 +94,7 @@ enum Coffre {
     }
 }
 
-/// Copie de l'appli dans un fichier JSON, au même format que sur Android (Sauvegarde.java).
+// Copy of the app in a JSON file, in the same format as on Android (Backup.java).
 enum Sauvegarde {
     struct Faux: Error { }
     private static func garde(_ k: String) -> Bool { !k.hasPrefix("c_") && !k.hasPrefix("q:") && !["fiKey", "potes", "notifVu"].contains(k) }

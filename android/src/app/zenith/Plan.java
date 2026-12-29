@@ -2,12 +2,14 @@ package app.zenith;
 
 import java.util.Collection;
 
-/** Quand relever le ciel, et qui a traversé le cercle entre deux relevés. Sans Android : simulé par test/Veille.java.
-    Une observation = {est km, nord km, vitesse kt, cap, altitude m, temps ms, au sol 0 ou 1}. */
+/**
+ * When to read the sky, and who crossed the circle between two readings. No Android here: simulated by the watch test.
+ * An observation = {east km, north km, speed kt, heading, altitude m, time ms, on the ground 0 or 1}.
+ */
 class Plan {
 
   static final double ZONE = 111,
-    LARGE = 250; // 60 milles nautiques ; après une coupure, on regarde plus loin
+    LARGE = 250; // 60 nautical miles; after an interruption, look further.
   static final int E = 0,
     N = 1,
     GS = 2,
@@ -18,12 +20,14 @@ class Plan {
     AN = 10,
     DEJA = 11;
 
-  /** Secondes avant le prochain relevé. Un avion de croisière est prévisible : vu avant et après, son passage est reconstitué, inutile de le suivre. On ne revient plus tôt que pour ce qu'on ne peut pas prévoir.
-        zone = rayon relevé (km) ; cap = délai maximal à cette heure (Rythme) ; pas = délai minimal voulu pour un avion bas, plus long quand il ne reste que des services limités ;
-        o[AN] = 1 si ce passage peut donner une annonce : seul cas où l'on vise le moment exact ; o[DEJA] = 1 si son passage est déjà compté.
-        Réglé sur le trafic réel des 23 et 24/12/2026 (test/rejeu.sh). */
+  /**
+   * Seconds before the next reading. A cruising aircraft is predictable: seen before and after, its pass is rebuilt, no need to follow it. Come back sooner only for what cannot be predicted.
+   * zone = radius read (km); cap = longest delay at this hour (Rhythm); pas = shortest delay wanted for a low aircraft, longer when only limited services are left;
+   * o[AN] = 1 if this pass can give a notification: the only case where the exact moment is aimed at; o[DEJA] = 1 if its pass is already counted.
+   * Tuned on real traffic of 23 and 24 December 2026.
+   */
   static double next(Collection<double[]> L, double r, double zone, double cap, double pas) {
-    double best = Math.min((zone - r) / 0.28, cap); // rien de plus rapide que 0,28 km/s ne peut arriver du bord de la zone avant ce délai
+    double best = Math.min((zone - r) / 0.28, cap); // Nothing faster than 0.28 km/s can arrive from the edge of the zone before this delay.
     for (double[] o : L) {
       double d = Math.hypot(o[E], o[N]),
         p = Store.portee(o[ALT]);
@@ -31,18 +35,18 @@ class Plan {
         double t = Store.entry(o[E], o[N], o[GS], o[TR], Store.PRES * .97);
         if (t >= 0) best = Math.min(best, Math.max(15, t + 4));
       }
-      if (o.length > DEJA && o[DEJA] > 0 && d > Store.PRES) continue; // déjà compté : plus rien à apprendre de lui
+      if (o.length > DEJA && o[DEJA] > 0 && d > Store.PRES) continue; // Already counted: nothing more to learn from it.
       if (d <= p) {
         if (o[SOL] == 0 && o[ALT] < 5000 && d <= Store.PRES) best = Math.min(best, pas);
         continue;
-      } // bas et tout proche : il peut virer, on affine l'écart
-      if (o[SOL] > 0) continue; // au sol : s'il décolle, sa route sera remontée (avant)
-      if (o[ALT] < 5000 && d < 60 && o[GS] > 20) best = Math.min(best, Math.max(pas, reach(o, p) + 12)); // bas : il manœuvre
+      } // Low and very close: it can turn, refine the distance.
+      if (o[SOL] > 0) continue; // On the ground: if it takes off, its route will be traced back.
+      if (o[ALT] < 5000 && d < 60 && o[GS] > 20) best = Math.min(best, Math.max(pas, reach(o, p) + 12)); // Low: it is manoeuvring.
     }
     return Math.max(15, best);
   }
 
-  /** Appareil vu pour la première fois alors qu'il s'éloigne : on remonte sa route. Appareil perdu de vue (coupure) : on la prolonge. En croisière, 15 min au plus ; bas, 2 min et 2 km de marge, car il peut tourner. */
+  /** Aircraft first seen while moving away: trace its route back. Aircraft lost from sight (interruption): extend it. Cruising, 15 min at most; low, 2 min and a 2 km margin, because it can turn. */
   static double[] avant(double[] b, double depuis) {
     return droit(b, Math.min(depuis, b[ALT] > 5000 ? 900 : 120), -1);
   }
@@ -64,7 +68,7 @@ class Plan {
     };
   }
 
-  /** Temps minimal pour atteindre le cercle, virage compris (30° d'inclinaison). */
+  /** Shortest time to reach the circle, turn included (30° bank). */
   static double reach(double[] o, double r) {
     double d = Math.hypot(o[E], o[N]),
       v = ((Math.max(o[GS], 60) * 1.852) / 3600) * 1.1,
@@ -75,7 +79,7 @@ class Plan {
     return off <= 0 ? go : Math.max(go, off / Math.min(5, 324 / (v * 1000)) + .7 * go);
   }
 
-  /** Au plus près entre deux relevés du même appareil, sur la courbe qui respecte ses deux caps : {écart km, temps ms, altitude m}. */
+  /** Closest point between two readings of the same aircraft, on the curve that respects both headings: {distance km, time ms, altitude m}. */
   static double[] closest(double[] a, double[] b) {
     double dt = (b[T] - a[T]) / 1000,
       best = 1e9,
@@ -89,10 +93,10 @@ class Plan {
         d = Math.hypot(b[E], b[N]);
       if (sol < Store.RAYON - 1) return d < sol
         ? new double[] { d, b[T], b[ALT] }
-        : new double[] { sol, b[T] - air * 1000, b[ALT] / 2 }; // aéroport dans le cercle
+        : new double[] { sol, b[T] - air * 1000, b[ALT] / 2 }; // Airport inside the circle.
       double[] c = droit(b, air, -1);
       return c != null && c[0] < d ? c : new double[] { d, b[T], b[ALT] };
-    } // il roulait encore : seul ce qu'il a volé compte
+    } // It was still taxiing: only what it flew counts.
     int n = (int) Math.max(8, Math.min(240, dt));
     for (int i = 0; i <= n; i++) {
       double u = (double) i / n,
@@ -114,8 +118,10 @@ class Plan {
     return new double[] { best, at, alt };
   }
 
-  /** Vitesse (nœuds) et cap, tirés des deux dernières positions quand le service ne les donne pas : {vitesse, cap, 1 si inconnus}.
-        Inconnus : on suppose un avion de ligne qui vient droit sur l'utilisateur, pour relever tôt plutôt que le rater. L'ancienne observation, si elle était supposée, est corrigée. */
+  /**
+   * Speed (knots) and heading, from the last two positions when the service does not give them: {speed, heading, 1 if unknown}.
+   * Unknown: assume an airliner coming straight at the user, to read early rather than miss it. The previous observation, if it was assumed, is corrected.
+   */
   static double[] allure(double[] p, double e, double n, double t, double gs, double tr) {
     double v = -1,
       c = 0,

@@ -4,11 +4,11 @@ import android.content.Context;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Budget de demandes par service d'avions, commun à l'appli et à la veille. Un service épuisé, fermé ou en panne est laissé tranquille ; le budget des services limités est étalé sur 24 h pour qu'il en reste toujours la nuit. */
+/** Request budget per aircraft service, shared by the app and the background watch. An exhausted, closed or failing service is left alone; the budget of limited services is spread over 24 h so that some is always left at night. */
 class Quota {
 
-  static final int NON = -1; // demande retenue ici, rien n'est parti
-  /** Service : {demandes par jour (0 = sans limite), écart mini en ms}. Limites publiées, avec une petite marge. */
+  static final int NON = -1; // Request held back here, nothing was sent.
+  /** Service: {requests per day (0 = no limit), minimum gap in ms}. Published limits, with a small margin. */
   static final Map<String, int[]> S = new LinkedHashMap<String, int[]>();
 
   static {
@@ -17,12 +17,12 @@ class Quota {
     S.put("api.adsb.lol", new int[] { 480, 20000 });
     S.put("opensky-network.org", new int[] { 390, 20000 });
     S.put("avioadsb.org", new int[] { 95, 60000 });
-    S.put("api.v2.sondehub.org", new int[] { 240, 1500 }); // le service demande de ne pas l'interroger en boucle
+    S.put("api.v2.sondehub.org", new int[] { 240, 1500 }); // The service asks not to be polled in a loop.
     S.put("live.glidernet.org", new int[] { 3000, 15000 });
   }
 
   static Context ctx;
-  /** {jour UTC, demandes, pause jusqu'à, dernière demande, dernière réponse, dernier code} */
+  /** {UTC day, requests, paused until, last request, last answer, last code} */
   private static final Map<String, long[]> E = new LinkedHashMap<String, long[]>();
 
   private static long[] etat(String h, long now) {
@@ -57,7 +57,7 @@ class Quota {
       .apply();
   }
 
-  /** Demandes permises à cette heure : 15 % d'avance, le reste au fil de la journée. */
+  /** Requests allowed at this hour: 15 % ahead, the rest along the day. */
   static long permis(int max, long now) {
     return Math.round(max * (.15 + (.85 * (now % 86400000L)) / 86400000.0));
   }
@@ -73,7 +73,7 @@ class Quota {
     return true;
   }
 
-  /** Réponse reçue. 429 : pause demandée par le service ; accès refusé ou adresse disparue : 12 h ; panne du service : 1 min. */
+  /** Answer received. 429: pause requested by the service; access refused or address gone: 12 h; service down: 1 min. */
   static synchronized void note(String h, int code, long attente, long now) {
     if (!S.containsKey(h)) return;
     long[] e = etat(h, now);
@@ -87,7 +87,7 @@ class Quota {
     garde(h, e);
   }
 
-  /** « Tester » ou nouvelle clé : les refus sont réessayés ; jamais les pauses demandées par un service, ni les budgets. */
+  /** "Test" or a new key: refusals are tried again; never the pauses requested by a service, nor the budgets. */
   static synchronized void leve() {
     long now = System.currentTimeMillis();
     for (String h : S.keySet()) {

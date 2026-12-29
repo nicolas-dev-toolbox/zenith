@@ -1,4 +1,4 @@
-# Référence PyEphem pour test/sky.js (pip install ephem)
+# PyEphem reference for test/sky.js (pip install ephem)
 import ephem, math, datetime, json
 
 n = datetime.datetime(2026, 12, 22, 16, 0)

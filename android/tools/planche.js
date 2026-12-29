@@ -1,5 +1,5 @@
-// Planche de contrôle : 3/4 jour, 3/4 arrière, profil, nez, dessus, dessous, nuit, par le vrai rendu de l'appli (plane.js).
-//   node tools/planche.js <sortie.png> <fichier.glb> [autre.glb ...]     une ligne par modèle, 6 au plus par image conseillé
+// Check sheet: 3/4 day, 3/4 rear, profile, nose, top, bottom, night, with the real rendering of the app (plane.js).
+//   node tools/sheet.js <output.png> <file.glb> [other.glb ...]     one line per model, 6 at most per image advised
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),
@@ -78,7 +78,7 @@ const app = path.join(__dirname, '../app'),
             x.fillText(String(e).slice(0, 60), j * W + 5, i * H + 60);
           }
           if (j === 1 || j === 0) {
-            /* le cache d'un modèle ignore la rotation : on le vide */ await Plane.modele({ x: 'vide' }).catch(
+            /* the cache of a model ignores the rotation: empty it */ await Plane.modele({ x: 'vide' }).catch(
               () => {},
             );
           }

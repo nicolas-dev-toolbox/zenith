@@ -1,5 +1,5 @@
-/* codes OACI qui désignent une famille d'appareils et non un modèle : sans eux la fiche était vide (« ULAC »).
-   nom, article, recherche photo de secours, légende, silhouette, chiffres, phrase. Le glossaire et les raretés ont aussi ces codes (tools/glossaire.py, tools/rarete.py). */
+/* ICAO codes that name a family of aircraft and not a model: without them the details were empty ("ULAC").
+   Name, article, fallback photo search, caption, silhouette, figures, sentence. The glossary and the rarities have these codes too. */
 var FAM = {
   ULAC: {
     g: 'ULM',
@@ -224,13 +224,13 @@ Object.keys(FAM).forEach(function (k) {
   FAMW[f.w] = f.ex;
   FAMW[f.q.join(' ')] = f.ex;
 });
-/* indicatif français des ULM : F-J suivi de 3 lettres (l'immatriculation, elle, commence par le numéro du département) */
+/* French microlight callsign: F-J followed by 3 letters (the registration itself starts with the number of the department). */
 function indicUlm(r) {
   return /^F-?J[A-Z]{3}$/.test(r || '');
 }
 
-/* introuvables : retirés du service partout, ou absents d'une base mondiale de 650 000 appareils réels. Ils ne sont pas proposés à la recherche ; s'ils passent quand même, la carte est donnée comme les autres.
-   Retraits vérifiés : Beluga A300-600ST (dernier vol le 29 janvier 2026), An-225 (détruit en 2022), KC-135E, A-3 et BAC One-Eleven. */
+/* Not to be found: retired from service everywhere, or missing from a world database of 650,000 real aircraft. They are not offered as something to find; if they pass anyway, the card is given like any other.
+   Checked retirements: Beluga A300-600ST (last flight on 29 January 2026), An-225 (destroyed in 2022), KC-135E, A-3 and BAC One-Eleven. */
 var FINI = { A3ST: 1, A225: 1, K35E: 1, A3: 1, BA11: 1 };
 function introuvable(t) {
   return FINI[t] ? 'fini' : typeof t === 'string' && GLO[t] && !FAM[t] && RARE.t[t] && !RARE.t[t].n ? 'jamais' : '';

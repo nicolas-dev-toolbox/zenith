@@ -1,10 +1,10 @@
 #!/bin/bash
-# bash .github/publie.sh <fichier> : ajoute ce fichier à la release de la version d'AndroidManifest.xml, créée au besoin. Appelé par release.yml.
+# bash .github/publish.sh <file>: adds this file to the release of the version in AndroidManifest.xml, created if needed. Called by release.yml.
 set -e
 F=$1; N=$(basename "$F"); [ -s "$F" ]
 V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml); [ -n "$V" ]
 A=$(gh release view "v$V" --json assets --jq '.assets[].name' 2>/dev/null) && LA=1 || LA=
-# déjà publié : on n'y touche plus. Un fichier remplacé n'aurait plus l'empreinte que les téléphones ont lue
+# Already published: leave it alone. A replaced file would no longer have the fingerprint the phones have read.
 if [ -n "$LA" ] && grep -qx "$N" <<< "$A"; then echo "$N est déjà dans v$V"; exit 0; fi
 { echo 'A trading-card game about whatever is flying over your head.'; echo
   node android/tools/changelog.js --notes; echo

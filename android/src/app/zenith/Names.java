@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.json.JSONObject;
 
-/** Noms d'appareils et de compagnies pour les notifications, lus dans les mêmes fichiers que l'interface. */
+/** Names of aircraft and airlines for the notifications, read from the same files as the interface. */
 class Names {
 
   static Map<String, String> types;
@@ -37,7 +37,7 @@ class Names {
     }
   }
 
-  /** Rareté 1 à 6 (rarete.js, même source que l'interface) ; 0 si inconnue. */
+  /** Rarity 1 to 6 (same source as the interface); 0 if unknown. */
   static final String[] NIV = { "", "Commun", "Peu commun", "Rare", "Épique", "Légendaire", "Mythique" };
   private static Map<String, Integer> rare;
 
@@ -63,7 +63,7 @@ class Names {
     }
   }
 
-  /** Catégories d'un type : L ligne, A affaires, G légers, M militaires, H hélicoptères (un hélicoptère militaire a les deux). */
+  /** Categories of a type: L airliners, A business, G light, M military, H helicopters (a military helicopter has both). */
   private static Map<String, String> cats;
 
   static Map<String, String> parseCats(String r, String g) {
@@ -92,12 +92,12 @@ class Names {
     }
   }
 
-  /** Immatriculation envoyée comme numéro de vol : ce n'est pas une compagnie. Même règle que vraiVol (app.js). */
+  /** Registration sent as a flight number: it is not an airline. Same rule in app.js. */
   static String vol(String c, String r) {
     return c.matches("[A-Z]{3}\\d.*") && r.indexOf('-') > 0 && r.replace("-", "").equals(c) ? r : c;
   }
 
-  /** Même règle que cieSure et typePossible (models.js) : une compagnie n'est écrite et comptée que si elle va avec le modèle ; un modèle n'est cru que s'il peut voler ainsi. */
+  /** Same rules as in models.js: an airline is written and counted only if it goes with the model; a model is believed only if it can fly this way. */
   private static Map<String, Integer> lignes;
   private static Map<String, String> moteurs;
 
@@ -143,7 +143,7 @@ class Names {
     }
   }
 
-  /** Code de la compagnie d'un vol, vide si elle ne va pas avec le modèle. */
+  /** Airline code of a flight, empty if it does not go with the model. */
   static synchronized String sure(Context c, String type, String call) {
     String a = code(call);
     try {

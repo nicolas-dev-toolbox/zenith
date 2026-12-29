@@ -2,7 +2,7 @@ package app.zenith;
 
 import java.util.*;
 
-/** Contrôle de la veille : combien de passages un relevé intelligent attrape, et à quel coût. Voir test/veille.sh */
+/** Check of the background watch: how many passes a smart reading catches, and at what cost. See test/watch.sh */
 public class Veille {
 
   static int bad = 0;
@@ -31,7 +31,7 @@ public class Veille {
     return Watch.enVol(Watch.releve(43.3, 5.4, 111, new org.json.JSONArray[] { a, b, c }));
   }
 
-  /** Une liste vide n'est jamais crue sur parole (nuit du 24/12). */
+  /** An empty list is never taken at its word. */
   static void sources() throws Exception {
     String h = new String(new char[64]).replace('\0', 'a');
     org.json.JSONObject rel = new org.json.JSONObject()
@@ -198,7 +198,7 @@ public class Veille {
         Plan.avant(vient, 700) == null &&
         Plan.avant(part, 100)[0] > 70
     );
-    /* trafic simulé : croisières droites, arrivées et départs qui virent, décollages d'un aéroport à 22 km, petits avions qui tournent */
+    /* simulated traffic: straight cruises, arrivals and departures that turn, take-offs from an airport 22 km away, small aircraft that circle */
     String[] nom = {
       "jour",
       "jour, services limités seulement",
@@ -293,7 +293,7 @@ public class Veille {
       );
       ok(
         nom[q],
-        vrais - ok <= Math.max(1, vrais * (eco ? .05 : .02)) /* 27 vols la nuit : un raté pèse 4 % */ &&
+        vrais - ok <= Math.max(1, vrais * (eco ? .05 : .02)) /* 27 flights at night: one miss weighs 4 % */ &&
           faux <= vrais / 40 + 1
       );
     }
@@ -443,7 +443,7 @@ public class Veille {
     System.exit(bad > 0 ? 1 : 0);
   }
 
-  /** Un vol, une observation par seconde ; k choisit le genre. */
+  /** One flight, one observation per second; k chooses the kind. */
   static double[][] vol(Random R, int S, int k) {
     double[][] o = new double[S][];
     int t0 = R.nextInt(S);

@@ -105,7 +105,7 @@ def lames(g, R, z, x, ys, r, tq=None, yb=-0.7, sabots=False):
             g.ellip("peint", (0, tq[1] + tq[2] * 0.3, -tq[0] - 0.05), (tq[2] * 0.95, tq[2] * 1.6, tq[2] * 4))
 
 
-# ── Van's RV : aile rectangulaire, verrière bulle ──
+# ── Van's RV: rectangular wing, bubble canopy ──
 def rv(
     k,
     L,
@@ -225,7 +225,7 @@ rv(
 )
 
 
-def rv10(g):  # quatre places, toit et portes papillon
+def rv10(g):  # four seats, roof and gull-wing doors
     b = 9.65
     L = 7.32
     c = 1.42
@@ -266,7 +266,7 @@ def rv10(g):  # quatre places, toit et portes papillon
 J["RV10"] = rv10
 
 
-# ── Bonanza et Debonair à dérive classique, train rentré ──
+# ── Bonanza and Debonair with a conventional fin, retracted gear ──
 def bonanza(k, L, cotes, zq, zf, portes):
     def f(g):
         mono(
@@ -320,7 +320,7 @@ bonanza(
 )
 
 
-def aa5(g):  # Grumman : aile rectangulaire, verrière coulissante, empennage rectangulaire
+def aa5(g):  # Grumman: rectangular wing, sliding canopy, rectangular tail
     b = 9.60
     L = 6.71
     c = 1.36
@@ -354,7 +354,7 @@ def aa5(g):  # Grumman : aile rectangulaire, verrière coulissante, empennage re
 J["AA5"] = aa5
 
 
-# ── Cessna à aile haute ──
+# ── high-wing Cessnas ──
 def haut(
     k,
     L,
@@ -720,7 +720,7 @@ bi(
 )
 
 
-# ── jets d'affaires (gabarit de avion.py) ──
+# ── business jets (template of aircraft.py) ──
 def ej(k, *a, **b):
     V.ej(k, *a, **b)
     J[k] = V.J[k]
@@ -759,7 +759,7 @@ ej(
 )
 
 
-def lj31(g, f=J["LJ31"]):  # quilles sous la queue
+def lj31(g, f=J["LJ31"]):  # keels under the tail
     f(g)
     for q in (-1, 1):
         g.aile([(q * 0.12, 12.3, -0.12, 1.9, 0.05), (q * 0.62, 13.0, -0.62, 1.0, 0.05)], "peint", 12, False, 0, 4)
@@ -768,7 +768,7 @@ def lj31(g, f=J["LJ31"]):  # quilles sous la queue
 J["LJ31"] = lj31
 
 
-def vieux(k, L, n, ail, zm):  # Learjet 24 et 25 : réacteurs simple flux, réservoirs de bout d'aile
+def vieux(k, L, n, ail, zm):  # Learjet 24 and 25: turbojets, wing-tip tanks
     def f(g):
         dr = (V.queue(L, 1.95, 43, 1.3, 0.72, 4.47, 25), 2.35, 1.4, 1.95, 43)
         V.jet(

@@ -65,7 +65,7 @@ class Avion:
         s.P = P
         X, Y, Z = P[:, 0] / s.L, P[:, 1] / s.Ht, np.abs(P[:, 2])
         nx, ny = 256, 160
-        # demi-largeur du fuselage : depuis l'axe, vue de dessus sans trou, hors aile et empennage
+        # half width of the fuselage: from the axis, top view without a hole, wing and tail excluded
         dz = 0.03 * s.L / 12
         V = np.zeros((nx, 400), bool)
         V[np.clip((X * nx).astype(int), 0, nx - 1), np.clip((Z / dz).astype(int), 0, 399)] = 1
@@ -124,12 +124,12 @@ class Avion:
                 best = (
                     1,
                     (min(q[0] for q in R0), max(q[1] for q in R0)),
-                )  # entier : verrière et ventre comptés d'un seul tenant
+                )  # whole: canopy and belly counted in one piece
             if best[0] and best[1][1] - best[1][0] > 0.05 * ny:
                 top[x], bot[x] = best[1][0] / ny, best[1][1] / ny
         s.rotor = fix.get(
             "rotor"
-        )  # ligne (x,y) sous laquelle on peint, ou bande (y0,y1) à éviter : pales et moyeu gardent leur couleur
+        )  # line (x,y) below which to paint, or strip (y0,y1) to avoid: blades and hub keep their colour
         ok = np.where(~np.isnan(top))[0]
         xs = (np.arange(nx) + 0.5) / nx
         s.t0, s.t1 = fix.get("nez", xs[ok[0]]), fix.get("queue", xs[ok[-1]])
@@ -145,17 +145,17 @@ class Avion:
             return np.array([q[i : i + 2 * r + 1].min() for i in range(len(a))])
 
         bot = lisse(ferme(bot, 24), 9)
-        top = lisse(-ferme(-top, 9), 5)  # creux dus à l'aile et aux vitres
+        top = lisse(-ferme(-top, 9), 5)  # hollows due to the wing and the windows
         if "pont" in fix:
             x0, x1 = fix["pont"]
             k = (xs > x0) & (xs < x1)
             top[k] = np.interp(
                 xs[k], [x0, x1], [np.interp(x0, xs, top), np.interp(x1, xs, top)]
-            )  # creux dû à une verrière
+            )  # hollow due to a canopy
         if "plat" in fix:
             top = np.where(
                 xs > 0.55, np.maximum(top, np.interp(0.55, xs, top)), top
-            )  # troisième réacteur sur le dos : il ne compte pas
+            )  # third engine on the back: it does not count
         if "haut" in fix:
             h = np.array(fix["haut"])
             top = (
@@ -167,7 +167,7 @@ class Avion:
             h = np.array(fix["bas"])
             bot = np.interp(xs, h[:, 0], h[:, 1])
         s.xs, s.top, s.bot = xs, top, bot
-        # dérive : ce qui est mince et au-dessus du dos, à l'arrière
+        # fin: what is thin and above the back, at the rear
         c = (Z < s.l * 0.6) & (X > 0.62)
         yy = Y[c]
         xx = X[c]
@@ -177,7 +177,7 @@ class Avion:
             q = xx[up & (abs(yy - y) < 0.008)]
             if len(q) > 5:
                 s.fin.append((y, q.min(), q.max()))
-        # voilure vue de dessus
+        # wing seen from above
         nz = 128
         c = Z > s.l
         O = np.zeros((nx, nz), bool)
@@ -442,7 +442,7 @@ class Peinture:
         q = P[(np.abs(P[:, 2]) > p.a.l * 1.1) & (P[:, 0] > (x + 4) / W * p.a.L)]
         if (
             not p.heli and len(q) > 50 and np.median(q[:, 1]) < 0.14 * p.a.Ht
-        ):  # empennage en T : son milieu est dans la bande du flanc
+        ):  # T-tail: its middle is in the strip of the side
             y = np.percentile(q[:, 1], 97) / p.a.Ht + 0.012
             p.tete = f'<rect x="{x:.1f}" width="{W-x:.1f}" height="{y*H:.1f}" fill="{c}"/>'
         return p

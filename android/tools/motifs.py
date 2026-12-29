@@ -184,7 +184,7 @@ def escadre(a, c0, c1, c2, **k):
     return p
 
 
-# ── deuxième série ──
+# ── second series ──
 def eclair(a, c0, c1, c2, **k):
     """ligne brisée des années 60, dérive à deux traits"""
     p = Peinture(a, c0)
@@ -303,7 +303,7 @@ def soleil(a, c0, c1, c2, **k):
     return queue(p, c1)
 
 
-# ── hélicoptères : pales, mât et patins gardent leur couleur ──
+# ── helicopters: blades, mast and skids keep their colour ──
 def _h(a, c0, q=None):
     return Peinture(a, c0, heli=True, empennage=q)
 
@@ -360,7 +360,7 @@ def hmilitaire(a, c0, c1, c2=None, **k):
     if c2:
         p.sous([(-0.05, 0.82), (0.5, 0.84), (0.7, 1.1), (1.1, 1.1)], c2)
     if k.get("flancs"):
-        p.rect_h(0, 1, 0, 1, k["flancs"])  # carénages de train qui dépassent du fuselage
+        p.rect_h(0, 1, 0, 1, k["flancs"])  # gear fairings sticking out of the fuselage
     return p
 
 
@@ -375,7 +375,7 @@ def huni(a, c0, c1, c2, **k):
     return p
 
 
-# ── avions de ligne et cargos : peintures inventées, sans compagnie ──
+# ── airliners and freighters: invented paint, no airline ──
 def _l(a, c0, k):
     p = Peinture(a, c0, aile=k.get("aile", "#d9dde0"))
     p.empennage(k.get("emp", "#e6e8ea"))
@@ -490,7 +490,7 @@ def llivree(a, c0, c1, c2, **k):
     return _fin(p, c1, k)
 
 
-# ── militaires et anciens : ruban, dérives jumelles, radôme, hublots en rang, roues ──
+# ── military and old aircraft: ribbon, twin fins, radome, rows of windows, wheels ──
 def ruban(a, c0, c1, c2, **k):
     p = Peinture(a, c0, aile=k.get("aile", "#d3d8db"))
     L = [(0, 0.62), (0.2, 0.60), (0.6, 0.58), (0.85, 0.36), (1, -0.2)]

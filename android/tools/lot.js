@@ -1,6 +1,6 @@
-// Contrôles d'un lot, même quand l'appli attend la langue (variable LG) : node tools/lot.js modeles|ajours <modèles atlaspop> --lot [--images=/tmp] [--neufs]
-// --neufs : seulement les types ajoutés depuis le dernier commit (quelques secondes au lieu de plusieurs minutes)
-// Lance test/<nom>.js tel quel, en donnant seulement LG à la page de contrôle.
+// Checks of a batch, even when the app expects the language (LG variable): node tools/batch.js models|gaps <atlaspop models> --lot [--images=/tmp] [--neufs]
+// --neufs: only the types added since the last commit (a few seconds instead of several minutes)
+// Runs test/<name>.js as it is, only giving LG to the check page.
 const fs = require('fs'),
   path = require('path'),
   Module = require('module'),

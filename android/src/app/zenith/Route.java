@@ -3,7 +3,7 @@ package app.zenith;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Le trajet annoncé colle-t-il au vol observé ? Même règle que Sky.fits dans app/sky.js (comparées par test/routes.js). */
+/** Does the announced route fit the observed flight? Same rule as Sky.fits in app/sky.js (compared by the routes test). */
 class Route {
 
   static final double R = Math.PI / 180;
@@ -25,7 +25,7 @@ class Route {
     return Math.abs(((a - b + 540) % 360) - 180);
   }
 
-  /** oa, ob = départ ; da, db = arrivée ; alt en m, vs en m/s, gs en noeuds. Score (petit = mieux) ou -1 si incohérent. */
+  /** oa, ob = departure; da, db = arrival; alt in m, vs in m/s, gs in knots. Score (small = better) or -1 if inconsistent. */
   static double fits(
     double oa,
     double ob,
@@ -58,7 +58,7 @@ class Route {
     return det / lim + (h / 90) * (near > 60 ? 1 : .3);
   }
 
-  /** « Nantes vers Marseille », ou "" si aucune des deux bases ne donne un trajet cohérent. */
+  /** "Nantes to Lisbon", or "" if neither database gives a consistent route. */
   static String text(String call, double lat, double lon, double track, double gs, double alt, double vs) {
     if (!call.matches("[A-Z]{3}\\d[A-Z0-9]*")) return "";
     String best = "";

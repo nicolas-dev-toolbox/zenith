@@ -24,7 +24,7 @@ import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Surveille le ciel en arrière-plan (service au premier plan, notification discrète permanente). */
+/** Watches the sky in the background (foreground service, discreet permanent notification). */
 public class Watch extends Service {
 
   static final String CH_ON = "veille",
@@ -48,12 +48,12 @@ public class Watch extends Service {
     return c.checkSelfPermission("android.permission." + p) == android.content.pm.PackageManager.PERMISSION_GRANTED;
   }
 
-  /** Position autorisée même appli fermée (« Toujours »). */
+  /** Position allowed even when the app is closed ("Always"). */
   static boolean fond(Context c) {
     return android.os.Build.VERSION.SDK_INT < 29 || droit(c, "ACCESS_BACKGROUND_LOCATION");
   }
 
-  /** Android 14 et suivants ferment l'appli si la veille démarre sans avoir droit à la position : dans ce cas elle attend la prochaine ouverture. */
+  /** Android 14 and later close the app if the watch starts without a right to the position: it then waits for the next opening. */
   private static boolean possible34(Context c) {
     return (
       android.os.Build.VERSION.SDK_INT < 34 ||
@@ -61,7 +61,7 @@ public class Watch extends Service {
     );
   }
 
-  /** Relance de la veille par un réveil ou un bouton. Sans « Toujours », on ne peut que parler à une veille déjà en route. */
+  /** Restarts the watch from an alarm or a button. Without "Always", we can only talk to a watch already running. */
   private static PendingIntent relance(Context c, int code, Intent i) throws Exception {
     String m = android.os.Build.VERSION.SDK_INT < 34 || fond(c) ? "getForegroundService" : "getService";
     return (PendingIntent) PendingIntent.class
@@ -69,7 +69,7 @@ public class Watch extends Service {
       .invoke(null, c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
-  /** Premier plan de type « position » ; refusé : court passage au premier plan (exigé par Android), puis arrêt. */
+  /** Foreground of type "location"; refused: short stay in the foreground (required by Android), then stop. */
   private boolean devant(Notification n) {
     if (android.os.Build.VERSION.SDK_INT < 34) {
       startForeground(1, n);
@@ -84,7 +84,7 @@ public class Watch extends Service {
       try {
         type(n, 2048);
       } catch (Exception x) {
-        /* ignoré */
+        /* Ignored. */
       }
       stopSelf();
       return false;
@@ -95,7 +95,7 @@ public class Watch extends Service {
     Service.class.getMethod("startForeground", int.class, Notification.class, int.class).invoke(this, 1, n, t);
   }
 
-  /** Démarre ou arrête selon les réglages. */
+  /** Starts or stops according to the settings. */
   static void sync(Context c) {
     try {
       Intent i = new Intent(c, Watch.class);
@@ -145,12 +145,12 @@ public class Watch extends Service {
     try {
       b.getClass().getMethod("setChannelId", String.class).invoke(b, ch);
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
     return b.setSmallIcon(R.drawable.ic_notif).setColor(0xFF2B5BD7);
   }
 
-  /** Page Android du seul canal « Surveillance en cours » : le couper cache la notification permanente, la veille continue. */
+  /** Android page of the "watch in progress" channel alone: turning it off hides the permanent notification, the watch goes on. */
   static Intent cacher(Context c) {
     return new Intent("android.settings.CHANNEL_NOTIFICATION_SETTINGS")
       .putExtra("android.provider.extra.APP_PACKAGE", c.getPackageName())
@@ -165,12 +165,12 @@ public class Watch extends Service {
     return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
-  /** Discret : sans son ni vibration, dans le volet seulement. Sinon le canal habituel, ou celui des raretés. */
+  /** Discreet: no sound or vibration, only in the drawer. Otherwise the usual channel, or that of rarities. */
   static String canal(Context c, int ra) {
     return Notif.of(Store.cfg(c)).optInt("style", 0) == 1 ? CH_DI : ra > 2 ? CH_RA : CH_AL;
   }
 
-  /** Bouton de la notification : plus rien jusqu'à minuit, sans ouvrir l'appli. */
+  /** Button of the notification: nothing more until midnight, without opening the app. */
   private static void bouton(Context c, Notification.Builder b, int nid) {
     try {
       PendingIntent pi = relance(c, nid, new Intent(c, Watch.class).putExtra("muet", true).putExtra("nid", nid));
@@ -201,7 +201,7 @@ public class Watch extends Service {
 
   @Override
   public int onStartCommand(Intent i, int f, int id) {
-    veille().acquire(30000); // le réveil ne garde le processeur que jusqu'ici : le temps que le fil du relevé reprenne
+    veille().acquire(30000); // The alarm keeps the processor awake only until here: time for the reading thread to take over.
     Lang.init(this);
     channels(this);
     Quota.ctx = getApplicationContext();
@@ -275,7 +275,7 @@ public class Watch extends Service {
     return wake;
   }
 
-  /** Position par antennes et Wi-Fi (peu de batterie). Sans l'autorisation « Toujours », Android ne la donne que si la veille a été lancée depuis l'appli. */
+  /** Position from cell towers and Wi-Fi (little battery). Without the "Always" permission, Android only gives it if the watch was started from the app. */
   private final LocationListener here = new LocationListener() {
     public void onLocationChanged(Location l) {
       Store.pos(Watch.this, l);
@@ -293,7 +293,7 @@ public class Watch extends Service {
     try {
       lm.removeUpdates(here);
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
     for (String p : new String[] { LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER })
       try {
@@ -309,7 +309,7 @@ public class Watch extends Service {
     try {
       ((LocationManager) getSystemService(Context.LOCATION_SERVICE)).removeUpdates(here);
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
     synchronized (lock) {
       lock.notifyAll();
@@ -318,7 +318,7 @@ public class Watch extends Service {
     super.onDestroy();
   }
 
-  /** Un relevé, puis le téléphone dort vraiment jusqu'au réveil suivant. Si Android retarde trop les réveils, on reste éveillé quelques heures plutôt que de rater des passages. */
+  /** One reading, then the phone really sleeps until the next alarm. If Android delays the alarms too much, stay awake a few hours rather than miss passes. */
   private long due = 0,
     tenir = 0;
   private int retards = 0;
@@ -334,7 +334,7 @@ public class Watch extends Service {
           retards = 0;
         }
       } else if (due > 0 && retards > 0 && t0 - due < 20000) retards--;
-      reveil(this, 600000); // filet : si le relevé échoue ou si la veille est tuée
+      reveil(this, 600000); // Safety net: if the reading fails or the watch is killed.
       JSONObject cfg = Store.cfg(this);
       try {
         space(cfg);
@@ -359,7 +359,7 @@ public class Watch extends Service {
       boolean tient =
           due < tenir && veiller(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), branche()),
         court = pause < 25000 || tient;
-      if (tient) Store.actif(this, System.currentTimeMillis(), pause, 0); // compté comme éveillé dans Réglages > Batterie
+      if (tient) Store.actif(this, System.currentTimeMillis(), pause, 0); // Counted as awake in Settings > Battery.
       synchronized (lock) {
         if (!kick && run) {
           if (court) veille().acquire(pause + 30000);
@@ -382,7 +382,7 @@ public class Watch extends Service {
     }
   }
 
-  /** Réveils retardés par Android (veille profonde : un toutes les 9 min au mieux) : on ne garde le téléphone éveillé que s'il est branché, ou le jour. La nuit, 97 à 98 % des passages de la journée sont captés quand même (test/rejeu.sh) et le rattrapage du matin complète ; rester éveillé 4 h vidait la batterie. */
+  /** Alarms delayed by Android (deep sleep: one every 9 min at best): keep the phone awake only if it is plugged in, or by day. At night 97 to 98 % of the passes of the day are caught anyway and the morning catch-up completes them; staying awake 4 h drained the battery. */
   static boolean veiller(int heure, boolean branche) {
     return branche || (heure >= 7 && heure < 23);
   }
@@ -396,7 +396,7 @@ public class Watch extends Service {
     }
   }
 
-  /** Réveil exact du prochain relevé, qui relance aussi la veille si Android l'a tuée. Un seul à la fois. */
+  /** Exact alarm of the next reading, which also restarts the watch if Android killed it. Only one at a time. */
   static void reveil(Context c, long ms) {
     try {
       PendingIntent pi = relance(c, 7, new Intent(c, Watch.class).putExtra("tic", true));
@@ -412,7 +412,7 @@ public class Watch extends Service {
     }
   }
 
-  /** Survols calculés par l'interface à chaque ouverture (5 jours) : objets spatiaux qui passeront dans le cercle. On prévient 5 minutes avant, une fois chacun. */
+  /** Overflights computed by the interface at each opening (5 days): space objects that will pass in the circle. Notify 5 minutes before, once each. */
   private void space(JSONObject cfg) {
     JSONArray a = cfg.optJSONArray("passes");
     if (a == null) return;
@@ -438,12 +438,12 @@ public class Watch extends Service {
     }
   }
 
-  /** Fiche vide : le service envoie parfois des zéros à la place de ce qu'il ne sait pas. */
+  /** Empty record: the service sometimes sends zeros for what it does not know. */
   static boolean sansAllure(JSONObject a) {
     return a.optDouble("gs", 0) == 0 && a.optDouble("track", a.optDouble("true_heading", 0)) == 0;
   }
 
-  /** Relevé où la moitié des avions en vol n'ont ni vitesse ni type. */
+  /** Reading where half of the flying aircraft have neither speed nor type. */
   static boolean maigre(JSONArray L) {
     int n = 0,
       k = 0;
@@ -456,7 +456,7 @@ public class Watch extends Service {
     return n > 1 && k * 2 > n;
   }
 
-  /** Complète les fiches de A avec celles de B ; la position de A est gardée. */
+  /** Completes the records of A with those of B; the position of A is kept. */
   static JSONArray fusion(JSONArray A, JSONArray B) throws Exception {
     Map<String, JSONObject> m = new HashMap<String, JSONObject>();
     for (int i = 0; i < B.length(); i++) m.put(B.getJSONObject(i).optString("hex"), B.getJSONObject(i));
@@ -474,7 +474,7 @@ public class Watch extends Service {
     return A;
   }
 
-  /** Avions en vol dans un relevé. */
+  /** Aircraft flying in a reading. */
   static int enVol(JSONArray L) {
     int n = 0;
     for (int i = 0; i < L.length(); i++) {
@@ -484,7 +484,7 @@ public class Watch extends Service {
     return n;
   }
 
-  /** Services d'avions, dans l'ordre de préférence (même liste que RADAR dans app.js) ; budgets dans Quota. */
+  /** Aircraft services, by order of preference (same list as in app.js); budgets in Quota. */
   static final String[] U = {
     "https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60",
     "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111",
@@ -494,7 +494,7 @@ public class Watch extends Service {
   };
   static final int OS = 3;
 
-  /** Dernier relevé fait par un service au budget serré : la veille s'espace. */
+  /** Last reading made by a service with a tight budget: the watch spaces itself out. */
   static boolean serre() {
     return src > 1 && src < 5;
   }
@@ -512,7 +512,7 @@ public class Watch extends Service {
         : String.format(Locale.US, U[i], lat, lon);
     if (km > Plan.ZONE) u = u.replaceAll("/60$", "/" + (int) Math.ceil(km / 1.852)).replaceAll("/111$", "/" + (int) km);
     Object[] r = MainActivity.visible ? Api.recent(u, 25000) : null;
-    double age = r == null ? 0 : (System.currentTimeMillis() - (Long) r[1]) / 1000.0; // l'appli ouverte vient de le demander : on réutilise
+    double age = r == null ? 0 : (System.currentTimeMillis() - (Long) r[1]) / 1000.0; // The open app has just asked for it: reuse it.
     JSONObject o = new JSONObject(new String(r == null ? Api.get(u) : (byte[]) r[0], "UTF-8"));
     JSONArray L;
     if (i == OS) {
@@ -529,7 +529,7 @@ public class Watch extends Service {
     return L;
   }
 
-  /** OpenSky : tableaux en unités métriques, sans modèle d'avion (retrouvé ensuite par le code de l'appareil). */
+  /** OpenSky: arrays in metric units, without the aircraft model (found later from the aircraft address). */
   static JSONArray opensky(JSONArray S, double now) throws Exception {
     JSONArray L = new JSONArray();
     for (int i = 0; S != null && i < S.length(); i++) {
@@ -568,7 +568,7 @@ public class Watch extends Service {
 
   private static final java.util.regex.Pattern OGN = java.util.regex.Pattern.compile("<m a=\"([^\"]*)\"");
 
-  /** Open Glider Network : planeurs, ballons et petits avions absents des autres services. Même règle que ogn() dans app.js. */
+  /** Open Glider Network: gliders, balloons and small aircraft missing from the other services. Same rule in app.js. */
   static JSONArray ogn(String x) throws Exception {
     JSONArray L = new JSONArray();
     java.util.regex.Matcher m = OGN.matcher(x);
@@ -601,12 +601,12 @@ public class Watch extends Service {
             .put("os", 1)
         );
       } catch (NumberFormatException e) {
-        /* ligne incomplète */
+        /* Incomplete line. */
       }
     return L;
   }
 
-  /** SondeHub : ballons-sondes et ballons amateurs, position ramenée à maintenant. Même règle que sondes() dans app.js. */
+  /** SondeHub: weather and amateur balloons, position brought to now. Same rule in app.js. */
   static JSONArray sondes(JSONObject j, long now, boolean ham) throws Exception {
     JSONArray L = new JSONArray();
     java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
@@ -631,7 +631,7 @@ public class Watch extends Service {
         al = v.getDouble("alt");
       if (g < -120 || g > 900) continue;
       g = Math.max(0, g);
-      if (al + vv * g < 300 || (Math.abs(vv) < 1 && al < 2500)) continue; // posée au sol
+      if (al + vv * g < 300 || (Math.abs(vv) < 1 && al < 2500)) continue; // Landed.
       String t = v.optString("type").toUpperCase(Locale.US);
       t = ham
         ? "HAMB"
@@ -661,14 +661,14 @@ public class Watch extends Service {
           .put("os", 1)
       );
     } catch (Exception e) {
-      /* fiche incomplète */
+      /* Incomplete record. */
     }
     return L;
   }
 
   private long sonAt = 0;
 
-  /** Toutes les 30 min, 5 min si un ballon est à moins de 150 km. */
+  /** Every 30 min, 5 min if a balloon is within 150 km. */
   private JSONArray ballons(double lat, double lon, long now) {
     JSONArray L = new JSONArray();
     if (now < sonAt) return L;
@@ -703,7 +703,7 @@ public class Watch extends Service {
     return L;
   }
 
-  /** Ajoute à A les appareils que seul B connaît. */
+  /** Adds to A the aircraft only B knows. */
   static JSONArray union(JSONArray A, JSONArray B) {
     java.util.Set<String> h = new java.util.HashSet<String>();
     for (int i = 0; i < A.length(); i++) h.add(A.optJSONObject(i).optString("hex"));
@@ -722,12 +722,12 @@ public class Watch extends Service {
     ognAt = 0;
   private static int tour = 0;
 
-  /** Même règle que releve() dans app.js : une liste vide n'est crue que confirmée (3 services au plus), une fiche vide non plus ; toutes les 20 minutes, un autre service, chacun son tour, complète le relevé. */
+  /** Same rule as in app.js: an empty list is believed only if confirmed (3 services at most), an empty record neither; every 20 minutes another service, each in turn, completes the reading. */
   static JSONArray releve(double lat, double lon, double km) throws Exception {
     return releve(lat, lon, km, null);
   }
 
-  /** Silence suspect (aucun passage depuis 45 min) : tous les services sont interrogés et leurs listes réunies. */
+  /** Suspicious silence (no pass for 45 min): every service is asked and their lists are merged. */
   static JSONArray fouille(double lat, double lon, double km, JSONArray[] test) throws Exception {
     JSONArray T = null;
     int max = -1;
@@ -750,7 +750,7 @@ public class Watch extends Service {
     return T;
   }
 
-  /** test : réponses simulées, une par source (null = panne ou budget épuisé). */
+  /** test: simulated answers, one per source (null = down or budget exhausted). */
   static JSONArray releve(double lat, double lon, double km, JSONArray[] test) throws Exception {
     long now = System.currentTimeMillis();
     if (src > 0 && now - srcAt > 1800000) src = 0;
@@ -813,10 +813,10 @@ public class Watch extends Service {
     throw err;
   }
 
-  /** Ce qu'on savait déjà d'un appareil complète une fiche reçue sans type, vol ou immatriculation. */
+  /** What was already known of an aircraft completes a record received without type, flight or registration. */
   private static final Map<String, String[]> su = new java.util.concurrent.ConcurrentHashMap<String, String[]>();
 
-  /** Modèle, vol et immatriculation des avions suivis, pour l'ouverture de l'appli. */
+  /** Model, flight and registration of the followed aircraft, for the opening of the app. */
   static String connus() {
     try {
       JSONObject o = new JSONObject();
@@ -844,11 +844,11 @@ public class Watch extends Service {
     }
   }
 
-  /** Type d'après le code de l'appareil (base adsbdb) ; vide si inconnu : l'appli réessaiera à l'ouverture. */
+  /** Type from the aircraft address (adsbdb); empty if unknown: the app will try again at the opening. */
   private String identifie(String hex, JSONObject a) {
     if (!hex.matches("[0-9a-f]{6}")) return "";
     for (int b = 0; b < 2; b++) try {
-      // deux bases : adsbdb, puis hexdb
+      // Two databases: adsbdb, then hexdb.
       JSONObject o = new JSONObject(
         new String(
           Api.get((b == 0 ? "https://api.adsbdb.com/v0/aircraft/" : "https://hexdb.io/api/v2/aircraft/") + hex),
@@ -871,7 +871,7 @@ public class Watch extends Service {
   private long avantAt = 0,
     passeAt = 0,
     fouilleAt = 0;
-  /** Ce modèle peut-il encore donner une annonce ? Sinon, inutile de viser le moment exact du passage : il sera compté après coup. */
+  /** Can this model still give a notification? If not, no need to aim at the exact moment of the pass: it is counted afterwards. */
   private final Map<String, Boolean> anno = new HashMap<String, Boolean>();
   private long annoAt = 0;
 
@@ -887,7 +887,7 @@ public class Watch extends Service {
     return b;
   }
 
-  /** Mémoire de la veille sur le téléphone : si Android l'arrête ou s'il redémarre, elle reprend les trajectoires où elles en étaient. */
+  /** Memory of the watch on the phone: if Android stops it or the phone restarts, it takes the paths up where they were. */
   private void retiens(long now) {
     try {
       JSONObject m = new JSONObject(),
@@ -937,7 +937,7 @@ public class Watch extends Service {
     }
   }
 
-  /** Dernière observation de chaque appareil de la zone : {est, nord, vitesse, cap, altitude, temps, au sol, latitude, longitude}. */
+  /** Last observation of each aircraft in the zone: {east, north, speed, heading, altitude, time, on the ground, latitude, longitude}. */
   private final Map<String, double[]> prev = new HashMap<String, double[]>();
 
   private void planes(JSONObject cfg) throws Exception {
@@ -957,7 +957,7 @@ public class Watch extends Service {
     double cap = ry.cap(cr, ici.get(java.util.Calendar.MINUTE)),
       rayon = Plan.ZONE;
     if (avantAt == 0) rappelle(now);
-    if (avantAt > 0 && now - avantAt > 400000) rayon = Plan.LARGE; // après une coupure : ceux qui sont déjà repartis sont encore visibles plus loin
+    if (avantAt > 0 && now - avantAt > 400000) rayon = Plan.LARGE; // After an interruption: those already gone are still visible further away.
     if (passeAt == 0) passeAt = now;
     boolean silence = now - Math.max(passeAt, fouilleAt) > 2700000;
     if (silence) fouilleAt = now;
@@ -990,12 +990,12 @@ public class Watch extends Service {
     for (int i = 0; i < ac.length(); i++) {
       JSONObject a = ac.getJSONObject(i);
       if (!a.has("lat") || !a.has("lon") || a.optDouble("seen_pos", 0) > 45) continue;
-      if (a.optString("t").matches("GND|TWR|SERV|EMER")) continue; // véhicules et balises d'aéroport
+      if (a.optString("t").matches("GND|TWR|SERV|EMER")) continue; // Airport vehicles and beacons.
       if (sansAllure(a)) {
         a.remove("gs");
         a.remove("track");
         a.remove("true_heading");
-      } // des zéros ne sont pas une mesure
+      } // Zeros are not a measurement.
       boolean sol = "ground".equals(a.optString("alt_baro"));
       String hex = a.optString("hex");
       double[] p = prev.get(hex);
@@ -1052,7 +1052,7 @@ public class Watch extends Service {
       double d = Math.hypot(en[0], en[1]);
       if (sol) continue;
       if (d < 60) Store.add(hex, la, lo, alt, now);
-      /* depuis le relevé précédent : a-t-il traversé le cercle, et à quel écart ? la position a pu bouger, on recalcule */
+      /* Since the previous reading: did it cross the circle, and how far away? The position may have moved, compute again. */
       long quand = now;
       double seg = d,
         haut = alt,
@@ -1077,7 +1077,7 @@ public class Watch extends Service {
           quand = (long) c[1];
           haut = c[2];
         }
-      } // décollé entre deux relevés, ou passé pendant une coupure
+      } // Took off between two readings, or passed during an interruption.
       if (seg > radius) continue;
       double fwd = dans && !flou ? Store.cpa(en[0], en[1], gs, tr) : seg;
       Long s = seen.get(hex);
@@ -1102,7 +1102,7 @@ public class Watch extends Service {
       boolean nu = fresh[0];
       double km = Math.min(seg, fwd);
       Notif.note(this, Names.type(this, type), nu, Names.rare(this, type, ""));
-      if (MainActivity.visible || now - quand > 300000 || !Notif.avion(this, cfg, type, nu, km)) continue; // compté, sans déranger
+      if (MainActivity.visible || now - quand > 300000 || !Notif.avion(this, cfg, type, nu, km)) continue; // Counted, without disturbing.
       Notif.compte(this);
       tell(a, type, call, alt, fresh, Math.min(seg, fwd));
     }
@@ -1113,7 +1113,7 @@ public class Watch extends Service {
     Store.trim(now);
     Store.keep(this, now);
     Store.scanned(this, now);
-    /* coupure (réseau, services, téléphone) : ceux qui arrivaient et qu'on ne voit plus sont passés entre-temps, on prolonge leur route */
+    /* Interruption (network, services, phone): those that were arriving and are no longer seen passed in the meantime, extend their route. */
     if (depuis > 300) for (Map.Entry<String, double[]> e : prev.entrySet()) {
       String hex = e.getKey();
       double[] p = e.getValue();
@@ -1140,14 +1140,14 @@ public class Watch extends Service {
     next = (long) (1000 * Plan.next(zone, Store.RAYON, Plan.ZONE, cap, serre() ? 120 : 90));
   }
 
-  /** Écart au zénith annoncé : distance au sol entre sa trajectoire et le point juste au-dessus de l'utilisateur. */
+  /** Announced distance: on the ground, between its path and the point right above the user. */
   static String near(double km) {
     long m = Math.round(km * 1000);
     m = m < 1000 ? Math.round(m / 10.0) * 10 : Math.round(m / 50.0) * 50;
     return m < 150 ? Lang.t("Pile au-dessus de toi.") : Lang.f("Passe {0} m à côté de toi.", Lang.nb(m));
   }
 
-  /** Titre et texte : ce qui est nouveau d'abord, puis qui, quoi, où. */
+  /** Title and text: what is new first, then who, what, where. */
   static String[] words(String type, String cie, boolean[] fresh, String route, long alt, long kmh, String reg) {
     return words(type, cie, fresh, route, alt, kmh, reg, 0);
   }
@@ -1204,7 +1204,7 @@ public class Watch extends Service {
         credit = "Photo © " + ph.getJSONObject(0).optString("photographer") + ", Planespotters";
       }
     } catch (Exception e) {
-      /* pas de photo */
+      /* No photo. */
     }
     int ra = Names.rare(this, code, "");
     String[] w = words(
@@ -1238,7 +1238,7 @@ public class Watch extends Service {
     try {
       b.getClass().getMethod("setTimeoutAfter", long.class).invoke(b, 7200000L);
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
     bouton(this, b, 1000 + (hex.hashCode() & 0xfff));
     ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(

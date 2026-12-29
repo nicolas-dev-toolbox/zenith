@@ -12,7 +12,7 @@ import java.util.Iterator;
 import java.util.Set;
 import org.json.JSONObject;
 
-/** Modèles 3D ajoutés sans réinstaller : dépôt public (Conf « modeles »), lu sans clé. */
+/** 3D models added without reinstalling: public repository (Config), read without a key. */
 class Live {
 
   static final int MAX = 40 << 20;
@@ -93,7 +93,7 @@ class Live {
     }
   }
 
-  /** Fichier du catalogue, s'il a été téléchargé ; null sinon (l'appli prend alors le sien). */
+  /** Catalogue file, if it was downloaded; otherwise null (the app then uses its own). */
   static synchronized InputStream open(Context c, String path) {
     try {
       if (files == null) {
@@ -108,7 +108,7 @@ class Live {
   }
 
   private static final Object ONE = new Object();
-  /** Avancement du téléchargement : fichiers reçus, à recevoir, octets restants au départ. */
+  /** Download progress: files received, files to receive, bytes left at the start. */
   static final java.util.concurrent.atomic.AtomicInteger fait = new java.util.concurrent.atomic.AtomicInteger();
   static volatile int tot = 0;
   static volatile long oct = 0;
@@ -117,7 +117,7 @@ class Live {
     return "[" + fait.get() + "," + tot + "," + oct + "]";
   }
 
-  /** Une coupure ne fait pas tout échouer : trois essais par fichier. Un refus de GitHub arrête tout de suite. */
+  /** A dropped connection does not fail everything: three attempts per file. A refusal from GitHub stops at once. */
   private static void prend(Context c, String p, String s) throws Exception {
     for (int i = 0; ; i++) try {
       byte[] d = fetch(c, p);
@@ -136,7 +136,7 @@ class Live {
     }
   }
 
-  /** Tout est téléchargé et vérifié avant d'activer le nouveau catalogue. Renvoie "neuf", "ok" ou une erreur. */
+  /** Everything is downloaded and checked before the new catalogue is activated. Returns "neuf", "ok" or an error. */
   static String sync(final Context c) {
     synchronized (ONE) {
       try {

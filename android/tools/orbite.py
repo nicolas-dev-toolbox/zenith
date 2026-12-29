@@ -125,7 +125,7 @@ def sar(c, s, n=16):
     return col(c, v), None
 
 
-# nom : (image, relief), métal, rugosité, taille en m d'une image
+# name: (image, relief), metalness, roughness, size in m of an image
 MAT = {
     "or": (mli((0.86, 0.6, 0.2), 1), 0.75, 0.32, 1.2),
     "cuivre": (mli((0.62, 0.36, 0.16), 5), 0.7, 0.38, 1.2),
@@ -450,7 +450,7 @@ def lm(g, r, L, creux, re, LT, rv=0.0, peau="blanc", jupe=0.9):
         g.tuyere((x, y, 0.05), 0.1, 0.2, 0.55)
 
 
-# ── étages de fusée ──
+# ── rocket stages ──
 def zenit(g):
     r = 1.95
     g.cyl("gris", r, 0, 8.6, 72, False)
@@ -483,7 +483,7 @@ def cosmos3m(g):
     baie(g, 0.72, 5.05, 6, 0, 0.36)
     for z in (0.1, 1.1, 2.9, 4.65):
         anneau(g, "metal", r, z, 0.08, 0.025)
-    # deux longs réservoirs latéraux du système de poussée faible : sa signature
+    # two long side tanks of the low-thrust system: its signature
     for sg in (-1, 1):
         with g.at((sg * (r + 0.2), 0, 0)):
             g.cyl("blanc", 0.24, 0.7, 4.0, 28, False)
@@ -616,7 +616,7 @@ def ariane5(g):
     [anneau(g, "metal", R, z, 0.09, 0.04) for z in (1.95, 2.55, 3.15)]
     for i, (x, y) in enumerate(rond(4, 0.95, 0.5)):
         g.sph("alu", 0.71, (x, y, 2.05), 36)
-        g.cyl  # quatre réservoirs
+        g.cyl  # four tanks
     g.sph("noir", 0.42, (1.55, 0.0, 2.0), 24)
     g.sph("noir", 0.42, (-1.55, 0, 2.0), 24)
     for i, (x, y) in enumerate(rond(14, R * 0.86)):

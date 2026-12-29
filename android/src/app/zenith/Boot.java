@@ -12,7 +12,7 @@ public class Boot extends BroadcastReceiver {
       Lang.init(c);
       Maj.faite(c);
     } catch (Exception e) {
-      /* sans importance */
+      /* Not important. */
     }
     Watch.sync(c);
   }

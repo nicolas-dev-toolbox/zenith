@@ -40,7 +40,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   WebView web;
   android.widget.FrameLayout cadre;
   final ExecutorService pool = Executors.newFixedThreadPool(5);
-  /** Les positions des avions ont leur propre file : elles n'attendent jamais les photos, les orbites ou les modèles. */
+  /** Aircraft positions have their own queue: they never wait for photos, orbits or models. */
   final ExecutorService radar = Executors.newFixedThreadPool(3);
   SensorManager sm;
   boolean wantSensors = false;
@@ -104,7 +104,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       );
     }
 
-    /** Mise à jour de l'appli : état, téléchargement, installation, autorisation d'Android. */
+    /** App update: state, download, installation, Android permission. */
     @JavascriptInterface
     public String majEtat() {
       return Maj.etat(MainActivity.this);
@@ -142,8 +142,8 @@ public class MainActivity extends Activity implements SensorEventListener {
       return Live.catalogue(MainActivity.this);
     }
 
-    /** La clé entre ici et ne ressort jamais vers la page. */
-    /** Services d'avions : état de chacun, clé gratuite FlyItalyADSB (elle ne ressort jamais vers la page). */
+    /** The key comes in here and never goes back to the page. */
+    /** Aircraft services: state of each, free FlyItalyADSB key (it never goes back to the page). */
     @JavascriptInterface
     public String services() {
       return Quota.json();
@@ -192,7 +192,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       Store.p(MainActivity.this).edit().putString("col", json).apply();
     }
 
-    /** Minutes de veille perdues depuis la dernière ouverture. */
+    /** Minutes of background watch lost since the last opening. */
     @JavascriptInterface
     public String veille() {
       return Store.p(MainActivity.this).getString("actif", "{}");
@@ -230,7 +230,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       return Store.loc(Store.pos(MainActivity.this), 0);
     }
 
-    /** Suit la position tant que l'appli est ouverte (demande l'autorisation si besoin). */
+    /** Follows the position while the app is open (asks for permission if needed). */
     @JavascriptInterface
     public void follow() {
       runOnUiThread(
@@ -246,7 +246,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       );
     }
 
-    /** Hauteur de la barre d'état en pixels physiques (la carte passe dessous). */
+    /** Height of the status bar in physical pixels (the map goes under it). */
     @JavascriptInterface
     public int inset() {
       int i = getResources().getIdentifier("status_bar_height", "dimen", "android");
@@ -326,7 +326,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       return new GeomagneticField((float) lat, (float) lon, (float) alt, System.currentTimeMillis()).getDeclination();
     }
 
-    /** Focale / grand côté du capteur, pour la caméra arrière principale. */
+    /** Focal length / long side of the sensor, for the main rear camera. */
     @JavascriptInterface
     public double focal() {
       try {
@@ -340,12 +340,12 @@ public class MainActivity extends Activity implements SensorEventListener {
           if (fl != null && fl.length > 0 && s != null) return fl[0] / Math.max(s.getWidth(), s.getHeight());
         }
       } catch (Exception e) {
-        /* valeur par défaut */
+        /* Default value. */
       }
       return 0;
     }
 
-    /** Motif « attente,durée,attente,durée… » en ms, plafonné : la révélation d'une carte. */
+    /** Pattern "wait,duration,wait,duration…" in ms, capped: the reveal of a card. */
     @JavascriptInterface
     public void vibe(String p) {
       try {
@@ -354,7 +354,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         for (int i = 0; i < t.length; i++) t[i] = Math.max(0, Math.min(800, Long.parseLong(a[i].trim())));
         ((Vibrator) getSystemService(Context.VIBRATOR_SERVICE)).vibrate(t, -1);
       } catch (Exception e) {
-        /* ignoré */
+        /* Ignored. */
       }
     }
 
@@ -363,11 +363,11 @@ public class MainActivity extends Activity implements SensorEventListener {
       try {
         ((Vibrator) getSystemService(Context.VIBRATOR_SERVICE)).vibrate(35);
       } catch (Exception e) {
-        /* ignoré */
+        /* Ignored. */
       }
     }
 
-    /** Profil des amis : clés chiffrées par le téléphone. */
+    /** Friends' profile: keys encrypted by the phone. */
     @JavascriptInterface
     public String coffre() {
       return Coffre.lit(MainActivity.this, "potes");
@@ -401,7 +401,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       );
     }
 
-    /** Copie de l'appli : la page donne ce qu'elle garde elle-même, l'utilisateur choisit où ranger le fichier. */
+    /** Copy of the app: the page gives what it keeps itself, the user chooses where to store the file. */
     @JavascriptInterface
     public void sauve(String p) {
       page = p;
@@ -423,7 +423,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       choisir(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22);
     }
 
-    /** Après une reprise, une seule fois : la mémoire de la page. */
+    /** After a restore, only once: the memory of the page. */
     @JavascriptInterface
     public String repris() {
       String r = repris;
@@ -467,7 +467,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       );
     }
 
-    /** Réglage Android du canal « Surveillance en cours » : le couper masque la notification permanente sans arrêter la veille. */
+    /** Android setting of the "watch in progress" channel: turning it off hides the permanent notification without stopping the watch. */
     @JavascriptInterface
     public void hideOngoing() {
       go(Watch.cacher(MainActivity.this));
@@ -481,12 +481,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         Object nm = getSystemService(Context.NOTIFICATION_SERVICE);
         n = (Boolean) nm.getClass().getMethod("areNotificationsEnabled").invoke(nm);
       } catch (Exception e) {
-        /* ignoré */
+        /* Ignored. */
       }
       try {
         b = ((PowerManager) getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
       } catch (Exception e) {
-        /* ignoré */
+        /* Ignored. */
       }
       boolean w = android.os.Build.VERSION.SDK_INT < 29 || has("android.permission.ACCESS_BACKGROUND_LOCATION");
       return "{\"notif\":" + n + ",\"battery\":" + b + ",\"always\":" + w + "}";
@@ -515,7 +515,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
   }
 
-  /* ── copie et reprise ── */
+  /* Copy and restore */
   volatile String page = "{}",
     repris = "";
 
@@ -561,7 +561,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     );
   }
 
-  /** Lit la copie, dit ce qu'elle contient, et ne remplace rien sans accord. */
+  /** Reads the copy, says what it holds, and replaces nothing without consent. */
   void reprise(final Uri u) {
     pool.execute(
       new Runnable() {
@@ -603,7 +603,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     );
   }
 
-  /** La page est d'abord fermée : elle ne peut plus réécrire l'ancienne collection par-dessus. */
+  /** The page is closed first: it can no longer write the old collection over the new one. */
   void applique(final JSONObject o, final int n) {
     stopService(new Intent(this, Watch.class));
     web.loadUrl("about:blank");
@@ -665,7 +665,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   Location lastFix;
   final LocationListener fix = new LocationListener() {
     public void onLocationChanged(Location l) {
-      // une position imprécise (antennes) ne remplace pas un point GPS récent
+      // An imprecise position (cell towers) does not replace a recent GPS point.
       if (
         lastFix != null && l.getAccuracy() > lastFix.getAccuracy() * 2 + 20 && l.getTime() - lastFix.getTime() < 30000
       ) return;
@@ -692,7 +692,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     try {
       ((LocationManager) getSystemService(Context.LOCATION_SERVICE)).removeUpdates(fix);
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
   }
 
@@ -713,10 +713,10 @@ public class MainActivity extends Activity implements SensorEventListener {
       }
     if (best != null && lastFix == null) fix.onLocationChanged(best);
     if (n == 0) js("window.__loc(null,'off')");
-    else Watch.sync(this); // relancée appli visible : la veille garde l'accès à la position
+    else Watch.sync(this); // Restarted while the app is visible: the watch keeps access to the position.
   }
 
-  /** Android 13 : les notifications se demandent. Une seule fois d'office, ensuite par le bouton des réglages. */
+  /** Android 13: notifications have to be asked for. Only once automatically, then with the button in the settings. */
   boolean demandeNotif() {
     if (
       android.os.Build.VERSION.SDK_INT < 33 ||
@@ -743,7 +743,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (code == 12) js("window.__cam(" + ok + ")");
   }
 
-  /* ── capteurs : ROTATION_VECTOR fusionne accéléromètre, gyroscope et boussole ── */
+  /* Sensors: ROTATION_VECTOR merges accelerometer, gyroscope and compass */
   void listen(boolean on) {
     sm.unregisterListener(this);
     if (!on) {
@@ -872,13 +872,13 @@ public class MainActivity extends Activity implements SensorEventListener {
     cadre = new android.widget.FrameLayout(this);
     cadre.setBackgroundColor(0xFF0C1A1F);
     cadre.addView(web, -1, -1);
-    /* Android 15 : l'appli occupe tout l'écran ; la place des boutons du bas et du clavier est à laisser soi-même */
+    /* Android 15: the app takes the whole screen; room for the bottom buttons and the keyboard is up to us. */
     if (android.os.Build.VERSION.SDK_INT >= 35) {
       getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
       try {
         getWindow().getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(getWindow(), false);
       } catch (Exception e) {
-        /* ignoré */
+        /* Ignored. */
       }
       cadre.setOnApplyWindowInsetsListener(
         new android.view.View.OnApplyWindowInsetsListener() {
@@ -894,7 +894,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (copie(getIntent())) reprise(getIntent().getData());
   }
 
-  /** Ce que l'appli doit ouvrir : une notification, ou le lien d'un ami. */
+  /** What the app has to open: a notification, or a friend's link. */
   static String cible(Intent i) {
     Uri d = i.getData();
     if (d == null) return i.getStringExtra("target");

@@ -31,7 +31,7 @@ uni("pale", (0.07, 0.07, 0.075), 0.1, 0.5)
 uni("bout", (0.85, 0.85, 0.83), 0, 0.5)
 uni("echap", (0.3, 0.29, 0.28), 0.8, 0.4)
 uni("fond", (0.012, 0.013, 0.015), 0, 0.9)
-sm = lambda d, e: np.clip(0.5 - d / e, 0, 1)  # masque d'une distance signée, bord doux
+sm = lambda d, e: np.clip(0.5 - d / e, 0, 1)  # mask of a signed distance, soft edge
 
 
 def rr(z, y, zc, yc, w, h, r):
@@ -243,7 +243,7 @@ class A(G):
             s.cyl("gris2", ogive * 0.98, -0.05, 0, 36)
             for i in range(n):
                 with s.at((0, 0, lo * 0.3), (0, 0, ph + i * 360 / n)):
-                    with s.at((0, 0, 0), (pas, 0, 0)):  # corde presque dans le plan de rotation
+                    with s.at((0, 0, 0), (pas, 0, 0)):  # chord almost in the plane of rotation
                         q = [
                             (ogive * 0.7, -c * 0.35, 0, c * 0.7, 0.35),
                             (R * 0.35, -c * 0.5, 0, c * 1.05, 0.16),
@@ -284,7 +284,7 @@ def tex_voil():
 tex_voil()
 
 
-# ── vitrages et marques ──
+# ── glazing and marks ──
 def vitre(z, y, x, po, za, zb, yl, yu, pente=0.0, montants=(), centre=0.03, rab=0.0):
     """pare-brise : tout ce qui est entre les hauteurs yl et yu, de za à zb (bord arrière incliné)"""
     lo = yl + rab * (z - za)
@@ -450,7 +450,7 @@ def jet(
                 0,
                 4,
             )
-    if b3:  # troisième réacteur : prise d'air dorsale et tuyère de queue
+    if b3:  # third engine: dorsal air intake and tail nozzle
         zi, ri = b3
         y0 = float(g.f[0](zi)) + ri * 0.60
         g.ellip("peint", (0, y0 - ri * 0.35, -(zi + 0.3 + L * 0.15)), (ri * 1.95, ri * 2.3, L * 0.30))
@@ -498,7 +498,7 @@ def e(k, **a):
     J[k] = lambda g: jet(g, **a)
 
 
-#   L, diamètre, pare-brise, toit...
+#   L, diameter, windshield, roof...
 e(
     "C56X",
     L=15.6,
@@ -908,13 +908,13 @@ def lj35(g):
         g.ellip("peint", (sg * 5.75, -0.47, -8.55), (0.54, 0.54, 3.9))
         g.aile(
             [(sg * 5.80, 9.75, -0.47, 0.62, 0.06), (sg * 6.02, 9.95, -0.38, 0.42, 0.06)], "peint", 12, False, 0, 4
-        )  # réservoirs de bout d'aile et leur petite ailette
+        )  # wing-tip tanks and their small fin
 
 
 J["LJ35"] = lj35
 
 
-def queue(L, fh, ff, ec, et, eb, ef):  # place de la dérive pour que l'empennage en T finisse exactement à L
+def queue(L, fh, ff, ec, et, eb, ef):  # place of the fin so that the T-tail ends exactly at L
     return L - et - math.tan(math.radians(ff)) * fh - math.tan(math.radians(ef)) * eb / 2
 
 
@@ -1109,13 +1109,13 @@ def hdjt(g):
             False,
             0,
             8,
-        )  # réacteurs sur mâts, au-dessus de l'aile
+        )  # engines on pylons, above the wing
 
 
 J["HDJT"] = hdjt
 
 
-# ── avions de ligne (blancs) ──
+# ── airliners (white) ──
 def ligne(g, L, D, za, zr, ail, emp, der, mot, vit, hub, por, haut=1.05, qu=0.70):
     R = D / 2
     H = R * haut
@@ -1218,7 +1218,7 @@ def ligne(g, L, D, za, zr, ail, emp, der, mot, vit, hub, por, haut=1.05, qu=0.70
                 0,
                 5,
             )
-        for q in (0.28, 0.52, 0.76):  # carénages de volets
+        for q in (0.28, 0.52, 0.76):  # flap track fairings
             x = R + (hb - R) * q
             z = zl + f * (x - R * 0.4)
             c = np.interp(x, [R, xm, hb], [cr, cm, ct])
@@ -1281,7 +1281,7 @@ l(
 )
 
 
-# ── turbopropulseurs et monomoteurs ──
+# ── turboprops and single-engine aircraft ──
 def mono(
     g,
     L,
@@ -1437,7 +1437,7 @@ def mono(
     if ech:
         for sg in (-1, 1):
             g.tube("echap", (sg * R * 0.5, yn - R * 0.28, -ech), (sg * R * 0.98, yn - R * 0.42, -ech - 0.42), 0.075, 14)
-    if train:  # train fixe : (z avant, z principal, x, y sol, rayon roue, roulette arrière)
+    if train:  # fixed gear: (front z, main z, x, ground y, wheel radius, tailwheel)
         t1, t2, x, ys, r, tq = train
         for sg in (-1, 1):
             g.aile(
@@ -1597,7 +1597,7 @@ mo(
     train=(0.9, 2.45, 0.95, -1.05, 0.17, 0),
     exp=2.2,
 )
-# WT-9 : aile 10,3 m2, allongement 7,82, corde moyenne aérodynamique 1,185 m (manuel de vol) : effilement 0,5 ; hauteur 2,00 m ; version à train rentrant. SportCruiser : 12,3 m2, corde presque constante, hauteur 2,315 m (certificat EASA.A.546), train fixe
+# WT-9: wing 10.3 m2, aspect ratio 7.82, mean aerodynamic chord 1.185 m (flight manual): taper 0.5; height 2.00 m; retractable gear version. SportCruiser: 12.3 m2, almost constant chord, height 2.315 m (certificate EASA.A.546), fixed gear
 mo(
     "WT9",
     L=6.4,
@@ -1854,7 +1854,7 @@ def js32(g):
 J["JS32"] = js32
 
 
-# ── hélicoptères ──
+# ── helicopters ──
 def helico(g, L, top, bot, la, pe, rot, feu, patins=None, capot=None, emp=None, tail="fen", exp=2.3, yw=None):
     """rot (z, y, rayon, pales, corde) ; feu (z, y, rayon, hauteur dérive)"""
     g.coque(L, top, bot, la, pe, exp, yw=yw)

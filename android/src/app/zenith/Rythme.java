@@ -4,10 +4,10 @@ import android.content.Context;
 import java.util.Calendar;
 import java.util.Locale;
 
-/** Habitudes du ciel là où se trouve le téléphone, apprises toutes seules, heure par heure, semaine et week-end à part : combien d'avions bas surgissent sans prévenir (décollages, hélicoptères). Heure calme et bien connue : on peut attendre plus longtemps. Lieu ou heure inconnus : prudence. */
+/** Habits of the sky where the phone is, learnt on its own, hour by hour, weekdays and weekends apart: how many low aircraft show up without warning (take-offs, helicopters). Quiet, well-known hour: wait longer. Unknown place or hour: caution. */
 class Rythme {
 
-  /** o[t] : secondes observées ; s[t] : apparitions ; t = (week-end ? 24 : 0) + heure. */
+  /** o[t]: seconds observed; s[t]: appearances; t = (weekend ? 24 : 0) + hour. */
   double[] o = new double[48],
     s = new double[48];
   String lieu = "";
@@ -23,9 +23,9 @@ class Rythme {
       o[t] /= 2;
       s[t] /= 2;
     }
-  } // les vieilles semaines s'effacent peu à peu
+  } // Old weeks fade away little by little.
 
-  /** Délai maximal sans regarder, en secondes. Au moins 3 h déjà observées sur ce créneau. */
+  /** Longest delay without looking, in seconds. At least 3 h already observed on this slot. */
   double cap(int t, int min) {
     double a = un(t);
     if (min >= 50) a = Math.min(a, un((((t % 24) + 1) % 24) + (t / 24) * 24));
@@ -48,7 +48,7 @@ class Rythme {
         r.s = tab(v[2]);
       }
     } catch (Exception e) {
-      /* repart de zéro */
+      /* Starts again from zero. */
     }
     return r;
   }

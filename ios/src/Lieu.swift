@@ -2,7 +2,7 @@ import Foundation
 import CoreLocation
 import CoreMotion
 
-/// Position : précise appli ouverte, économe en arrière-plan. C'est elle qui permet à la veille de continuer.
+// Position: precise while the app is open, thrifty in the background. It is what lets the watch go on.
 final class Lieu: NSObject, CLLocationManagerDelegate {
     static let ici = Lieu()
     private let g = CLLocationManager()
@@ -21,10 +21,10 @@ final class Lieu: NSObject, CLLocationManagerDelegate {
         if Veille.visible {
             g.desiredAccuracy = kCLLocationAccuracyNearestTenMeters; g.distanceFilter = voulu ? kCLDistanceFilterNone : 5; g.allowsBackgroundLocationUpdates = voulu; g.startUpdatingLocation()
         } else if voulu {
-            /* depuis iOS 16.4, moins précis que 100 m ou avec un filtre de distance, l'appli est mise en sommeil */
+            /* Since iOS 16.4, with less than 100 m accuracy or a distance filter, the app is put to sleep. */
             g.desiredAccuracy = kCLLocationAccuracyHundredMeters; g.distanceFilter = kCLDistanceFilterNone; g.allowsBackgroundLocationUpdates = true; g.startUpdatingLocation()
         } else { g.stopUpdatingLocation() }
-        /* si iOS ferme l'appli faute de mémoire, il la relance au prochain déplacement */
+        /* If iOS closes the app for lack of memory, it restarts it at the next move. */
         if voulu && toujours { g.startMonitoringSignificantLocationChanges() } else { g.stopMonitoringSignificantLocationChanges() }
     }
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
@@ -43,7 +43,7 @@ final class Lieu: NSObject, CLLocationManagerDelegate {
     func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { if (e as? CLError)?.code == .denied { page?("window.__loc(null,'\(droit ? "off" : "denied")')") } }
 }
 
-/// Orientation du téléphone, donnée comme sur Android : matrice appareil -> monde (Est, Nord, Haut).
+// Orientation of the phone, given as on Android: device -> world matrix (East, North, Up).
 final class Sens {
     private let m = CMMotionManager(); private(set) var vrai = false; private var versAppareil = true
     var envoie: ((String) -> Void)?
@@ -54,7 +54,7 @@ final class Sens {
         m.deviceMotionUpdateInterval = 1.0 / 60; m.showsDeviceMovementDisplay = true
         m.startDeviceMotionUpdates(using: vrai ? .xTrueNorthZVertical : R.contains(.xMagneticNorthZVertical) ? .xMagneticNorthZVertical : .xArbitraryZVertical, to: .main) { [weak self] d, _ in
             guard let self = self, let d = d else { return }; let r = d.attitude.rotationMatrix, q = d.gravity
-            /* le sens de la matrice se vérifie avec la pesanteur, toujours dirigée vers le bas */
+            /* The direction of the matrix is checked with gravity, always pointing down. */
             let a = abs(r.m13 + q.x) + abs(r.m23 + q.y) + abs(r.m33 + q.z), b = abs(r.m31 + q.x) + abs(r.m32 + q.y) + abs(r.m33 + q.z); if abs(a - b) > 0.2 { self.versAppareil = a < b }
             let n = self.versAppareil ? [r.m11, r.m21, r.m31] : [r.m11, r.m12, r.m13], o = self.versAppareil ? [r.m12, r.m22, r.m32] : [r.m21, r.m22, r.m23], h = self.versAppareil ? [r.m13, r.m23, r.m33] : [r.m31, r.m32, r.m33]
             let p = d.magneticField.accuracy, k = p == .high ? 3 : p == .medium ? 2 : p == .low ? 1 : 0

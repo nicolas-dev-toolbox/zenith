@@ -17,7 +17,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
-/** Envoi d'une carte ou de la vitrine à une autre appli : l'image est la partie de l'écran qui la montre, rien d'autre. Ce fournisseur ne donne accès qu'à cette image. */
+/** Sends a card or the showcase to another app: the image is the part of the screen that shows it, nothing else. This provider only gives access to that image. */
 public final class Partage extends ContentProvider {
 
   private static File fichier(android.content.Context c) {
@@ -30,7 +30,7 @@ public final class Partage extends ContentProvider {
     );
   }
 
-  /** PixelCopy (Android 8) copie l'écran tel qu'il est affiché, effets compris. */
+  /** PixelCopy (Android 8) copies the screen as displayed, effects included. */
   static void image(final Activity a, int x, int y, int w, int h, final String t) {
     try {
       android.view.View v = a.getWindow().getDecorView();

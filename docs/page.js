@@ -1,4 +1,4 @@
-/* Page ouverte par le lien d'un ami : lit le profil sur les relais publics, le déchiffre ici (la clé est dans le lien, après le #, et n'est jamais envoyée) et montre sa vitrine. */
+/* Page opened by a friend's link: reads the profile on public relays, decrypts it here (the key is in the link, after the #, and is never sent) and shows the showcase. */
 (function () {
   var z = document.getElementById('z'),
     RAW = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',
@@ -38,7 +38,7 @@
   function te(n, a) {
     return '<img class="te" loading="lazy" width="384" height="800" src="' + IM + n + '.webp" alt="' + a + '">';
   }
-  /* accueil, sans lien d'ami */
+  /* Home page, without a friend's link. */
   function accueil() {
     document.body.className = '';
     var R = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common'],

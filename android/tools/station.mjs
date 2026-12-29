@@ -1,5 +1,5 @@
-// Allège la Station spatiale de la NASA (NASA-3D-Resources, « International Space Station (ISS) (D) (IGOAL) ») sans décaler ses images : npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp draco3dgltf
-// node tools/station.mjs <original.glb> <iss.glb> 215000 .5 .11   (triangles visés, plus petite pièce gardée en m, erreur permise en m)
+// Lightens the NASA Space Station (NASA-3D-Resources, "International Space Station (ISS) (D) (IGOAL)") without shifting its images: npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp draco3dgltf
+// node tools/station.mjs <original.glb> <iss.glb> 215000 .5 .11   (target triangles, smallest part kept in m, error allowed in m)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import {
@@ -16,7 +16,7 @@ import {
 import { MeshoptSimplifier as S } from 'meshoptimizer';
 import draco from 'draco3dgltf';
 import sharp from 'sharp';
-/* retire les pièces isolées plus petites que d mètres : boulons, poignées, invisibles à cette échelle */
+/* removes isolated parts smaller than d metres: bolts, handles, invisible at this scale */
 function petits(I, P, d) {
   const n = P.length / 3,
     M = new Map(),
@@ -72,7 +72,7 @@ for (const m of R.listMeshes())
         !/^(POSITION|NORMAL|TEXCOORD_0)$/.test(s) ||
         (s === 'NORMAL' && /ELC_Base|Truss|MLI|IROSA/.test(p.getMaterial()?.getName() || 'Truss'))
       )
-        /* poutres et panneaux : faces planes, l'appli calcule leur orientation */ p.setAttribute(s, null);
+        /* beams and panels: flat faces, the app computes their orientation */ p.setAttribute(s, null);
   }
 await doc.transform(dequantize(), dedup(), flatten(), join({ keepNamed: false }), weld(), prune());
 const tri = () =>
@@ -113,7 +113,7 @@ for (const m of R.listMeshes())
       A[i * 5 + 4] = N[i * 3 + 2];
     }
     const met = uni / (ek.get(m) || 1);
-    /* un mètre, dans l'unité de cette pièce */ const ech = S.getScale(P, 3) / met,
+    /* one metre, in the unit of this part */ const ech = S.getScale(P, 3) / met,
       K = /Lettering/.test(p.getMaterial()?.getName())
         ? I
         : petits(
@@ -121,7 +121,7 @@ for (const m of R.listMeshes())
             P,
             (+process.argv[5] || 0.3) * met * (/ELC_Base|Truss|MLI/.test(p.getMaterial()?.getName()) ? 1.8 : 1),
           );
-    /* 4 à 8 cm au plus, image comprise : elle ne peut plus glisser sur un panneau */ const [J, e] =
+    /* 4 to 8 cm at most, image included: it can no longer slide on a panel */ const [J, e] =
       S.simplifyWithAttributes(
         K,
         P,

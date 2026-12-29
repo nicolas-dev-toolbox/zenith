@@ -1,10 +1,10 @@
-// Zéro doublon entre passages, même simultanés. Clés : type « A388 », livrée « a20n/VLG », objet spatial « esp/sl16 ».
-//   Sans droit d'écriture sur le dépôt : « libre » puis une « issue » GitHub pour prévenir.
-//   node test/doublons.js libre CLE...             dit ce qui est déjà fait ou réservé
-//   node test/doublons.js reserver PASSAGE CLE...  réserve et pousse aussitôt ; les clés prises sont refusées (code 2 si aucune n'est libre)
-//   node test/doublons.js verifier PASSAGE         avant chaque push : rien en double avec main, l'appli ou un autre passage
-//   node test/doublons.js liberer PASSAGE          à la fin, réussie ou non
-// Une réservation oubliée expire après 12 h.
+// No duplicate between runs, even simultaneous ones. Keys: type "A388", livery "a20n/VLG", space object "esp/sl16".
+//   Without write access to the repository: "libre" then a GitHub issue to tell the others.
+//   node test/duplicates.js libre KEY...           says what is already done or reserved
+//   node test/duplicates.js reserver RUN KEY...    reserves and pushes at once; taken keys are refused (code 2 if none is free)
+//   node test/duplicates.js verifier RUN           before each push: nothing twice with main, the app or another run
+//   node test/duplicates.js liberer RUN            at the end, successful or not
+// A forgotten reservation expires after 12 h.
 const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
 const D=path.join(__dirname,'..'),R=path.join(D,'reservations.json'),[cmd,...arg]=process.argv.slice(2);
 const git=(...a)=>execFileSync('git',['-C',D,...a],{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:1<<26}).trim();

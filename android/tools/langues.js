@@ -1,6 +1,6 @@
-// node tools/langues.js <dossier>          fabrique <dossier>/<code>/ (scripts et index.html traduits) pour chaque langues/<code>.json
-// node tools/langues.js --manque [code]    textes français sans traduction (doit être vide avant de livrer)
-// Dictionnaire : "texte": "traduction" ; "fichier.js¦texte" l'emporte ; "/motif/" pour une expression régulière ; "@pays" ajouté tout seul (Intl) ; "~" = règles [motif, remplacement].
+// node tools/languages.js <folder>           makes <folder>/<code>/ (scripts and index.html translated) for each languages/<code>.json
+// node tools/languages.js --manque [code]    source texts without a translation (must be empty before delivering)
+// Dictionary: "text": "translation"; "file.js¦text" wins; "/pattern/" for a regular expression; "@pays" added on its own (Intl); "~" = rules [pattern, replacement].
 const fs = require('fs'),
   path = require('path'),
   R = path.join(__dirname, '..'),
@@ -37,7 +37,7 @@ function dico(code) {
   return { m, reg, d, pays };
 }
 const lettres = /[A-Za-zÀ-ÿœŒ]{2}/;
-/* parties visibles d'un morceau de code : hors des balises, plus les attributs lus à voix haute */
+/* visible parts of a piece of code: outside tags, plus the attributes read aloud */
 function visible(s, f) {
   const A = /((?:aria-label|placeholder|title|alt)=")([^"<]*)/g;
   const at = (t) => t.replace(A, (x, p, v) => p + f(v));
@@ -52,7 +52,7 @@ function visible(s, f) {
   return o + r.replace(/<[^>]*(>|$)|[^<]+/g, (x) => (x[0] === '<' ? at(x) : f(x)));
 }
 function traduit(D, fic, manq) {
-  /* un dessin SVG n'est pas un nombre : on n'y touche jamais */ const nb = (t) =>
+  /* an SVG drawing is not a number: never touched */ const nb = (t) =>
     /[MLVQCST]-?\d[\d.]*[ ,]-?\d/.test(t) ||
     (!/[A-Za-zÀ-ÿ]/.test(t) && /^[\d .,-]+$/.test(t) && t.trim().split(' ').length > 2)
       ? t
@@ -110,7 +110,7 @@ function script(code, src, fic, D, manq) {
 }
 const FR =
   /[à-ÿœ]|\b(le|la|les|de|du|des|un|une|et|ou|dans|sur|pour|par|avec|ton|ta|tes|est|sont|plus|passe|croisé)\b/i;
-/* un mot isolé en minuscules est souvent un code interne : signalé seulement s'il figure dans langues/mots.txt */
+/* a lone lowercase word is often an internal code: reported only if it is in languages/mots.txt */
 const mots = new Set(
     fs
       .readFileSync(R + '/langues/mots.txt', 'utf8')

@@ -1,4 +1,4 @@
-/* Le pont N, comme sur Android. iOS n'a pas d'appel direct : ceux qui rendent une valeur passent par prompt(), que l'appli intercepte et à qui elle répond aussitôt ; les autres sont des messages. */
+/* The N bridge, as on Android. iOS has no direct call: those that return a value go through prompt(), which the app intercepts and answers at once; the others are messages. */
 (function () {
   var P = window.prompt.bind(window),
     M = window.webkit.messageHandlers.zenith,

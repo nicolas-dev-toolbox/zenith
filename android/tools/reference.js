@@ -1,6 +1,6 @@
-// Avant de modéliser ou de vérifier un modèle : node tools/reference.js <CODES...>
-// Donne, pour chaque code, le nom exact attendu, la photo de référence vérifiée (Wikimedia Commons) et ce qu'il faut comparer un par un.
-// node tools/reference.js --a-verifier [nombre] : modèles publiés jamais comparés à une photo, les plus croisés d'abord. --sans [nombre] : types qui n'ont ni 3D ni photo.
+// Before modelling or checking a model: node tools/reference.js <CODES...>
+// Gives, for each code, the exact name expected, the checked reference photo (Wikimedia Commons) and what has to be compared one by one.
+// node tools/reference.js --a-verifier [number]: published models never compared with a photo, the most often met first. --sans [number]: types with neither 3D nor a photo.
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path'),

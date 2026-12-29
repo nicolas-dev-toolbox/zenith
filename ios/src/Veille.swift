@@ -1,8 +1,8 @@
 import Foundation
 import UserNotifications
 
-/// Surveille le ciel, écran éteint ou appli en arrière-plan. iOS ne laisse travailler une appli en arrière-plan que si elle suit la position : c'est ce que fait Lieu.
-/// Mêmes règles que Watch.java : changer les deux.
+// Watches the sky with the screen off or the app in the background. iOS lets an app work in the background only if it follows the position: that is what the location code does.
+// Same rules as Watch.java: change both.
 final class Veille {
     static let ici = Veille()
     static var visible = true
@@ -13,13 +13,13 @@ final class Veille {
     private var ry: Rythme?, avantAt: Int64 = 0, passeAt: Int64 = 0, fouilleAt: Int64 = 0, ognAt: Int64 = 0, sonAt: Int64 = 0
     private var anno: [String: Bool] = [:], annoAt: Int64 = 0
 
-    /// Démarre, arrête ou relance tout de suite, selon les réglages.
+    // Starts, stops or restarts at once, according to the settings.
     func accorde() {
         Lieu.ici.fond(Veille.voulue())
         if !Veille.voulue() { tache?.cancel(); somme?.cancel(); tache = nil; return }
         if tache == nil { tache = Task.detached(priority: .utility) { [self] in await boucle() } } else { somme?.cancel() }
     }
-    /// Une position reçue en arrière-plan : si iOS a laissé passer l'heure du relevé, on le fait maintenant.
+    // A position received in the background: if iOS let the time of the reading go by, do it now.
     private var heure = Date.distantFuture
     func tic() { if Date() > heure.addingTimeInterval(5) { somme?.cancel() } }
     private func boucle() async {
@@ -35,7 +35,7 @@ final class Veille {
         }
     }
 
-    /// Objets spatiaux calculés par l'interface : prévenus 5 minutes avant, une fois chacun.
+    // Space objects computed by the interface: notified 5 minutes before, once each.
     private func espace(_ cfg: Fiche) {
         let now = maintenant()
         for p in cfg["passes"] as? [Fiche] ?? [] {
@@ -47,7 +47,7 @@ final class Veille {
         }
     }
 
-    // MARK: services d'avions, dans l'ordre de préférence (RADAR dans app.js)
+    // MARK: aircraft services, by order of preference (same list as in app.js)
     static let U = ["https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60", "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111", "https://api.adsb.lol/v2/point/%.2f/%.2f/60", "", "https://avioadsb.org/v1/point/%.2f/%.2f/60"]
     private var src = 0, srcAt: Int64 = 0, maigreAt: Int64 = 0, ctrlAt: Int64 = 0, videAt: Int64 = 0, tour = 0
     static func sansAllure(_ a: Fiche) -> Bool { (nb(a["gs"]) ?? 0) == 0 && (nb(a["track"]) ?? nb(a["true_heading"]) ?? 0) == 0 }
@@ -78,14 +78,14 @@ final class Veille {
             if (s[8] as? NSNumber)?.boolValue == true { a["alt_baro"] = "ground" } else { guard let z = b ?? h else { return nil }; a["alt_baro"] = z / 0.3048; if let h = h { a["alt_geom"] = h / 0.3048 } }
             if let v = nb(s[9]) { a["gs"] = v * 1.943844 }; if let c = nb(s[10]) { a["track"] = c }; if let z = nb(s[11]) { a["baro_rate"] = z * 196.85 }; return a }
     }
-    /// Open Glider Network : planeurs, ballons et petits avions.
+    // Open Glider Network: gliders, balloons and small aircraft.
     static func ogn(_ x: String) -> [Fiche] {
         cherche("<m a=\"([^\"]*)\"", x).compactMap { m in let f = m[1].components(separatedBy: ","); guard f.count >= 14, let g = Int(f[10]), let v = Double(f[8]), let age = Double(f[6]), let la = Double(f[0]), let lo = Double(f[1]), let al = Double(f[4]), let c = Double(f[7]), let z = Double(f[9]) else { return nil }
             let ball = g == 11 || g == 12, id = f[12].lowercased(), hex = colle("[0-9a-f]{6}", id), moteur = [2, 3, 5, 8, 9].contains(g) && colle("[A-Z0-9]{1,2}-[A-Z0-9]{3,5}", f[3]) && hex
             if g != 1 && !ball && !moteur || !ball && v < 30 || age > 60 { return nil }
             return ["hex": hex ? id : "ogn" + f[13], "lat": la, "lon": lo, "t": g == 1 ? "GLID" : g == 11 ? "BALL" : g == 12 ? "SHIP" : "", "r": f[3].contains("-") ? f[3] : "", "alt_geom": al / 0.3048, "track": c, "gs": v / 1.852, "baro_rate": z * 196.85, "seen_pos": age, "os": 1] }
     }
-    /// SondeHub : ballons-sondes et ballons amateurs, position ramenée à maintenant.
+    // SondeHub: weather and amateur balloons, position brought to now.
     static func sondes(_ j: Fiche, _ now: Int64, _ ham: Bool) -> [Fiche] {
         let F = DateFormatter(); F.locale = Locale(identifier: "en_US_POSIX"); F.timeZone = TimeZone(identifier: "UTC"); F.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
         return j.compactMap { k, x in guard var v = x as? Fiche else { return nil }; if v["lat"] == nil { guard let z = v.keys.max(), let w = v[z] as? Fiche else { return nil }; v = w }
@@ -101,7 +101,7 @@ final class Veille {
             if let d = try? await Api.get(pf("https://api.v2.sondehub.org/%@?lat=%.2f&lon=%.2f&distance=150000&last=900", h == 0 ? "sondes" : "amateur", lat, lon)), let j = lisJSON(d) as? Fiche { L = Veille.union(L, Veille.sondes(j, now, h > 0)) } }
         if !L.isEmpty { sonAt = now + 280000 }; return L
     }
-    /// Une liste vide n'est crue que confirmée, une fiche vide non plus ; toutes les 20 minutes, un autre service complète le relevé.
+    // An empty list is believed only if confirmed, an empty record neither; every 20 minutes another service completes the reading.
     private func releve(_ lat: Double, _ lon: Double, _ km: Double) async throws -> [Fiche] {
         let now = maintenant(); if src > 0 && now - srcAt > 1800000 { src = 0 }
         let tout = now - maigreAt > 600000, ctrl = now - ctrlAt > 1200000, n = Veille.U.count, i0 = src; var mieux: [Fiche]?, bon: [Fiche]?, err: Error?, vides = 0, d = 0
@@ -127,7 +127,7 @@ final class Veille {
         guard let t = T else { throw err }; ctrlAt = maintenant(); return t
     }
 
-    // MARK: ce qu'on sait des appareils suivis
+    // MARK: what is known of the followed aircraft
     private func savoir(_ hex: String, _ a: inout Fiche) {
         var v = Journal.su(hex) ?? ["", "", ""]; for (i, k) in ["t", "flight", "r"].enumerated() { let z = txt(a[k]).trimmingCharacters(in: .whitespaces); if !z.isEmpty { v[i] = z } else if !v[i].isEmpty { a[k] = v[i] } }; Journal.sait(hex, v)
     }
@@ -219,7 +219,7 @@ final class Veille {
     }
 }
 
-/// Passages relevés appli fermée, trajectoires suivies et compteurs : la partie de Store.java que l'interface relit à l'ouverture.
+// Passes read while the app is closed, followed paths and counters: the part of Store.java the interface reads again at the opening.
 enum Journal {
     private static let verrou = NSRecursiveLock()
     private static var pistes: [String: [[Double]]] = [:], connu: [String: [String]] = [:], attente: [Fiche] = [], dernier: [String: Int64] = [:], reel: [String: Double] = [:]

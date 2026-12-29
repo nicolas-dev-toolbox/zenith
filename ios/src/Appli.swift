@@ -6,7 +6,7 @@ import WebKit
     func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self; Veille.visible = a.applicationState != .background; Lang.initie(); Avis.prepare(); a.isIdleTimerDisabled = true
         Essai.note("départ", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") ?? "?"), langue \(Lang.code)")
-        if Lieu.ici.droit { Veille.ici.accorde() } // relancée par iOS après un déplacement : la veille reprend
+        if Lieu.ici.droit { Veille.ici.accorde() } // Restarted by iOS after a move: the watch takes over again.
         return true
     }
     func application(_ a: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration { let c = UISceneConfiguration(name: nil, sessionRole: s.role); c.delegateClass = Scene.self; return c }
@@ -27,13 +27,13 @@ final class Scene: UIResponder, UIWindowSceneDelegate {
     func sceneWillEnterForeground(_ s: UIScene) { let avant = Veille.visible; Veille.visible = true; Lieu.ici.regle(); if !avant { Ecran.seul?.reprend() } }
     func sceneDidEnterBackground(_ s: UIScene) {
         Veille.visible = false; Ecran.seul?.quitte(); Lieu.ici.regle()
-        /* le temps d'enregistrer et, si la veille est active, que la position prenne le relais */
+        /* Time to save and, if the watch is active, for the position to take over. */
         let id = UIApplication.shared.beginBackgroundTask()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Reserve.finit(); Veille.ici.accorde(); UIApplication.shared.endBackgroundTask(id) }
     }
 }
 
-/// Parcours automatique dans le simulateur (essai.sh) : rien de tout cela n'existe dans l'appli de l'iPhone.
+// Automatic walk-through in the simulator: none of this exists in the iPhone app.
 enum Essai {
     #if targetEnvironment(simulator)
     static let actif = ProcessInfo.processInfo.environment["ZENITH_ESSAI"] != nil
@@ -42,7 +42,7 @@ enum Essai {
     static func note(_ k: String, _ t: String) { if !actif { return }; let l = "\(Date().formatted(.iso8601)) \(k) : \(t)\n"; q.async { if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(l.utf8)); try? h.close() } else { try? l.write(to: f, atomically: true, encoding: .utf8) } } }
     static func lance(_ e: Ecran) {
         if !actif { return }
-        /* une étape après l'autre : attente, script, nom de la capture que prend essai.sh */
+        /* One step after the other: wait, script, name of the screenshot taken by the walk-through script. */
         let libre = "Col.game().q=[];if(!document.getElementById('hg').hidden)Hangar.close();"
         let P: [(Double, String, String)] = [
             (14, "JSON.stringify({sur:isSecureContext,subtle:!!(window.crypto&&crypto.subtle),media:!!navigator.mediaDevices,inset:N.inset(),sante:N.health(),lang:N.langTel(),pos:N.lastPos(),compress:typeof CompressionStream})", ""),

@@ -1,6 +1,6 @@
-// Planche de contrôle des livrées : 3/4 jour, 3/4 arrière, profil droit, profil gauche, dessus, par le vrai rendu de l'appli.
-//   node tools/planche_liv.js <sortie.jpg> <modèles atlaspop> <modèle>=<livrée.webp> [...]     6 au plus par image conseillé
-//   crj9@1.7,1,4,13,-8,-4=... : essaie un allongement (champ p du catalogue)
+// Check sheet of the liveries: 3/4 day, 3/4 rear, right profile, left profile, top, with the real rendering of the app.
+//   node tools/livery-sheet.js <output.jpg> <atlaspop models> <model>=<livery.webp> [...]     6 at most per image advised
+//   crj9@1.7,1,4,13,-8,-4=...: tries a stretch (field p of the catalogue)
 const { chromium } = require('playwright'),
   fs = require('fs'),
   http = require('http'),

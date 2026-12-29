@@ -6,7 +6,7 @@ import java.nio.charset.Charset;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Textes mal encodés par les bases d'où ils viennent (« KrakÃ³w »). Même règle que propre() dans app/data.js. */
+/** Texts badly encoded by the databases they come from ("KrakÃ³w"). Same rule in app/data.js. */
 class Txt {
 
   static final Pattern P = Pattern.compile("[\\u00c2-\\u00df][^\\x00-\\x7f]|[\\u00e0-\\u00ef][^\\x00-\\x7f]{2}");
