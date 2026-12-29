@@ -360,3 +360,4 @@ body:not(.aim) #cal{display:none}
 
 /* signaler une image fausse : discret, en bas de la fiche */.btn.faux{background:none;color:inherit;opacity:.75;text-decoration:underline;padding:0;margin-top:22px;display:flex}.btn.faux[hidden]{display:none}
 .avis.maj{background:var(--i);color:var(--a);margin-bottom:10px}
+#hv.ph:before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--top) + 28px);background:linear-gradient(rgba(4,10,14,.62),rgba(4,10,14,0));pointer-events:none}
