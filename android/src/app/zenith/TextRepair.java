@@ -7,18 +7,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Texts badly encoded by the databases they come from ("KrakÃ³w"). Same rule in app/data.js. */
-class Txt {
+class TextRepair {
 
   static final Pattern P = Pattern.compile("[\\u00c2-\\u00df][^\\x00-\\x7f]|[\\u00e0-\\u00ef][^\\x00-\\x7f]{2}");
 
-  static String propre(String s) {
+  static String clean(String s) {
     if (s == null) return "";
     for (int k = 0; k < 2; k++) {
       Matcher m = P.matcher(s);
       StringBuffer o = new StringBuffer();
       boolean ch = false;
       while (m.find()) {
-        String r = lis(m.group());
+        String r = readEntry(m.group());
         if (r != null) ch = true;
         m.appendReplacement(o, Matcher.quoteReplacement(r == null ? m.group() : r));
       }
@@ -35,7 +35,7 @@ class Txt {
       .trim();
   }
 
-  private static String lis(String g) {
+  private static String readEntry(String g) {
     byte[] b = new byte[g.length()];
     for (int i = 0; i < b.length; i++) {
       char c = g.charAt(i);

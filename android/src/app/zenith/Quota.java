@@ -7,7 +7,7 @@ import java.util.Map;
 /** Request budget per aircraft service, shared by the app and the background watch. An exhausted, closed or failing service is left alone; the budget of limited services is spread over 24 h so that some is always left at night. */
 class Quota {
 
-  static final int NON = -1; // Request held back here, nothing was sent.
+  static final int REFUSED = -1; // Request held back here, nothing was sent.
   /** Service: {requests per day (0 = no limit), minimum gap in ms}. Published limits, with a small margin. */
   static final Map<String, int[]> S = new LinkedHashMap<String, int[]>();
 
@@ -25,7 +25,7 @@ class Quota {
   /** {UTC day, requests, paused until, last request, last answer, last code} */
   private static final Map<String, long[]> E = new LinkedHashMap<String, long[]>();
 
-  private static long[] etat(String h, long now) {
+  private static long[] status(String h, long now) {
     long[] e = E.get(h);
     if (e == null) {
       e = new long[6];
@@ -47,7 +47,7 @@ class Quota {
     return e;
   }
 
-  private static void garde(String h, long[] e) {
+  private static void keepIt(String h, long[] e) {
     if (ctx == null) return;
     StringBuilder b = new StringBuilder();
     for (int i = 0; i < 6; i++) b.append(i > 0 ? "," : "").append(e[i]);
@@ -62,39 +62,39 @@ class Quota {
     return Math.round(max * (.15 + (.85 * (now % 86400000L)) / 86400000.0));
   }
 
-  static synchronized boolean prend(String h, long now) {
+  static synchronized boolean take(String h, long now) {
     int[] r = S.get(h);
     if (r == null) return true;
-    long[] e = etat(h, now);
+    long[] e = status(h, now);
     if (now < e[2] || (r[0] > 0 && e[1] >= permis(r[0], now)) || (now - e[3] < r[1] && now >= e[3])) return false;
     e[1]++;
     e[3] = now;
-    garde(h, e);
+    keepIt(h, e);
     return true;
   }
 
   /** Answer received. 429: pause requested by the service; access refused or address gone: 12 h; service down: 1 min. */
-  static synchronized void note(String h, int code, long attente, long now) {
+  static synchronized void record(String h, int code, long pauseMs, long now) {
     if (!S.containsKey(h)) return;
-    long[] e = etat(h, now);
+    long[] e = status(h, now);
     e[5] = code;
     if (code == 200) {
       e[4] = now;
       e[2] = 0;
-    } else if (code == 429) e[2] = now + (attente > 0 ? Math.min(attente, 86400) : 900) * 1000;
+    } else if (code == 429) e[2] = now + (pauseMs > 0 ? Math.min(pauseMs, 86400) : 900) * 1000;
     else if (code == 401 || code == 403 || code == 404 || code == 410) e[2] = now + 12 * 3600000L;
     else if (code >= 500) e[2] = now + 60000;
-    garde(h, e);
+    keepIt(h, e);
   }
 
   /** "Test" or a new key: refusals are tried again; never the pauses requested by a service, nor the budgets. */
-  static synchronized void leve() {
+  static synchronized void retryServices() {
     long now = System.currentTimeMillis();
     for (String h : S.keySet()) {
-      long[] e = etat(h, now);
+      long[] e = status(h, now);
       if (e[5] != 429) {
         e[2] = 0;
-        garde(h, e);
+        keepIt(h, e);
       }
     }
   }
@@ -103,7 +103,7 @@ class Quota {
     long now = System.currentTimeMillis();
     StringBuilder b = new StringBuilder("{");
     for (String h : S.keySet()) {
-      long[] e = etat(h, now);
+      long[] e = status(h, now);
       b.append(b.length() > 1 ? "," : "").append(
         "\"" +
           h +

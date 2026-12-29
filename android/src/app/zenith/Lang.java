@@ -17,7 +17,7 @@ final class Lang {
 
   static synchronized void init(Context c) {
     String v = Store.cfg(c).optString("lang", ""),
-      l = v.equals("fr") || (v.length() > 0 && existe(c, v)) ? v : tel(c);
+      l = v.equals("fr") || (v.length() > 0 && isThere(c, v)) ? v : phoneOnly(c);
     if (l.equals(code)) return;
     JSONObject d = new JSONObject();
     if (!l.equals("fr")) try (InputStream i = c.getAssets().open(l + "/natif.json")) {
@@ -35,12 +35,12 @@ final class Lang {
   }
 
   /** Language of the phone if it is translated, otherwise English. */
-  static String tel(Context c) {
+  static String phoneOnly(Context c) {
     String l = android.content.res.Resources.getSystem().getConfiguration().locale.getLanguage();
-    return l.equals("fr") || existe(c, l) ? l : "en";
+    return l.equals("fr") || isThere(c, l) ? l : "en";
   }
 
-  private static boolean existe(Context c, String l) {
+  private static boolean isThere(Context c, String l) {
     try (InputStream i = c.getAssets().open(l + "/natif.json")) {
       return true;
     } catch (Exception e) {

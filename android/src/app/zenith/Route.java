@@ -84,11 +84,11 @@ class Route {
       if (s >= 0 && s < bs) {
         bs = s;
         best =
-          Txt.propre(o.optString("municipality")) +
+          TextRepair.clean(o.optString("municipality")) +
           " " +
           Lang.t("vers") +
           " " +
-          Txt.propre(d.optString("municipality"));
+          TextRepair.clean(d.optString("municipality"));
       }
     } catch (Exception e) {
       /* inconnu */
@@ -117,7 +117,7 @@ class Route {
         );
         if (s >= 0 && s < bs) {
           bs = s;
-          best = Txt.propre(o.optString("location")) + " " + Lang.t("vers") + " " + Txt.propre(d.optString("location"));
+          best = TextRepair.clean(o.optString("location")) + " " + Lang.t("vers") + " " + TextRepair.clean(d.optString("location"));
         }
       }
     } catch (Exception e) {

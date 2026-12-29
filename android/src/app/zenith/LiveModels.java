@@ -13,7 +13,7 @@ import java.util.Set;
 import org.json.JSONObject;
 
 /** 3D models added without reinstalling: public repository (Config), read without a key. */
-class Live {
+class LiveModels {
 
   static final int MAX = 40 << 20;
   private static JSONObject files;
@@ -32,10 +32,10 @@ class Live {
   }
 
   private static byte[] fetch(Context c, String path, boolean doh) throws Exception {
-    return lis(Conf.s(c, "modeles", "") + path, "", doh);
+    return readEntry(Settings.s(c, "modeles", "") + path, "", doh);
   }
 
-  private static byte[] lis(String url, String key, boolean doh) throws Exception {
+  private static byte[] readEntry(String url, String key, boolean doh) throws Exception {
     HttpURLConnection h = Net.open(url, doh);
     try {
       h.setInstanceFollowRedirects(false);
@@ -109,21 +109,21 @@ class Live {
 
   private static final Object ONE = new Object();
   /** Download progress: files received, files to receive, bytes left at the start. */
-  static final java.util.concurrent.atomic.AtomicInteger fait = new java.util.concurrent.atomic.AtomicInteger();
-  static volatile int tot = 0;
+  static final java.util.concurrent.atomic.AtomicInteger doneFiles = new java.util.concurrent.atomic.AtomicInteger();
+  static volatile int totalBytes = 0;
   static volatile long oct = 0;
 
-  static String avance() {
-    return "[" + fait.get() + "," + tot + "," + oct + "]";
+  static String progress() {
+    return "[" + doneFiles.get() + "," + totalBytes + "," + oct + "]";
   }
 
   /** A dropped connection does not fail everything: three attempts per file. A refusal from GitHub stops at once. */
-  private static void prend(Context c, String p, String s) throws Exception {
+  private static void take(Context c, String p, String s) throws Exception {
     for (int i = 0; ; i++) try {
       byte[] d = fetch(c, p);
       if (!sha(d).equals(s)) throw new Exception("fichier abime");
       write(new File(dir(c), s), d);
-      fait.incrementAndGet();
+      doneFiles.incrementAndGet();
       return;
     } catch (Api.Http e) {
       if (e.code < 500 || i >= 2) throw e;
@@ -146,7 +146,7 @@ class Live {
         JSONObject f = new JSONObject(j).getJSONObject("files");
         Set<String> used = new HashSet<String>();
         used.add("catalogue.json");
-        java.util.LinkedHashMap<String, String> manque = new java.util.LinkedHashMap<String, String>();
+        java.util.LinkedHashMap<String, String> missing = new java.util.LinkedHashMap<String, String>();
         long o = 0;
         Iterator<String> it = f.keys();
         while (it.hasNext()) {
@@ -154,22 +154,22 @@ class Live {
             s = f.getJSONObject(p).getString("sha");
           if (!okPath(p) || !s.matches("[0-9a-f]{64}")) throw new Exception("catalogue");
           used.add(s);
-          if (new File(dir(c), s).length() == 0 && manque.put(s, p) == null) o += f.getJSONObject(p).optLong("n");
+          if (new File(dir(c), s).length() == 0 && missing.put(s, p) == null) o += f.getJSONObject(p).optLong("n");
         }
-        fait.set(0);
+        doneFiles.set(0);
         oct = o;
-        tot = manque.size();
+        totalBytes = missing.size();
         java.util.concurrent.ExecutorService six = java.util.concurrent.Executors.newFixedThreadPool(6);
         try {
           java.util.List<java.util.concurrent.Future<Object>> L = new java.util.ArrayList<
             java.util.concurrent.Future<Object>
           >();
-          for (final java.util.Map.Entry<String, String> m : manque.entrySet())
+          for (final java.util.Map.Entry<String, String> m : missing.entrySet())
             L.add(
               six.submit(
                 new java.util.concurrent.Callable<Object>() {
                   public Object call() throws Exception {
-                    prend(c, m.getValue(), m.getKey());
+                    take(c, m.getValue(), m.getKey());
                     return null;
                   }
                 }
@@ -186,7 +186,7 @@ class Live {
           six.shutdownNow();
           six.awaitTermination(40, java.util.concurrent.TimeUnit.SECONDS);
         }
-        synchronized (Live.class) {
+        synchronized (LiveModels.class) {
           write(new File(dir(c), "catalogue.json"), b);
           files = f;
         }
@@ -199,7 +199,7 @@ class Live {
         android.util.Log.w("Zenith", "modeles", e);
         return "reseau";
       } finally {
-        tot = 0;
+        totalBytes = 0;
       }
     }
   }

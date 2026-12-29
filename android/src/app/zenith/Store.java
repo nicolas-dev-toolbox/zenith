@@ -49,10 +49,10 @@ class Store {
     }
   }
 
-  static String loc(double[] q, float acc) {
+  static String loc(double[] q, float accuracyM) {
     return q == null
       ? "null"
-      : String.format(Locale.US, "{\"lat\":%.6f,\"lon\":%.6f,\"alt\":%.1f,\"acc\":%.0f}", q[0], q[1], q[2], acc);
+      : String.format(Locale.US, "{\"lat\":%.6f,\"lon\":%.6f,\"alt\":%.1f,\"acc\":%.0f}", q[0], q[1], q[2], accuracyM);
   }
 
   static final Map<String, ArrayList<double[]>> tracks = new HashMap<String, ArrayList<double[]>>();
@@ -97,7 +97,7 @@ class Store {
     }
   }
 
-  static double[] enKm(double lat0, double lon0, double lat, double lon) {
+  static double[] toKm(double lat0, double lon0, double lat, double lon) {
     return new double[] { (lon - lon0) * 111.32 * Math.cos(Math.toRadians(lat0)), (lat - lat0) * 110.57 };
   }
 
@@ -117,28 +117,28 @@ class Store {
   }
 
   /** {aircraft never seen, airline never seen} from the collection of the interface and the pending passes. */
-  static synchronized boolean[] fresh(Context c, String type, String cie) {
+  static synchronized boolean[] fresh(Context c, String type, String carrier) {
     try {
       String j = p(c).getString("col", "");
       JSONObject o = j.length() > 0 ? new JSONObject(j) : new JSONObject();
       JSONObject t = o.optJSONObject("t"),
         a = o.optJSONObject("a");
       boolean nt = type.length() > 0 && (t == null || !t.has(type)),
-        na = cie.length() > 0 && Names.airline(c, cie).length() > 0 && (a == null || !a.has(cie));
+        na = carrier.length() > 0 && Names.airline(c, carrier).length() > 0 && (a == null || !a.has(carrier));
       JSONArray w = new JSONArray(p(c).getString("caught", "[]"));
       for (JSONObject x : got.values()) w.put(x);
       for (int i = 0; i < w.length(); i++) {
         JSONObject x = w.getJSONObject(i);
         if (type.equals(x.optString("type"))) nt = false;
-        if (cie.equals(Names.code(x.optString("call")))) na = false;
+        if (carrier.equals(Names.code(x.optString("call")))) na = false;
       }
       /* Same model under another official code: already owned. Same rule in the page. */
-      String nom = nt ? Names.type(c, type) : "";
-      if (nom.length() > 0 && t != null) for (Iterator<String> i = t.keys(); nt && i.hasNext(); ) if (
-        nom.equals(Names.type(c, i.next()))
+      String nameText = nt ? Names.type(c, type) : "";
+      if (nameText.length() > 0 && t != null) for (Iterator<String> i = t.keys(); nt && i.hasNext(); ) if (
+        nameText.equals(Names.type(c, i.next()))
       ) nt = false;
-      if (nom.length() > 0) for (int i = 0; nt && i < w.length(); i++) if (
-        nom.equals(Names.type(c, w.getJSONObject(i).optString("type")))
+      if (nameText.length() > 0) for (int i = 0; nt && i < w.length(); i++) if (
+        nameText.equals(Names.type(c, w.getJSONObject(i).optString("type")))
       ) nt = false;
       return new boolean[] { nt, na };
     } catch (Exception e) {
@@ -149,12 +149,12 @@ class Store {
   /** Same rule as in the page: inside the circle, nothing else. */
   /** Radius of the circle in km, fixed: same value in app.js. */
   /** PRES: close circle, where a notification aims at the exact moment of the pass (Planner). */
-  static final double RAYON = 25,
-    PRES = 7;
+  static final double RADIUS = 25,
+    CLOSE_KM = 7;
 
   /** Everything flying inside the circle counts, even low. Same rule in app.js. */
-  static double portee(double altM) {
-    return RAYON;
+  static double reachKm(double altM) {
+    return RADIUS;
   }
 
   static boolean over(double km, double radius) {
@@ -166,11 +166,11 @@ class Store {
   private static final Map<String, Long> last = new HashMap<String, Long>();
 
   /** Shortest ground distance to come if the aircraft keeps its heading, in km (less than 5 minutes). */
-  static double cpa(double e, double n, double gs, double track) {
-    return cpa(e, n, gs, track, 300);
+  static double closestApproach(double e, double n, double gs, double track) {
+    return closestApproach(e, n, gs, track, 300);
   }
 
-  static double cpa(double e, double n, double gs, double track, double max) {
+  static double closestApproach(double e, double n, double gs, double track, double max) {
     double v = (gs * 1.852) / 3600,
       a = Math.toRadians(track),
       ve = v * Math.sin(a),
@@ -241,12 +241,12 @@ class Store {
 
   /** Time during which the watch could not read anything (more than 15 min without a reading), to say it frankly at the opening. */
   /** Counter of the watch, per hour over 24 h: readings and activity time. */
-  static void actif(Context c, long now, long ms) {
-    actif(c, now, ms, 1);
+  static void activity(Context c, long now, long ms) {
+    activity(c, now, ms, 1);
   }
 
   /** n = 0: time spent awake without a reading. */
-  static synchronized void actif(Context c, long now, long ms, int n0) {
+  static synchronized void activity(Context c, long now, long ms, int n0) {
     try {
       JSONObject o = new JSONObject(p(c).getString("actif", "{}")),
         n = new JSONObject();

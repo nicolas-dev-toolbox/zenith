@@ -6,7 +6,7 @@ import java.util.Collection;
  * When to read the sky, and who crossed the circle between two readings. No Android here: simulated by the watch test.
  * An observation = {east km, north km, speed kt, heading, altitude m, time ms, on the ground 0 or 1}.
  */
-class Plan {
+class Planner {
 
   static final double ZONE = 111,
     LARGE = 250; // 60 nautical miles; after an interruption, look further.
@@ -18,7 +18,7 @@ class Plan {
     T = 5,
     SOL = 6,
     AN = 10,
-    DEJA = 11;
+    COUNTED = 11;
 
   /**
    * Seconds before the next reading. A cruising aircraft is predictable: seen before and after, its pass is rebuilt, no need to follow it. Come back sooner only for what cannot be predicted.
@@ -30,14 +30,14 @@ class Plan {
     double best = Math.min((zone - r) / 0.28, cap); // Nothing faster than 0.28 km/s can arrive from the edge of the zone before this delay.
     for (double[] o : L) {
       double d = Math.hypot(o[E], o[N]),
-        p = Store.portee(o[ALT]);
-      if (o.length > AN && o[AN] > 0 && o[SOL] == 0 && d > Store.PRES) {
-        double t = Store.entry(o[E], o[N], o[GS], o[TR], Store.PRES * .97);
+        p = Store.reachKm(o[ALT]);
+      if (o.length > AN && o[AN] > 0 && o[SOL] == 0 && d > Store.CLOSE_KM) {
+        double t = Store.entry(o[E], o[N], o[GS], o[TR], Store.CLOSE_KM * .97);
         if (t >= 0) best = Math.min(best, Math.max(15, t + 4));
       }
-      if (o.length > DEJA && o[DEJA] > 0 && d > Store.PRES) continue; // Already counted: nothing more to learn from it.
+      if (o.length > COUNTED && o[COUNTED] > 0 && d > Store.CLOSE_KM) continue; // Already counted: nothing more to learn from it.
       if (d <= p) {
-        if (o[SOL] == 0 && o[ALT] < 5000 && d <= Store.PRES) best = Math.min(best, pas);
+        if (o[SOL] == 0 && o[ALT] < 5000 && d <= Store.CLOSE_KM) best = Math.min(best, pas);
         continue;
       } // Low and very close: it can turn, refine the distance.
       if (o[SOL] > 0) continue; // On the ground: if it takes off, its route will be traced back.
@@ -47,23 +47,23 @@ class Plan {
   }
 
   /** Aircraft first seen while moving away: trace its route back. Aircraft lost from sight (interruption): extend it. Cruising, 15 min at most; low, 2 min and a 2 km margin, because it can turn. */
-  static double[] avant(double[] b, double depuis) {
-    return droit(b, Math.min(depuis, b[ALT] > 5000 ? 900 : 120), -1);
+  static double[] earlier(double[] b, double elapsed) {
+    return straightAhead(b, Math.min(elapsed, b[ALT] > 5000 ? 900 : 120), -1);
   }
 
-  static double[] apres(double[] a, double duree) {
-    return a[SOL] > 0 ? null : droit(a, Math.min(duree, a[ALT] > 5000 ? 900 : 120), 1);
+  static double[] after(double[] a, double seconds) {
+    return a[SOL] > 0 ? null : straightAhead(a, Math.min(seconds, a[ALT] > 5000 ? 900 : 120), 1);
   }
 
-  private static double[] droit(double[] o, double u, int sens) {
+  private static double[] straightAhead(double[] o, double u, int direction) {
     double[] v = vit(o);
     double c = v[0] * v[0] + v[1] * v[1],
-      s = -sens * (o[E] * v[0] + o[N] * v[1]);
+      s = -direction * (o[E] * v[0] + o[N] * v[1]);
     if (c < 1e-6 || s <= 0 || (o.length > 9 && o[9] > 0)) return null;
     u = Math.min(u, s / c);
     return new double[] {
-      Math.hypot(o[E] + sens * v[0] * u, o[N] + sens * v[1] * u) + (o[ALT] > 5000 ? 0 : 2),
-      o[T] + sens * u * 1000,
+      Math.hypot(o[E] + direction * v[0] * u, o[N] + direction * v[1] * u) + (o[ALT] > 5000 ? 0 : 2),
+      o[T] + direction * u * 1000,
       o[ALT],
     };
   }
@@ -89,12 +89,12 @@ class Plan {
       vb = vit(b);
     if (a[SOL] > 0) {
       double air = Math.min(dt, Math.max(5, b[ALT] / 16)),
-        sol = Math.hypot(a[E], a[N]),
+        landed = Math.hypot(a[E], a[N]),
         d = Math.hypot(b[E], b[N]);
-      if (sol < Store.RAYON - 1) return d < sol
+      if (landed < Store.RADIUS - 1) return d < landed
         ? new double[] { d, b[T], b[ALT] }
-        : new double[] { sol, b[T] - air * 1000, b[ALT] / 2 }; // Airport inside the circle.
-      double[] c = droit(b, air, -1);
+        : new double[] { landed, b[T] - air * 1000, b[ALT] / 2 }; // Airport inside the circle.
+      double[] c = straightAhead(b, air, -1);
       return c != null && c[0] < d ? c : new double[] { d, b[T], b[ALT] };
     } // It was still taxiing: only what it flew counts.
     int n = (int) Math.max(8, Math.min(240, dt));
@@ -122,7 +122,7 @@ class Plan {
    * Speed (knots) and heading, from the last two positions when the service does not give them: {speed, heading, 1 if unknown}.
    * Unknown: assume an airliner coming straight at the user, to read early rather than miss it. The previous observation, if it was assumed, is corrected.
    */
-  static double[] allure(double[] p, double e, double n, double t, double gs, double tr) {
+  static double[] speedAndTrack(double[] p, double e, double n, double t, double gs, double tr) {
     double v = -1,
       c = 0,
       dt = p == null ? 0 : (t - p[T]) / 1000;

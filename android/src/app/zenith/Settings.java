@@ -4,7 +4,7 @@ import android.content.Context;
 import org.json.JSONObject;
 
 /** Build settings (assets/config.json): public addresses only, never a secret. */
-class Conf {
+class Settings {
 
   private static JSONObject j;
 

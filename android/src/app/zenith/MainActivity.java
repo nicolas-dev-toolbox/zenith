@@ -38,7 +38,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   static final String HOME = "https://zenith.local/";
   static volatile boolean visible = false;
   WebView web;
-  android.widget.FrameLayout cadre;
+  android.widget.FrameLayout frameBox;
   final ExecutorService pool = Executors.newFixedThreadPool(5);
   /** Aircraft positions have their own queue: they never wait for photos, orbits or models. */
   final ExecutorService radar = Executors.newFixedThreadPool(3);
@@ -106,40 +106,40 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /** App update: state, download, installation, Android permission. */
     @JavascriptInterface
-    public String majEtat() {
-      return Maj.etat(MainActivity.this);
+    public String updateState() {
+      return Updater.status(MainActivity.this);
     }
 
     @JavascriptInterface
-    public void majCharge(final String tag, final String sha) {
+    public void updateDownload(final String tag, final String sha) {
       pool.execute(
         new Runnable() {
           public void run() {
-            Maj.telecharge(getApplicationContext(), tag, sha);
+            Updater.download(getApplicationContext(), tag, sha);
           }
         }
       );
     }
 
     @JavascriptInterface
-    public void majPose() {
+    public void updateInstall() {
       pool.execute(
         new Runnable() {
           public void run() {
-            Maj.installe(getApplicationContext());
+            Updater.install(getApplicationContext());
           }
         }
       );
     }
 
     @JavascriptInterface
-    public void majDroit() {
+    public void updatePermission() {
       go(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())));
     }
 
     @JavascriptInterface
     public String getModels() {
-      return Live.catalogue(MainActivity.this);
+      return LiveModels.catalogue(MainActivity.this);
     }
 
     /** The key comes in here and never goes back to the page. */
@@ -150,25 +150,25 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @JavascriptInterface
-    public void leve() {
-      Quota.leve();
+    public void retryServices() {
+      Quota.retryServices();
     }
 
     @JavascriptInterface
     public boolean hasFi() {
-      return Api.cle().length() > 0;
+      return Api.secretKey().length() > 0;
     }
 
     @JavascriptInterface
     public boolean setFi(String k) {
-      boolean b = Coffre.met(MainActivity.this, "fiKey", k);
-      Quota.leve();
+      boolean b = Vault.storeKey(MainActivity.this, "fiKey", k);
+      Quota.retryServices();
       return b;
     }
 
     @JavascriptInterface
-    public String avanceModels() {
-      return Live.avance();
+    public String modelsProgress() {
+      return LiveModels.progress();
     }
 
     @JavascriptInterface
@@ -176,7 +176,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       pool.execute(
         new Runnable() {
           public void run() {
-            js("window.__models&&window.__models('" + Live.sync(MainActivity.this) + "')");
+            js("window.__models&&window.__models('" + LiveModels.sync(MainActivity.this) + "')");
           }
         }
       );
@@ -194,7 +194,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /** Minutes of background watch lost since the last opening. */
     @JavascriptInterface
-    public String veille() {
+    public String watchStats() {
       return Store.p(MainActivity.this).getString("actif", "{}");
     }
 
@@ -214,8 +214,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @JavascriptInterface
-    public String connus() {
-      return Watch.connus();
+    public String knownTypes() {
+      return Watch.knownTypes();
     }
 
     @JavascriptInterface
@@ -261,7 +261,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             try {
               int k = android.graphics.Color.parseColor(color);
               getWindow().setNavigationBarColor(k);
-              if (cadre != null) cadre.setBackgroundColor(k);
+              if (frameBox != null) frameBox.setBackgroundColor(k);
             } catch (Exception e) {
               return;
             }
@@ -322,7 +322,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @JavascriptInterface
-    public double decl(double lat, double lon, double alt) {
+    public double declination(double lat, double lon, double alt) {
       return new GeomagneticField((float) lat, (float) lon, (float) alt, System.currentTimeMillis()).getDeclination();
     }
 
@@ -369,33 +369,33 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /** Friends' profile: keys encrypted by the phone. */
     @JavascriptInterface
-    public String coffre() {
-      return Coffre.lit(MainActivity.this, "potes");
+    public String vault() {
+      return Vault.readKey(MainActivity.this, "potes");
     }
 
     @JavascriptInterface
-    public boolean setCoffre(String v) {
-      return Coffre.met(MainActivity.this, "potes", v);
+    public boolean setVault(String v) {
+      return Vault.storeKey(MainActivity.this, "potes", v);
     }
 
     @JavascriptInterface
-    public void copie(String t) {
+    public void copyText(String t) {
       ((android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
         android.content.ClipData.newPlainText("Zénith", t)
       );
     }
 
     @JavascriptInterface
-    public void partage(String t) {
-      Partage.texte(MainActivity.this, t);
+    public void shareText(String t) {
+      ShareProvider.sendText(MainActivity.this, t);
     }
 
     @JavascriptInterface
-    public void partageImage(final int x, final int y, final int w, final int h, final String t) {
+    public void shareImage(final int x, final int y, final int w, final int h, final String t) {
       runOnUiThread(
         new Runnable() {
           public void run() {
-            Partage.image(MainActivity.this, x, y, w, h, t);
+            ShareProvider.image(MainActivity.this, x, y, w, h, t);
           }
         }
       );
@@ -403,37 +403,37 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /** Copy of the app: the page gives what it keeps itself, the user chooses where to store the file. */
     @JavascriptInterface
-    public void sauve(String p) {
+    public void saveBackup(String p) {
       page = p;
       String n =
         "Zenith-" +
         new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) +
         ".json";
-      choisir(
+      pickFile(
         new Intent(Intent.ACTION_CREATE_DOCUMENT)
           .addCategory(Intent.CATEGORY_OPENABLE)
-          .setType(Sauvegarde.MIME)
+          .setType(Backup.MIME)
           .putExtra(Intent.EXTRA_TITLE, n),
         21
       );
     }
 
     @JavascriptInterface
-    public void ouvreCopie() {
-      choisir(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22);
+    public void openBackup() {
+      pickFile(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22);
     }
 
     /** After a restore, only once: the memory of the page. */
     @JavascriptInterface
-    public String repris() {
-      String r = repris;
-      repris = "";
+    public String takeRestored() {
+      String r = takeRestored;
+      takeRestored = "";
       return r;
     }
 
     @JavascriptInterface
-    public String langTel() {
-      return Lang.tel(MainActivity.this);
+    public String phoneLanguage() {
+      return Lang.phoneOnly(MainActivity.this);
     }
 
     @JavascriptInterface
@@ -446,7 +446,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       runOnUiThread(
         new Runnable() {
           public void run() {
-            if (!demandeNotif()) appSettings();
+            if (!requestNotifications()) appSettings();
           }
         }
       );
@@ -470,7 +470,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     /** Android setting of the "watch in progress" channel: turning it off hides the permanent notification without stopping the watch. */
     @JavascriptInterface
     public void hideOngoing() {
-      go(Watch.cacher(MainActivity.this));
+      go(Watch.hideNotice(MainActivity.this));
     }
 
     @JavascriptInterface
@@ -505,32 +505,32 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @JavascriptInterface
-    public double muet() {
+    public double mutedUntil() {
       return Store.p(MainActivity.this).getLong("muet", 0);
     }
 
     @JavascriptInterface
-    public void demute() {
+    public void unmute() {
       Store.p(MainActivity.this).edit().remove("muet").commit();
     }
   }
 
   /* Copy and restore */
   volatile String page = "{}",
-    repris = "";
+    takeRestored = "";
 
-  void dit(String t) {
+  void saysAloud(String t) {
     js("window.__toast(" + JSONObject.quote(Lang.t(t)) + ")");
   }
 
-  void choisir(final Intent i, final int code) {
+  void pickFile(final Intent i, final int code) {
     runOnUiThread(
       new Runnable() {
         public void run() {
           try {
             startActivityForResult(i, code);
           } catch (Exception e) {
-            dit("Impossible d’ouvrir cette page");
+            saysAloud("Impossible d’ouvrir cette page");
           }
         }
       }
@@ -543,18 +543,18 @@ public class MainActivity extends Activity implements SensorEventListener {
     final Uri u = i == null ? null : i.getData();
     if (ok != RESULT_OK || u == null) return;
     if (code == 22) {
-      reprise(u);
+      restoreCopy(u);
       return;
     }
     if (code == 21) pool.execute(
       new Runnable() {
         public void run() {
           try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) {
-            o.write(Sauvegarde.cree(MainActivity.this, page).getBytes("UTF-8"));
-            dit("Copie enregistrée");
+            o.write(Backup.createKey(MainActivity.this, page).getBytes("UTF-8"));
+            saysAloud("Copie enregistrée");
           } catch (Exception e) {
             android.util.Log.w("Zenith", "copie", e);
-            dit("Copie non enregistrée");
+            saysAloud("Copie non enregistrée");
           }
         }
       }
@@ -562,14 +562,14 @@ public class MainActivity extends Activity implements SensorEventListener {
   }
 
   /** Reads the copy, says what it holds, and replaces nothing without consent. */
-  void reprise(final Uri u) {
+  void restoreCopy(final Uri u) {
     pool.execute(
       new Runnable() {
         public void run() {
           try (java.io.InputStream f = getContentResolver().openInputStream(u)) {
             final JSONObject o = new JSONObject(new String(Api.read(f), "UTF-8"));
-            final int n = Sauvegarde.cartes(o);
-            final String jour = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Lang.loc()).format(
+            final int n = Backup.cards(o);
+            final String dayOf = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Lang.loc()).format(
               new java.util.Date(o.getLong("date"))
             );
             runOnUiThread(
@@ -580,13 +580,13 @@ public class MainActivity extends Activity implements SensorEventListener {
                     android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
                   )
                     .setTitle(Lang.t("Reprendre cette collection ?"))
-                    .setMessage(Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, jour))
+                    .setMessage(Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, dayOf))
                     .setNegativeButton(Lang.t("Annuler"), null)
                     .setPositiveButton(
                       Lang.t("Reprendre"),
                       new android.content.DialogInterface.OnClickListener() {
                         public void onClick(android.content.DialogInterface d, int w) {
-                          applique(o, n);
+                          applyBackup(o, n);
                         }
                       }
                     )
@@ -596,7 +596,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             );
           } catch (Exception e) {
             android.util.Log.w("Zenith", "reprise", e);
-            dit("Ce fichier n’est pas une copie de Zénith");
+            saysAloud("Ce fichier n’est pas une copie de Zénith");
           }
         }
       }
@@ -604,7 +604,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   }
 
   /** The page is closed first: it can no longer write the old collection over the new one. */
-  void applique(final JSONObject o, final int n) {
+  void applyBackup(final JSONObject o, final int n) {
     stopService(new Intent(this, Watch.class));
     web.loadUrl("about:blank");
     new android.os.Handler(getMainLooper()).postDelayed(
@@ -613,7 +613,7 @@ public class MainActivity extends Activity implements SensorEventListener {
           if (web == null) return;
           boolean ok = false;
           try {
-            repris = Sauvegarde.reprend(MainActivity.this, o);
+            takeRestored = Backup.restoreFrom(MainActivity.this, o);
             ok = true;
           } catch (Exception e) {
             android.util.Log.w("Zenith", "reprise", e);
@@ -717,7 +717,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   }
 
   /** Android 13: notifications have to be asked for. Only once automatically, then with the button in the settings. */
-  boolean demandeNotif() {
+  boolean requestNotifications() {
     if (
       android.os.Build.VERSION.SDK_INT < 33 ||
       has("android.permission.POST_NOTIFICATIONS") ||
@@ -736,7 +736,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (code == 11) {
       if (ok) {
         followNow();
-        demandeNotif();
+        requestNotifications();
       } else js("window.__loc(null,'denied')");
     }
     if (code == 13) js("window.__resume&&window.__resume(true)");
@@ -780,7 +780,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     Quota.ctx = getApplicationContext();
     sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    String t = cible(getIntent());
+    String t = targetOf(getIntent());
     if (t != null) target = t;
     web = new WebView(this);
     web.setBackgroundColor(0xFF0C1A1F);
@@ -819,7 +819,7 @@ public class MainActivity extends Activity implements SensorEventListener {
           if (!"zenith.local".equals(u.getHost())) return null;
           String p = u.getPath();
           try {
-            java.io.InputStream lv = Live.open(MainActivity.this, p.substring(1));
+            java.io.InputStream lv = LiveModels.open(MainActivity.this, p.substring(1));
             if (lv != null) return new WebResourceResponse(
               p.endsWith(".glb") ? "model/gltf-binary" : "image/webp",
               null,
@@ -869,9 +869,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     );
     getWindow().setStatusBarColor(0);
     chrome(0);
-    cadre = new android.widget.FrameLayout(this);
-    cadre.setBackgroundColor(0xFF0C1A1F);
-    cadre.addView(web, -1, -1);
+    frameBox = new android.widget.FrameLayout(this);
+    frameBox.setBackgroundColor(0xFF0C1A1F);
+    frameBox.addView(web, -1, -1);
     /* Android 15: the app takes the whole screen; room for the bottom buttons and the keyboard is up to us. */
     if (android.os.Build.VERSION.SDK_INT >= 35) {
       getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -880,7 +880,7 @@ public class MainActivity extends Activity implements SensorEventListener {
       } catch (Exception e) {
         /* Ignored. */
       }
-      cadre.setOnApplyWindowInsetsListener(
+      frameBox.setOnApplyWindowInsetsListener(
         new android.view.View.OnApplyWindowInsetsListener() {
           public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
             v.setPadding(0, 0, 0, i.getSystemWindowInsetBottom());
@@ -889,32 +889,32 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
       );
     }
-    setContentView(cadre);
+    setContentView(frameBox);
     web.loadUrl(HOME);
-    if (copie(getIntent())) reprise(getIntent().getData());
+    if (copyText(getIntent())) restoreCopy(getIntent().getData());
   }
 
   /** What the app has to open: a notification, or a friend's link. */
-  static String cible(Intent i) {
+  static String targetOf(Intent i) {
     Uri d = i.getData();
     if (d == null) return i.getStringExtra("target");
-    if (copie(i)) return null;
+    if (copyText(i)) return null;
     String s = d.toString();
     return s.length() < 400 ? "lien:" + s : null;
   }
 
-  static boolean copie(Intent i) {
+  static boolean copyText(Intent i) {
     return i.getData() != null && "content".equals(i.getData().getScheme());
   }
 
   @Override
   protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
-    if (copie(i)) {
-      reprise(i.getData());
+    if (copyText(i)) {
+      restoreCopy(i.getData());
       return;
     }
-    String t = cible(i);
+    String t = targetOf(i);
     if (t != null && t.length() > 0) {
       target = t;
       js("window.__target&&window.__target()");
@@ -937,7 +937,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   protected void onResume() {
     super.onResume();
     visible = true;
-    Maj.ecran = this;
+    Updater.screen = this;
     web.onResume();
     if (located()) followNow();
     if (wantSensors) listen(true);
@@ -957,12 +957,12 @@ public class MainActivity extends Activity implements SensorEventListener {
   @Override
   protected void onStop() {
     super.onStop();
-    Maj.discret(getApplicationContext());
+    Updater.whenIdle(getApplicationContext());
   }
 
   @Override
   protected void onDestroy() {
-    if (Maj.ecran == this) Maj.ecran = null;
+    if (Updater.screen == this) Updater.screen = null;
     WebView w = web;
     web = null;
     if (w != null) w.destroy();

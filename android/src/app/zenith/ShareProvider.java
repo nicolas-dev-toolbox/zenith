@@ -18,13 +18,13 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 /** Sends a card or the showcase to another app: the image is the part of the screen that shows it, nothing else. This provider only gives access to that image. */
-public final class Partage extends ContentProvider {
+public final class ShareProvider extends ContentProvider {
 
-  private static File fichier(android.content.Context c) {
+  private static File document(android.content.Context c) {
     return new File(c.getCacheDir(), "zenith.png");
   }
 
-  static void texte(Activity a, String t) {
+  static void sendText(Activity a, String t) {
     a.startActivity(
       Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)
     );
@@ -36,7 +36,7 @@ public final class Partage extends ContentProvider {
       android.view.View v = a.getWindow().getDecorView();
       Rect r = new Rect(Math.max(0, x), Math.max(0, y), Math.min(v.getWidth(), x + w), Math.min(v.getHeight(), y + h));
       if (r.width() < 50 || r.height() < 50) {
-        texte(a, t);
+        sendText(a, t);
         return;
       }
       final Bitmap b = Bitmap.createBitmap(r.width(), r.height(), Bitmap.Config.ARGB_8888);
@@ -52,8 +52,8 @@ public final class Partage extends ContentProvider {
               : "equals".equals(m.getName())
                 ? (Object) (p == q[0])
                 : "partage";
-            if ((Integer) q[0] == 0) envoie(a, b, t);
-            else texte(a, t);
+            if ((Integer) q[0] == 0) send(a, b, t);
+            else sendText(a, t);
             return null;
           }
         }
@@ -68,15 +68,15 @@ public final class Partage extends ContentProvider {
       );
     } catch (Exception e) {
       android.util.Log.w("Zenith", "partage", e);
-      texte(a, t);
+      sendText(a, t);
     }
   }
 
-  private static void envoie(Activity a, Bitmap b, String t) {
-    try (FileOutputStream o = new FileOutputStream(fichier(a))) {
+  private static void send(Activity a, Bitmap b, String t) {
+    try (FileOutputStream o = new FileOutputStream(document(a))) {
       b.compress(Bitmap.CompressFormat.PNG, 100, o);
     } catch (Exception e) {
-      texte(a, t);
+      sendText(a, t);
       return;
     }
     Uri u = Uri.parse("content://app.zenith.partage/zenith-" + System.currentTimeMillis() + ".png");
@@ -101,7 +101,7 @@ public final class Partage extends ContentProvider {
 
   @Override
   public ParcelFileDescriptor openFile(Uri u, String m) throws java.io.FileNotFoundException {
-    return ParcelFileDescriptor.open(fichier(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
+    return ParcelFileDescriptor.open(document(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
   }
 
   @Override
@@ -111,7 +111,7 @@ public final class Partage extends ContentProvider {
     for (int i = 0; i < c.length; i++) v[i] = "_display_name".equals(c[i])
       ? "zenith.png"
       : "_size".equals(c[i])
-        ? (Object) fichier(getContext()).length()
+        ? (Object) document(getContext()).length()
         : null;
     MatrixCursor r = new MatrixCursor(c);
     r.addRow(v);

@@ -10,13 +10,13 @@ vec3 stars(vec3 d){vec3 c=vec3(0.);vec3 a=abs(d);vec2 u;float f;if(a.x>a.y&&a.x>
  float b=dot(d,normalize(vec3(.35,.45,-.82)));float n=texture2D(N,vec2(d.x+d.z*.7,d.y*1.2-d.z*.45)*.46).g*.6+texture2D(N,vec2(d.x-d.z*.6,d.y+d.z*.5)*1.4).b*.4;c+=vec3(.30,.34,.52)*exp(-b*b*16.)*(.12+.55*n*n)*(1.-step(1.5,esp)*.88);return c;}
 /* relief of the clouds: height of the top above point p, negative = hole */
 float haut(vec2 p,float x){return (textureLod(N,p*.085,max(0.,log2(max(x,1.)*.09))).r*1.02+textureLod(N,p*.031+.3,0.).g*.24-(1.10-cov))*1.9;}
-/* bourrelets : le bruit glisse avec la hauteur, donc les flancs moutonnent au lieu de se strier */
+/* billows: the noise slides with the height, so the sides puff up instead of streaking */
 float dens(vec3 q,float y,float h,float x){float l=log2(max(x,1.)*.26);vec2 g=vec2(y*.21,-y*.17);float b=textureLod(N,q.xz*.30+g,max(0.,l)).b*.62+textureLod(N,q.zx*.71-g*1.9,max(0.,l+1.25)).b*.38;return h-y-(1.-b)*.62*(.35+y*.65);}
 vec3 soleil(vec3 d){return mix(hor,hso,pow(max(0.,dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(S.x,0.,S.z)+1e-4)))*.5+.5,3.));}
 vec3 fond(vec3 d){float y=max(d.y,0.);vec3 H=soleil(d);vec3 c=mix(H,zen,1.-exp(-y*5.2));float m=max(0.,dot(d,S));
  float vis=(1.-nuit)*(1.-ciel*.94);vec3 gs=hso*(pow(m,7.)*.14+pow(m,90.)*.30)+vec3(1.,.95,.82)*(pow(m,1500.)*.75+smoothstep(.99972,.99984,m));c=1.-(1.-min(c,1.))*(1.-min(gs*vis,1.));
  if(nuit>.02&&ciel<.9){c+=stars(d)*nuit*(1.-ciel)*smoothstep(-.02,.22,d.y);float k=dot(d,Lu);float disc=smoothstep(.99968,.99976,k);vec2 q=vec2(dot(d,normalize(cross(Lu,vec3(0.,1.,0.)))),d.y-Lu.y)*20.;c+=vec3(.55,.65,.95)*(pow(max(k,0.),420.)*.30+pow(max(k,0.),22.)*.12)*nuit*(1.-ciel*.7);c=mix(c,vec3(1.,.97,.88)*(.60+.42*texture2D(N,q*.6+.2).g),disc*nuit*(1.-ciel));}
- /* voile d'altitude, ou plafond quand le temps est couvert */
+ /* high veil, or ceiling when the weather is overcast */
  if(d.y>.005){vec2 p=d.xz/(d.y+.10);vec2 w=p*vec2(.055,.17)+vec2(t*.0012,0.);float n=texture2D(N,w).g*.65+texture2D(N,p*vec2(.12,.42)+.3).g*.35;float ci=smoothstep(.50,.95,n)*.62*smoothstep(0.,.16,d.y);c=mix(c,mix(lit,H,.25)+hso*pow(m,10.)*.2*vis,ci*(1.-ciel)*(1.-nuit*.75));
   if(ciel>.02){float a=texture2D(N,p*.11+vec2(t*.004,0.)).r,b=texture2D(N,p*.27+vec2(t*.006,.4)).b;float z=a*.7+b*.35;vec3 pl=mix(omb,mix(zen,lit,.45),smoothstep(.15,.95,z));pl+=vec3(.62,.66,1.)*eclair*pow(max(0.,dot(d,ecP)),7.)*(.4+z)*1.5;c=mix(c,mix(H,pl,smoothstep(.0,.30,d.y)),ciel);}}
  return c;}
@@ -31,9 +31,9 @@ vec3 bas(vec3 d,vec3 c){float iy=1./max(-d.y,.012),t0=.76*iy,t1=1.12*iy;vec2 o=v
   if(k>.01){float so=dens(w+vec3(sl.x,.0,sl.y)*.55,y+.16,haut(q.xz+o+sl*.55,x),x);float l=clamp(.60-so*.85+y*.42,0.,1.);vec3 cc=mix(omb,lit,l*l*(3.-2.*l));cc+=hso*pow(max(0.,dot(d,S)),5.)*(1.-k)*.55*(1.-nuit)*(1.-ciel);cc+=vec3(.66,.66,1.)*eclair*exp(-dot(q.xz-ecP.xz*7.,q.xz-ecP.xz*7.)*.09)*1.3;cc=mix(cc,H,1.-exp(-x*x*.0032*brume));float a=k*clamp(ds*7.,.30,1.);acc+=(1.-A)*a*cc;A+=(1.-A)*a;}x+=ds;}
  float dist=1.9*iy;vec3 g=vec3(0.);if(A<.97){vec2 p=d.xz*dist*1.6+o*1.3;g=sousSol(d,p,iy);float s=haut(d.xz*t1+o+sl*1.5,t1);g*=1.-.45*clamp(s,0.,1.)*(1.-nuit);g=mix(g,H,1.-exp(-iy*iy*.0042*brume));}
  vec3 r=acc+(1.-A)*g;return mix(r,c,smoothstep(-.055,-.012,d.y));}
-/* vue de l'orbite : la Terre, ses nuages, sa fine couche d'air */
+/* view from orbit: the Earth, its clouds, its thin layer of air */
 /* nebulae and Milky Way: coloured gas, dark dust, golden core */
-vec3 galaxie(vec3 d,float f){vec3 n=normalize(vec3(.30,.62,-.72));float b=dot(d,n);vec3 g1=normalize(cross(n,vec3(0.,1.,0.))),g2=cross(n,g1);/* longitude et latitude galactiques : le motif suit la bande, sans étirement */vec2 q=vec2(atan(dot(d,g1),dot(d,g2))*.159155,b*.17);float a=textureLod(N,q*3.,0.).g,c=textureLod(N,q*7.+.3,0.).r,e=textureLod(N,q*16.+a*.10,0.).b;float bd=exp(-b*b*(9.-4.*a));vec3 col=mix(vec3(.16,.20,.52),vec3(.62,.22,.55),smoothstep(.35,.75,a));col=mix(col,vec3(.98,.68,.40),pow(max(0.,dot(d,normalize(vec3(-.72,.16,-.62)))),5.)*.85);
+vec3 galaxie(vec3 d,float f){vec3 n=normalize(vec3(.30,.62,-.72));float b=dot(d,n);vec3 g1=normalize(cross(n,vec3(0.,1.,0.))),g2=cross(n,g1);/* galactic longitude and latitude: the pattern follows the band without stretching */vec2 q=vec2(atan(dot(d,g1),dot(d,g2))*.159155,b*.17);float a=textureLod(N,q*3.,0.).g,c=textureLod(N,q*7.+.3,0.).r,e=textureLod(N,q*16.+a*.10,0.).b;float bd=exp(-b*b*(9.-4.*a));vec3 col=mix(vec3(.16,.20,.52),vec3(.62,.22,.55),smoothstep(.35,.75,a));col=mix(col,vec3(.98,.68,.40),pow(max(0.,dot(d,normalize(vec3(-.72,.16,-.62)))),5.)*.85);
  float g=bd*(.18+a*c*1.5)*(.55+.6*e);float ou=smoothstep(.46,.74,c)*exp(-b*b*38.);vec3 r=col*g*(1.-ou*.72);r+=vec3(.08,.42,.50)*pow(smoothstep(.45,.95,textureLod(N,q*3.+.55,0.).g),2.)*.55*(.4+c);r+=vec3(.70,.12,.34)*pow(smoothstep(.55,.98,textureLod(N,q*4.+.17,0.).g),2.)*.55*(.4+e);return r*f;}
 /* star dust: very fine points, closer together where the band is dense */
 float poudre(vec3 d,float s,float p){vec3 a=abs(d);vec2 u;float f;if(a.x>a.y&&a.x>a.z){u=d.yz/d.x;f=1.+step(0.,d.x);}else if(a.y>a.z){u=d.xz/d.y;f=3.+step(0.,d.y);}else{u=d.xy/d.z;f=5.+step(0.,d.z);}vec2 g=floor(u*s),q=fract(u*s)-.5-(vec2(h2(g+3.1+f),h2(g+7.7))-.5)*.6;float k=h2(g+f*13.);return step(1.-p,k)*smoothstep(.20,.0,length(q))*(.25+.75*pow(h2(g+1.7),4.));}
@@ -50,14 +50,14 @@ vec3 orbite(vec3 d){float lever=step(1.5,esp)*step(esp,2.5),nu3=step(2.5,esp)*st
  if(sol3){float x=-b-sqrt(q);vec3 p=o+d*x,n=normalize(p);vec2 v2=p.xz+vec2(t*.0016,0.);float g=texture2D(N,v2*1.7+.2).g*.76+texture2D(N,v2*8.).g*.24;float land=smoothstep(.50,.525,g);float jr=smoothstep(-.10,.20,dot(n,S))*(1.-voie*.93)*(1.-nu3*.97);vec3 mer=vec3(.008,.055,.17)+vec3(1.,.93,.78)*pow(max(0.,dot(reflect(d,n),S)),46.)*.75*(1.-nu3);vec3 te=mix(vec3(.13,.24,.10),vec3(.55,.43,.27),smoothstep(.3,.75,texture2D(N,v2*5.+.4).g));vec3 s=mix(mer,te,land);
   float nu=smoothstep(.40,.80,texture2D(N,v2*3.1+.17).g*.55+texture2D(N,v2*vec2(9.,14.)).r*.38+texture2D(N,v2*34.).b*.14);float os=smoothstep(.40,.80,texture2D(N,v2*3.1+.17+S.xz*.012).g*.55+texture2D(N,(v2+S.xz*.004)*vec2(9.,14.)).r*.38);s*=1.-.45*os;s=mix(s,mix(vec3(1.,.62,.42),vec3(.96,.98,1.),smoothstep(.0,.5,dot(n,S)+.1)),nu*.94);s*=mix(.035,.012,noir)+jr;s+=noir*mix(mix(vec3(.004,.011,.030),vec3(.013,.017,.025),land),vec3(.060,.078,.120),nu*nu)*(1.+voie*.35);
   /* cities on the night side, and lightning in the clouds */
-  float nt=1.-smoothstep(.0,.35,jr);/* villes : amas le long des côtes et des vallées, fines comme vues de la Station, et fondues en lueur au loin */
+  float nt=1.-smoothstep(.0,.35,jr);/* cities: clusters along coasts and valleys, fine as seen from the Station */
   float am=textureLod(N,v2*15.+.6,0.).r*.72+textureLod(N,v2*61.,0.).b*.34,re=1.-abs(2.*textureLod(N,v2*13.+.15,0.).g-1.),co=exp(-pow((g-.535)*20.,2.));float vi=land*clamp(smoothstep(.62,1.,am)*.85+smoothstep(.86,.99,re)*.42*smoothstep(.35,.7,am)+co*smoothstep(.45,.8,am)*.55,0.,1.);float fi=smoothstep(.21,.12,x);vec2 k=v2*2600.,ii=floor(k),oo=fract(k)-.5-(vec2(h2(ii+2.),h2(ii+4.))-.5)*.5;float pt=step(1.-.62*vi*vi,h2(ii))*smoothstep(.42,.05,length(oo))*(.4+.6*h2(ii+6.));
   s+=mix(vec3(1.,.58,.22),vec3(1.,.86,.64),h2(ii+9.)*.7)*(pt*1.5*fi+vi*vi*(.05+.30*(1.-fi))+pow(vi,5.)*.22)*nt*(1.-nu*.8);
   float ec=step(.985,h2(floor(v2*9.)+floor(t*3.)))*nu*nt;s+=vec3(.62,.70,1.)*ec*smoothstep(.5,.0,length(fract(v2*9.)-.5))*.9;
   float f=pow(1.-max(0.,dot(n,-d)),4.);s=mix(s,vec3(.36,.62,1.)*(.10+jr),clamp(f*f*.85+.05,0.,1.)*(1.-noir*.55));
-  /* aurores vues de dessus : rubans qui ondulent sur la Terre */
+  /* auroras seen from above: ribbons waving over the Earth */
   if(nu3>.5){float w=texture2D(N,v2*1.9+vec2(t*.0009,.31)).g-.5+(texture2D(N,v2*9.+t*.0015).b-.5)*.05;float z=smoothstep(.40,.72,texture2D(N,v2*1.1+.66).g);s+=(vec3(.10,1.,.50)*exp(-w*w*620.)*.26+vec3(.05,.45,.28)*exp(-w*w*130.)*.30)*z*(.55+.6*texture2D(N,v2*42.+t*.004).r);}c=s;}
- else c+=(vec3(.42,.72,1.)*exp(-air*260.)*1.1+vec3(.12,.30,.95)*exp(-air*95.)*.65)*(.14+.86*smoothstep(-.6,.5,S.y+.4*m)*(1.-lever)*(1.-nu3*.80)*(1.-voie*.80))+(nu3+voie)*vec3(.34,.62,.26)*exp(-pow((air-.0068)/.0013,2.))*.30;/* lueur verte de la haute atmosphère, la nuit */
+ else c+=(vec3(.42,.72,1.)*exp(-air*260.)*1.1+vec3(.12,.30,.95)*exp(-air*95.)*.65)*(.14+.86*smoothstep(-.6,.5,S.y+.4*m)*(1.-lever)*(1.-nu3*.80)*(1.-voie*.80))+(nu3+voie)*vec3(.34,.62,.26)*exp(-pow((air-.0068)/.0013,2.))*.30;/* green glow of the upper atmosphere, at night */
  /* sunrise: the atmosphere glows around the Sun */
  if(lever>.5){float ca=max(0.,dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(S.x,0.,S.z)))),pr=pow(ca,9.),pl=pow(ca,60.);float so2=max(0.,-(d.y+.2394));if(sol3)c+=(vec3(1.,.36,.08)*exp(-so2*150.)*.55+vec3(.9,.25,.06)*exp(-so2*34.)*.10)*(pr+.03);
   else c+=vec3(1.,.90,.70)*exp(-air*900.)*(pr*1.1+pl*1.2)+vec3(1.,.40,.08)*exp(-air*330.)*(pr*1.15+.05)+vec3(.62,.20,.30)*exp(-air*170.)*pr*.35+vec3(.05,.26,.95)*exp(-air*115.)*(pr*.55+.10);c=1.-exp(-c*vec3(1.75,1.65,1.6));}

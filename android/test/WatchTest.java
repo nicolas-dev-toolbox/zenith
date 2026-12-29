@@ -3,7 +3,7 @@ package app.zenith;
 import java.util.*;
 
 /** Check of the background watch: how many passes a smart reading catches, and at what cost. See test/watch.sh */
-public class Veille {
+public class WatchTest {
 
   static int bad = 0;
 
@@ -12,7 +12,7 @@ public class Veille {
     if (!c) bad++;
   }
 
-  static org.json.JSONArray avions(int n) throws Exception {
+  static org.json.JSONArray aircraftList(int n) throws Exception {
     org.json.JSONArray L = new org.json.JSONArray();
     for (int i = 0; i < n; i++) L.put(
       new org.json.JSONObject()
@@ -28,7 +28,7 @@ public class Veille {
   }
 
   static int rel(org.json.JSONArray a, org.json.JSONArray b, org.json.JSONArray c) throws Exception {
-    return Watch.enVol(Watch.releve(43.3, 5.4, 111, new org.json.JSONArray[] { a, b, c }));
+    return Watch.flying(Watch.readSky(43.3, 5.4, 111, new org.json.JSONArray[] { a, b, c }));
   }
 
   /** An empty list is never taken at its word. */
@@ -44,29 +44,29 @@ public class Veille {
       );
     ok(
       "mise à jour lue",
-      Maj.lis(rel) != null &&
-        Maj.lis(rel)[0].equals("1.13") &&
-        Maj.lis(rel)[1].equals(h) &&
-        Maj.lis(new org.json.JSONObject().put("tag_name", "v1.13")) == null &&
-        Maj.plus("1.13", "1.9") &&
-        Maj.plus("2.0", "1.99") &&
-        !Maj.plus("1.13", "1.13")
+      Updater.readEntry(rel) != null &&
+        Updater.readEntry(rel)[0].equals("1.13") &&
+        Updater.readEntry(rel)[1].equals(h) &&
+        Updater.readEntry(new org.json.JSONObject().put("tag_name", "v1.13")) == null &&
+        Updater.plus("1.13", "1.9") &&
+        Updater.plus("2.0", "1.99") &&
+        !Updater.plus("1.13", "1.13")
     );
     ok(
       "mise à jour annoncée une fois, rappelée 3 jours après, jamais la nuit",
-      Maj.dire("1.13", "1.12", 0, 1000000000L, 10) &&
-        !Maj.dire("1.13", "1.13", 1000, 2000, 10) &&
-        Maj.dire("1.13", "1.13", 0, 4 * 86400000L, 10) &&
-        !Maj.dire("1.13", "", 0, 1000000000L, 3)
+      Updater.say("1.13", "1.12", 0, 1000000000L, 10) &&
+        !Updater.say("1.13", "1.13", 1000, 2000, 10) &&
+        Updater.say("1.13", "1.13", 0, 4 * 86400000L, 10) &&
+        !Updater.say("1.13", "", 0, 1000000000L, 3)
     );
-    ok("source vide : une autre prend le relais", rel(avions(0), avions(5), avions(4)) == 5);
-    ok("la bonne source est gardée", rel(avions(0), avions(6), avions(9)) == 6 && Watch.src == 1);
-    ok("source en panne puis vide : la troisième répond", rel(avions(3), null, avions(0)) == 3);
-    ok("toutes vides : ciel vide", rel(avions(0), avions(0), avions(0)) == 0);
+    ok("source vide : une autre prend le relais", rel(aircraftList(0), aircraftList(5), aircraftList(4)) == 5);
+    ok("la bonne source est gardée", rel(aircraftList(0), aircraftList(6), aircraftList(9)) == 6 && Watch.src == 1);
+    ok("source en panne puis vide : la troisième répond", rel(aircraftList(3), null, aircraftList(0)) == 3);
+    ok("toutes vides : ciel vide", rel(aircraftList(0), aircraftList(0), aircraftList(0)) == 0);
     Watch.src = 0;
     ok(
       "silence suspect : tous les services réunis",
-      Watch.fouille(43.3, 5.4, 111, new org.json.JSONArray[] { avions(0), null, avions(3), avions(6) }).length() == 6 &&
+      Watch.searchEverywhere(43.3, 5.4, 111, new org.json.JSONArray[] { aircraftList(0), null, aircraftList(3), aircraftList(6) }).length() == 6 &&
         Watch.src == 3
     );
     Watch.src = 0;
@@ -105,7 +105,7 @@ public class Veille {
           .put("type", "RS41")
           .put("datetime", "2025-12-25T03:00:00Z")
       );
-    org.json.JSONArray bl = Watch.sondes(bj, bn, false);
+    org.json.JSONArray bl = Watch.weatherBalloons(bj, bn, false);
     org.json.JSONObject b0 = bl.optJSONObject(0);
     ok(
       "ballons : en vol seulement, ramenés à maintenant",
@@ -116,9 +116,9 @@ public class Veille {
     );
     ok(
       "batterie : jamais tenu éveillé la nuit, sauf branché",
-      !Watch.veiller(2, false) && !Watch.veiller(23, false) && Watch.veiller(2, true) && Watch.veiller(12, false)
+      !Watch.stayAwake(2, false) && !Watch.stayAwake(23, false) && Watch.stayAwake(2, true) && Watch.stayAwake(12, false)
     );
-    ok("union : ajoute sans doublon", Watch.union(avions(2), avions(5)).length() == 5);
+    ok("union : ajoute sans doublon", Watch.union(aircraftList(2), aircraftList(5)).length() == 5);
     org.json.JSONArray s = new org.json.JSONArray();
     for (Object v : new Object[] {
       "39c4a1",
@@ -157,23 +157,23 @@ public class Veille {
     long j = 20000 * 86400000L;
     int k = 0,
       nuit = 0;
-    for (int i = 0; i < 14400; i++) if (Quota.prend("api.adsb.lol", j + i * 6000L)) {
+    for (int i = 0; i < 14400; i++) if (Quota.take("api.adsb.lol", j + i * 6000L)) {
       k++;
       if (i > 11400) nuit++;
     }
     ok("budget étalé : " + k + " demandes, dont " + nuit + " après 19 h", k <= 480 && k > 470 && nuit > 60);
     long m = j + 3 * 86400000L;
-    Quota.note("opendata.adsb.fi", 429, 300, m);
+    Quota.record("opendata.adsb.fi", 429, 300, m);
     ok(
       "pause demandée par le service",
-      !Quota.prend("opendata.adsb.fi", m + 299000) && Quota.prend("opendata.adsb.fi", m + 301000)
+      !Quota.take("opendata.adsb.fi", m + 299000) && Quota.take("opendata.adsb.fi", m + 301000)
     );
-    Quota.note("avioadsb.org", 403, 0, m);
+    Quota.record("avioadsb.org", 403, 0, m);
     ok(
       "service fermé : laissé tranquille 12 h",
-      !Quota.prend("avioadsb.org", m + 3600000L) && Quota.prend("avioadsb.org", m + 13 * 3600000L)
+      !Quota.take("avioadsb.org", m + 3600000L) && Quota.take("avioadsb.org", m + 13 * 3600000L)
     );
-    Rythme r = new Rythme();
+    Rhythm r = new Rhythm();
     ok("heure inconnue : prudence", r.cap(3, 0) == 210);
     r.note(3, 11000, 0);
     r.note(4, 11000, 30);
@@ -186,39 +186,39 @@ public class Veille {
 
   public static void main(String[] x) throws Exception {
     sources();
-    double[] sol = { -21.5, 12.7, 20, 150, 0, 0, 1 },
-      vol = { -23, 15, 160, 310, 300, 60000, 0 };
-    ok("roulage au bord du cercle : pas un passage", Plan.closest(sol, vol)[0] > 25);
+    double[] landed = { -21.5, 12.7, 20, 150, 0, 0, 1 },
+      flight = { -23, 15, 160, 310, 300, 60000, 0 };
+    ok("roulage au bord du cercle : pas un passage", Planner.closest(landed, flight)[0] > 25);
     double[] part = { 100, 3, 450, 90, 11000, 600000, 0 },
       vient = { -100, 3, 450, 90, 11000, 0, 0 };
     ok(
       "coupure : route remontée et prolongée",
-      Math.abs(Plan.avant(part, 700)[0] - 3) < .1 &&
-        Math.abs(Plan.apres(vient, 700)[0] - 3) < .1 &&
-        Plan.avant(vient, 700) == null &&
-        Plan.avant(part, 100)[0] > 70
+      Math.abs(Planner.earlier(part, 700)[0] - 3) < .1 &&
+        Math.abs(Planner.after(vient, 700)[0] - 3) < .1 &&
+        Planner.earlier(vient, 700) == null &&
+        Planner.earlier(part, 100)[0] > 70
     );
     /* simulated traffic: straight cruises, arrivals and departures that turn, take-offs from an airport 22 km away, small aircraft that circle */
-    String[] nom = {
+    String[] nameText = {
       "jour",
       "jour, services limités seulement",
       "nuit calme",
       "nuit calme, services limités seulement",
     };
-    double jour = 0,
+    double dayOf = 0,
       secours = 0;
     for (int q = 0; q < 4; q++) {
       boolean nuit = q > 1,
         eco = q % 2 == 1;
-      double r = Store.RAYON,
-        zone = Plan.ZONE;
-      Rythme ry = new Rythme();
+      double r = Store.RADIUS,
+        zone = Planner.ZONE;
+      Rhythm ry = new Rhythm();
       int S = 16 * 3600;
       Random R = new Random(11);
       List<double[][]> V = new ArrayList<double[][]>();
-      for (int i = 0; i < (nuit ? 50 : 880); i++) V.add(vol(R, S, i % 10));
+      for (int i = 0; i < (nuit ? 50 : 880); i++) V.add(flight(R, S, i % 10));
       Map<Integer, double[]> prev = new HashMap<Integer, double[]>();
-      Map<Integer, Double> pris = new HashMap<Integer, Double>();
+      Map<Integer, Double> taken = new HashMap<Integer, Double>();
       int polls = 0;
       double last = 0;
       long j = 21000 * 86400000L + (q + 1) * 86400000L;
@@ -227,7 +227,7 @@ public class Veille {
         if (eco) {
           long n = j + (long) (t * 1000) + 6 * 3600000L;
           boolean oui =
-            Quota.prend("api.adsb.lol", n) || Quota.prend("opensky-network.org", n) || Quota.prend("avioadsb.org", n);
+            Quota.take("api.adsb.lol", n) || Quota.take("opensky-network.org", n) || Quota.take("avioadsb.org", n);
           if (!oui) {
             retenus++;
             t += 30;
@@ -237,7 +237,7 @@ public class Veille {
         polls++;
         int ap = 0;
         double cap = ry.cap(2, 0);
-        zone = Plan.ZONE;
+        zone = Planner.ZONE;
         List<double[]> L = new ArrayList<double[]>();
         for (int i = 0; i < V.size(); i++) {
           double[] o = V.get(i)[(int) t];
@@ -248,53 +248,53 @@ public class Veille {
           L.add(o);
           double d = Math.hypot(o[0], o[1]);
           double[] p = prev.get(i),
-            c = p != null ? Plan.closest(p, o) : o[Plan.SOL] == 0 ? Plan.avant(o, t - last) : null;
-          if (p == null && o[Plan.SOL] == 0 && o[Plan.ALT] < 5000 && d < 60) ap++;
+            c = p != null ? Planner.closest(p, o) : o[Planner.SOL] == 0 ? Planner.earlier(o, t - last) : null;
+          if (p == null && o[Planner.SOL] == 0 && o[Planner.ALT] < 5000 && d < 60) ap++;
           if (c != null) d = Math.min(d, c[0]);
-          if (d <= r && o[Plan.SOL] == 0) pris.put(i, Math.min(d, pris.containsKey(i) ? pris.get(i) : 99));
+          if (d <= r && o[Planner.SOL] == 0) taken.put(i, Math.min(d, taken.containsKey(i) ? taken.get(i) : 99));
           prev.put(i, o);
         }
         if (nuit && last > 0) ry.note(2, t - last, ap);
         last = t;
-        t += Plan.next(L, r, zone, cap, eco ? 120 : 90) + 2;
+        t += Planner.next(L, r, zone, cap, eco ? 120 : 90) + 2;
       }
       int vrais = 0,
         ok = 0,
-        faux = 0;
+        wrong = 0;
       List<Double> err = new ArrayList<Double>();
       for (int i = 0; i < V.size(); i++) {
         double d = 99;
         for (int t = 120; t < S - 450; t++) {
           double[] o = V.get(i)[t];
-          if (o != null && o[Plan.SOL] == 0) d = Math.min(d, Math.hypot(o[0], o[1]));
+          if (o != null && o[Planner.SOL] == 0) d = Math.min(d, Math.hypot(o[0], o[1]));
         }
         if (d < r - .25) {
           vrais++;
-          if (pris.containsKey(i)) {
+          if (taken.containsKey(i)) {
             ok++;
-            err.add(Math.abs(pris.get(i) - d));
+            err.add(Math.abs(taken.get(i) - d));
           }
-        } else if (d > r + .5 && pris.containsKey(i)) faux++;
+        } else if (d > r + .5 && taken.containsKey(i)) wrong++;
       }
       Collections.sort(err);
       double h = (polls * 3600.0) / S;
-      if (q == 0) jour = h;
+      if (q == 0) dayOf = h;
       System.out.printf(
-        Locale.FRANCE,
+        Locale.FRANCE_TIME,
         "%s : %d passages, %.1f %% captés, %d faux, écart médian %.0f m, 9 sur 10 sous %.0f m, %.0f relevés par heure, %d retenus%n",
-        nom[q],
+        nameText[q],
         vrais,
         (100.0 * ok) / vrais,
-        faux,
+        wrong,
         err.get(err.size() / 2) * 1000,
         err.get((err.size() * 9) / 10) * 1000,
         h,
         retenus
       );
       ok(
-        nom[q],
+        nameText[q],
         vrais - ok <= Math.max(1, vrais * (eco ? .05 : .02)) /* 27 flights at night: one miss weighs 4 % */ &&
-          faux <= vrais / 40 + 1
+          wrong <= vrais / 40 + 1
       );
     }
     Map<String, String> m = Names.parseTypes(
@@ -338,8 +338,8 @@ public class Veille {
     );
     String rr = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarete.js")), "UTF-8"),
       gg = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossaire.js")), "UTF-8");
-    Map<String, Integer> ln = Names.parseLignes(rr);
-    Map<String, String> mt = Names.parseMoteurs(gg),
+    Map<String, Integer> ln = Names.parseLines(rr);
+    Map<String, String> mt = Names.parseEngines(gg),
       ct = Names.parseCats(rr, gg);
     StringBuilder cs = new StringBuilder();
     for (String z : "EJU DA42,EJU A320,AFR EC45,AFR GLF6,RYR LJ45,RYR C172,LOG BN2P,KAP C402,GRL EC25,DLH A400,FDX C208,TVF B738,WIA DHC6,AUR C172".split(
@@ -361,18 +361,18 @@ public class Veille {
     );
     ok(
       "passage au plus près",
-      Math.abs(Store.cpa(-5, 0.2, 400, 90) - 0.2) < 0.01 &&
-        Store.cpa(5, 0, 400, 90) > 4.9 &&
-        Math.abs(Store.cpa(0, -8, 300, 0)) < 0.01
+      Math.abs(Store.closestApproach(-5, 0.2, 400, 90) - 0.2) < 0.01 &&
+        Store.closestApproach(5, 0, 400, 90) > 4.9 &&
+        Math.abs(Store.closestApproach(0, -8, 300, 0)) < 0.01
     );
     ok(
       "écart annoncé",
       Watch.near(0.04).equals("Pile au-dessus de toi.") && Watch.near(0.846).equals("Passe 850 m à côté de toi.")
     );
     double[] q0 = { 0, -20, 450, 0, 11000, 0, 0, 0, 0, 1 },
-      q1 = Plan.allure(q0, 10, -10, 60000, -1, -1),
-      q2 = Plan.allure(null, 30, 0, 0, -1, -1),
-      q3 = Plan.allure(q0, 10, -10, 60000, 430, 200);
+      q1 = Planner.speedAndTrack(q0, 10, -10, 60000, -1, -1),
+      q2 = Planner.speedAndTrack(null, 30, 0, 0, -1, -1),
+      q3 = Planner.speedAndTrack(q0, 10, -10, 60000, 430, 200);
     ok(
       "vitesse et cap déduits des positions",
       Math.abs(q1[0] - 458.2) < 1 && Math.abs(q1[1] - 45) < .1 && q1[2] == 0 && Math.abs(q0[3] - 45) < .1 && q0[9] == 0
@@ -402,49 +402,49 @@ public class Veille {
     );
     boolean q = true;
     for (int h = 0; h < 24; h++) q &=
-      Notif.ouvert(9, 20, "1234567", 3, h) == (h >= 9 && h < 20) &&
-      Notif.ouvert(22, 6, "1234567", 3, h) == (h >= 22 || h < 6) &&
-      Notif.ouvert(0, 24, "1234567", 3, h) &&
-      !Notif.ouvert(0, 24, "67", 3, h);
+      Alerts.opened(9, 20, "1234567", 3, h) == (h >= 9 && h < 20) &&
+      Alerts.opened(22, 6, "1234567", 3, h) == (h >= 22 || h < 6) &&
+      Alerts.opened(0, 24, "1234567", 3, h) &&
+      !Alerts.opened(0, 24, "67", 3, h);
     ok("horaires et jours", q);
     String t = "LMHAG";
     ok(
       "notif : nouveautés seules",
-      Notif.veut(true, 0, 0, t, false, true, true, 1, 20, "L") == 2 &&
-        Notif.veut(true, 0, 0, t, false, true, false, 6, 0, "L") == 0
+      Alerts.wants(true, 0, 0, t, false, true, true, 1, 20, "L") == 2 &&
+        Alerts.wants(true, 0, 0, t, false, true, false, 6, 0, "L") == 0
     );
     ok(
       "notif : raretés, distance, catégories",
-      Notif.veut(true, 3, 0, t, false, true, false, 3, 20, "L") == 1 &&
-        Notif.veut(true, 0, 4, t, false, true, false, 1, 4.1, "L") == 0 &&
-        Notif.veut(true, 0, 4, t, false, true, false, 1, 3, "L") == 1 &&
-        Notif.veut(true, 0, 0, "MH", false, true, true, 1, 1, "L") == 0 &&
-        Notif.veut(true, 0, 0, "H", false, true, true, 1, 1, "MH") == 2
+      Alerts.wants(true, 3, 0, t, false, true, false, 3, 20, "L") == 1 &&
+        Alerts.wants(true, 0, 4, t, false, true, false, 1, 4.1, "L") == 0 &&
+        Alerts.wants(true, 0, 4, t, false, true, false, 1, 3, "L") == 1 &&
+        Alerts.wants(true, 0, 0, "MH", false, true, true, 1, 1, "L") == 0 &&
+        Alerts.wants(true, 0, 0, "H", false, true, true, 1, 1, "MH") == 2
     );
     ok(
       "notif : la nuit, seulement un légendaire si demandé",
-      Notif.veut(true, 3, 7, t, false, false, true, 6, 0, "L") == 0 &&
-        Notif.veut(true, 3, 7, t, true, false, false, 5, 9, "L") == 2 &&
-        Notif.veut(true, 3, 7, t, true, false, true, 4, 0, "L") == 0
+      Alerts.wants(true, 3, 7, t, false, false, true, 6, 0, "L") == 0 &&
+        Alerts.wants(true, 3, 7, t, true, false, false, 5, 9, "L") == 2 &&
+        Alerts.wants(true, 3, 7, t, true, false, true, 4, 0, "L") == 0
     );
     ok(
       "notif : espace",
-      Notif.espace(1, true, false, 20) &&
-        !Notif.espace(1, false, true, 0) &&
-        Notif.espace(2, false, true, 20) &&
-        Notif.espace(3, false, false, 6) &&
-        !Notif.espace(3, false, false, 8) &&
-        !Notif.espace(0, true, true, 0)
+      Alerts.spaceObjects(1, true, false, 20) &&
+        !Alerts.spaceObjects(1, false, true, 0) &&
+        Alerts.spaceObjects(2, false, true, 20) &&
+        Alerts.spaceObjects(3, false, false, 6) &&
+        !Alerts.spaceObjects(3, false, false, 8) &&
+        !Alerts.spaceObjects(0, true, true, 0)
     );
     ok(
       "résumé du jour",
-      Notif.resume(42, 2, 4, "Airbus A380")[1].equals("2 nouveautés. Le plus rare : Airbus A380, épique.")
+      Alerts.resume(42, 2, 4, "Airbus A380")[1].equals("2 nouveautés. Le plus rare : Airbus A380, épique.")
     );
     System.exit(bad > 0 ? 1 : 0);
   }
 
   /** One flight, one observation per second; k chooses the kind. */
-  static double[][] vol(Random R, int S, int k) {
+  static double[][] flight(Random R, int S, int k) {
     double[][] o = new double[S][];
     int t0 = R.nextInt(S);
     double cap = R.nextDouble() * 360,
@@ -486,21 +486,21 @@ public class Veille {
     }
     but = cap;
     for (int t = t0; t < S && t < t0 + 3000; t++) {
-      boolean sol = t < t0 + roule;
+      boolean landed = t < t0 + roule;
       if (roule > 0 && t == t0 + roule) {
         gs = 150;
         vs = 9;
       }
-      o[t] = new double[] { e, n, gs, ((cap % 360) + 360) % 360, alt, t * 1000.0, sol ? 1 : 0 };
+      o[t] = new double[] { e, n, gs, ((cap % 360) + 360) % 360, alt, t * 1000.0, landed ? 1 : 0 };
       if (Math.hypot(e, n) > 175) break;
       if (k >= 5 && k < 7 && alt < 300) {
         o[t] = null;
         break;
       }
-      double v = sol ? 0.007 : (gs * 1.852) / 3600;
+      double v = landed ? 0.007 : (gs * 1.852) / 3600;
       e += v * Math.sin(Math.toRadians(cap));
       n += v * Math.cos(Math.toRadians(cap));
-      if (sol) continue;
+      if (landed) continue;
       alt = Math.max(250, Math.min(11000, alt + vs));
       if (roule > 0 && gs < 300) gs += .8;
       if (k >= 5 && R.nextInt(k == 9 ? 160 : 260) == 0) but = cap + (R.nextDouble() * 2 - 1) * 130;
