@@ -107,10 +107,13 @@ def hmilitaire(a,c0,c1,c2=None,**k):
     """camouflage à grandes taches ; c2 : ventre"""
     p=_h(a,c0,c1);p.camo([c1]+k.get('cs',[]),k.get('g',3),k.get('t',a.L/7),h=False)
     if c2:p.sous([(-.05,.82),(.5,.84),(.7,1.1),(1.1,1.1)],c2)
+    if k.get('flancs'):p.rect_h(0,1,0,1,k['flancs'])   # carénages de train qui dépassent du fuselage
     return p
 def huni(a,c0,c1,c2,**k):
     """une couleur, nez c1, bande c2 sur la poutre"""
-    p=_h(a,c0,c0);p.poly([(-.05,-1),(.08,-1),(.05,2),(-.05,2)],c1);p.poly([(.72,-4),(.78,-4),(.78,5),(.72,5)],c2);p.derive(c1,.55,2,-1,2);return p
+    p=_h(a,c0,c0);p.poly([(-.05,-1),(.08,-1),(.05,2),(-.05,2)],c1);p.poly([(.72,-4),(.78,-4),(.78,5),(.72,5)],c2);p.derive(c1,.55,2,-1,2)
+    if k.get('flancs'):p.rect_h(0,1,0,1,k['flancs'])
+    return p
 # ── avions de ligne et cargos : peintures inventées, sans compagnie ──
 def _l(a,c0,k):
     p=Peinture(a,c0,aile=k.get('aile','#d9dde0'));p.empennage(k.get('emp','#e6e8ea'));return p
