@@ -25,6 +25,19 @@ function val(a){let v=0;if(a.i&&a.i.length){const i=a.i;if(v<=i[0][0])v=i[0][1];
 function pose(o){o.traverse(n=>{const A=n.userData&&n.userData.an;if(!A)return;if(A.some(a=>/gear/.test(a.p||''))){const M=new T.Matrix4();for(const a of A){const v=val(a),x=new T.Vector3(...a.a).normalize();if(a.t==='r'){const c=new T.Vector3(...a.c);M.multiply(new T.Matrix4().makeTranslation(c.x,c.y,c.z)).multiply(new T.Matrix4().makeRotationAxis(x,v*Math.PI/180)).multiply(new T.Matrix4().makeTranslation(-c.x,-c.y,-c.z))}else if(a.t==='t')M.multiply(new T.Matrix4().makeTranslation(x.x*v,x.y*v,x.z*v))}n.matrixAutoUpdate=false;n.matrix.copy(M.multiply(n.matrix))}})}
 /* allonge ou raccourcit le fuselage devant et derrière l'aile (A318, A319, A321, 737-700) */
 function plug(o,p){const[f,b,x1,x2,x3,x4]=p;o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;const g=m.geometry=m.geometry.clone(),W=m.matrixWorld,I=W.clone().invert(),P=g.attributes.position,v=new T.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(W);const X=v.x,fus=Math.abs(v.z)<2.15;if(X>x2&&fus)v.x+=f;else if(X>x1&&fus)v.x+=f*(X-x1)/(x2-x1);else if(X<x3)v.x-=b;else if(X<x4&&fus)v.x-=b*(x4-X)/(x4-x3);v.applyMatrix4(I);P.setXYZ(i,v.x,v.y,v.z)}P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()})}
+/* même famille, autre version : la coque de la version sœur reçoit les vrais traits de celle-ci. e = axe du moteur [z, y, rayon, arrière, avant], k = grossissement, dx et dy = déplacement, a = bout d'aile [z de départ, étirement en envergure, en flèche], split = lame inférieure des ailettes du MAX.
+ max : LEAP-1B plus gros, plus haut et plus en avant, ailettes doubles. neo : Trent 7000, 64 m d'envergure. b772, b773 : moteurs d'avant le GE90-115B, sans bout d'aile en flèche. b77l : bouts d'aile en flèche */
+const VAR={max:{e:[5.155,-1.2,1.05,.9,6.3],k:1.13,dx:.42,dy:.1,split:1.09},neo:{e:[9.41,-2.64,1.72,-2.7,3.7],k:1.11,dx:.35,dy:.05,a:[27.2,1.85,1]},b773:{e:[9.9,-2.82,1.9,-3,4.4],k:.92,dx:-.15,dy:.06,a:[29,-1.94,-1.3]},b772:{e:[9.9,-2.82,1.9,-3,4.4],k:.92,dx:-.15,dy:.06},b77l:{a:[28.4,1.95,1.7]}};
+function variante(o,n){const V=VAR[n];o.updateMatrixWorld(true);let zm=0;const v=new T.Vector3(),q=new T.Vector3(),L=[];o.traverse(m=>{if(m.isMesh)L.push(m)});L.forEach(m=>{const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++)zm=Math.max(zm,Math.abs(v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld).z))});
+ L.forEach(m=>{const g=m.geometry=m.geometry.clone(),W=m.matrixWorld,I=W.clone().invert(),P=g.attributes.position;if(P.array.constructor!==Float32Array){const F=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);v.toArray(F,i*3)}g.setAttribute('position',new T.BufferAttribute(F,3))}const Q=g.attributes.position;
+  /* lame inférieure : l'ailette d'origine, copiée puis retournée vers le bas, plus courte */
+  if(V.split&&g.index){const ix=[...g.index.array],A=[];for(let i=0;i<ix.length;i+=3){let k=1;for(let j=0;j<3;j++){v.fromBufferAttribute(Q,ix[i+j]).applyMatrix4(W);if(Math.abs(v.z)<zm-.75||v.y<V.split)k=0}if(k)A.push(ix[i],ix[i+2],ix[i+1])}
+   if(A.length){const c=new Map(),K=Object.keys(g.attributes),N={};K.forEach(a=>N[a]=[...g.attributes[a].array]);let n0=Q.count;A.forEach(i=>{if(c.has(i))return;c.set(i,n0++);K.forEach(a=>{const b=g.attributes[a],z=b.itemSize;for(let j=0;j<z;j++)N[a].push(b.array[i*z+j])});v.fromBufferAttribute(Q,i).applyMatrix4(W);const h=v.y-V.split;v.y=V.split-.02-h*.42;v.x+=h*.18;v.z-=Math.sign(v.z)*h*.02;v.applyMatrix4(I);N.position.splice(N.position.length-3,3,v.x,v.y,v.z)});
+    K.forEach(a=>{const b=g.attributes[a];g.setAttribute(a,new T.BufferAttribute(new b.array.constructor(N[a]),b.itemSize,b.normalized))});g.setIndex(ix.concat(A.map(i=>c.get(i))));const nn=g.attributes.normal;if(nn)c.forEach((j)=>nn.setY(j,-nn.getY(j)))}}
+  const R=g.attributes.position;for(let i=0;i<R.count;i++){v.fromBufferAttribute(R,i).applyMatrix4(W);const s=Math.sign(v.z)||1,z=Math.abs(v.z);let ch=0;
+   if(V.e){const[ez,ey,er,x0,x1]=V.e,d=Math.hypot(z-ez,v.y-ey);if(d<er*1.14&&v.x>x0&&v.x<x1+.4){const w=T.MathUtils.smoothstep(v.x,x0,x0+(x1-x0)*.35);v.z=s*(ez+(z-ez)*(1+(V.k-1)*w));v.y=ey+(v.y-ey)*(1+(V.k-1)*w)+V.dy*w;v.x+=V.dx*w;ch=1}}
+   if(V.a&&z>V.a[0]){const w=(z-V.a[0])/(zm-V.a[0]);v.z+=s*V.a[1]*w;v.x-=V.a[2]*w*w;ch=1}
+   if(ch){v.applyMatrix4(I);R.setXYZ(i,v.x,v.y,v.z)}}R.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()})}
 function free(o){o.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();(Array.isArray(m.material)?m.material:[m.material]).forEach(k=>{if(k.map)k.map.dispose();k.dispose()})})}
 /* on ne voit jamais à travers un appareil : toute vitre devient un verre sombre opaque. Seuls restent transparents les disques d'hélice et de rotor en mouvement, ronds et plats. */
 function verre(h){h.fragmentShader=h.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.rgb=mix(vec3(.003,.005,.008),diffuseColor.rgb,smoothstep(.35,.9,diffuseColor.a));diffuseColor.a=1.;')}
@@ -38,19 +51,21 @@ function fond(o,box){const M=[],r=new T.Raycaster(),p=[],I=[];o.updateMatrixWorl
  for(let k=0;k+3<p.length/3;k+=2)I.push(k,k+1,k+2,k+1,k+3,k+2);if(!I.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();const f=new T.Mesh(g,new T.MeshBasicMaterial({color:'#07090d',side:T.DoubleSide}));f.name='fond';o.add(f)}
 function vitres(o,vide){o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;const k=m.material;if(!k.transparent&&k.opacity>=1){if(vide&&k.map)bouche(k,creux);return}const q=new T.Box3().setFromObject(m).getSize(new T.Vector3()),D=[q.x,q.y,q.z].sort((a,b)=>a-b);
   if(/prop|disc|blur|rotor|halo/i.test(m.name+k.name)||D[2]>.8&&D[0]<D[2]*.12&&D[1]>D[2]*.8){m.userData.disque=1;k.depthWrite=false;return}
+  /* 777 : globe du feu de bout d'aile, il devenait une boule noire */
+  if(D[2]<1.6&&Math.abs(new T.Box3().setFromObject(m).getCenter(new T.Vector3()).z)>28){m.visible=false;return}
   /* halos de feux dessinés sur un carré : l'appli a les siens */
   if(/light|flare|glow|beacon/i.test(k.name+m.name)){m.visible=false;return}
   /* peinture et vitres dans la même image : seule la partie transparente devient du verre */
   if(k.map&&k.opacity>.95){k.transparent=false;k.depthWrite=true;bouche(k,vide?verreCreux:verre);return}
   m.material=new T.MeshPhysicalMaterial({color:'#0a0f15',roughness:.09,metalness:0,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide});m.material.name='verre'})}
 let cur=null; // un seul modèle en mémoire
-async function model(def){if(def.x)return light3(def);const k=def.m+(def.p||'');if(cur&&cur.k===k)return cur;if(cur){free(cur.o);cur=null}
+async function model(def){if(def.x)return light3(def);const k=def.m+(def.p||'')+(def.v||'');if(cur&&cur.k===k)return cur;if(cur){free(cur.o);cur=null}
  const o=(await GL.loadAsync(BASE+def.m+'/model.glb')).scene;const g=o.getObjectByName('gear');if(g){const F=[];g.traverse(n=>{if(n!==g&&n.isMesh&&!n.userData.an)F.push(n)});if(g.isMesh||F.length)g.visible=false}
  /* hublots du 737 : verre sombre, pas turquoise */
  if(/^b73/.test(def.m))o.traverse(m=>{const c=m.isMesh&&!m.material.map&&m.material.color;if(c&&c.r<.05&&c.g>.1&&c.b>.14&&c.b<.25)c.setRGB(.012,.014,.02)});
  /* 767 : porte de soute avant ouverte et son panneau noir */
  if(def.m==='b763'){o.updateMatrixWorld(true);o.traverse(m=>{if(!m.isMesh)return;const b=new T.Box3().setFromObject(m);if(b.min.x>12.5&&b.max.x<17.5)m.visible=false})}
- pose(o);if(def.p)plug(o,def.p);vitres(o,def.m==='at72');
+ pose(o);if(def.p)plug(o,def.p);if(def.v)variante(o,def.v);vitres(o,def.m==='at72');
  o.traverse(m=>{if(m.isMesh&&!m.material.map){const c=m.material.color;if(c.r>.55&&c.g>.5&&c.b<.12&&def.m==='dh8d')m.visible=false}});
  const belly=[];o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;m.material.side=T.DoubleSide;if(m.material.map)m.material.map.anisotropy=8;
   /* ce qui reste du train sous le ventre est masqué */
