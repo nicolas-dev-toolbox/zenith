@@ -14,7 +14,23 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk >/dev/null
+      # les outils Android sont gardés d'une fois sur l'autre ; sans eux, un miroir Ubuntu lent bloquait tout (29/12)
+      - id: outils
+        uses: actions/cache@v4
+        with: { path: ~/deb, key: outils-24.04-1 }
+      - name: Outils
+        run: |
+          P="aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk-headless"
+          pret() { command -v aapt && command -v apksigner && command -v zipalign && command -v dalvik-exchange && command -v javac && [ -f /usr/lib/android-sdk/platforms/android-23/android.jar ]; }
+          mkdir -p ~/deb/partial
+          if ls ~/deb/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/deb/*.deb >/dev/null && pret; then echo "outils déjà là"; exit 0; fi
+          O="-q -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
+          for i in 1 2 3 4; do
+            if timeout 60 sudo apt-get $O update && timeout 150 sudo apt-get $O -y --no-install-recommends -o Dir::Cache::archives=$HOME/deb install $P >/dev/null && pret; then sudo chown -R $USER ~/deb; exit 0; fi
+            echo "essai $i raté"; sudo killall -q apt-get || true
+            # l'autre adresse d'Ubuntu
+            sudo sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+          done; exit 1
       - name: Fabrication
         env:
           CLE: ${{ github.event_name == 'workflow_dispatch' && secrets.ZENITH_KS_B64 || '' }}
