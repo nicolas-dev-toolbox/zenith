@@ -8,8 +8,8 @@ function plus(a,b){a=String(a).split('.');b=String(b).split('.');return(+a[0]-+b
 function neuve(e){e=e||etat();return e&&S.v&&plus(S.v,e.v)?S.v:''}
 function lis(j){var m=/^v(\d{1,3}\.\d{1,3})$/.exec(j.tag_name||''),a=(j.assets||[]).find(function(x){return x.name==='zenith.apk'}),d=/^sha256:([0-9a-f]{64})$/.exec(a&&a.digest||'');if(!m||j.draft||j.prerelease)throw 0;return{v:m[1],sha:d?d[1]:'',mo:a?Math.round(a.size/1048576):0}}
 function charge(){if(S.sha)N.majCharge('v'+S.v,S.sha);else N.open(PAGE)}
-/* au plus une demande par heure appli ouverte (Maj.veille, toutes les 3 h appli fermée), sauf bouton */
-function check(force){var e=etat();if(!e||cours)return;if(!force&&Date.now()-(S.t||0)<36e5)return suite(e);cours=1;ko=0;if(force)window.__maj();ZENITH.get(API).then(function(j){var r=lis(j);r.t=Date.now();r.dit=S.dit;S=r;garde()}).catch(function(){ko=1}).then(function(){cours=0;var e=etat();suite(e);if(force&&!neuve(e))ZENITH.toast(ko?'GitHub ne répond pas':'Zénith est à jour');window.__maj()})}
+/* à l'ouverture, au retour, puis toutes les 10 min appli ouverte ; tout de suite en ouvrant les réglages. Jamais plus d'une demande par 5 min (1 min dans les réglages), GitHub en accepte 60 par heure. Appli fermée : Maj.veille, toutes les 30 min */
+function check(force,delai){var e=etat();if(!e||cours)return;if(!force&&Math.abs(Date.now()-(S.t||0))<(delai||29e4))return suite(e);cours=1;ko=0;if(force)window.__maj();ZENITH.get(API).then(function(j){var r=lis(j);r.t=Date.now();r.dit=S.dit;S=r;garde()}).catch(function(){ko=1}).then(function(){cours=0;var e=etat();suite(e);if(force&&!neuve(e))ZENITH.toast(ko?'GitHub ne répond pas':'Zénith est à jour');window.__maj()})}
 function garde(){try{localStorage.setItem('maj',JSON.stringify(S))}catch(e){}}
 /* pastille sur « Réglages » tant qu'une version attend */
 function badge(){var b=document.getElementById('gear'),v=neuve();if(!b)return;if(v)b.dataset.n='1';else delete b.dataset.n;b.setAttribute('aria-label',v?'Réglages, une mise à jour attend':'Réglages')}
