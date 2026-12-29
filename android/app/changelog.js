@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.35',
+    date: '2026-12-29',
+    notes: {
+      en: [
+        'The whole code is now in English and tidied up, so that anyone can take part',
+        'Nothing changes on screen: your cards and settings stay as they are',
+      ],
+      fr: [
+        'Tout le code est maintenant en anglais et remis au propre, pour que chacun puisse participer',
+        'Rien ne change à l’écran : tes cartes et tes réglages restent tels quels',
+      ],
+      es: [
+        'Todo el código está ahora en inglés y ordenado, para que cualquiera pueda participar',
+        'Nada cambia en pantalla: tus cartas y tus ajustes siguen igual',
+      ],
+      de: [
+        'Der gesamte Code ist jetzt auf Englisch und aufgeräumt, damit alle mitmachen können',
+        'Auf dem Bildschirm ändert sich nichts: deine Karten und Einstellungen bleiben, wie sie sind',
+      ],
+      it: [
+        'Tutto il codice ora è in inglese e riordinato, così chiunque può partecipare',
+        'Sullo schermo non cambia nulla: le tue carte e le impostazioni restano come sono',
+      ],
+      pt: [
+        'Todo o código está agora em inglês e arrumado, para que qualquer pessoa possa participar',
+        'Nada muda no ecrã: as tuas cartas e definições ficam como estão',
+      ],
+      nl: [
+        'Alle code is nu in het Engels en opgeruimd, zodat iedereen kan meedoen',
+        'Op het scherm verandert niets: je kaarten en instellingen blijven zoals ze zijn',
+      ],
+    },
+  },
+  {
     version: '1.34',
     date: '2026-12-29',
     notes: {

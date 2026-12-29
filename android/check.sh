@@ -5,6 +5,7 @@ cd "$(dirname "$0")"; export MODELES=${MODELES:-$PWD/.cache/modeles}
 [ -z "$(npm root -g 2>/dev/null)" ] || export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 node tools/languages.js --missing || exit 1
 node tools/changelog.js --check || exit 1
+node tools/english.js || exit 1
 node tools/airline-names.js >/dev/null; node tools/airline-names.js --check || { echo "FAILED airline names: node tools/airline-names.js"; exit 1; }
 export APPLI=$PWD/build/assets
 # The translation must not touch the drawings of the cards.
