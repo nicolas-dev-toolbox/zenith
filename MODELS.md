@@ -131,7 +131,8 @@ cd android && bash modeles.sh && M=$PWD/.cache/modeles
 node tools/planche.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
 node tools/nez.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
 node test/ajours.js $M --lot                               # see-through parts
-node tools/vignettes_neuves.js $M                          # missing thumbnails
+node tools/vignettes_neuves.js $M                          # missing thumbnails, for every livery (without one, the card comes out white)
+python3 tools/jumeaux.py 0.93                              # two types that look the same: fix the real differences
 node test/catalogue.js --sha && node test/catalogue.js     # fingerprints, then everything must be ok
 python3 tools/credits.py                                   # licences, and CREDITS.md
 ```

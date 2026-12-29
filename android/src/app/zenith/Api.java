@@ -15,7 +15,7 @@ import java.util.List;
 class Api {
     static final String UA = "Zenith/1 (Android; +https://github.com/nicolas-dev-toolbox/zenith)";
     static final List<String> HOSTS = Arrays.asList("hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "api.adsb.one", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
-        "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com");
+        "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com", "api.github.com");
 
     static class Http extends Exception { final int code; Http(int c) { super("HTTP " + c); code = c; } }
 

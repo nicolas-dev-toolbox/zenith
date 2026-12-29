@@ -7,7 +7,7 @@ struct Refus: Error { let dit: String; init(_ d: String) { dit = d } }
 enum Api {
     static let UA = "Zenith/1 (iOS; +https://github.com/nicolas-dev-toolbox/zenith)"
     static let HOSTS: Set<String> = ["hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "api.adsb.one", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
-        "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com"]
+        "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com", "api.github.com"]
     static let KEY = "api.flyitalyadsb.com"
     private static func session(_ n: Int) -> URLSession { let c = URLSessionConfiguration.ephemeral; c.requestCachePolicy = .reloadIgnoringLocalCacheData; c.urlCache = nil; c.httpMaximumConnectionsPerHost = n; return URLSession(configuration: c) }
     private static let S = session(6)

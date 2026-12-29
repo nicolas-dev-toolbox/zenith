@@ -83,6 +83,7 @@ final class Ecran: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScrip
         case "coffre": return Coffre.lit("potes")
         case "setCoffre": return Coffre.met("potes", s0)
         case "repris": let r = repris; repris = ""; return r
+        case "majEtat": return json(["v": txt(Bundle.main.infoDictionary?["CFBundleShortVersionString"]), "ios": true])
         case "langTel": return Lang.tel()
         case "health": return json(["notif": Avis.permis, "battery": true, "always": Lieu.ici.toujours])
         case "muet": return Double(Reserve.l("muet"))

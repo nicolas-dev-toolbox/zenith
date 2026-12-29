@@ -11,4 +11,4 @@ node test/rapide.js "$@" & P=$!
 (LANGUE=en node test/rapide.js && node test/amis.js) & Q=$!
 bash test/veille.sh >/tmp/veille.txt 2>&1 || true
 [ "$(grep -c ECHEC /tmp/veille.txt)" = 0 ] || { grep ECHEC /tmp/veille.txt; exit 1; }
-wait $P && wait $Q && node test/catalogue.js || { echo "Contrôle raté"; exit 1; }
+wait $P && wait $Q && node test/media.js && node test/catalogue.js || { echo "Contrôle raté"; exit 1; }

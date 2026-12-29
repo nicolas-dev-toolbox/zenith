@@ -447,6 +447,7 @@ public class Watch extends Service {
         Bitmap pic = null;
         if (!hex.startsWith("so-")) try {
             JSONArray ph = new JSONObject(new String(Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), "UTF-8")).getJSONArray("photos");
+            if (!Media.photo(this, ph.getJSONObject(0).optString("link"), code)) throw new Exception("autre modèle");
             String src = ph.getJSONObject(0).getJSONObject("thumbnail_large").getString("src");
             if (src.startsWith("https://") && new URL(src).getHost().endsWith(".plnspttrs.net")) {
                 byte[] b = Api.once(src, false); pic = BitmapFactory.decodeByteArray(b, 0, b.length);

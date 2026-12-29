@@ -310,3 +310,4 @@ Português
 Nederlands
 varying vec3 vPei;
 uniform sampler2D pT;uniform vec3 pA,pB;uniform float pL,pR;
+.kc[data-ph],.ecu[data-ph]
