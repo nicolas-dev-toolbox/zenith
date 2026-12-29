@@ -56,7 +56,7 @@ adb install -r zenith.apk
 - `targetSdkVersion` is 35. Play Protect blocks a first install when it falls more than two versions behind the phone. Raising it changes system behaviour (watch, alarms, screen edges): read the Android notes first.
 - Version: `versionCode` (+1) and `versionName` (+0.01: 1.01, 1.02…) in `AndroidManifest.xml`.
 - `livre.sh "v1.02"` is the owner's release script: build, checks, secret scan, commit, push.
-- Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes the Android file with the version of `AndroidManifest.xml`; `Release iPhone` then adds `Zenith.ipa` when a Mac is free, without ever failing the release. An assistant prepares the version, it does not publish. The app is only ever handed over through the releases: never send an APK in a chat.
+- Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes the Android file with the version of `AndroidManifest.xml`; `Release iPhone` then adds `Zenith.ipa` when a Mac is free, without ever failing the release. An assistant prepares the version, and starts that workflow only when the owner asked for it. The app is only ever handed over through the releases: never send an APK in a chat.
 - Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
 - README and web page images: `node tools/captures.js`, its header says how. No real place on them.
 - The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
