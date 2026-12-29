@@ -3,7 +3,7 @@ var Col=(function(){
 var D={t:{},a:{},p:{},s:{},v:{},g:{}},H=36e5,fresh=[],lazy=0;
 function load(){var j='';try{j=N.getCol?N.getCol():''}catch(e){}if(!j)try{j=localStorage.getItem('col')||''}catch(e){}if(j)try{var o=JSON.parse(j);['t','a','p','s','v'].forEach(function(k){D[k]=o[k]||{}});Object.keys(D.s).forEach(function(i){D.s[i].name=TN(D.s[i].name)});D.r=o.r;D.g=o.g||{};trie()}catch(e){}}
 /* une fois : les photos gardées avant la règle de media.js sont relues ; celles d'un autre modèle, ou d'une recherche générale, partent. Aucune carte n'est touchée */
-function trie(){if(D.g.med>=2)return;Object.keys(D.v).forEach(function(i){var v=D.v[i];if(v.pic&&!(/Planespotters/.test(v.cr||'')&&Media.photo(v.link,v.type,null,v.reg))){delete v.pic;delete v.cr;delete v.link}});Object.keys(D.t).forEach(function(t){delete D.t[t].im;delete D.t[t].ic});D.g.med=2}
+function trie(){if(D.g.med>=3)return;Object.keys(D.v).forEach(function(i){var v=D.v[i];if(v.pic&&!(/Planespotters/.test(v.cr||'')&&Media.photo(v.link,v.type,null,v.reg))){delete v.pic;delete v.cr;delete v.link}});Object.keys(D.t).forEach(function(t){delete D.t[t].im;delete D.t[t].ic});D.g.med=3}
 function save(){var j=JSON.stringify(D);if(N.setCol)N.setCol(j);else try{localStorage.setItem('col',j)}catch(e){}}
 /* « au-dessus » = dans le cercle choisi, rien d'autre */
 function over(d,radius){return d<=radius}

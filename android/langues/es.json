@@ -1322,5 +1322,11 @@
  "Le téléchargement a échoué. Réessaie avec une meilleure connexion.": "La descarga ha fallado. Inténtalo con una conexión mejor.",
  "Le fichier reçu n’était pas le bon : il a été effacé.": "El archivo recibido no era el correcto: se ha borrado.",
  "Android a refusé l’installation.": "Android ha rechazado la instalación.",
- "Ouvrir la page des versions": "Abrir la página de versiones"
+ "Ouvrir la page des versions": "Abrir la página de versiones",
+ "Ce modèle est faux": "Este modelo es incorrecto",
+ "Cette photo est fausse": "Esta foto es incorrecta",
+ "Modèle retiré, voici une photo": "Modelo retirado, aquí tienes una foto",
+ "Photo retirée, je cherche la suivante": "Foto retirada, busco la siguiente",
+ "Remettre les images retirées ({0})": "Restaurar las imágenes retiradas ({0})",
+ "Images remises": "Imágenes restauradas"
 }
