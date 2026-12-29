@@ -2176,6 +2176,20 @@
   "FGMEMBERS/T-50": {
    "etat": "écarté",
    "raison": "conversion sans géométrie, à revoir"
+  },
+  "Devansh1007/FG-A320-Livery": {
+   "licence": "GPL-2.0 (LICENSE lu)",
+   "etat": "a_faire",
+   "note": "38 livrées A320 au format exact du modèle a20n. Restent, faute de photo vue : Aegean, Air Arabia, Atlantic Airways, Citilink, Batik, KLM (A321neo), VietJet, United, Saudia, PLAY (arrêtée)"
+  },
+  "Pilot2938/Pilot2938-FG-liveries": {
+   "licence": "GPL (LICENSE présent)",
+   "etat": "a_faire",
+   "note": "787-9 CCA KAL QFA, A350 JAL AAR, 737-800 : mêmes images que atlaspop en général"
+  },
+  "photos de référence sur GitHub": {
+   "etat": "fait",
+   "note": "aeroguesser/Aircraft-Library (1000 photos nommées par type), transavia320-code/spotter.github (190 photos nommées par immatriculation), efimovnikita/luaw-aircraft-photos (68, par code OACI), flightsenses/flight-senses, balancedmedia2025-del/flyingturbo-images, DavidPcpUser/imagens-aeronaves (Azul), juanoa/airplanes.juan.md : à regarder seulement, rien à reprendre. ex247/AeroVisitors : dessins, pas des photos"
   }
  },
  "fiches": {
@@ -2303,7 +2317,9 @@
   "747-400 (2512-1741)": "garde=1 partout=1, 74Y-main.xml ou 744-default.xml long=70.66 env=64.44 ; remplacer d'abord le dégradé noir (69,626,149,720) de la peinture par la couleur des capots. À vérifier : Polar, Western Global, Sky Lease, Saudia Cargo (nouvelle livrée)",
   "747-8 (2512-1741)": "partout=derive : fuselage et dérive très bons, mais aile, plan arrière et moteurs du modèle b748 réutilisent l'image de la dérive : refaire ces coordonnées avant de publier Cargolux et Cathay",
   "Q400 CRJ900 (2512-1741)": "DH4 : garde=1 partout=1, long=32.83 env=28.42. CR9 : dy=0.25, vierge = hublots seuls, effacer le bandeau du cockpit ; long=36.40 env=24.85. Moteurs du crj9 toujours blancs",
-  "E175 A332 739 (2512-1741)": "E175 : ERJ175-*.xml long=31.68 env=26.00, capots=1.5,5.4,2.8,5.2,0.35,<e175/liv/default.webp, fond blanchi> ; A332 : garde=1 capots=-1.9,3.3,7.3,11.4,-0.9,<a332 idem> ; 739 : 73J-default.xml long=42.11 env=35.79 garde=1"
+  "E175 A332 739 (2512-1741)": "E175 : ERJ175-*.xml long=31.68 env=26.00, capots=1.5,5.4,2.8,5.2,0.35,<e175/liv/default.webp, fond blanchi> ; A332 : garde=1 capots=-1.9,3.3,7.3,11.4,-0.9,<a332 idem> ; 739 : 73J-default.xml long=42.11 env=35.79 garde=1",
+  "outil": "tools/report.py (depuis le 29/12/2026) : reporte une livrée d’un modèle de ligne sur un autre ; lire son en-tête",
+  "essais_2912": "E190 Air France (depuis A320) : bon, mais la petite mention HOP sous le titre manque, non publiée. 737 Air India Express (depuis A320neo) : le motif de dérive change à chaque avion, non publiée. Neos 787-9 : vu seulement par dessous. Icelandair 737 : la peinture libre est l’ancienne. ITA A320 : aucune peinture libre trouvée. Emirates A380 : modèle à corriger d’abord"
  },
  "pretes_types": {
   "M18": "AI/Aircraft/Dromader Dromader-default.xml gear=1, très bon ; Eurocontrol 100 kt et 450 NM ; aucun auteur écrit dans le dossier",
@@ -3556,6 +3572,199 @@
   "MickWest/Sitrec2": "licence restrictive : aucun modèle repris"
  },
  "references": {
-  "mode_d_emploi": "pour chaque modèle ajouté ou vérifié après le 29/12/2026 : photo (titre ou adresse) réellement regardée et vu = ce qui a été comparé. Exigé par test/catalogue.js. node tools/reference.js <CODES>"
+  "mode_d_emploi": "pour chaque modèle ajouté ou vérifié après le 29/12/2026 : photo (titre ou adresse) réellement regardée et vu = ce qui a été comparé. Exigé par test/catalogue.js. node tools/reference.js <CODES>",
+  "C172": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 172 Skyhawk G11.webp, Cessna 172 Skyhawk G14_R18.jpg",
+   "vu": "aile haute à un hauban par côté, train tricycle fixe, dérive en flèche à arête, lunette arrière, hélice bipale : conformes"
+  },
+  "PA18": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-18 Super_Cub GT1.jpg, Piper PA-18 Super_Cub GT2.jpg",
+   "vu": "aile haute à deux haubans en V, dérive et plan arrondis, train classique à jambes en triangle, vitrage en tandem : conformes"
+  },
+  "PA24": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-24 Comanche NG5.jpg",
+   "vu": "aile basse effilée, train rentré, dérive droite inclinée, plan horizontal bas, deux vitres latérales, capot court : conformes"
+  },
+  "C208": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 208 Caravan NG1.jpg",
+   "vu": "aile haute à un hauban, turbopropulseur, train tricycle fixe, soute ventrale, longue rangée de hublots, dérive haute : conformes"
+  },
+  "DA40": {
+   "photo": "aeroguesser/Aircraft-Library : Diamond DA40 Diamond_Star G12.jpg, Diamond DA40 Diamond_Star NG17.jfif",
+   "vu": "empennage en T, aile basse à bouts relevés, verrière ronde, train fixe caréné, poutre de queue fine : conformes"
+  },
+  "R22": {
+   "photo": "aeroguesser/Aircraft-Library : Robinson R22 None H1.jpg",
+   "vu": "rotor bipale sur haut mât, bulle à deux places, poutre de queue fine, dérive et patins : conformes"
+  },
+  "BE58": {
+   "photo": "aeroguesser/Aircraft-Library : Beechcraft 58 Baron G5.jpg, Beechcraft 58 Baron NG10.webp",
+   "vu": "bimoteur à aile basse, nez long, trois à quatre vitres par côté, dérive en flèche à arête, plan bas : conformes"
+  },
+  "EC45": {
+   "photo": "aeroguesser/Aircraft-Library : Airbus_Helicopters H145 None H5.jpg, Airbus_Helicopters H145 None H6.webp",
+   "vu": "fenestron caréné, turbines jumelées, grande bulle vitrée, patins, cabine haute : conformes (version à quatre pales)"
+  },
+  "C177": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 177 Cardinal G11.jpg, Cessna 177 Cardinal NG16.jpg",
+   "vu": "aile haute cantilever sans hauban, pare-brise très incliné, train tricycle caréné, dérive en flèche : conformes"
+  },
+  "PA31": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-31 Navajo G1.jpg, Piper PA-31 Navajo G4.jpg",
+   "vu": "bimoteur à aile basse, nez long, rangée de grandes vitres carrées, dérive en flèche, plan bas : conformes"
+  },
+  "PA46": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-46 M-Class NG3.jpg",
+   "vu": "aile basse à grand allongement, nez long, trois hublots de cabine carrés, dérive en flèche, plan bas : conformes"
+  },
+  "C56X": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 560XL Citation_Excel NP4.jpg",
+   "vu": "deux réacteurs arrière, aile presque droite basse, plan en croix bas sur la dérive, hublots carrés, porte avant : conformes"
+  },
+  "DA42": {
+   "photo": "aeroguesser/Aircraft-Library : Diamond DA42 Twin_Star G12.jpg, Diamond DA42 Twin_Star G6.jpg",
+   "vu": "bimoteur à empennage en T, verrière ronde, ailettes en bout d’aile, nacelles fines, poutre de queue mince : conformes"
+  },
+  "DV20": {
+   "photo": "aeroguesser/Aircraft-Library : Diamond DA20 Katana G12.jpg, Diamond DA20 Katana G8.jpg",
+   "vu": "biplace à aile basse, empennage en T, verrière d’une pièce, train fixe tricycle, poutre fine : conformes"
+  },
+  "E55P": {
+   "photo": "aeroguesser/Aircraft-Library : Embraer EMB-505 Phenom_300 NP1.jpg, Embraer EMB-505 Phenom_300 NP6.jfif",
+   "vu": "réacteurs arrière, empennage en T en flèche, ailettes, six hublots et porte avant : conformes"
+  },
+  "PA44": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-44 Seminole G6.jpg, Piper PA-44 Seminole NG11.jpg",
+   "vu": "bimoteur léger à empennage en T, trois vitres par côté, aile basse à bouts effilés, nez pointu : conformes"
+  },
+  "BE76": {
+   "photo": "aeroguesser/Aircraft-Library : Beechcraft 76 Duchess G6.avif, Beechcraft 76 Duchess NG11.jpg",
+   "vu": "bimoteur léger, plan horizontal au sommet de la dérive, capots ronds, aile rectangulaire basse, trois vitres : conformes"
+  },
+  "CL60": {
+   "photo": "aeroguesser/Aircraft-Library : Bombardier CL-604 Challenger_600 NP5.jpg",
+   "vu": "fuselage large, réacteurs arrière, empennage en T, ailettes, rangée de hublots ronds, nez court : conformes"
+  },
+  "R44": {
+   "photo": "efimovnikita/luaw-aircraft-photos : R44.jpg",
+   "vu": "rotor bipale sur mât haut caréné, quatre places, poutre fine, dérive double pointe et patins : conformes"
+  },
+  "BE20": {
+   "photo": "efimovnikita/luaw-aircraft-photos : BE20.jpg",
+   "vu": "empennage en T, deux turbopropulseurs, hublots ronds, nez long, dérive en flèche : conformes"
+  },
+  "B350": {
+   "photo": "efimovnikita/luaw-aircraft-photos : B350.jpg",
+   "vu": "empennage en T, ailettes, hublots ronds sur un long fuselage, dérive à arête, hélices quadripales : conformes"
+  }
+ },
+ "livrees_comparees": {
+  "mode_d_emploi": "livrées comparées à une photo de la compagnie sur ce type (dépôts GitHub publics de photos) ; source de la peinture, licence GPL, réglages",
+  "a20n/TVF": {
+   "etat": "fait",
+   "depot": "https://github.com/Devansh1007/FG-A320-Livery",
+   "licence": "GPL v2",
+   "auteur": "Devansh1007",
+   "reglages": "TVF.xml, telle quelle, immatriculation effacée",
+   "photos": [
+    "transavia320-code/spotter.github F-HXSI.JPG, F-HXSF.jpeg, F-HXSY.JPG"
+   ]
+  },
+  "a20n/AZU": {
+   "etat": "fait",
+   "depot": "https://github.com/Devansh1007/FG-A320-Livery",
+   "licence": "GPL v2",
+   "auteur": "Devansh1007",
+   "reglages": "AZU.xml, telle quelle, immatriculation effacée",
+   "photos": [
+    "DavidPcpUser/imagens-aeronaves PR-YSP.jpeg"
+   ]
+  },
+  "a359/AFR": {
+   "etat": "fait",
+   "depot": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "auteur": "contributeurs FlightGear (777)",
+   "reglages": "tools/report.py depuis b773/AFR-2 : titre à 1,15, bouts d’aile marine",
+   "photos": [
+    "transavia320-code/spotter.github F-HUVO.jpeg, F-HUVP.jpg"
+   ]
+  },
+  "a359/AIC": {
+   "etat": "fait",
+   "depot": "https://github.com/Devansh1007/FG-A320-Livery",
+   "licence": "GPL v2",
+   "auteur": "Devansh1007",
+   "reglages": "tools/report.py depuis AICn : titre à 1,62, capots rouges, bouts d’aile dorés",
+   "photos": [
+    "balancedmedia2025-del/flyingturbo-images air-india-airbus-a350-parked.jpg, air-india-airbus-a350-runway.jpg"
+   ]
+  },
+  "a35k/VIR": {
+   "etat": "fait",
+   "depot": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "auteur": "contributeurs FlightGear (787)",
+   "reglages": "tools/report.py depuis b789/VIR-1 : titre à 1,22, capots et bouts d’aile rouges, nom de baptême effacé",
+   "photos": [
+    "efimovnikita/luaw-aircraft-photos A35K.jpg",
+    "flightsenses/flight-senses a350-1000.jpg"
+   ]
+  },
+  "b78x/BAW": {
+   "etat": "fait",
+   "depot": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "auteur": "Iskender Wang et contributeurs FlightGear (787)",
+   "reglages": "tools/report.py depuis b789/BAW-1 : capots bleus",
+   "photos": [
+    "efimovnikita/luaw-aircraft-photos B78X.jpg"
+   ]
+  },
+  "b738/FPO": {
+   "etat": "fait",
+   "depot": "https://github.com/robwor/fgdata",
+   "licence": "GPL v2",
+   "auteur": "contributeurs FlightGear (AI/Aircraft/734)",
+   "reglages": "tools/report.py depuis 734/73P-ASL",
+   "photos": [
+    "transavia320-code/spotter.github F-HIXC.JPG"
+   ]
+  },
+  "b738/SEJ": {
+   "etat": "fait",
+   "depot": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "auteur": "Pilot2938, David Culp, Syd Adams, Innis Cunningham",
+   "reglages": "b738/SEJ-1, immatriculation effacée",
+   "photos": [
+    "balancedmedia2025-del/flyingturbo-images spicejet-boeing-737-airport.jpg, spicejet-boeing-737-max-flying"
+   ]
+  },
+  "a333/AZU": {
+   "etat": "fait",
+   "depot": "https://github.com/Devansh1007/FG-A320-Livery",
+   "licence": "GPL v2",
+   "auteur": "Devansh1007",
+   "reglages": "tools/report.py depuis AZU : titre à 1,42, capots marine",
+   "photos": [
+    "DavidPcpUser/imagens-aeronaves PR-ANZ.jpeg"
+   ]
+  },
+  "at72/AZU": {
+   "etat": "fait",
+   "depot": "https://github.com/Devansh1007/FG-A320-Livery",
+   "licence": "GPL v2",
+   "auteur": "Devansh1007",
+   "reglages": "tools/report.py depuis AZU : titre à 0,5 précédé du plan du Brésil ; adresse du site non reprise",
+   "photos": [
+    "DavidPcpUser/imagens-aeronaves PR-AKA.jpeg, PR-AQA.jpeg"
+   ]
+  }
+ },
+ "a_reprendre": {
+  "AS50": "comparé le 29/12/2026 à « Eurocopter AS350 Écureuil H2.jpg » (aeroguesser/Aircraft-Library) : cabine trop haute et trop courte, nez trop rond, à redessiner",
+  "C170": "nez et dérive à affiner d’après photo",
+  "C175": "nez trop lourd, à affiner d’après photo"
  }
 }

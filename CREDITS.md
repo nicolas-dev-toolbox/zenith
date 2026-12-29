@@ -277,9 +277,19 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | LATAM Brasil, livrée B77W | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777 |
 | Let L-410 Turbolet | Jiří Javůrek, Emmanuel Baranger (peinture blanchie pour Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/Let-L410 |
 | Lion Air, livrée B738 / B38M | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
+| Livrée Air France (A350-900), reportée du 777-300ER | contributeurs FlightGear (777) | GPL v2 | https://github.com/Angel-Informatico/atlaspop-models |
+| Livrée Air India (A350-900), reportée de l’A320neo | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
+| Livrée ASL Airlines France (737-800), reportée du 737-400 | contributeurs FlightGear (AI/Aircraft/734) | GPL v2 | https://github.com/robwor/fgdata |
+| Livrée Azul (A320neo) | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
+| Livrée Azul (A330neo), reportée de l’A320neo | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
+| Livrée Azul (ATR 72-600), reportée de l’A320neo | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
+| Livrée British Airways (787-10), reportée du 787-9 | Iskender Wang et contributeurs FlightGear (787) | GPL v2 | https://github.com/Angel-Informatico/atlaspop-models |
 | Livrée Jazz (Air Canada Express) (DH8D) | contributeurs FlightGear (DHC-8) | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Livrée Jazz (Air Canada Express) (E75L) | Narendran Muraleedharan (YV3399), theomegahangar | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Livrée QantasLink (DH8D) | contributeurs FlightGear (DHC-8) | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
+| Livrée SpiceJet (737-800) | Pilot2938, David Culp, Syd Adams, Innis Cunningham | GPL v2 | https://github.com/Angel-Informatico/atlaspop-models |
+| Livrée Transavia France (A320neo) | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
+| Livrée Virgin Atlantic (A350-1000), reportée du 787-9 | contributeurs FlightGear (787) | GPL v2 | https://github.com/Angel-Informatico/atlaspop-models |
 | Lockheed C-130H Hercules, livrée Armée de l'air (pales assombries pour Zénith) | Emmanuel Baranger (3D), Didier Fabert (peinture) | GPL v2 | https://github.com/FGMEMBERS/C130 |
 | Lockheed C-130J Super Hercules, tiré du C-130H et sans marque (hélices à six pales de Zénith) | Emmanuel Baranger (3D), Didier Fabert (peinture), Zénith (tools/legendes.py) | GPL v2 | https://github.com/FGMEMBERS/C130 |
 | Lockheed C-5 Galaxy | Jon Bourgeois, Gary Scott (peinture), Peter Brendt | GPL-2.0 | https://github.com/FGMEMBERS/C-5 |
@@ -457,6 +467,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/a20n/liv/AHY-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/ALK-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/ASL-1.webp` | GPL-2.0 | Brett Harrison |
+| `modeles/a20n/liv/AZU-1.webp` | GPL v2 | Devansh1007 |
 | `modeles/a20n/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/a20n/liv/CCM-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/CSN-1.webp` | GPL-2.0 | Brett Harrison |
@@ -468,6 +479,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/a20n/liv/SDM-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/SVR-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/TAR-1.webp` | GPL-2.0 | Brett Harrison |
+| `modeles/a20n/liv/TVF-1.webp` | GPL v2 | Devansh1007 |
 | `modeles/a20n/liv/VLG-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a20n/liv/VOE-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/a306/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
@@ -484,6 +496,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/a332/liv/TAR-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `modeles/a333/liv/ACA-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `modeles/a333/liv/ALK-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
+| `modeles/a333/liv/AZU-1.webp` | GPL v2 | Devansh1007 |
 | `modeles/a333/liv/CAL-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `modeles/a333/liv/CCA-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `modeles/a333/liv/CRL-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
@@ -502,6 +515,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/a342/liv/VCV-1.webp` | GPL v2 | Liam Gathercole, Andino, Jonathan Redpath |
 | `modeles/a342/model.glb` | GPL v2 | Liam Gathercole, Andino, Jonathan Redpath |
 | `modeles/a346/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
+| `modeles/a359/liv/AFR-1.webp` | GPL v2 | contributeurs FlightGear (777) |
+| `modeles/a359/liv/AIC-1.webp` | GPL v2 | Devansh1007 |
 | `modeles/a359/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/a359/liv/CAL-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `modeles/a359/liv/CPA-1.webp` | GPL v2+ | vezza, Sbyx, Jormappapa et contributeurs FlightGear |
@@ -520,11 +535,13 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/a35k/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/a35k/liv/CPA-1.webp` | GPL v2+ | vezza, Sbyx, Jormappapa et contributeurs FlightGear |
 | `modeles/a35k/liv/ETH-1.webp` | GPL v2+ | vezza, Sbyx, Jormappapa et contributeurs FlightGear |
+| `modeles/a35k/liv/VIR-1.webp` | GPL v2 | contributeurs FlightGear (787) |
 | `modeles/a35k/model.glb` | GPL v2+ | vezza, Sbyx, Jormappapa et contributeurs FlightGear |
 | `modeles/a388/liv/BAW-1.webp` | GPL v2 | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton et contributeurs FlightGear |
 | `modeles/a388/model.glb` | GPL v2 | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton et contributeurs FlightGear |
 | `modeles/at72/liv/ANZ-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `modeles/at72/liv/ASL-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
+| `modeles/at72/liv/AZU-1.webp` | GPL v2 | Devansh1007 |
 | `modeles/at72/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/at72/liv/CCM-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `modeles/at72/liv/CNF-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
@@ -555,6 +572,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/b738/liv/DAH-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/FDB-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/FJI-1.webp` | GPL-2.0 | Brett Harrison |
+| `modeles/b738/liv/FPO-1.webp` | GPL v2 | contributeurs FlightGear (AI/Aircraft/734) |
 | `modeles/b738/liv/GLO-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/IAW-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/JAL-1.webp` | GPL-2.0 | Brett Harrison |
@@ -565,6 +583,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/b738/liv/OMA-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/ROT-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/RWD-1.webp` | GPL-2.0 | Brett Harrison |
+| `modeles/b738/liv/SEJ-1.webp` | GPL v2 | Pilot2938, David Culp, Syd Adams, Innis Cunningham |
 | `modeles/b738/liv/SNJ-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/SQP-1.webp` | GPL-2.0 | Brett Harrison |
 | `modeles/b738/liv/SXS-1.webp` | GPL-2.0 | Brett Harrison |
@@ -635,6 +654,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `modeles/b789/liv/THT-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `modeles/b789/liv/WJA-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `modeles/b789/model.glb` | GPL v2+ | Iskender Wang et contributeurs, via atlaspop-models |
+| `modeles/b78x/liv/BAW-1.webp` | GPL v2 | Iskender Wang et contributeurs FlightGear (787) |
 | `modeles/b78x/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
 | `modeles/b78x/model.glb` | GPL v2+ | Iskender Wang et contributeurs, via atlaspop-models |
 | `modeles/bcs1/liv/BLC-1.webp` | GPL-2.0 | FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py) |
