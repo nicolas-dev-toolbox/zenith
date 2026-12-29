@@ -92,7 +92,7 @@ class Names {
     }
   }
 
-  /** Registration sent as a flight number: it is not an airline. Same rule in app.js. */
+  /** Registration sent as a flight number: it is not an airline. Same rule in main/routes.js. */
   static String flight(String c, String r) {
     return c.matches("[A-Z]{3}\\d.*") && r.indexOf('-') > 0 && r.replace("-", "").equals(c) ? r : c;
   }
@@ -114,7 +114,7 @@ class Names {
     Map<String, String> m = new HashMap<String, String>();
     for (String l : g.substring(g.indexOf('`') + 1, g.lastIndexOf('`')).split("\n")) {
       String[] v = l.split("\\|");
-      if (v.length > 3 && v[3].length() > 0) m.put(v[0], v[3].substring(0, 1));
+      if (v.length > 3 && v[3].length() > 0) m.put(v[0], v[3]);
     }
     return m;
   }
@@ -126,11 +126,13 @@ class Names {
       (a + " " + t).matches("LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\\w*|KAL [A-Z]\\w*")
     ) return true;
     if (n >= 600 || a.matches("MAY|LDA|CLH|EWE|FBU")) return cat.length() == 0 || cat.indexOf('L') >= 0;
-    return !(n >= 100 && engine.equals("P") && !t.matches("BN2P|TRIS|C402|C404|P212|PA31"));
+    return !(n >= 100 && engine.startsWith("P") && !t.matches("BN2P|TRIS|C402|C404|P212|PA31"));
   }
 
+  /** engine: letter and number of engines. "P0" (balloon, glider) has no limit: a weather balloon climbs to 30 km. */
   static boolean possible(String engine, double kt, double m) {
-    return engine.equals("P") ? !(kt > 400 || m > 10700) : !engine.equals("H") || !(kt > 230 || m > 7600);
+    if (engine.equals("P0")) return true;
+    return engine.startsWith("P") ? !(kt > 400 || m > 10700) : !engine.startsWith("H") || !(kt > 230 || m > 7600);
   }
 
   private static synchronized String engine(Context c, String t) {

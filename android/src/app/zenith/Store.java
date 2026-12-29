@@ -147,12 +147,12 @@ class Store {
   }
 
   /** Same rule as in the page: inside the circle, nothing else. */
-  /** Radius of the circle in km, fixed: same value in app.js. */
+  /** Radius of the circle in km, fixed: same value in main/config.js. */
   /** PRES: close circle, where a notification aims at the exact moment of the pass (Planner). */
   static final double RADIUS = 25,
     CLOSE_KM = 7;
 
-  /** Everything flying inside the circle counts, even low. Same rule in app.js. */
+  /** Everything flying inside the circle counts, even low. Same rule in main/config.js. */
   static double reachKm(double altM) {
     return RADIUS;
   }

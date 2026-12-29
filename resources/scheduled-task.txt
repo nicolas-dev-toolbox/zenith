@@ -44,7 +44,7 @@ Be economical: group searches, renders and commands, and look at contact sheets 
 - python3 tools/twins.py 0.93 <CODES> finds two types that look the same. Above 0.93, fix the real differences or leave it out.
 
 6. LIVERIES AND PAINTS
-- Airline livery: the current one, exact (colours, fin, name, position), confirmed by two sources and compared with a recent photo of that airline on that type. In doubt, leave the aircraft white. Every livery needs its thumbnail: node tools/new-thumbnails.js.
+- Airline livery: the current one, exact (colours, fin, name, position), confirmed by two sources and compared with a recent photo of that airline on that type. In doubt, leave the aircraft white. Every livery needs its thumbnail: node test/thumbnails.js <atlaspop models folder> --batch --missing.
 - Generic paint: invented, named by its colours, no operator, no logo, no registration.
 - Real scheme: a public or national one (rescue, police, fire, military), named after its operator, confirmed by two sources, on a type it really uses. Never a private company or owner.
 - Text must read correctly on both sides of the aircraft.
@@ -57,8 +57,8 @@ Never say you looked at an image you did not open.
 node test/catalogue.js .. --sha
 node test/catalogue.js ..
 node test/media.js
-node test/models.js <atlaspop models folder> --batch        (new model)
-node test/gaps.js <atlaspop models folder> --batch         (new model)
+node test/models.js <atlaspop models folder> --new        (new model)
+node test/gaps.js <atlaspop models folder> --new         (new model)
 python3 tools/credits.py
 bash tools/secrets.sh
 Never change, skip or disable a test to make it pass: remove the faulty item instead.

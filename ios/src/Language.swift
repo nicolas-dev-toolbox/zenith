@@ -55,7 +55,7 @@ enum AircraftNames {
         if b.count > 1 { for z in search("(\\w+?)([1-6])([LAGMH])\\d*(?= |$)", b[1]) { r[z[1]] = Int(z[2]); k[z[1]] = z[3] } }
         for v in rows() where v.count > 3 && v[3].hasPrefix("H") { let u = k[v[0]] ?? ""; k[v[0]] = u.contains("H") ? u : u + "H" }
         if b.count > 3 { for z in search("(\\w{3})[1-6][^\\d ]*(\\d+)(?= |$)", b[3]) { lgn[z[1]] = Int(z[2]) } }
-        for v in rows() where v.count > 3 { word[v[0]] = String(v[3].prefix(1)) }
+        for v in rows() where v.count > 3 { word[v[0]] = v[3] }
         rareOnes = r; cat = k
     }
     static func rare(_ t: String) -> Int { lockBox.lock(); defer { lockBox.unlock() }; downloading(); return rareOnes?[t] ?? 0 }
@@ -66,11 +66,12 @@ enum AircraftNames {
         let a = code(call); if a.isEmpty || t.isEmpty || paste("LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\\w*|KAL [A-Z]\\w*", a + " " + t) { return a }
         lockBox.lock(); defer { lockBox.unlock() }; downloading(); let n = lgn[a] ?? 0, c = cat?[t] ?? ""
         if n >= 600 || ["MAY", "LDA", "CLH", "EWE", "FBU"].contains(a) { return c.isEmpty || c.contains("L") ? a : "" }
-        return n >= 100 && word[t] == "P" && !["BN2P", "TRIS", "C402", "C404", "P212", "PA31"].contains(t) ? "" : a
+        return n >= 100 && (word[t] ?? "").hasPrefix("P") && !["BN2P", "TRIS", "C402", "C404", "P212", "PA31"].contains(t) ? "" : a
     }
     static func possible(_ t: String, _ kt: Double, _ m: Double) -> Bool {
         lockBox.lock(); defer { lockBox.unlock() }; downloading()
-        switch word[t] ?? "" { case "P": return !(kt > 400 || m > 10700); case "H": return !(kt > 230 || m > 7600); default: return true }
+        let engine = word[t] ?? ""; if engine == "P0" { return true }  // balloon, glider: no limit
+        switch engine.prefix(1) { case "P": return !(kt > 400 || m > 10700); case "H": return !(kt > 230 || m > 7600); default: return true }
     }
     static func code(_ call: String) -> String { paste("[A-Z]{3}\\d.*", call) ? String(call.prefix(3)) : "" }
     static func airlineOf(_ c: String) -> String {

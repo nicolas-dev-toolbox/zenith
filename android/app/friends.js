@@ -1,20 +1,20 @@
 /* Friends: show your cards, follow those of others, compare. The profile goes encrypted to public relays (relays.js); only who has the link can read it.
    Never leave the phone: position, time of the passes, distance, registration. Several dated and measured passes would be enough to find the address. */
 var Friends = (function () {
-  var $ = function (i) {
+  var byId = function (i) {
       return document.getElementById(i);
     },
-    e = function (s) {
+    escapeHtml = function (s) {
       return ZENITH.esc(s);
     },
-    fr = function (n) {
+    formatNumber = function (n) {
       return ZENITH.fr(n);
     },
-    J = 864e5,
+    DAY = 864e5,
     SITE = 'https://nicolas-dev-toolbox.github.io/zenith/';
-  var S = { L: [] },
-    D = { p: {}, r: {}, vu: 0 },
-    st = [],
+  var me = { L: [] },
+    received = { p: {}, r: {}, vu: 0 },
+    pageStack = [],
     enc = 0,
     startedAt = 0,
     err = '';
@@ -25,15 +25,15 @@ var Friends = (function () {
       j = N.vault ? N.vault() : localStorage.getItem('potes') || '';
     } catch (x) {}
     try {
-      if (j) S = JSON.parse(j);
+      if (j) me = JSON.parse(j);
     } catch (x) {}
-    S.L = S.L || [];
+    me.L = me.L || [];
     try {
-      D = Object.assign(D, JSON.parse(localStorage.getItem('potes_d') || '{}'));
+      received = Object.assign(received, JSON.parse(localStorage.getItem('potes_d') || '{}'));
     } catch (x) {}
   }
   function keep() {
-    var j = JSON.stringify(S);
+    var j = JSON.stringify(me);
     if (!(N.vault && N.setVault(j)))
       try {
         localStorage.setItem('potes', j);
@@ -41,29 +41,29 @@ var Friends = (function () {
   }
   function saveRequests() {
     try {
-      localStorage.setItem('potes_d', JSON.stringify(D));
+      localStorage.setItem('potes_d', JSON.stringify(received));
     } catch (x) {}
   }
   function day(t) {
-    return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / J);
+    return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / DAY);
   }
   function describe(j) {
-    return new Date(j * J + J / 2).toLocaleDateString(LOC, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    return new Date(j * DAY + DAY / 2).toLocaleDateString(LOC, { day: 'numeric', month: 'long', timeZone: 'UTC' });
   }
   function whenText(j) {
     var d = day(Date.now()) - j;
     return d <= 0 ? 'today' : d === 1 ? 'yesterday' : describe(j);
   }
   function myKey() {
-    return Nobl.pub(S.sk);
+    return Nobl.pub(me.sk);
   }
   function myLink(c) {
     return (
       SITE +
       '#p/' +
-      Relays.b64(Nobl.un(myKey() + hexK(S.K))) +
+      Relays.b64(Nobl.un(myKey() + hexK(me.K))) +
       '/' +
-      encodeURIComponent(S.n) +
+      encodeURIComponent(me.n) +
       (c ? '/' + encodeURIComponent(c) : '')
     );
   }
@@ -88,36 +88,36 @@ var Friends = (function () {
   }
   /* ── my profile ── */
   function profile() {
-    var o = { v: 1, n: S.n, pt: Game.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
+    var shared = { v: 1, n: me.n, pt: Game.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
       T = Col.all('t'),
       P = Col.all('s');
     Object.keys(T).forEach(function (i) {
       var c = T[i];
-      o.t[i] = [c.n, day(c.f), Hangar.last(i) || '', c.e || 0];
+      shared.t[i] = [c.n, day(c.f), Hangar.last(i) || '', c.e || 0];
     });
     Object.keys(P).forEach(function (i) {
       var c = P[i];
-      o.s[i] = [c.n, day(c.f), c.name || '', c.kind || ''];
+      shared.s[i] = [c.n, day(c.f), c.name || '', c.kind || ''];
     });
     /* What a browser needs to draw the showcase and the latest cards, without the app. */
-    var L = list(o),
-      V = o.vt.length ? o.vt : L.slice().sort(rare).slice(0, 9).map(key);
-    if (!o.vt.length) o.vt = V;
+    var L = list(shared),
+      V = shared.vt.length ? shared.vt : L.slice().sort(rare).slice(0, 9).map(key);
+    if (!shared.vt.length) shared.vt = V;
     if (
-      S.av &&
+      me.av &&
       L.some(function (c) {
-        return key(c) === S.av;
+        return key(c) === me.av;
       })
     )
-      o.av = S.av;
-    V.concat(o.av || [], L.slice().sort(mergeRecent).slice(0, 12).map(key)).forEach(function (k) {
-      if (o.x[k]) return;
+      shared.av = me.av;
+    V.concat(shared.av || [], L.slice().sort(mergeRecent).slice(0, 12).map(key)).forEach(function (k) {
+      if (shared.x[k]) return;
       var c = L.filter(function (c) {
         return key(c) === k;
       })[0];
-      if (c) o.x[k] = [Hangar.shortTitle(c), Hangar.pimg(c), c.z];
+      if (c) shared.x[k] = [Hangar.shortTitle(c), Hangar.pimg(c), c.z];
     });
-    return o;
+    return shared;
   }
   function key(c) {
     return c.k + '|' + c.id;
@@ -129,13 +129,13 @@ var Friends = (function () {
     return b.j - a.j || b.z - a.z;
   }
   /* Cards of a profile, ready to show. */
-  function list(o) {
-    var R = [];
-    if (!o) return R;
-    Object.keys(o.t || {}).forEach(function (i) {
-      var c = o.t[i];
+  function list(friendCards) {
+    var cards = [];
+    if (!friendCards) return cards;
+    Object.keys(friendCards.t || {}).forEach(function (i) {
+      var c = friendCards.t[i];
       if (GLO[i] && Array.isArray(c))
-        R.push(
+        cards.push(
           finished({
             k: 't',
             id: i,
@@ -147,10 +147,10 @@ var Friends = (function () {
           }),
         );
     });
-    Object.keys(o.s || {}).forEach(function (i) {
-      var c = o.s[i];
+    Object.keys(friendCards.s || {}).forEach(function (i) {
+      var c = friendCards.s[i];
       if (/^sat:\d{1,6}$/.test(i) && Array.isArray(c))
-        R.push(
+        cards.push(
           finished({
             k: 's',
             id: i,
@@ -162,18 +162,18 @@ var Friends = (function () {
           }),
         );
     });
-    return R;
+    return cards;
   }
   function finished(c) {
     c.m = Game.medN(c.z, c.n);
     return c;
   }
   function self() {
-    return { isMe: 1, p: '', n: S.n || 'Me', d: profile() };
+    return { isMe: 1, p: '', n: me.n || 'Me', d: profile() };
   }
   function friends() {
-    return S.L.map(function (a) {
-      return { p: a.p, n: (D.p[a.p] || {}).n || a.n || 'Friend', d: D.p[a.p], K: a.K };
+    return me.L.map(function (a) {
+      return { p: a.p, n: (received.p[a.p] || {}).n || a.n || 'Friend', d: received.p[a.p], K: a.K };
     });
   }
   function week(L) {
@@ -189,21 +189,21 @@ var Friends = (function () {
   }
   /* Exchanges */
   function publishProfile(force) {
-    if (!S.n || startedAt) return Promise.resolve();
+    if (!me.n || startedAt) return Promise.resolve();
     var o = profile(),
       h = Nobl.hash(JSON.stringify(o));
-    if (!force && S.h === h && Date.now() - (S.t || 0) < 5 * J) return Promise.resolve();
+    if (!force && me.h === h && Date.now() - (me.t || 0) < 5 * DAY) return Promise.resolve();
     startedAt = 1;
-    return Relays.encryptText(S.K, o)
+    return Relays.encryptText(me.K, o)
       .then(function (c) {
-        return Relays.publish(Relays.signEvent(S.sk, [['d', 'zenith']], c));
+        return Relays.publish(Relays.signEvent(me.sk, [['d', 'zenith']], c));
       })
       .then(function (n) {
         startedAt = 0;
         err = n ? '' : 'envoi';
         if (n) {
-          S.h = h;
-          S.t = Date.now();
+          me.h = h;
+          me.t = Date.now();
           keep();
         }
         here();
@@ -215,13 +215,13 @@ var Friends = (function () {
   }
   /* A word to a friend, encrypted with their key: my link (so they can follow me) and my congratulations. */
   function word(a) {
-    if (!S.n) return Promise.resolve();
-    var B = (S.b && S.b[a.p]) || {};
-    return Relays.encryptText(a.K, { v: 1, n: S.n, l: Relays.b64(Nobl.un(myKey() + hexK(S.K))), b: B })
+    if (!me.n) return Promise.resolve();
+    var B = (me.b && me.b[a.p]) || {};
+    return Relays.encryptText(a.K, { v: 1, n: me.n, l: Relays.b64(Nobl.un(myKey() + hexK(me.K))), b: B })
       .then(function (c) {
         return Relays.publish(
           Relays.signEvent(
-            S.sk,
+            me.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
               ['p', a.p],
@@ -233,56 +233,56 @@ var Friends = (function () {
       .catch(function () {});
   }
   function readAgain() {
-    if (enc || (!S.n && !S.L.length)) return Promise.resolve();
+    if (enc || (!me.n && !me.L.length)) return Promise.resolve();
     enc = 1;
     here();
     var F = [];
-    if (S.L.length)
+    if (me.L.length)
       F.push({
         kinds: [Relays.EVENT_KIND],
-        authors: S.L.map(function (a) {
+        authors: me.L.map(function (a) {
           return a.p;
         }),
         '#d': ['zenith'],
       });
-    if (S.n) F.push({ kinds: [Relays.EVENT_KIND], '#p': [myKey()], limit: 200 });
+    if (me.n) F.push({ kinds: [Relays.EVENT_KIND], '#p': [myKey()], limit: 200 });
     return Relays.lit(F)
       .then(function (R) {
         err = R.n ? '' : 'lecture';
         return Promise.all(
-          R.L.map(function (v) {
-            var a = S.L.filter(function (q) {
-                return q.p === v.pubkey;
+          R.L.map(function (cheer) {
+            var a = me.L.filter(function (q) {
+                return q.p === cheer.pubkey;
               })[0],
-              d = Relays.userName(v);
+              d = Relays.userName(cheer);
             if (d === 'zenith' && a) {
-              if (D.p[a.p] && D.p[a.p].at >= v.created_at) return;
-              return Relays.decryptText(a.K, v.content)
+              if (received.p[a.p] && received.p[a.p].at >= cheer.created_at) return;
+              return Relays.decryptText(a.K, cheer.content)
                 .then(function (o) {
                   if (o && o.v === 1) {
                     o.n = cleanName(o.n) || a.n;
-                    o.at = v.created_at;
-                    D.p[a.p] = o;
+                    o.at = cheer.created_at;
+                    received.p[a.p] = o;
                   }
                 })
                 .catch(function () {});
             }
-            if (S.n && d === 'zenith-' + myKey().slice(0, 32) && (S.non || []).indexOf(v.pubkey) < 0) {
-              if (D.r[v.pubkey] && D.r[v.pubkey].at >= v.created_at) return;
-              return Relays.decryptText(S.K, v.content)
+            if (me.n && d === 'zenith-' + myKey().slice(0, 32) && (me.non || []).indexOf(cheer.pubkey) < 0) {
+              if (received.r[cheer.pubkey] && received.r[cheer.pubkey].at >= cheer.created_at) return;
+              return Relays.decryptText(me.K, cheer.content)
                 .then(function (o) {
                   if (!o || o.v !== 1 || !/^[\w-]{64}$/.test(o.l || '')) return;
                   var q = readLink('#p/' + o.l + '/x');
-                  if (q.p !== v.pubkey) return;
+                  if (q.p !== cheer.pubkey) return;
                   var B = {};
                   Object.keys(o.b || {})
                     .slice(0, 400)
                     .forEach(function (k) {
                       if (/^[ts]\|[\w:]{2,12}$/.test(k)) B[k] = +o.b[k] || 1;
                     });
-                  D.r[v.pubkey] = { n: cleanName(o.n) || 'Friend', K: q.K, b: B, at: v.created_at };
-                  var su = S.L.filter(function (z) {
-                    return z.p === v.pubkey;
+                  received.r[cheer.pubkey] = { n: cleanName(o.n) || 'Friend', K: q.K, b: B, at: cheer.created_at };
+                  var su = me.L.filter(function (z) {
+                    return z.p === cheer.pubkey;
                   })[0];
                   if (su && su.K !== q.K) {
                     su.K = q.K;
@@ -296,7 +296,7 @@ var Friends = (function () {
       })
       .then(function () {
         enc = 0;
-        D.lu = Date.now();
+        received.lu = Date.now();
         saveRequests();
         badge();
         here();
@@ -310,7 +310,7 @@ var Friends = (function () {
   var tm;
   function turning() {
     clearTimeout(tm);
-    if (!S.n && !S.L.length) return;
+    if (!me.n && !me.L.length) return;
     publishProfile();
     readAgain();
   }
@@ -327,30 +327,30 @@ var Friends = (function () {
     });
   }
   function requests() {
-    return Object.keys(D.r)
+    return Object.keys(received.r)
       .filter(function (p) {
-        return !S.L.some(function (a) {
+        return !me.L.some(function (a) {
           return a.p === p;
         });
       })
       .map(function (p) {
-        return Object.assign({ p: p }, D.r[p]);
+        return Object.assign({ p: p }, received.r[p]);
       });
   }
   function cheersFrom(k) {
-    return Object.keys(D.r)
+    return Object.keys(received.r)
       .filter(function (p) {
-        return D.r[p].b[k];
+        return received.r[p].b[k];
       })
       .map(function (p) {
-        return D.r[p].n;
+        return received.r[p].n;
       });
   }
   function cheersAt() {
     var R = [];
-    Object.keys(D.r).forEach(function (p) {
-      Object.keys(D.r[p].b).forEach(function (k) {
-        R.push({ n: D.r[p].n, k: k, t: D.r[p].b[k] });
+    Object.keys(received.r).forEach(function (p) {
+      Object.keys(received.r[p].b).forEach(function (k) {
+        R.push({ n: received.r[p].n, k: k, t: received.r[p].b[k] });
       });
     });
     return R.sort(function (a, b) {
@@ -358,34 +358,34 @@ var Friends = (function () {
     });
   }
   function brandNews() {
-    var v = D.vuj || 0;
+    var v = received.vuj || 0;
     return (
       feed().filter(function (x) {
         return x.c.j > v;
       }).length +
       requests().length +
       cheersAt().filter(function (b) {
-        return b.t > (D.vub || 0);
+        return b.t > (received.vub || 0);
       }).length
     );
   }
   function badge() {
-    var b = $('friends'),
-      n = $('po').hidden ? brandNews() : 0;
+    var b = byId('friends'),
+      n = byId('po').hidden ? brandNews() : 0;
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
   }
   /* Screens */
   var CHV = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     RET = '<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',
-    BR =
+    CHEER_ICON =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H3v-9zM7 11l4.500-8c1.800 0 2.700 1.200 2.400 2.900L13 10h6c1.300 0 2.200 1.200 1.900 2.500l-1.500 6A2 2 0 0 1 17.500 20H7"/></svg>';
-  var IA = {
+  var ICONS = {
     plus: 'M9 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 20.500c0-4 3-6.500 7-6.500 1.700 0 3.200.4 4.400 1.200M18.500 14v7M15 17.500h7',
     mont: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8',
     reg: 'M5 12h.01M12 12h.01M19 12h.01',
   };
-  function ib(k, a, l) {
+  function iconButton(k, a, l) {
     return (
       '<button class="ic aic' +
       (k === 'reg' ? ' pts' : '') +
@@ -394,7 +394,7 @@ var Friends = (function () {
       '" aria-label="' +
       l +
       '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-      IA[k] +
+      ICONS[k] +
       '"/></svg></button>'
     );
   }
@@ -403,18 +403,18 @@ var Friends = (function () {
       '<div class="hd">' +
       (r ? '<button class="ic" id="pb" aria-label="Back">' + RET + '</button>' : '') +
       '<h2 aria-label="' +
-      e(t) +
+      escapeHtml(t) +
       '"><span class="big" id="ph1"></span></h2>' +
       (d || '') +
       '</div>'
     );
   }
   function place(t, r, h, d) {
-    var p = $('po');
+    var p = byId('po');
     p.innerHTML = faceOf(t, r, d) + '<div class="rg sp0">' + h + '</div>';
     var F0 = ZENITH.FIT[ZENITH.cfg.theme];
     ZENITH.big1(
-      $('ph1'),
+      byId('ph1'),
       t,
       Object.assign(
         { cut: (r ? 56 : 0) + (d ? d.split('<button').length * 52 - 44 : 0) },
@@ -422,7 +422,7 @@ var Friends = (function () {
         r ? { px: 26, top: 28 } : {},
       ),
     );
-    if ($('pb')) $('pb').onclick = back;
+    if (byId('pb')) byId('pb').onclick = back;
     photos();
   }
   function crest(c, n) {
@@ -430,33 +430,33 @@ var Friends = (function () {
       '<span class="crest z' +
       (c ? c.z : 1) +
       '"' +
-      (c && c.k === 't' && !Hangar.pimg(c) ? ' data-ph="' + e(c.id) + '"' : '') +
+      (c && c.k === 't' && !Hangar.pimg(c) ? ' data-ph="' + escapeHtml(c.id) + '"' : '') +
       '>' +
       (c
         ? Hangar.pimg(c)
           ? '<img alt="" loading="lazy" decoding="async" src="' + Hangar.pimg(c) + '">'
           : Hangar.silhouetteOf(c)
-        : '<b>' + e((n || '?').charAt(0).toUpperCase()) + '</b>') +
+        : '<b>' + escapeHtml((n || '?').charAt(0).toUpperCase()) + '</b>') +
       '</span>'
     );
   }
   function beacon(d) {
-    var L = list(d),
+    var cards = list(d),
       v = (d && d.vt) || [],
       w =
         d &&
-        L.filter(function (c) {
+        cards.filter(function (c) {
           return key(c) === d.av;
         })[0],
       c =
         w ||
-        L.filter(function (c) {
+        cards.filter(function (c) {
           return key(c) === v[0];
         })[0] ||
-        L.sort(rare).filter(function (c) {
+        cards.sort(rare).filter(function (c) {
           return Hangar.pimg(c);
         })[0] ||
-        L[0];
+        cards[0];
     return c || null;
   }
   function mini(c, below, cls) {
@@ -466,8 +466,8 @@ var Friends = (function () {
     return '<button class="pil' + (m ? ' main' : '') + '" data-act="' + a + '">' + t + '</button>';
   }
   function chipRow(a, i, max) {
-    var L = list(a.d),
-      w = week(L),
+    var cards = list(a.d),
+      w = week(cards),
       p = pointsOf(w);
     return (
       '<button class="ln qpl" data-friend="' +
@@ -476,13 +476,13 @@ var Friends = (function () {
       (i == null ? '' : '<em class="v qrk' + (i < 3 ? ' r' + (i + 1) : '') + '">' + (i + 1) + '</em>') +
       crest(beacon(a.d), a.n) +
       '<span><b>' +
-      e(a.n) +
+      escapeHtml(a.n) +
       (a.isMe ? ' <i class="toi">you</i>' : '') +
       '</b><small>' +
       (a.d
         ? w.length
-          ? PHR(w.length > 1 ? '+{0} cards, {1} points' : '+{0} card, {1} points', w.length, fr(p))
-          : PHR('{0} cards', fr(L.length))
+          ? PHR(w.length > 1 ? '+{0} cards, {1} points' : '+{0} card, {1} points', w.length, formatNumber(p))
+          : PHR('{0} cards', formatNumber(cards.length))
         : 'Waiting for their profile') +
       '</small></span>' +
       CHV +
@@ -513,38 +513,39 @@ var Friends = (function () {
     );
   }
   function welcome() {
-    var p = $('po');
-    if (!S.n && !S.L.length) return firstSteps();
-    var A = friends(),
-      M = S.n ? [self()] : [],
-      T = M.concat(A)
+    var p = byId('po');
+    if (!me.n && !me.L.length) return firstSteps();
+    var others = friends(),
+      mine = me.n ? [self()] : [],
+      ranking = mine
+        .concat(others)
         .map(function (a) {
           return { a: a, s: pointsOf(week(list(a.d))) };
         })
         .sort(function (x, y) {
           return y.s - x.s;
         }),
-      dm = requests(),
-      bv = cheersAt(),
-      F = feed().slice(0, 40),
+      pending = requests(),
+      cheered = cheersAt(),
+      news = feed().slice(0, 40),
       U = {};
-    M.concat(A).forEach(function (a) {
+    mine.concat(others).forEach(function (a) {
       list(a.d).forEach(function (c) {
         U[key(c)] = 1;
       });
     });
-    var un = Object.keys(U).length;
-    var h =
-      (S.n
+    var unread = Object.keys(U).length;
+    var html =
+      (me.n
         ? ''
         : '<button class="notice" data-act="debut"><span><b>Create your nickname</b><small>So your friends can see your cards too.</small></span>' +
           CHV +
           '</button>') +
-      dm
+      pending
         .map(function (q) {
           return (
             '<div class="bx dmd"><b>' +
-            PHR('{0} follows you', e(q.n)) +
+            PHR('{0} follows you', escapeHtml(q.n)) +
             '</b><div class="wr"><button class="on" data-yes="' +
             q.p +
             '">' +
@@ -558,42 +559,44 @@ var Friends = (function () {
         })
         .join('') +
       friendWindow() +
-      (A.length
+      (others.length
         ? '<h3>This week</h3><div class="bx grl">' +
-          T.map(function (t, i) {
-            return chipRow(t.a, i);
-          }).join('') +
+          ranking
+            .map(function (t, i) {
+              return chipRow(t.a, i);
+            })
+            .join('') +
           '</div><p class="nt">' +
-          PHR('Together, you have {0} cards.', fr(un)) +
+          PHR('Together, you have {0} cards.', formatNumber(unread)) +
           '</p>'
-        : (S.n ? '<div class="bx grl">' + chipRow(M[0]) + '</div>' : '') +
+        : (me.n ? '<div class="bx grl">' + chipRow(mine[0]) + '</div>' : '') +
           '<div class="un1"><b>Add your first friend</b><p>Send them your link, or show them your code. Your finds will then arrive on their own.</p>' +
           pillChoice('lien', 'Add', 1) +
           '</div>') +
-      (bv.length
+      (cheered.length
         ? '<h3>Cheers received</h3><div class="bx grl">' +
-          bv
+          cheered
             .slice(0, 5)
             .map(function (b) {
               var c = myCard(b.k);
               return c
                 ? '<button class="ln" data-mine="' +
-                    e(b.k) +
+                    escapeHtml(b.k) +
                     '">' +
                     crest(c) +
                     '<span><b>' +
-                    PHR('{0} says well done', e(b.n)) +
+                    PHR('{0} says well done', escapeHtml(b.n)) +
                     '</b><small>' +
-                    e(Hangar.shortTitle(c)) +
+                    escapeHtml(Hangar.shortTitle(c)) +
                     '</small></span></button>'
                 : '';
             })
             .join('') +
           '</div>'
         : '') +
-      (F.length
-        ? '<h3>The feed</h3>' + perDay(F)
-        : A.length
+      (news.length
+        ? '<h3>The feed</h3>' + perDay(news)
+        : others.length
           ? '<p class="nt">Nothing yet. Your friends’ finds will show up here.</p>'
           : '') +
       (enc
@@ -601,14 +604,14 @@ var Friends = (function () {
         : err
           ? '<p class="nt" role="status">Relays unreachable for now. Will try again next time you open the app.</p>'
           : '');
-    place('Friends', 0, h, S.n ? ib('plus', 'lien', 'Add a friend') : '');
-    D.vuj = F.length ? Math.max(D.vuj || 0, F[0].c.j) : D.vuj;
-    D.vub = Date.now();
+    place('Friends', 0, html, me.n ? iconButton('plus', 'lien', 'Add a friend') : '');
+    received.vuj = news.length ? Math.max(received.vuj || 0, news[0].c.j) : received.vuj;
+    received.vub = Date.now();
     saveRequests();
     badge();
   }
   function myCard(k) {
-    return S.n
+    return me.n
       ? list(profile()).filter(function (c) {
           return key(c) === k;
         })[0]
@@ -622,11 +625,11 @@ var Friends = (function () {
           '<div class="qfi" data-cp="' +
           x.a.p +
           '" data-ck="' +
-          e(key(x.c)) +
+          escapeHtml(key(x.c)) +
           '">' +
           mini(x.c) +
           '<span class="ft1"><span><b>' +
-          e(x.a.n) +
+          escapeHtml(x.a.n) +
           '</b><small>' +
           whenText(x.c.j) +
           '</small></span>' +
@@ -638,51 +641,51 @@ var Friends = (function () {
     );
   }
   function button(p, k) {
-    var d = S.b && S.b[p] && S.b[p][k];
-    return S.n
+    var d = me.b && me.b[p] && me.b[p][k];
+    return me.n
       ? '<button class="qbra' +
           (d ? ' on' : '') +
           '" data-br="' +
           p +
           '" data-bk="' +
-          e(k) +
+          escapeHtml(k) +
           '" aria-pressed="' +
           !!d +
           '" aria-label="Well done">' +
-          BR +
+          CHEER_ICON +
           '</button>'
       : '';
   }
   function firstSteps() {
     place(
       'Friends',
-      S.L.length ? 1 : 0,
+      me.L.length ? 1 : 0,
       friendWindow() +
         '<p class="txt0"><b>Show what you catch, see what your friends find.</b></p><div class="lig"><input class="cle" id="pn" maxlength="20" autocomplete="off" placeholder="Your nickname" aria-label="Your nickname"><button class="pil main" id="pc">' +
-        (S.n ? 'Save' : 'Create') +
+        (me.n ? 'Save' : 'Create') +
         '</button></div><p class="txt0">Your friends see your nickname, your cards, the day you got them and your showcase. Never your position, nor the time or distance of a pass. No account: the profile is encrypted and goes through free public relays.</p>',
     );
-    $('pc').onclick = function () {
-      var n = cleanName($('pn').value);
+    byId('pc').onclick = function () {
+      var n = cleanName(byId('pn').value);
       if (n.length < 2) {
         ZENITH.toast('At least two letters');
         return;
       }
-      if (!S.sk) {
-        S.sk = Nobl.hex(Relays.randomBytes(32));
-        S.K = Relays.b64(Relays.randomBytes(16));
+      if (!me.sk) {
+        me.sk = Nobl.hex(Relays.randomBytes(32));
+        me.K = Relays.b64(Relays.randomBytes(16));
       }
-      S.n = n;
-      S.h = '';
+      me.n = n;
+      me.h = '';
       keep();
-      st = [];
+      pageStack = [];
       welcome();
       publishProfile(true).then(function () {
-        S.L.forEach(word);
+        me.L.forEach(word);
       });
     };
   }
-  function qr(t) {
+  function qrCode(t) {
     var q = qrcode(0, 'M');
     q.addData(t);
     q.make();
@@ -707,28 +710,28 @@ var Friends = (function () {
     place(
       'Add a friend',
       1,
-      (S.n
+      (me.n
         ? '<div class="qrb">' +
-          qr(myLink()) +
+          qrCode(myLink()) +
           '<b>' +
-          e(S.n) +
+          escapeHtml(me.n) +
           '</b><div class="wr"><button class="pil main" id="pe">Send my link</button><button class="pil" id="pk">Copy</button></div></div>'
         : '') +
         '<h3>Their link</h3><div class="lig"><input class="cle" id="pl0" autocomplete="off" autocapitalize="none" placeholder="Paste a friend’s link" aria-label="Their link" value="' +
-        e(t || '') +
+        escapeHtml(t || '') +
         '"><button class="pil main" id="pa">Add</button></div>' +
-        (S.n
+        (me.n
           ? '<p class="txt0">Your friend points their phone camera at your code. Without the app, the link shows your showcase in the browser: anyone who has it can see it.</p>'
           : ''),
     );
-    $('pa').onclick = function () {
-      append(readLink($('pl0').value));
+    byId('pa').onclick = function () {
+      append(readLink(byId('pl0').value));
     };
-    if (!S.n) return;
-    $('pe').onclick = function () {
+    if (!me.n) return;
+    byId('pe').onclick = function () {
       sharing(PHR('Look what I caught in the sky: {0}', myLink()));
     };
-    $('pk').onclick = function () {
+    byId('pk').onclick = function () {
       if (N.copyText) N.copyText(myLink());
       ZENITH.toast('Link copied');
     };
@@ -737,79 +740,79 @@ var Friends = (function () {
     if (N.shareText) N.shareText(t);
     else if (navigator.share) navigator.share({ text: t }).catch(function () {});
   }
-  function append(q) {
-    if (!q) {
+  function append(message) {
+    if (!message) {
       ZENITH.toast('This link is not a Zénith profile');
       return;
     }
-    if (S.sk && q.p === myKey()) {
+    if (me.sk && message.p === myKey()) {
       ZENITH.toast('This is your own link');
       return;
     }
-    var a = S.L.filter(function (x) {
-      return x.p === q.p;
+    var a = me.L.filter(function (x) {
+      return x.p === message.p;
     })[0];
     if (!a) {
-      a = { p: q.p, K: q.K, n: q.n || 'Friend', t: Date.now() };
-      S.L.push(a);
-    } else a.K = q.K;
-    S.non = (S.non || []).filter(function (p) {
-      return p !== q.p;
+      a = { p: message.p, K: message.K, n: message.n || 'Friend', t: Date.now() };
+      me.L.push(a);
+    } else a.K = message.K;
+    me.non = (me.non || []).filter(function (p) {
+      return p !== message.p;
     });
     keep();
-    st = [{ k: 'friend', p: a.p }];
+    pageStack = [{ k: 'friend', p: a.p }];
     show();
     readAgain();
     word(a);
   }
   var VIEW = 'vit';
   function friendPage(s) {
-    var a = s.p
+    var friend = s.p
       ? friends().filter(function (x) {
           return x.p === s.p;
         })[0]
       : self();
-    if (!a) {
-      st = [];
+    if (!friend) {
+      pageStack = [];
       return welcome();
     }
-    var L = list(a.d),
-      n = Game.level((a.d && +a.d.pt) || 0),
-      me = a.isMe;
-    if (!a.d)
+    var cards = list(friend.d),
+      level = Game.level((friend.d && +friend.d.pt) || 0),
+      isMine = friend.isMe;
+    if (!friend.d)
       return place(
-        a.n,
+        friend.n,
         1,
         '<p class="txt0">' +
           (enc
             ? 'Looking for their profile…'
             : 'Their profile has not arrived yet. It will come as soon as their phone has sent it.') +
           '</p><div class="wr"><button data-removed="' +
-          a.p +
+          friend.p +
           '">Unfollow</button></div>',
       );
-    var vt = (a.d.vt || [])
+    var showcase = (friend.d.vt || [])
         .map(function (k) {
-          return L.filter(function (c) {
+          return cards.filter(function (c) {
             return key(c) === k;
           })[0];
         })
         .filter(Boolean),
-      V = me ? 'vit' : VIEW,
-      h =
+      openView = isMine ? 'vit' : VIEW,
+      html =
         '<div class="pfl">' +
-        (me ? '<button class="pfb" data-act="avc" aria-label="Choose my profile picture">' : '') +
-        crest(beacon(a.d), a.n) +
-        (me
+        (isMine ? '<button class="pfb" data-act="avc" aria-label="Choose my profile picture">' : '') +
+        crest(beacon(friend.d), friend.n) +
+        (isMine
           ? '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button>'
           : '') +
         '<span class="nt1"><b>' +
-        PHR('{0}, level {1}', e(n.rank), n.n) +
+        PHR('{0}, level {1}', escapeHtml(level.rank), level.n) +
         '</b><small>' +
-        PHR('{0} cards, {1} points', fr(L.length), fr(+a.d.pt || 0)) +
+        PHR('{0} cards, {1} points', formatNumber(cards.length), formatNumber(+friend.d.pt || 0)) +
         '</small></span></div>';
-    if (!me)
-      h +=
+    if (!isMine)
+      html +=
         '<div class="opt pog">' +
         [
           ['vit', 'Showcase'],
@@ -817,46 +820,55 @@ var Friends = (function () {
           ['tout', 'Their cards'],
         ]
           .map(function (v) {
-            return '<button data-view="' + v[0] + '" class="' + (V === v[0] ? 'on' : '') + '">' + v[1] + '</button>';
+            return (
+              '<button data-view="' + v[0] + '" class="' + (openView === v[0] ? 'on' : '') + '">' + v[1] + '</button>'
+            );
           })
           .join('') +
         '</div>';
-    if (V === 'vit')
-      h +=
+    if (openView === 'vit')
+      html +=
         '<div class="vgr">' +
-        vt
+        showcase
           .map(function (c) {
-            return '<div class="vpl">' + cardCompare(a, c) + '</div>';
+            return '<div class="vpl">' + cardCompare(friend, c) + '</div>';
           })
           .join('') +
         '</div>' +
-        (me
+        (isMine
           ? ''
           : '<h3>Latest finds</h3><div class="gr g3">' +
-            L.slice()
+            cards
+              .slice()
               .sort(mergeRecent)
               .slice(0, 6)
               .map(function (c) {
-                return cardCompare(a, c, whenText(c.j));
+                return cardCompare(friend, c, whenText(c.j));
               })
               .join('') +
             '</div>');
-    else if (V === 'tout')
-      h +=
+    else if (openView === 'tout')
+      html +=
         '<div class="gr g3">' +
-        L.sort(rare)
+        cards
+          .sort(rare)
           .slice(0, 120)
           .map(function (c) {
-            return cardCompare(a, c);
+            return cardCompare(friend, c);
           })
           .join('') +
         '</div>';
-    else h += compare(a, L);
-    if (!me) h += '<div class="wr fin1"><button data-removed="' + a.p + '">Unfollow</button></div>';
-    place(a.n, 1, h, me ? ib('mont', 'mvit', 'Show off my showcase') + ib('reg', 'reg', 'Profile settings') : '');
+    else html += compare(friend, cards);
+    if (!isMine) html += '<div class="wr fin1"><button data-removed="' + friend.p + '">Unfollow</button></div>';
+    place(
+      friend.n,
+      1,
+      html,
+      isMine ? iconButton('mont', 'mvit', 'Show off my showcase') + iconButton('reg', 'reg', 'Profile settings') : '',
+    );
   }
   function pickPicture() {
-    function l(a, t, s) {
+    function line(a, t, s) {
       return (
         '<button class="ln" data-act="' +
         a +
@@ -873,11 +885,11 @@ var Friends = (function () {
       'Profile',
       1,
       '<div class="bx grl">' +
-        l('avc', 'Profile picture', 'One of your cards') +
-        l('chg', 'My showcase cards', PHR('{0} cards', Hangar.showcasePage().filter(Boolean).length)) +
-        l('nom', 'Nickname', e(S.n)) +
-        l('nlien', 'Change link', 'The old one will stop working') +
-        l('fin', 'Delete my profile') +
+        line('avc', 'Profile picture', 'One of your cards') +
+        line('chg', 'My showcase cards', PHR('{0} cards', Hangar.showcasePage().filter(Boolean).length)) +
+        line('nom', 'Nickname', escapeHtml(me.n)) +
+        line('nlien', 'Change link', 'The old one will stop working') +
+        line('fin', 'Delete my profile') +
         '</div>',
     );
   }
@@ -893,13 +905,13 @@ var Friends = (function () {
             L.map(function (c) {
               return (
                 '<button data-av="' +
-                e(key(c)) +
+                escapeHtml(key(c)) +
                 '" aria-pressed="' +
                 (key(c) === k) +
                 '">' +
                 crest(c) +
                 '<small>' +
-                e(Hangar.shortTitle(c)) +
+                escapeHtml(Hangar.shortTitle(c)) +
                 '</small></button>'
               );
             }).join('') +
@@ -908,84 +920,88 @@ var Friends = (function () {
     );
   }
   function cardCompare(a, c, s) {
-    return '<div class="qfi" data-cp="' + a.p + '" data-ck="' + e(key(c)) + '">' + mini(c, s) + '</div>';
+    return '<div class="qfi" data-cp="' + a.p + '" data-ck="' + escapeHtml(key(c)) + '">' + mini(c, s) + '</div>';
   }
   /* The duel: by rarity, then what one has and the other does not, then who got it first. */
-  function compare(a, L) {
-    var M = list(profile()),
+  function compare(friend, theirs) {
+    var mine = list(profile()),
       A = {},
-      B = {};
-    M.forEach(function (c) {
+      owned = {};
+    mine.forEach(function (c) {
       A[key(c)] = c;
     });
-    L.forEach(function (c) {
-      B[key(c)] = c;
+    theirs.forEach(function (c) {
+      owned[key(c)] = c;
     });
-    var lui = L.filter(function (c) {
-        return !A[key(c)];
-      }).sort(rare),
-      alone = M.filter(function (c) {
-        return !B[key(c)];
-      }).sort(rare),
-      com = M.filter(function (c) {
-        return B[key(c)];
+    var lui = theirs
+        .filter(function (c) {
+          return !A[key(c)];
+        })
+        .sort(rare),
+      alone = mine
+        .filter(function (c) {
+          return !owned[key(c)];
+        })
+        .sort(rare),
+      com = mine.filter(function (c) {
+        return owned[key(c)];
       }),
-      p1 = 0,
-      p2 = 0;
+      myPoints = 0,
+      theirPoints = 0;
     com.forEach(function (c) {
-      var d = B[key(c)];
-      if (c.j < d.j) p1++;
-      else if (d.j < c.j) p2++;
+      var d = owned[key(c)];
+      if (c.j < d.j) myPoints++;
+      else if (d.j < c.j) theirPoints++;
     });
-    function bar(t, x, y, z) {
-      var m = Math.max(1, x + y);
+    function bar(t, left, right, z) {
+      var m = Math.max(1, left + right);
       return (
         '<div class="du1 z' +
         (z || 0) +
         '"><b class="' +
-        (x > y ? 'gg' : '') +
+        (left > right ? 'gg' : '') +
         '">' +
-        fr(x) +
+        formatNumber(left) +
         '</b><span><small>' +
         t +
         '</small><i><u style="flex:' +
-        (x || 0.02) +
+        (left || 0.02) +
         '"></u><u style="flex:' +
-        (y || 0.02) +
+        (right || 0.02) +
         '"></u></i></span><b class="' +
-        (y > x ? 'gg' : '') +
+        (right > left ? 'gg' : '') +
         '">' +
-        fr(y) +
+        formatNumber(right) +
         '</b></div>'
       );
     }
-    var h =
+    var html =
       '<div class="qduo"><span>' +
-      crest(beacon(profile()), S.n || 'Me') +
+      crest(beacon(profile()), me.n || 'Me') +
       '<b>' +
-      (S.n ? e(S.n) : 'Me') +
+      (me.n ? escapeHtml(me.n) : 'Me') +
       '</b></span><span>' +
-      crest(beacon(a.d), a.n) +
+      crest(beacon(friend.d), friend.n) +
       '<b>' +
-      e(a.n) +
+      escapeHtml(friend.n) +
       '</b></span></div>' +
-      bar('Cards', M.length, L.length) +
-      bar('Points', Game.points(), +a.d.pt || 0);
+      bar('Cards', mine.length, theirs.length) +
+      bar('Points', Game.points(), +friend.d.pt || 0);
     for (var z = 6; z > 1; z--) {
       var f = function (c) {
           return c.z === z;
         },
-        x = M.filter(f).length,
-        y = L.filter(f).length;
-      if (x + y) h += bar(Game.NIV[z].n, x, y, z);
+        x = mine.filter(f).length,
+        y = theirs.filter(f).length;
+      if (x + y) html += bar(Game.NIV[z].n, x, y, z);
     }
-    h += bar('Got first', p1, p2);
+    html += bar('Got first', myPoints, theirPoints);
     function block(t, Q, q) {
       return (
         '<h3>' +
         t +
         '<small class="nbr">' +
-        fr(Q.length) +
+        formatNumber(Q.length) +
         '</small></h3>' +
         (Q.length
           ? '<div class="gr g3">' +
@@ -998,113 +1014,125 @@ var Friends = (function () {
           : '<p class="nt">None.</p>')
       );
     }
-    return h + block(PHR('{0} has it, you don’t', e(a.n)), lui, a) + block('Only you have it', alone, { p: '' });
+    return (
+      html +
+      block(PHR('{0} has it, you don’t', escapeHtml(friend.n)), lui, friend) +
+      block('Only you have it', alone, { p: '' })
+    );
   }
   /* A friend's card, full size. */
-  function cardPage(s) {
-    var a = s.p
+  function cardPage(page) {
+    var friend = page.p
         ? friends().filter(function (x) {
-            return x.p === s.p;
+            return x.p === page.p;
           })[0]
         : self(),
-      c =
-        a &&
-        list(a.d).filter(function (c) {
-          return key(c) === s.c;
+      card =
+        friend &&
+        list(friend.d).filter(function (c) {
+          return key(c) === page.c;
         })[0];
-    if (!c) {
-      st.pop();
+    if (!card) {
+      pageStack.pop();
       return show();
     }
-    var m = S.n || 1 ? Col.get(c.k, c.id) : null,
-      mj = m ? day(m.f) : 0,
-      bv = a.isMe ? cheersFrom(s.c) : [];
+    var mine = me.n || 1 ? Col.get(card.k, card.id) : null,
+      metOn = mine ? day(mine.f) : 0,
+      cheers = friend.isMe ? cheersFrom(page.c) : [];
     place(
-      Hangar.shortTitle(c),
+      Hangar.shortTitle(card),
       1,
       '<div class="gde">' +
-        mini(c) +
+        mini(card) +
         '</div><div class="bx grl"><div class="ln"><span><b>' +
-        (a.isMe ? 'Got it' : PHR('{0} got it', e(a.n))) +
+        (friend.isMe ? 'Got it' : PHR('{0} got it', escapeHtml(friend.n))) +
         '</b><small>' +
-        whenText(c.j) +
+        whenText(card.j) +
         '</small></span></div><div class="ln"><span><b>Seen</b><small>' +
-        PHR(c.n > 1 ? '{0} times' : 'once', fr(c.n)) +
+        PHR(card.n > 1 ? '{0} times' : 'once', formatNumber(card.n)) +
         '</small></span></div>' +
-        (a.isMe
+        (friend.isMe
           ? ''
           : '<div class="ln"><span><b>You</b><small>' +
-            (m
-              ? mj < c.j
-                ? PHR('You got it first, {0}', whenText(mj))
-                : mj === c.j
+            (mine
+              ? metOn < card.j
+                ? PHR('You got it first, {0}', whenText(metOn))
+                : metOn === card.j
                   ? 'You got it the same day'
-                  : PHR('You got it later, {0}', whenText(mj))
+                  : PHR('You got it later, {0}', whenText(metOn))
               : 'Not in your collection yet') +
             '</small></span></div>') +
-        (bv.length ? '<div class="ln"><span><b>Cheers</b><small>' + e(bv.join(', ')) + '</small></span></div>' : '') +
+        (cheers.length
+          ? '<div class="ln"><span><b>Cheers</b><small>' + escapeHtml(cheers.join(', ')) + '</small></span></div>'
+          : '') +
         '</div>' +
-        (a.isMe
+        (friend.isMe
           ? ''
-          : S.n
+          : me.n
             ? '<button class="pil main brg' +
-              (S.b && S.b[a.p] && S.b[a.p][s.c] ? ' on' : '') +
+              (me.b && me.b[friend.p] && me.b[friend.p][page.c] ? ' on' : '') +
               '" data-br="' +
-              a.p +
+              friend.p +
               '" data-bk="' +
-              e(s.c) +
+              escapeHtml(page.c) +
               '">' +
-              BR +
+              CHEER_ICON +
               '<span>' +
-              (S.b && S.b[a.p] && S.b[a.p][s.c] ? 'Cheer sent' : 'Well done') +
+              (me.b && me.b[friend.p] && me.b[friend.p][page.c] ? 'Cheer sent' : 'Well done') +
               '</span></button>'
             : ''),
-      a.isMe
+      friend.isMe
         ? '<button class="ic aic" data-present="' +
-            e(s.c) +
+            escapeHtml(page.c) +
             '" aria-label="Show off this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-            IA.mont +
+            ICONS.mont +
             '"/></svg></button>'
         : '',
     );
   }
   /* Picture to send */
-  function showCard(c, L) {
-    var h = $('af'),
-      z = c ? c.z : L[0] ? L[0].z : 3,
+  function showCard(card, cards) {
+    var box = byId('af'),
+      z = card ? card.z : cards[0] ? cards[0].z : 3,
       n = Card.N[z];
-    h.hidden = false;
-    h.style.setProperty('--h', n.c[0]);
-    h.style.setProperty('--n', n.c[1]);
-    h.style.setProperty('--l', n.c[2]);
-    h.innerHTML =
+    box.hidden = false;
+    box.style.setProperty('--h', n.c[0]);
+    box.style.setProperty('--n', n.c[1]);
+    box.style.setProperty('--l', n.c[2]);
+    box.innerHTML =
       '<div class="afc' +
-      (c ? '' : ' afv') +
+      (card ? '' : ' afv') +
       '"><svg class="afs" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff"><circle cx="200" cy="215" r="120" opacity=".3"/><circle cx="200" cy="215" r="180" opacity=".22"/><circle cx="200" cy="215" r="250" opacity=".14"/><circle cx="200" cy="215" r="330" opacity=".08"/></g></svg><p class="af1"><img alt="" src="logo.png"><b>Zénith</b></p>' +
-      (c
-        ? '<div class="afk">' + mini(c) + '</div>'
+      (card
+        ? '<div class="afk">' + mini(card) + '</div>'
         : '<div class="af9 vgr">' +
-          L.map(function (c) {
-            return '<div class="vpl">' + mini(c) + '</div>';
-          }).join('') +
+          cards
+            .map(function (c) {
+              return '<div class="vpl">' + mini(c) + '</div>';
+            })
+            .join('') +
           '</div>') +
       '<div class="af2"><b>' +
-      (S.n ? e(c ? PHR('Caught by {0}', S.n) : PHR('{0}’s showcase', S.n)) : c ? 'Caught above me' : 'My showcase') +
+      (me.n
+        ? escapeHtml(card ? PHR('Caught by {0}', me.n) : PHR('{0}’s showcase', me.n))
+        : card
+          ? 'Caught above me'
+          : 'My showcase') +
       '</b><small>' +
-      (c
-        ? e(describe(c.j) + ' ' + new Date(c.j * J).getUTCFullYear())
+      (card
+        ? escapeHtml(describe(card.j) + ' ' + new Date(card.j * DAY).getUTCFullYear())
         : PHR(
             '{0} cards, {1} points',
-            fr(Object.keys(Col.all('t')).length + Object.keys(Col.all('s')).length),
-            fr(Game.points()),
+            formatNumber(Object.keys(Col.all('t')).length + Object.keys(Col.all('s')).length),
+            formatNumber(Game.points()),
           )) +
       '</small></div></div><div class="afb"><button class="pil" id="ax">Close</button><button class="pil main" id="ae">Send</button></div>';
-    photos(h);
-    $('ax').onclick = closePage;
-    $('ae').onclick = function () {
-      var b = h.querySelector('.afc').getBoundingClientRect(),
+    photos(box);
+    byId('ax').onclick = closePage;
+    byId('ae').onclick = function () {
+      var b = box.querySelector('.afc').getBoundingClientRect(),
         r = window.devicePixelRatio || 1,
-        t = S.n ? PHR('Look what I caught in the sky: {0}', myLink(c ? key(c) : '')) : '';
+        t = me.n ? PHR('Look what I caught in the sky: {0}', myLink(card ? key(card) : '')) : '';
       if (N.shareImage)
         N.shareImage(
           Math.round(b.left * r),
@@ -1115,12 +1143,12 @@ var Friends = (function () {
         );
       else sharing(t);
     };
-    if (S.n) publishProfile();
+    if (me.n) publishProfile();
   }
   function closePage() {
-    if ($('af').hidden) return false;
-    $('af').hidden = true;
-    $('af').innerHTML = '';
+    if (byId('af').hidden) return false;
+    byId('af').hidden = true;
+    byId('af').innerHTML = '';
     return true;
   }
   function reveal(k, id) {
@@ -1144,23 +1172,23 @@ var Friends = (function () {
     );
   }
   /* No 3D model: the photo of the model, as in the Hangar. */
-  var PH = {},
+  var photoSearched = {},
     PHF = Promise.resolve();
   function photos(o) {
-    (o || $('po')).querySelectorAll('.kc[data-ph],.crest[data-ph]').forEach(function (b) {
+    (o || byId('po')).querySelectorAll('.kc[data-ph],.crest[data-ph]').forEach(function (b) {
       var t = b.dataset.ph;
       b.removeAttribute('data-ph');
       function met(u) {
         var w = b.querySelector('.sil');
         if (w && u)
           w.outerHTML = b.classList.contains('crest')
-            ? '<img class="phe" alt="" referrerpolicy="no-referrer" src="' + e(u) + '">'
-            : '<span class="ph1"><img alt="" referrerpolicy="no-referrer" src="' + e(u) + '"></span>';
+            ? '<img class="phe" alt="" referrerpolicy="no-referrer" src="' + escapeHtml(u) + '">'
+            : '<span class="ph1"><img alt="" referrerpolicy="no-referrer" src="' + escapeHtml(u) + '"></span>';
       }
       var m = Col.get('t', t);
       if (m && m.im) return met(m.im);
-      (PH[t] =
-        PH[t] ||
+      (photoSearched[t] =
+        photoSearched[t] ||
         (PHF = PHF.then(function () {
           return ZENITH.wikiq(t)
             .then(function (p) {
@@ -1174,8 +1202,8 @@ var Friends = (function () {
   }
   /* ── navigation ── */
   function show() {
-    var s = st[st.length - 1],
-      p = $('po');
+    var s = pageStack[pageStack.length - 1],
+      p = byId('po');
     p.hidden = false;
     if (!s) welcome();
     else if (s.k === 'friend') friendPage(s);
@@ -1188,41 +1216,41 @@ var Friends = (function () {
   }
   function here() {
     var a = document.activeElement;
-    if ($('po').hidden || (a && a.tagName === 'INPUT')) return;
-    var y = $('po').scrollTop,
-      k = (st[st.length - 1] || {}).k;
+    if (byId('po').hidden || (a && a.tagName === 'INPUT')) return;
+    var y = byId('po').scrollTop,
+      k = (pageStack[pageStack.length - 1] || {}).k;
     if (k && k !== 'friend') return;
     show();
-    $('po').scrollTop = y;
+    byId('po').scrollTop = y;
   }
-  function va(s) {
-    s.y = $('po').scrollTop;
-    st.push(s);
+  function goTo(s) {
+    s.y = byId('po').scrollTop;
+    pageStack.push(s);
     show();
-    $('po').scrollTop = 0;
+    byId('po').scrollTop = 0;
   }
   function back() {
     if (closePage()) return true;
-    if ($('po').hidden) return false;
-    var s = st.pop();
+    if (byId('po').hidden) return false;
+    var s = pageStack.pop();
     if (!s) {
       close();
       return true;
     }
     show();
-    $('po').scrollTop = s.y || 0;
+    byId('po').scrollTop = s.y || 0;
     return true;
   }
   function open() {
-    st = [];
+    pageStack = [];
     show();
-    $('po').scrollTop = 0;
-    if (Date.now() - (D.lu || 0) > 6e4) turning();
+    byId('po').scrollTop = 0;
+    if (Date.now() - (received.lu || 0) > 6e4) turning();
   }
   function close() {
     closePage();
-    $('po').hidden = true;
-    $('po').innerHTML = '';
+    byId('po').hidden = true;
+    byId('po').innerHTML = '';
     ZENITH.paint();
     badge();
     setTimeout(ZENITH.present, 250);
@@ -1230,64 +1258,65 @@ var Friends = (function () {
   function linkTo(t) {
     append(readLink(t));
   }
-  $('po').addEventListener('click', function (v) {
-    var b = v.target.closest('button,.qfi,.vac');
-    if (!b) return;
-    var d = b.dataset;
-    if (d.br) {
-      var a = S.L.filter(function (x) {
-        return x.p === d.br;
+  byId('po').addEventListener('click', function (v) {
+    var button = v.target.closest('button,.qfi,.vac');
+    if (!button) return;
+    var data = button.dataset;
+    if (data.br) {
+      var friend = me.L.filter(function (x) {
+        return x.p === data.br;
       })[0];
-      if (!a) return;
-      S.b = S.b || {};
-      var B = (S.b[a.p] = S.b[a.p] || {});
-      if (B[d.bk]) delete B[d.bk];
-      else B[d.bk] = Date.now();
+      if (!friend) return;
+      me.b = me.b || {};
+      var B = (me.b[friend.p] = me.b[friend.p] || {});
+      if (B[data.bk]) delete B[data.bk];
+      else B[data.bk] = Date.now();
       keep();
-      b.classList.toggle('on', !!B[d.bk]);
-      b.setAttribute('aria-pressed', !!B[d.bk]);
-      if (b.classList.contains('brg')) b.querySelector('span').textContent = B[d.bk] ? 'Cheer sent' : 'Well done';
-      if (B[d.bk] && N.vibe) N.vibe('0,14,40,20');
-      clearTimeout(a.x);
-      a.x = setTimeout(function () {
-        delete a.x;
-        word(a);
+      button.classList.toggle('on', !!B[data.bk]);
+      button.setAttribute('aria-pressed', !!B[data.bk]);
+      if (button.classList.contains('brg'))
+        button.querySelector('span').textContent = B[data.bk] ? 'Cheer sent' : 'Well done';
+      if (B[data.bk] && N.vibe) N.vibe('0,14,40,20');
+      clearTimeout(friend.x);
+      friend.x = setTimeout(function () {
+        delete friend.x;
+        word(friend);
       }, 1500);
       return;
     }
-    if (d.act === 'lien') va({ k: 'lien' });
-    else if (d.act === 'reg') va({ k: 'reg' });
-    else if (d.act === 'debut' || d.act === 'nom') {
-      va({ k: 'debut' });
-      if (S.n) $('pn').value = S.n;
-    } else if (d.act === 'avc') va({ k: 'avc' });
-    else if (d.av) {
-      S.av = d.av;
-      S.h = '';
+    if (data.act === 'lien') goTo({ k: 'lien' });
+    else if (data.act === 'reg') goTo({ k: 'reg' });
+    else if (data.act === 'debut' || data.act === 'nom') {
+      goTo({ k: 'debut' });
+      if (me.n) byId('pn').value = me.n;
+    } else if (data.act === 'avc') goTo({ k: 'avc' });
+    else if (data.av) {
+      me.av = data.av;
+      me.h = '';
       keep();
       if (N.vibe) N.vibe('0,14');
       back();
       publishProfile(true);
-    } else if (d.act === 'mvit') revealWindow();
-    else if (d.act === 'chg') {
+    } else if (data.act === 'mvit') revealWindow();
+    else if (data.act === 'chg') {
       close();
       Hangar.open({ vit: 1 });
-    } else if (d.act === 'nlien') {
-      if (!onClick(b, 'Tap again: the old link will stop working')) return;
-      var K0 = S.K;
-      S.K = Relays.b64(Relays.randomBytes(16));
-      S.h = '';
+    } else if (data.act === 'nlien') {
+      if (!onClick(button, 'Tap again: the old link will stop working')) return;
+      var K0 = me.K;
+      me.K = Relays.b64(Relays.randomBytes(16));
+      me.h = '';
       keep();
       publishProfile(true);
-      S.L.forEach(word);
+      me.L.forEach(word);
       ZENITH.toast('New link ready. The friends you follow receive it on their own.');
-    } else if (d.act === 'fin') {
-      if (!onClick(b, 'Tap again to delete')) return;
-      Relays.publish(Relays.signEvent(S.sk, [['d', 'zenith']], '')).catch(function () {});
-      S.L.forEach(function (a) {
+    } else if (data.act === 'fin') {
+      if (!onClick(button, 'Tap again to delete')) return;
+      Relays.publish(Relays.signEvent(me.sk, [['d', 'zenith']], '')).catch(function () {});
+      me.L.forEach(function (a) {
         Relays.publish(
           Relays.signEvent(
-            S.sk,
+            me.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
               ['p', a.p],
@@ -1296,41 +1325,41 @@ var Friends = (function () {
           ),
         ).catch(function () {});
       });
-      S = { L: S.L };
+      me = { L: me.L };
       keep();
-      st = [];
+      pageStack = [];
       show();
       ZENITH.toast('Profile deleted');
-    } else if (d.yes) {
-      var q = D.r[d.yes];
-      append({ p: d.yes, K: q.K, n: q.n });
-    } else if (d.non) {
-      S.non = (S.non || []).concat(d.non);
-      delete D.r[d.non];
+    } else if (data.yes) {
+      var q = received.r[data.yes];
+      append({ p: data.yes, K: q.K, n: q.n });
+    } else if (data.non) {
+      me.non = (me.non || []).concat(data.non);
+      delete received.r[data.non];
       keep();
       saveRequests();
       show();
-    } else if (d.removed) {
-      if (!onClick(b, 'Tap again to unfollow')) return;
-      S.L = S.L.filter(function (a) {
-        return a.p !== d.removed;
+    } else if (data.removed) {
+      if (!onClick(button, 'Tap again to unfollow')) return;
+      me.L = me.L.filter(function (a) {
+        return a.p !== data.removed;
       });
-      delete D.p[d.removed];
+      delete received.p[data.removed];
       keep();
       saveRequests();
-      st = [];
+      pageStack = [];
       show();
-    } else if (d.view) {
-      VIEW = d.view;
+    } else if (data.view) {
+      VIEW = data.view;
       show();
-    } else if (d.present) {
-      var k = d.present.split('|');
+    } else if (data.present) {
+      var k = data.present.split('|');
       reveal(k[0], k[1]);
-    } else if (d.mine) va({ k: 'carte', p: '', c: d.mine });
-    else if (d.friend !== undefined) va({ k: 'friend', p: d.friend });
+    } else if (data.mine) goTo({ k: 'carte', p: '', c: data.mine });
+    else if (data.friend !== undefined) goTo({ k: 'friend', p: data.friend });
     else {
-      var f = b.closest('.qfi');
-      if (f) va({ k: 'carte', p: f.dataset.cp, c: f.dataset.ck });
+      var f = button.closest('.qfi');
+      if (f) goTo({ k: 'carte', p: f.dataset.cp, c: f.dataset.ck });
     }
   });
   function onClick(b, t) {
@@ -1351,11 +1380,16 @@ var Friends = (function () {
   badge();
   setTimeout(turning, 6000);
   setInterval(function () {
-    if (!document.hidden && S.n) publishProfile();
+    if (!document.hidden && me.n) publishProfile();
   }, 6e4);
   /* Tab open: the friends' cards arrive by themselves. */ setInterval(function () {
     var a = document.activeElement;
-    if (!document.hidden && !$('po').hidden && !(a && a.tagName === 'INPUT') && Date.now() - (D.lu || 0) > 55e3)
+    if (
+      !document.hidden &&
+      !byId('po').hidden &&
+      !(a && a.tagName === 'INPUT') &&
+      Date.now() - (received.lu || 0) > 55e3
+    )
       readAgain();
   }, 2e4);
   return {
@@ -1370,7 +1404,7 @@ var Friends = (function () {
     readAgain: readAgain,
     publishProfile: publishProfile,
     statusText: function () {
-      return { S: S, D: D, err: err };
+      return { S: me, D: received, err: err };
     },
   };
 })();
