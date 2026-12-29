@@ -1,5 +1,5 @@
-/* photos.js : pour chaque modèle sans 3D, LA photo de Wikimedia Commons vérifiée à la main (le nom de fichier ou l'article dit bien ce modèle).
-   Le nom suffit : l'appli demande à Commons l'adresse, l'auteur et la licence. En cas de doute sur une variante, le modèle n'est pas dans la table. node tools/manque.js : ceux qui n'ont encore ni 3D ni photo. */
+/* For each model without 3D, THE Wikimedia Commons photo checked by hand (the file name or the article names this very model).
+   The name is enough: the app asks Commons for the address, the author and the licence. In doubt about a variant, the model is not in the table. */
 var PHOTOS = {
   RV6: "Van's RV-6 AN1857161.jpg",
   AA5: 'Grumman.aa-5.traveller.g-bezf.arp.jpg',

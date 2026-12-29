@@ -1,4 +1,4 @@
-/* thème Affiche : paysage de la côte en aplats, peint selon le vrai soleil et la vraie météo. S = {el, cloud, rain} */
+/* Poster theme: flat coastal landscape, painted with the real sun and weather. S = {el, cloud, rain} */
 var Scene = (function () {
   var P = {
     espace: [
@@ -67,11 +67,11 @@ var Scene = (function () {
       '#20313b',
     ],
   };
-  function pal(S) {
+  function palette(S) {
     return S.esp ? 'espace' : S.el < -5 ? 'nuit' : S.cloud > 0.75 ? 'gris' : S.el < 9 ? 'or' : 'jour';
   }
-  /* un objet spatial n'a rien à faire dans les calanques : ciel noir, étoiles et la Terre en dessous */
-  function orbite() {
+  /* A space object has no place over the cliffs: black sky, stars and the Earth below. */
+  function orbit() {
     var o = '',
       i,
       h = 7;
@@ -96,8 +96,8 @@ var Scene = (function () {
     );
   }
   function svg(S) {
-    if (S.esp) return orbite();
-    var k = pal(S),
+    if (S.esp) return orbit();
+    var k = palette(S),
       c = P[k],
       y = k === 'nuit' ? 242 : k === 'gris' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1),
       x = 278,
@@ -149,7 +149,7 @@ var Scene = (function () {
         '<g fill="' +
         (k === 'nuit' ? c[2] : k === 'gris' ? '#c6cecf' : '#fff') +
         '" opacity=".9"><path d="M-20 196h118a11 11 0 0 0-3-22 26 26 0 0 0-48-9 20 20 0 0 0-33 11H-20zM210 226h118a10 10 0 0 0-2-20 22 22 0 0 0-41-8 18 18 0 0 0-29 10h-46a9 9 0 0 0 0 18z"/></g>';
-    /* île au loin, mer, reflet, calanques */
+    /* Distant island, sea, reflection, cliffs. */
     o +=
       '<path fill="' +
       c[5] +
@@ -181,9 +181,9 @@ var Scene = (function () {
     );
   }
   return {
-    pal: pal,
+    pal: palette,
     base: function (S) {
-      return P[pal(S)][10];
+      return P[palette(S)][10];
     },
     P: P,
     url: function (S) {

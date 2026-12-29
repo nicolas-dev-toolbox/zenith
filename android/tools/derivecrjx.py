@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CRJ1000 tiré du CRJ900 (crj9) : fuselage allongé de 2,73 m, aile portée à 26,16 m d'envergure ; mêmes coordonnées de peinture, donc mêmes livrées.
+"""CRJ1000 made from the CRJ900 (crj9): fuselage stretched by 2.73 m, wing brought to a span of 26.16 m; same paint coordinates, hence same liveries.
 python3 -I tools/derivecrjx.py <crj9/model.glb> <crjx/model.glb>"""
 
 import struct, json, sys, numpy as np
@@ -45,7 +45,7 @@ def va(k, P):
             a = p["attributes"]["POSITION"]
             if a in vu:
                 if not np.allclose(vu[a], M):
-                    sys.exit("maillage partagé entre deux places : non géré")
+                    sys.exit("mesh shared between two places: not handled")
                 continue
             vu[a] = M
             A = J["accessors"][a]
@@ -53,7 +53,7 @@ def va(k, P):
             s = v.get("byteOffset", 0) + A.get("byteOffset", 0)
             st = v.get("byteStride", 12)
             if A["componentType"] != 5126:
-                sys.exit("positions compressées : non géré")
+                sys.exit("compressed positions: not handled")
             W = np.ndarray((A["count"], 3), "<f4", D, s, (st, 4))
             Q = W @ M[:3, :3].T + M[:3, 3]
             x, y, z = Q.T.copy()
@@ -63,8 +63,8 @@ def va(k, P):
                 AV * np.clip((x - X1) / (X2 - X1), 0, 1),
                 np.where(x < X3, -AR, np.where((x < X4) & f, -AR * (X4 - x) / (X4 - X3), 0)),
             )
-            aile = (np.abs(z) > Z0) & (y < 1.6)
-            z = np.where(aile, np.sign(z) * (Z0 + (np.abs(z) - Z0) * K), z)
+            wing = (np.abs(z) > Z0) & (y < 1.6)
+            z = np.where(wing, np.sign(z) * (Z0 + (np.abs(z) - Z0) * K), z)
             Q = np.c_[x + dx, y, z]
             W[:] = (Q - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
             A["min"] = W.min(0).tolist()

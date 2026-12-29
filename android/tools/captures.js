@@ -1,4 +1,4 @@
-// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets LANGUE=en; node test/ui.js apercus; node test/amis.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
+// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node test/ui.js previews; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
 const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
@@ -6,7 +6,7 @@ const { chromium } = require('playwright'),
   M = path.join(__dirname, '../modeles'),
   O = path.join(__dirname, '../../docs/img');
 fs.mkdirSync(O, { recursive: true });
-const LG = process.env.LANGUE || 'en',
+const LG = process.env.APP_LANG || 'en',
   W = O + '/' + LG;
 fs.mkdirSync(W, { recursive: true });
 (async () => {
@@ -19,7 +19,7 @@ fs.mkdirSync(W, { recursive: true });
     if (u.host === 'shots') return r.fulfill({ path: '/tmp' + u.pathname });
     if (u.host !== 'zenith.local') return r.abort();
     const n = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname);
-    for (const d of [A + '/' + LG, A, M])
+    for (const d of [LG === 'en' ? A : A + '/' + LG, A, M])
       if (fs.existsSync(path.join(d, n)))
         return r.fulfill({ path: path.join(d, n), contentType: n.endsWith('.js') ? 'text/javascript' : undefined });
     r.fulfill({ status: 404, body: '' });
@@ -27,7 +27,7 @@ fs.mkdirSync(W, { recursive: true });
   await p.addInitScript(
     'window.__cat=' +
       JSON.stringify(fs.readFileSync(M + '/catalogue.json', 'utf8')) +
-      ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",langTel:()=>"' +
+      ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"' +
       LG +
       '"},{get:(o,k)=>k in o?o[k]:()=>{}})',
   );
@@ -35,7 +35,7 @@ fs.mkdirSync(W, { recursive: true });
   await p.waitForTimeout(1200);
   const css =
     '<style>body>*{display:none!important}body>.sc{display:flex!important}.sc{position:fixed;inset:0;z-index:99;color:#fff;font-family:Mona,sans-serif}.kc{flex:none}.kc *{animation:none!important}</style>';
-  const pose = async (h, w, H, n) => {
+  const place = async (h, w, H, n) => {
     await p.setViewportSize({ width: w, height: H });
     await p.evaluate(
       ([c, h]) => {
@@ -60,11 +60,11 @@ fs.mkdirSync(W, { recursive: true });
   };
   const C = await p.evaluate(() => {
     const c = (k, id, a, o) =>
-        Hangar.pcarte(Object.assign({ k, id, a, z: Jeu.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
+        Hangar.cardPicture(Object.assign({ k, id, a, z: Game.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
       out = {},
       L = [1, 2, 3, 4, 5, 6].map((z) =>
         Object.keys(GLO).filter(
-          (t) => MODELS[t] && !FAM[t] && Jeu.r('t', t) === z && Hangar.pimg({ k: 't', id: t, a: '' }),
+          (t) => MODELS[t] && !FAM[t] && Game.r('t', t) === z && Hangar.pimg({ k: 't', id: t, a: '' }),
         ),
       );
     out.l = L.map((x) => x.slice(0, 60).join(' '));
@@ -81,13 +81,13 @@ fs.mkdirSync(W, { recursive: true });
     out.z = L.map((x, i) => x.map((t) => [t, c('t', t, '')]).slice(0, 40));
     return out;
   });
-  if (process.argv[2] === 'liste') {
+  if (process.argv[2] === 'list') {
     console.log(C.l.map((x, i) => i + 1 + ' : ' + x).join('\n'));
     process.exit();
   }
   const Z = (i, t) => (C.z[i - 1].find((x) => x[0] === t) || C.z[i - 1][0] || [0, ''])[1],
     six = [C.un.a320, C.un.c172, C.un.h135, C.un.raf, C.un.hub, C.un.iss];
-  /* le site : cartes détourées et écrans, dans chaque langue */
+  /* the site: cut-out cards and screens, in every language */
   await p.setViewportSize({ width: 1700, height: 460 });
   await p.evaluate(
     ([c, h]) => {
@@ -125,9 +125,9 @@ fs.mkdirSync(W, { recursive: true });
     s3: 'th3',
     s4: 'th4',
     s5: 'th5',
-    amis: 'ui-p-accueil',
+    friends: 'ui-p-accueil',
     cmp: 'ui-p-cmp',
-    vitrine: 'ui-p-moi',
+    showcase: 'ui-p-moi',
     image: 'ui-p-image',
   }))
     sh.execFileSync('python3', [
@@ -140,7 +140,7 @@ fs.mkdirSync(W, { recursive: true });
     await b.close();
     return;
   }
-  /* vues 3D : une fiche entière pour le site, et une planche de scènes pour le README */
+  /* 3D views: a whole detail page for the site, and a sheet of scenes for the README */
   {
     const q = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     await q.route('**/*', (r) => {
@@ -149,7 +149,7 @@ fs.mkdirSync(W, { recursive: true });
       const n = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname),
         C = process.env.MODELES || path.join(__dirname, '../.cache/modeles'),
         L = [
-          A + '/' + LG + '/' + n,
+          (LG === 'en' ? A : A + '/' + LG) + '/' + n,
           A + '/' + n,
           M + '/' + n,
           path.join(C, n.replace(/^.modeles./, '')),
@@ -164,7 +164,7 @@ fs.mkdirSync(W, { recursive: true });
     await q.addInitScript(
       'window.__cat=' +
         JSON.stringify(fs.readFileSync(path.join(__dirname, '../../catalogue.json'), 'utf8')) +
-        ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",langTel:()=>"en",inset:()=>70,follow:()=>setTimeout(()=>window.__loc({lat:45,lon:0,alt:60}),50)},{get:(o,k)=>k in o?o[k]:()=>{}})',
+        ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"en",inset:()=>70,follow:()=>setTimeout(()=>window.__loc({lat:45,lon:0,alt:60}),50)},{get:(o,k)=>k in o?o[k]:()=>{}})',
     );
     await q.goto('https://zenith.local/');
     await q.waitForTimeout(1500);
@@ -186,14 +186,14 @@ fs.mkdirSync(W, { recursive: true });
         Col.game().q = [];
         return JSON.stringify({
           types3D: Object.keys(MODELS).length,
-          livrees: Object.values(FLEET).reduce((a, x) => a + x.length, 0),
-          peintures: Object.values(STYLES).reduce((a, x) => a + x.length, 0),
-          compagnies: Object.keys(AIRLINES).length,
-          modeles: Object.keys(GLO).length,
+          liveries: Object.values(FLEET).reduce((a, x) => a + x.length, 0),
+          paints: Object.values(STYLES).reduce((a, x) => a + x.length, 0),
+          airlines: Object.keys(AIRLINES).length,
+          models: Object.keys(GLO).length,
         });
       }),
     );
-    const vue = async (o, l, n) => {
+    const view = async (o, l, n) => {
       await q.evaluate((o) => Hangar.open(o), o);
       await q.waitForTimeout(900);
       await q.evaluate((l) => document.querySelector('#hu [data-l=' + l + ']').click(), l);
@@ -215,7 +215,7 @@ fs.mkdirSync(W, { recursive: true });
       [pl('EC35', ''), 'matin', 'f5'],
       [pl('A20N', 'EZY12AB'), 'jour', 'f6'],
     ])
-      await vue(o, l, n);
+      await view(o, l, n);
     await q.close();
     sh.execFileSync('python3', [
       '-c',
@@ -224,10 +224,10 @@ fs.mkdirSync(W, { recursive: true });
       W,
     ]);
   }
-  const ciel = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
-  await pose(
+  const skyPage = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
+  await place(
     '<style>.sc{' +
-      ciel +
+      skyPage +
       ';flex-direction:column;align-items:center}.sc h1{margin:44px 0 0;font:800 76px/1 Anybody;letter-spacing:-.01em}.sc p{font-size:25px;margin:14px 0 0;color:#e4defb;max-width:none}.ev{position:relative;width:1240px;height:400px;margin-top:20px}.ev .kc{position:absolute;width:212px;left:calc(50% - 106px);top:44px;transform-origin:50% 620px}' +
       [-28, -17, -5.6, 5.6, 17, 28]
         .map((a, i) => '.ev .kc:nth-child(' + (i + 1) + '){transform:rotate(' + a + 'deg)}')
@@ -239,15 +239,15 @@ fs.mkdirSync(W, { recursive: true });
     560,
     'banner.jpg',
   );
-  await pose(
+  await place(
     '<style>.sc{background:#0a1330;gap:26px;align-items:center;justify-content:center}.sc .kc{width:180px}</style>' +
       six.join(''),
     1280,
     350,
     'cards.jpg',
   );
-  const tel = (L, n, bg, w) =>
-    pose(
+  const phone = (L, n, bg, w) =>
+    place(
       '<style>.sc{background:' +
         bg +
         ';gap:26px;align-items:center;justify-content:center}.sc img{width:' +
@@ -258,12 +258,12 @@ fs.mkdirSync(W, { recursive: true });
       ((w || 228) * 2.12 + 44) | 0,
       n,
     );
-  await tel(
+  await phone(
     ['shots/en/th1', 'shots/en/th2', 'shots/en/th3', 'shots/en/th4', 'shots/en/th5'],
     'themes.jpg',
     'linear-gradient(120deg,#12205a,#3a72c4)',
   );
-  await tel(
+  await phone(
     ['shots/en/ui-p-accueil', 'shots/en/ui-p-cmp', 'shots/en/ui-p-vitrine', 'shots/en/ui-p-web'],
     'friends.jpg',
     'linear-gradient(120deg,#1d0f4d,#7a35c9)',

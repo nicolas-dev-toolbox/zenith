@@ -12,7 +12,7 @@ import javax.net.ssl.SSLSocketFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Réseau : si le DNS du téléphone ne résout pas un nom, on le résout via DNS-over-HTTPS (Cloudflare / Google, par IP). */
+/** Network: if the DNS of the phone does not resolve a name, resolve it with DNS-over-HTTPS (Cloudflare / Google, by IP). */
 class Net {
 
   static String doh(String host) throws Exception {

@@ -11,7 +11,7 @@ import java.net.URL;
 import java.util.Arrays;
 import java.util.List;
 
-/** Lecture HTTPS limitée aux sources connues, avec repli DNS-over-HTTPS (Net). */
+/** HTTPS reading limited to known sources, with a DNS-over-HTTPS fallback (Net). */
 class Api {
 
   static final String UA = "Zenith/1 (Android; +https://github.com/nicolas-dev-toolbox/zenith)";
@@ -59,7 +59,7 @@ class Api {
     }
   }
 
-  /** Relevé des positions : prioritaire, délais courts. */
+  /** Position readings: first in line, short timeouts. */
   static boolean radar(String u) {
     try {
       return Quota.S.containsKey(new URL(u).getHost());
@@ -77,7 +77,7 @@ class Api {
       h.setRequestProperty("User-Agent", UA);
       h.setRequestProperty("Accept", "*/*");
       String s = new URL(url).getHost();
-      if (KEY.equals(s)) h.setRequestProperty("X-Api-Key", cle());
+      if (KEY.equals(s)) h.setRequestProperty("X-Api-Key", secretKey());
       int c = h.getResponseCode();
       if (r) {
         String a = h.getHeaderField("Retry-After");
@@ -86,9 +86,9 @@ class Api {
         try {
           w = a == null ? 0 : Long.parseLong(a.trim());
         } catch (NumberFormatException e) {
-          /* date : attente par défaut */
+          /* A date: default wait. */
         }
-        Quota.note(s, c, w, System.currentTimeMillis());
+        Quota.record(s, c, w, System.currentTimeMillis());
       }
       if (c != 200) throw new Http(c);
       return read(h.getInputStream());
@@ -97,14 +97,14 @@ class Api {
     }
   }
 
-  /** Service qui demande une clé gratuite : collée dans les réglages, jamais rendue à la page. */
+  /** Service that asks for a free key: pasted in the settings, never given back to the page. */
   static final String KEY = "api.flyitalyadsb.com";
 
-  static String cle() {
-    return Quota.ctx == null ? "" : Coffre.lit(Quota.ctx, "fiKey");
+  static String secretKey() {
+    return Quota.ctx == null ? "" : Vault.readKey(Quota.ctx, "fiKey");
   }
 
-  /** Dernier relevé de chaque service, partagé entre l'appli et la veille : une seule demande sert aux deux. */
+  /** Last reading of each service, shared by the app and the background watch: one request serves both. */
   private static class Rec {
 
     double a, b;
@@ -115,7 +115,7 @@ class Api {
   private static final java.util.Map<String, Rec> REC = new java.util.concurrent.ConcurrentHashMap<String, Rec>();
   private static final java.util.regex.Pattern NB = java.util.regex.Pattern.compile("-?\\d+\\.\\d\\d");
 
-  private static double[] lieu(String u) {
+  private static double[] placeName(String u) {
     java.util.regex.Matcher m = NB.matcher(u);
     double[] d = new double[2];
     for (int i = 0; i < 2; i++) {
@@ -125,15 +125,15 @@ class Api {
     return d;
   }
 
-  private static String cleRec(String u) throws Exception {
+  private static String keyFor(String u) throws Exception {
     URL x = new URL(u);
     return x.getHost() + (x.getHost().endsWith("sondehub.org") ? x.getPath() : "");
   }
 
-  /** Relevé de moins de age ms au même endroit (3 km près) : {contenu, heure}, sinon null. */
+  /** Reading less than "age" ms old at the same place (within 3 km): {content, time}, otherwise null. */
   static Object[] recent(String u, long age) throws Exception {
-    Rec r = REC.get(cleRec(u));
-    double[] d = lieu(u);
+    Rec r = REC.get(keyFor(u));
+    double[] d = placeName(u);
     return r == null ||
       d == null ||
       System.currentTimeMillis() - r.t > age ||
@@ -143,11 +143,11 @@ class Api {
       : new Object[] { r.o, r.t };
   }
 
-  private static byte[] releve(String u, String h) throws Exception {
+  private static byte[] readSky(String u, String h) throws Exception {
     Object[] x = recent(u, 4000);
     if (x != null) return (byte[]) x[0];
-    if ((KEY.equals(h) && cle().length() == 0) || !Quota.prend(h, System.currentTimeMillis())) throw new Http(
-      Quota.NON
+    if ((KEY.equals(h) && secretKey().length() == 0) || !Quota.take(h, System.currentTimeMillis())) throw new Http(
+      Quota.REFUSED
     );
     byte[] o;
     try {
@@ -155,14 +155,14 @@ class Api {
     } catch (java.net.UnknownHostException e) {
       o = once(u, true);
     }
-    double[] d = lieu(u);
+    double[] d = placeName(u);
     if (d != null) {
       Rec r = new Rec();
       r.a = d[0];
       r.b = d[1];
       r.t = System.currentTimeMillis();
       r.o = o;
-      REC.put(cleRec(u), r);
+      REC.put(keyFor(u), r);
     }
     return o;
   }
@@ -170,7 +170,7 @@ class Api {
   static byte[] get(String url) throws Exception {
     URL u = new URL(url);
     if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new Exception("source refusée");
-    if (radar(url)) return releve(url, u.getHost());
+    if (radar(url)) return readSky(url, u.getHost());
     try {
       return once(url, false);
     } catch (java.net.UnknownHostException e) {
@@ -178,7 +178,7 @@ class Api {
     }
   }
 
-  /** Modèles 3D et livrées : dans l'APK s'ils y sont, sinon téléchargés une fois (version figée) et gardés sur le téléphone. */
+  /** 3D models and liveries: in the APK if they are there, otherwise downloaded once (pinned version) and kept on the phone. */
   static final String MODELS =
     "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/";
 
@@ -191,7 +191,7 @@ class Api {
     try {
       return c.getAssets().open("modeles/" + p);
     } catch (java.io.IOException e) {
-      /* pas dans l'APK */
+      /* Not in the APK. */
     }
     return new FileInputStream(
       keep(new File(c.getFilesDir(), "modeles"), p.replace('/', '_'), MODELS + p.replace(" ", "%20"))

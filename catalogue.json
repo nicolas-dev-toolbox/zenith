@@ -25877,7 +25877,7 @@
   },
   {
    "name": "Fusées et satellites reconstitués",
-   "author": "Zénith (tools/orbite.py)",
+   "author": "Zénith (tools/orbit.py)",
    "license": "CC0-1.0 (création originale)",
    "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
@@ -25927,7 +25927,7 @@
   },
   {
    "name": "Avions et hélicoptères dessinés",
-   "author": "Zénith (tools/avion.py, tools/legers.py, tools/legers2.py, tools/helicos.py, tools/geants.py, tools/serie3.py)",
+   "author": "Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py)",
    "license": "CC0-1.0 (création originale)",
    "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
@@ -26068,7 +26068,7 @@
   },
   {
    "name": "Peintures blanches sans marque",
-   "author": "FlightGear et contributeurs, adaptées par Zénith (tools/blanc.py)",
+   "author": "FlightGear et contributeurs, adaptées par Zénith (tools/white_model.py)",
    "license": "GPL-2.0",
    "url": "https://github.com/Angel-Informatico/atlaspop-models",
    "files": [
@@ -28447,7 +28447,7 @@
   },
   {
    "name": "Lockheed C-130J Super Hercules, tiré du C-130H et sans marque (hélices à six pales de Zénith)",
-   "author": "Emmanuel Baranger (3D), Didier Fabert (peinture), Zénith (tools/legendes.py)",
+   "author": "Emmanuel Baranger (3D), Didier Fabert (peinture), Zénith (tools/legends.py)",
    "license": "GPL v2",
    "url": "https://github.com/FGMEMBERS/C130",
    "files": [
@@ -28458,7 +28458,7 @@
    "name": "Ballons-sondes (RS41, M10, M20, DFM, iMet, amateurs)",
    "author": "Zénith",
    "license": "CC0",
-   "url": "https://github.com/nicolas-dev-toolbox/zenith/blob/main/android/tools/sondes.py",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith/blob/main/android/tools/balloons.py",
    "files": [
     "x3d/rs41.glb",
     "x3d/mm10.glb",

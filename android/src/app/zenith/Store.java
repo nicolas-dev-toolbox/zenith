@@ -12,7 +12,7 @@ import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Réglages (JSON écrit par l'interface) et chemins observés pendant la veille. */
+/** Settings (JSON written by the interface) and paths observed during the watch. */
 class Store {
 
   static SharedPreferences p(Context c) {
@@ -49,10 +49,10 @@ class Store {
     }
   }
 
-  static String loc(double[] q, float acc) {
+  static String loc(double[] q, float accuracyM) {
     return q == null
       ? "null"
-      : String.format(Locale.US, "{\"lat\":%.6f,\"lon\":%.6f,\"alt\":%.1f,\"acc\":%.0f}", q[0], q[1], q[2], acc);
+      : String.format(Locale.US, "{\"lat\":%.6f,\"lon\":%.6f,\"alt\":%.1f,\"acc\":%.0f}", q[0], q[1], q[2], accuracyM);
   }
 
   static final Map<String, ArrayList<double[]>> tracks = new HashMap<String, ArrayList<double[]>>();
@@ -97,11 +97,11 @@ class Store {
     }
   }
 
-  static double[] enKm(double lat0, double lon0, double lat, double lon) {
+  static double[] toKm(double lat0, double lon0, double lat, double lon) {
     return new double[] { (lon - lon0) * 111.32 * Math.cos(Math.toRadians(lat0)), (lat - lat0) * 110.57 };
   }
 
-  /** Secondes avant l'entrée dans le cercle en ligne droite, -1 si l'avion n'y entre pas dans les 10 minutes. */
+  /** Seconds before entering the circle in a straight line, -1 if the aircraft does not enter it within 10 minutes. */
   static double entry(double e, double n, double gsKt, double track, double r) {
     double v = (gsKt * 1.852) / 3600,
       ve = v * Math.sin(Math.toRadians(track)),
@@ -116,29 +116,29 @@ class Store {
     return t < 600 ? t : -1;
   }
 
-  /** {appareil jamais croisé, compagnie jamais croisée} d'après la collection de l'interface et les passages en attente. */
-  static synchronized boolean[] fresh(Context c, String type, String cie) {
+  /** {aircraft never seen, airline never seen} from the collection of the interface and the pending passes. */
+  static synchronized boolean[] fresh(Context c, String type, String carrier) {
     try {
       String j = p(c).getString("col", "");
       JSONObject o = j.length() > 0 ? new JSONObject(j) : new JSONObject();
       JSONObject t = o.optJSONObject("t"),
         a = o.optJSONObject("a");
       boolean nt = type.length() > 0 && (t == null || !t.has(type)),
-        na = cie.length() > 0 && Names.airline(c, cie).length() > 0 && (a == null || !a.has(cie));
+        na = carrier.length() > 0 && Names.airline(c, carrier).length() > 0 && (a == null || !a.has(carrier));
       JSONArray w = new JSONArray(p(c).getString("caught", "[]"));
       for (JSONObject x : got.values()) w.put(x);
       for (int i = 0; i < w.length(); i++) {
         JSONObject x = w.getJSONObject(i);
         if (type.equals(x.optString("type"))) nt = false;
-        if (cie.equals(Names.code(x.optString("call")))) na = false;
+        if (carrier.equals(Names.code(x.optString("call")))) na = false;
       }
-      /* même modèle sous un autre code officiel : déjà obtenu. Même règle que Col.eu */
-      String nom = nt ? Names.type(c, type) : "";
-      if (nom.length() > 0 && t != null) for (Iterator<String> i = t.keys(); nt && i.hasNext(); ) if (
-        nom.equals(Names.type(c, i.next()))
+      /* Same model under another official code: already owned. Same rule in the page. */
+      String nameText = nt ? Names.type(c, type) : "";
+      if (nameText.length() > 0 && t != null) for (Iterator<String> i = t.keys(); nt && i.hasNext(); ) if (
+        nameText.equals(Names.type(c, i.next()))
       ) nt = false;
-      if (nom.length() > 0) for (int i = 0; nt && i < w.length(); i++) if (
-        nom.equals(Names.type(c, w.getJSONObject(i).optString("type")))
+      if (nameText.length() > 0) for (int i = 0; nt && i < w.length(); i++) if (
+        nameText.equals(Names.type(c, w.getJSONObject(i).optString("type")))
       ) nt = false;
       return new boolean[] { nt, na };
     } catch (Exception e) {
@@ -146,31 +146,31 @@ class Store {
     }
   }
 
-  /** Même règle que Col.over côté interface : dans le cercle choisi, rien d'autre. */
-  /** Rayon du cercle en km, fixe : même valeur que cfg.radius dans app.js. */
-  /** PRES : cercle proche, où une annonce vise le moment exact du passage (Plan). */
-  static final double RAYON = 25,
-    PRES = 7;
+  /** Same rule as in the page: inside the circle, nothing else. */
+  /** Radius of the circle in km, fixed: same value in app.js. */
+  /** PRES: close circle, where a notification aims at the exact moment of the pass (Planner). */
+  static final double RADIUS = 25,
+    CLOSE_KM = 7;
 
-  /** Tout ce qui vole dans le cercle compte, même bas. Même règle que portee() dans app.js. */
-  static double portee(double altM) {
-    return RAYON;
+  /** Everything flying inside the circle counts, even low. Same rule in app.js. */
+  static double reachKm(double altM) {
+    return RADIUS;
   }
 
   static boolean over(double km, double radius) {
     return km <= radius;
   }
 
-  /** Passages relevés appli fermée, remis à l'interface à la prochaine ouverture. */
+  /** Passes read while the app is closed, handed to the interface at the next opening. */
   private static final Map<String, JSONObject> got = new HashMap<String, JSONObject>();
   private static final Map<String, Long> last = new HashMap<String, Long>();
 
-  /** Distance au sol la plus courte à venir si l'appareil garde son cap, en km (moins de 5 minutes). */
-  static double cpa(double e, double n, double gs, double track) {
-    return cpa(e, n, gs, track, 300);
+  /** Shortest ground distance to come if the aircraft keeps its heading, in km (less than 5 minutes). */
+  static double closestApproach(double e, double n, double gs, double track) {
+    return closestApproach(e, n, gs, track, 300);
   }
 
-  static double cpa(double e, double n, double gs, double track, double max) {
+  static double closestApproach(double e, double n, double gs, double track, double max) {
     double v = (gs * 1.852) / 3600,
       a = Math.toRadians(track),
       ve = v * Math.sin(a),
@@ -196,11 +196,11 @@ class Store {
           .put("d", Math.round(d * 100) / 100.0)
       );
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
   }
 
-  /** Le passage continue : on garde l'écart le plus petit, corrigé à chaque relevé (l'avion peut tourner). seg = au plus près depuis le relevé précédent, fwd = à venir. */
+  /** The pass goes on: keep the smallest distance, corrected at each reading (the aircraft can turn). seg = closest since the previous reading, fwd = to come. */
   private static final Map<String, Double> real = new HashMap<String, Double>();
 
   static synchronized void closer(Context c, String hex, double seg, double fwd) {
@@ -218,7 +218,7 @@ class Store {
         return;
       }
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
   }
 
@@ -239,14 +239,14 @@ class Store {
     }
   }
 
-  /** Temps pendant lequel la veille n'a rien pu relever (plus de 15 min sans relevé), pour le dire franchement à l'ouverture. */
-  /** Compteur de la veille, par heure sur 24 h : relevés et temps d'activité. */
-  static void actif(Context c, long now, long ms) {
-    actif(c, now, ms, 1);
+  /** Time during which the watch could not read anything (more than 15 min without a reading), to say it frankly at the opening. */
+  /** Counter of the watch, per hour over 24 h: readings and activity time. */
+  static void activity(Context c, long now, long ms) {
+    activity(c, now, ms, 1);
   }
 
-  /** n = 0 : temps passé éveillé sans relevé. */
-  static synchronized void actif(Context c, long now, long ms, int n0) {
+  /** n = 0: time spent awake without a reading. */
+  static synchronized void activity(Context c, long now, long ms, int n0) {
     try {
       JSONObject o = new JSONObject(p(c).getString("actif", "{}")),
         n = new JSONObject();
@@ -260,7 +260,7 @@ class Store {
       n.put("" + h, new JSONArray().put((a == null ? 0 : a.optInt(0)) + n0).put((a == null ? 0 : a.optLong(1)) + ms));
       p(c).edit().putString("actif", n.toString()).apply();
     } catch (Exception e) {
-      /* ignoré */
+      /* Ignored. */
     }
   }
 

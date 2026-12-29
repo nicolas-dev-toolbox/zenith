@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""Avion FlightGear (.ac + animations XML) vers .glb pour Zénith (modeles/x3d).
+"""FlightGear aircraft (.ac + XML animations) to .glb for Zénith (modeles/x3d).
 
   pip install --break-system-packages numpy pillow embreex scipy pyfqmr
-  python3 -I tools/ac2glb.py <dossier avion> <x-set.xml | modele.xml | modele.ac> <sortie.glb> [option=valeur ...]
+  python3 -I tools/ac2glb.py <aircraft folder> <x-set.xml | model.xml | model.ac> <output.glb> [option=value ...]
 
-Ce que fait l'outil : arbre du modèle comme FlightGear (sous-modèles, groupes nommés, décalages), animations évaluées
-toutes commandes à 0 (train rentré, portes fermées, hélice arrêtée), pièces jamais vues de dehors supprimées (rayons embree :
-cabine, tableau de bord...), faces à l'envers retournées, vitres opaques et sombres, textures webp 1024, normales lissées,
-nez vers +z (haut +y), échelle réelle, silhouette exacte pour le cadrage de plane.js.
+What the tool does: model tree as in FlightGear (submodels, named groups, offsets), animations evaluated with every control
+at 0 (gear up, doors closed, propeller stopped), parts never seen from outside removed (embree rays: cabin, instrument
+panel...), inside-out faces flipped, windows opaque and dark, webp 1024 textures, smooth normals, nose towards +z (up +y),
+real scale, exact silhouette for the framing of plane.js.
 
-Options :
-  long=8.3 env=11.0   dimensions réelles en mètres : mise à l'échelle uniforme sur les deux (et écart restant affiché)
-  gear=1              train sorti (à donner pour un train fixe ; par défaut 0 = rentré)
-  prop:chemin=valeur  force une propriété (ex. prop:sim/model/variant=2)
-  peinture=Models/Liveries/x.xml   livrée du dépôt (propriétés sim/model/livery/...)
-  tex:ancienne.png=nouvelle.png   remplace une texture (livrée) ; chemin depuis le dossier avion
-  cache=regex         retire les objets dont le nom correspond ; garde=regex : ne les retire jamais (même filtre par défaut)
-  bloc=x0,y0,z0,x1,y1,z1   boîte noire dans la coque (repère de liste=1), quand on voit le jour par deux fenêtres ouvertes ; plusieurs : bloc=...;...
-  modele=regex        retire les sous-modèles dont le fichier correspond
-  verre=regex         objets à rendre en verre ; plein=regex : objets jamais en verre
-  couleur:regex=r,g,b peint les objets correspondants (0 à 1), sans texture
-  m=1                 avion de ligne à livrées (modeles/<m>/model.glb) : nez vers +x ; livree=regex : textures de la compagnie,
-                      matière « livery » remplacée dans l'appli par liv/<CIE>-1.webp (2048, sans les réduire : tools/livree.py)
-  serre=x0,k,regex    resserre l'aile (objets de la regex) au-delà de x0 mètres du plan de symétrie : envergure fausse dans la source
-  boucle=regex        bouche en verre les ouvertures (0,15 à 2,5 m) des objets correspondants : pare-brise sans vitre
-  vitre=x,y,z,x,y,z,...   pose une vitre (polygone, mètres du modèle fini, recopiée de l'autre côté) ; plusieurs : vitre=...;... (707)
-  noir=1              double la coque d'une peau intérieure noire (coque ouverte, vitre absente)
-  rotor=17.3          diamètre réel du rotor principal (après mise à l'échelle) : allonge ou raccourcit les pales autour du moyeu
-  rotora=90           tourne le rotor principal de cet angle (rotor à deux pales arrêté dans l'axe : on ne voit pas son diamètre)
-  rotorx=regex        objets du rotor principal (par défaut blade|pale|rotor, sans tail|queue|anti)
-  bord=regex          pièces dont l'allègement peut bouger les bords (moteur, moyeu très détaillés en morceaux : CH-53E)
-  tri=60000 tex=1024  limites ; rx ry rz = rotation finale en degrés ; liste=1 affiche les objets gardés
-Imprime une ligne JSON : triangles, poids, dimensions, écart avec le réel, textures introuvables.
+Options:
+  long=8.3 env=11.0   real length and wingspan in metres: uniform scaling on both (and remaining gap displayed)
+  gear=1              gear down (for a fixed gear; 0 = retracted by default)
+  prop:path=value     forces a property (e.g. prop:sim/model/variant=2)
+  peinture=Models/Liveries/x.xml   livery of the repository (sim/model/livery/... properties)
+  tex:old.png=new.png replaces a texture (livery); path from the aircraft folder
+  cache=regex         removes the objects whose name matches; garde=regex: never removes them (same filter by default)
+  bloc=x0,y0,z0,x1,y1,z1   black box inside the hull (frame of liste=1), when daylight shows through two open windows; several: bloc=...;...
+  modele=regex        removes the submodels whose file matches
+  verre=regex         objects to turn into glass; plein=regex: objects never in glass
+  couleur:regex=r,g,b paints the matching objects (0 to 1), without a texture
+  m=1                 airliner with liveries (modeles/<m>/model.glb): nose towards +x; livree=regex: textures of the airline,
+                      "livery" material replaced in the app by liv/<AIRLINE>-1.webp (2048, not reduced: tools/livery.py)
+  serre=x0,k,regex    narrows the wing (objects of the regex) beyond x0 metres from the plane of symmetry: wrong wingspan in the source
+  boucle=regex        fills the openings (0.15 to 2.5 m) of the matching objects with glass: windshield without a pane
+  vitre=x,y,z,x,y,z,...   adds a pane (polygon, metres of the finished model, mirrored on the other side); several: vitre=...;... (707)
+  noir=1              doubles the hull with a black inner skin (open hull, missing window)
+  rotor=17.3          real diameter of the main rotor (after scaling): lengthens or shortens the blades around the hub
+  rotora=90           turns the main rotor by this angle (two-blade rotor stopped along the axis: its diameter would not show)
+  rotorx=regex        objects of the main rotor (blade|pale|rotor by default, without tail|queue|anti)
+  bord=regex          parts whose edges may move when lightened (very detailed engine or hub in pieces: CH-53E)
+  tri=60000 tex=1024  limits; rx ry rz = final rotation in degrees; liste=1 displays the objects kept
+Prints a JSON line: triangles, weight, dimensions, gap with reality, textures not found.
 """
 
 import sys, os, re, json, math, struct, io
@@ -49,7 +49,7 @@ OUT = os.path.abspath(A[2])
 O = {}
 PROPS = {}
 TEXMAP = {}
-COUL = []
+COLOURS = []
 for a in A[3:]:
     k, v = a.split("=", 1)
     if k.startswith("prop:"):
@@ -57,7 +57,7 @@ for a in A[3:]:
     elif k.startswith("tex:"):
         TEXMAP[os.path.basename(k[4:]).lower()] = v
     elif k.startswith("couleur:"):
-        COUL.append((re.compile(k[8:], re.I), [float(x) for x in v.split(",")]))
+        COLOURS.append((re.compile(k[8:], re.I), [float(x) for x in v.split(",")]))
     else:
         O[k] = v
 GEAR = float(O.get("gear", 0))
@@ -68,15 +68,15 @@ HIDE = re.compile(
     re.I,
 )
 CACHE = re.compile(O["cache"], re.I) if "cache" in O else None
-GARDE = re.compile(O["garde"], re.I) if "garde" in O else None
+KEPT = re.compile(O["garde"], re.I) if "garde" in O else None
 MODX = re.compile(O["modele"], re.I) if "modele" in O else None
-VERRE = re.compile(O["verre"], re.I) if "verre" in O else None
-PLEIN = re.compile(O["plein"], re.I) if "plein" in O else None
-SERRE = O.get("serre", "").split(",", 2) if "serre" in O else None
-manq = set()
-TEXDIR = []  # <texture-path> des modèles AI de fgdata : dossier de la livrée, prioritaire
+GLASS = re.compile(O["verre"], re.I) if "verre" in O else None
+FILLED = re.compile(O["plein"], re.I) if "plein" in O else None
+TIGHT = O.get("serre", "").split(",", 2) if "serre" in O else None
+missing = set()
+TEXDIR = []  # <texture-path> of the AI models of fgdata: the livery folder comes first
 
-# ── fichiers : la casse des noms FlightGear n'est pas toujours la bonne ──
+# ── files: the case of FlightGear names is not always right ──
 IDX = {}
 BASE = {}
 for d, ds, fs in os.walk(ROOT):
@@ -88,11 +88,11 @@ for d, ds, fs in os.walk(ROOT):
         BASE.setdefault(f.lower(), []).append(p)
 
 
-def trouve(p, ici):
+def found(p, here):
     if not p:
         return None
     p = p.strip().replace("\\", "/")
-    c = [os.path.join(ici, p)]
+    c = [os.path.join(here, p)]
     m = re.match(r"^/?(?:Aircraft/)([^/]+)/(.*)$", p)
     if m:
         c.append(os.path.join(ROOT, m.group(2)))
@@ -111,7 +111,7 @@ def trouve(p, ici):
     return None
 
 
-# ── XML de propriétés ──
+# ── property XML ──
 def lit(path, prof=0):
     try:
         t = ET.fromstring(re.sub(rb"^\s+", b"", open(path, "rb").read()))
@@ -128,7 +128,7 @@ def lit(path, prof=0):
         t = t.find("PropertyList") if t.find("PropertyList") is not None else t
     if prof < 8:
         inclus(t, os.path.dirname(path), prof)
-    q = t.find("params")  # <property alias="/params/x"/> : valeur prise dans les paramètres du fichier
+    q = t.find("params")  # <property alias="/params/x"/>: value taken from the parameters of the file
     if q is not None:
         for e in t.iter():
             m = re.search(r"params/(.+)$", e.get("alias") or "") if isinstance(e.tag, str) else None
@@ -138,7 +138,7 @@ def lit(path, prof=0):
     return t
 
 
-def numero(l):  # l'inclusion fusionne nœud à nœud, comme FlightGear : on numérote de chaque côté
+def number_of(l):  # the inclusion merges node by node, like FlightGear: each side is numbered
     c = {}
     for x in l:
         if isinstance(x.tag, str):
@@ -147,15 +147,15 @@ def numero(l):  # l'inclusion fusionne nœud à nœud, comme FlightGear : on num
             x.set("n", str(n))
 
 
-def inclus(e, ici, prof):
+def inclus(e, here, prof):
     i = e.get("include")
     if i:
-        p = trouve(i, ici)
+        p = found(i, here)
         if p:
             t = lit(p, prof + 1)
             mien = list(e)
-            numero(mien)
-            numero(list(t))
+            number_of(mien)
+            number_of(list(t))
             tags = {(c.tag, c.get("n")) for c in mien if len(c) == 0}
             for c in list(e):
                 e.remove(c)
@@ -165,10 +165,10 @@ def inclus(e, ici, prof):
             for c in mien:
                 e.append(c)
             for c in mien:
-                inclus(c, ici, prof)
+                inclus(c, here, prof)
             return
     for c in list(e):
-        inclus(c, ici, prof)
+        inclus(c, here, prof)
         if c.get("omit-node") in ("y", "true", "1"):
             i = list(e).index(c)
             e.remove(c)
@@ -187,7 +187,7 @@ def fl(e, p, d=0.0):
         return d
 
 
-def aplat(e, pre, out):
+def flat_fill(e, pre, out):
     c = {}
     for x in e:
         if not isinstance(x.tag, str):
@@ -196,12 +196,12 @@ def aplat(e, pre, out):
         c[x.tag] = n + 1
         k = pre + x.tag + ("[%d]" % n if n else "")
         if len(x):
-            aplat(x, k + "/", out)
+            flat_fill(x, k + "/", out)
         elif x.text and x.text.strip():
             out[k] = x.text.strip()
 
 
-VAL = {}
+VALUE = {}
 
 
 def prop(p):
@@ -209,9 +209,9 @@ def prop(p):
     if p in PROPS:
         return PROPS[p]
     if p == "sim/current-view/view-number":
-        return 1  # vu de dehors : beaucoup de modèles cachent leurs vitres en vue cockpit (0)
+        return 1  # seen from outside: many models hide their windows in cockpit view (0)
     if p.endswith("serviceable"):
-        return VAL.get(p, 1)  # rien n'est cassé (ailes du Viggen cachées sinon)
+        return VALUE.get(p, 1)  # nothing is broken (the wings of the Viggen would be hidden otherwise)
     if (
         re.search(r"gear/gear(\[\d+\])?/position-norm", p)
         or re.search(r"gear.*position|gear.*(extend|down)", p, re.I)
@@ -222,10 +222,10 @@ def prop(p):
         r"^(controls|surface-positions|engines|velocities|orientation|position|instrumentation|rotors|environment|sim/time|fdm|gear|accelerations|canopy|autopilot|systems)",
         p,
     ):
-        return VAL.get(p, 0) if p.startswith(("controls/model", "systems/refuel")) else 0
+        return VALUE.get(p, 0) if p.startswith(("controls/model", "systems/refuel")) else 0
     if re.search(r"door|canopy|hatch|cowl|ramp|blade|fold", p, re.I) and not re.search("variant|type|option", p, re.I):
         return 0
-    return VAL.get(p, 0)
+    return VALUE.get(p, 0)
 
 
 def num(v):
@@ -242,7 +242,7 @@ def num(v):
         return 0.0
 
 
-def feuille(e):
+def foil(e):
     return prop(e.text) if e.tag == "property" and e.text else (e.text or "").strip()
 
 
@@ -272,7 +272,7 @@ def cond(e, mode="and"):
             if len(k) < 2:
                 r.append(True)
                 continue
-            a, b = feuille(k[0]), feuille(k[1])
+            a, b = foil(k[0]), foil(k[1])
             try:
                 a, b = float(num(a) if str(a).lower() in ("true", "false", "") else a), float(
                     num(b) if str(b).lower() in ("true", "false", "") else b
@@ -331,7 +331,7 @@ def expr(e):
     return 0.0
 
 
-def valeur(a, off, fac="factor"):
+def value(a, off, fac="factor"):
     x = a.find("expression")
     if x is not None:
         return expr(x) * fl(a, fac, 1.0) + fl(a, off, 0.0)
@@ -351,8 +351,8 @@ def valeur(a, off, fac="factor"):
 
 # ── arbre ──
 class N:
-    def __init__(s, nom="", M=None):
-        s.nom = nom
+    def __init__(s, label="", M=None):
+        s.label = label
         s.M = np.eye(4) if M is None else M
         s.k = []
         s.vis = True
@@ -385,12 +385,10 @@ def tr(v):
     return M
 
 
-AC2X = np.array(
-    [[1, 0, 0], [0, 0, -1], [0, 1, 0]], float
-)  # AC3D (arrière, haut, gauche) vers XML (arrière, droite, haut)
+AC2X = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # AC3D (back, up, left) to XML (back, right, up)
 
 
-def lire_ac(path):
+def read_ac(path):
     L = open(path, "rb").read().decode("latin-1").split("\n")
     i = 0
     mats = []
@@ -404,7 +402,7 @@ def lire_ac(path):
         n = N()
         t = jet(L[pos[0]])
         pos[0] += 1
-        n.nom = ""
+        n.label = ""
         V = []
         S = []
         tex = None
@@ -422,7 +420,7 @@ def lire_ac(path):
             c = w[0]
             a = w[1] if len(w) > 1 else ""
             if c == "name":
-                n.nom = a.strip().strip('"')
+                n.label = a.strip().strip('"')
             elif c == "data":
                 q = int(a)
                 q -= len(L[pos[0]]) + 1
@@ -507,7 +505,7 @@ def lire_ac(path):
     return N()
 
 
-def lire_3ds(path):
+def read_3ds(path):
     b = open(path, "rb").read()
     mats = []
     mi = {}
@@ -526,7 +524,7 @@ def lire_3ds(path):
         j = b.index(b"\0", i)
         return b[i:j].decode("latin-1"), j + 1
 
-    def coul(i, e):
+    def colour(i, e):
         for t, q, _ in ch(i, e):
             if t in (0x11, 0x12):
                 return [x / 255 for x in b[q : q + 3]]
@@ -550,7 +548,7 @@ def lire_3ds(path):
                     if u == 0xA000:
                         m["nom"] = cs(q)[0]
                     elif u == 0xA020:
-                        m["rgb"] = coul(q, z)
+                        m["rgb"] = colour(q, z)
                     elif u == 0xA050:
                         for y, h, _ in ch(q, z):
                             if y == 0x30:
@@ -565,7 +563,7 @@ def lire_3ds(path):
             for t, i, e in L:
                 if t != 0x4000:
                     continue
-                nom, i = cs(i)
+                label, i = cs(i)
                 for u, q, z in ch(i, e):
                     if u != 0x4100:
                         continue
@@ -591,10 +589,10 @@ def lire_3ds(path):
                                     FM[np.frombuffer(b, "<u2", c_, a + 2)] = mi.get(n_, 0)
                     if V is None or not len(F):
                         continue
-                    o = N(nom)
+                    o = N(label)
                     o.fic = path
                     for m in np.unique(FM):
-                        c = N(nom)
+                        c = N(label)
                         c.fic = path
                         c.tex = mt[m] if m < len(mt) else None
                         c.g = dict(
@@ -618,27 +616,27 @@ def lire_3ds(path):
     return r
 
 
-def cherche(n, nom):
-    if n.nom == nom:
+def find_part(n, label):
+    if n.label == label:
         return [n]
-    return [q for c in n.k for q in cherche(c, nom)]
+    return [q for c in n.k for q in find_part(c, label)]
 
 
 def pt(e, p="", s=""):
     return np.array([fl(e, p + c + s) for c in "xyz"])
 
 
-def monde(rac, cible, M=np.eye(4)):
+def monde(rac, target, M=np.eye(4)):
     M = M @ rac.M
-    if rac is cible:
+    if rac is target:
         return M
     for c in rac.k:
-        r = monde(c, cible, M)
+        r = monde(c, target, M)
         if r is not None:
             return r
 
 
-def axe(a, rac):
+def spin_axis(a, rac):
     x = a.find("axis")
     ce = a.find("center")
     C = pt(ce, "", "-m") if ce is not None else np.zeros(3)
@@ -646,7 +644,7 @@ def axe(a, rac):
         return np.array([0, 0, 1.0]), C
     on = tx(x, "object-name")
     if on:
-        for q in cherche(rac, on):
+        for q in find_part(rac, on):
             for z in [q] + q.k:
                 if z.g is not None and len(z.g["V"]) >= 2:
                     W = monde(rac, z)
@@ -660,9 +658,9 @@ def axe(a, rac):
     return pt(x), C
 
 
-def anime(rac, a):
+def animated(rac, a):
     ty = tx(a, "type", "")
-    noms = [(o.text or "").strip() for o in a.findall("object-name")]
+    names = [(o.text or "").strip() for o in a.findall("object-name")]
     cd = a.find("condition")
     M = np.eye(4)
     vis = True
@@ -670,13 +668,13 @@ def anime(rac, a):
     ok = cond(cd) if cd is not None else True
     try:
         if ty in ("rotate", "knob", "spin") and ok:
-            d, c = axe(a, rac)
-            v = fl(a, "starting-position-deg") if ty == "spin" else valeur(a, "offset-deg")
+            d, c = spin_axis(a, rac)
+            v = fl(a, "starting-position-deg") if ty == "spin" else value(a, "offset-deg")
             M = tr(c) @ rot(d, v) @ tr(-c)
         elif ty in ("translate", "slider") and ok:
-            d, _ = axe(a, rac)
+            d, _ = spin_axis(a, rac)
             l = np.linalg.norm(d)
-            M = tr(d / l * valeur(a, "offset-m")) if l > 1e-9 else M
+            M = tr(d / l * value(a, "offset-m")) if l > 1e-9 else M
         elif ty == "scale" and ok:
             c = pt(a.find("center"), "", "-m") if a.find("center") is not None else np.zeros(3)
             S = np.eye(4)
@@ -704,9 +702,9 @@ def anime(rac, a):
             vis = fl(a, "min-m", 0) <= 5 and not tx(a, "min-property")
         elif ty in ("billboard", "flash", "light"):
             vis = False
-        elif ty == "blend" and ok and noms:
+        elif ty == "blend" and ok and names:
             p = tx(a, "property")
-            vis = (1 - valeur(a, "offset")) > 0.12 if p else True
+            vis = (1 - value(a, "offset")) > 0.12 if p else True
         elif ty == "material" and ok:
             t = tx(a, "texture")
             tp = tx(a, "texture-prop")
@@ -723,26 +721,26 @@ def anime(rac, a):
                 and num(prop((b + "/" if b else "") + tx(tr_, "alpha-prop"))) * fl(tr_, "factor", 1)
                 + fl(tr_, "offset", 0)
                 < 0.1
-                and noms
+                and names
             ):
                 vis = False
-            elif tr_ is not None and tx(tr_, "alpha") and fl(tr_, "alpha", 1) < 0.05 and noms:
+            elif tr_ is not None and tx(tr_, "alpha") and fl(tr_, "alpha", 1) < 0.05 and names:
                 vis = False
     except Exception as e:
-        print("animation ignorée", ty, noms[:2], e, file=sys.stderr)
+        print("animation skipped", ty, names[:2], e, file=sys.stderr)
         return
-    nom = tx(a, "name", "")
-    if not nom and vis and tex is None and np.allclose(M, np.eye(4)):
+    label = tx(a, "name", "")
+    if not label and vis and tex is None and np.allclose(M, np.eye(4)):
         return
 
-    def fait():
-        g = N(nom, M)
+    def done():
+        g = N(label, M)
         g.vis = vis
         g.tex = ("ANIM", tex) if tex else None
         return g
 
-    if not noms:
-        g = fait()
+    if not names:
+        g = done()
         g.k = rac.k
         rac.k = [g]
         return
@@ -751,10 +749,10 @@ def anime(rac, a):
         for c in list(p.k):
             va(c)
         g = None
-        for o in noms:
-            for c in [c for c in p.k if c.nom == o and c is not g]:
+        for o in names:
+            for c in [c for c in p.k if c.label == o and c is not g]:
                 if g is None:
-                    g = fait()
+                    g = done()
                 p.k.remove(c)
                 g.k.append(c)
         if g is not None:
@@ -763,28 +761,28 @@ def anime(rac, a):
     va(rac)
 
 
-def charge(path, prof=0):
+def load_file(path, prof=0):
     r = N(os.path.basename(path))
     r.fic = path
     if prof > 9:
         return r
     if path.lower().endswith((".ac", ".3ds")):
-        a = lire_ac(path) if path.lower().endswith(".ac") else lire_3ds(path)
+        a = read_ac(path) if path.lower().endswith(".ac") else read_3ds(path)
         w = N()
         w.k = [a]
         r.k = [w]
         return r
     x = lit(path)
-    ici = os.path.dirname(path)
+    here = os.path.dirname(path)
     p = tx(x, "path")
     if tx(x, "texture-path"):
-        TEXDIR.append(os.path.join(ici, tx(x, "texture-path")))
+        TEXDIR.append(os.path.join(here, tx(x, "texture-path")))
     if p:
-        q = trouve(p, ici)
+        q = found(p, here)
         if q and q.lower().endswith((".ac", ".3ds", ".xml")):
-            r.k.append(charge(q, prof + 1))
+            r.k.append(load_file(q, prof + 1))
         else:
-            manq.add(p)
+            missing.add(p)
     of = x.find("offsets")
 
     def dec(o):
@@ -811,18 +809,18 @@ def charge(path, prof=0):
                 p,
                 re.I,
             )
-            and not (GARDE and GARDE.search(p))
+            and not (KEPT and KEPT.search(p))
         ):
             continue
-        q = trouve(p, ici)
+        q = found(p, here)
         if not q or not q.lower().endswith((".ac", ".3ds", ".xml")):
-            manq.add(p)
+            missing.add(p)
             continue
         g = N(tx(m, "name", ""), dec(m.find("offsets")))
-        g.k = [charge(q, prof + 1)]
+        g.k = [load_file(q, prof + 1)]
         r.k.append(g)
     for a in x.findall("animation"):
-        anime(r, a)
+        animated(r, a)
     M = dec(of)
     if not np.allclose(M, np.eye(4)):
         g = N("", M)
@@ -831,23 +829,23 @@ def charge(path, prof=0):
     return r
 
 
-p = trouve(SRC, ROOT) or sys.exit("introuvable : " + SRC)
+p = found(SRC, ROOT) or sys.exit("introuvable : " + SRC)
 if p.endswith("-set.xml"):
     s = lit(p)
-    aplat(s, "", VAL)
-    m = O.get("entree") or VAL.get("sim/model/path")
-    p = trouve(m, ROOT) or sys.exit("modèle introuvable : %s" % m)
+    flat_fill(s, "", VALUE)
+    m = O.get("entree") or VALUE.get("sim/model/path")
+    p = found(m, ROOT) or sys.exit("model not found: %s" % m)
     if p.lower().endswith(".xml"):
         pass
 if "peinture" in O:
-    aplat(lit(trouve(O["peinture"], ROOT) or sys.exit("livrée introuvable")), "", VAL)
-rac = charge(p)
+    flat_fill(lit(found(O["peinture"], ROOT) or sys.exit("livery not found")), "", VALUE)
+rac = load_file(p)
 
-# ── mise à plat ──
+# ── flattening ──
 TEX = {}
 
 
-def image(t, ici):
+def image(t, here):
     if not t:
         return None
     t = TEXMAP.get(os.path.basename(t.replace("\\", "/")).lower(), t)
@@ -856,20 +854,20 @@ def image(t, ici):
             (
                 r
                 for d in TEXDIR
-                for r in [trouve(os.path.basename(t.replace("\\", "/")), d)]
+                for r in [found(os.path.basename(t.replace("\\", "/")), d)]
                 if r and os.path.dirname(r).lower() == os.path.normpath(d).lower()
             ),
             None,
         )
-        or trouve(t, ici)
-        or trouve(t, os.path.join(ici, ".."))
+        or found(t, here)
+        or found(t, os.path.join(here, ".."))
     )
     if not q:
         b = os.path.basename(t.replace("\\", "/")).lower()
         c = BASE.get(b) or BASE.get(re.sub(r"\.\w+$", ".png", b)) or BASE.get(re.sub(r"\.\w+$", ".rgb", b))
         q = c[0] if c else None
     if not q:
-        manq.add(t)
+        missing.add(t)
         return None
     if q not in TEX:
         try:
@@ -877,32 +875,32 @@ def image(t, ici):
             im.load()
             TEX[q] = im.convert("RGBA")
         except Exception as e:
-            manq.add(t + " (" + str(e)[:40] + ")")
+            missing.add(t + " (" + str(e)[:40] + ")")
             TEX[q] = None
     return q if TEX[q] is not None else None
 
 
 MIL = None
-FA = []  # nom, fichier, sommets, triangles (ref), uv, lissage, matière, texture
+FA = []  # name, file, vertices, triangles (ref), uv, smoothing, material, texture
 
 
-def plat(n, M, tex, noms, ici):
+def flat(n, M, tex, names, here):
     if not n.vis:
         return
-    if n.nom and (HIDE.search(n.nom) and not (GARDE and GARDE.search(n.nom)) or CACHE and CACHE.search(n.nom)):
+    if n.label and (HIDE.search(n.label) and not (KEPT and KEPT.search(n.label)) or CACHE and CACHE.search(n.label)):
         return
     M = M @ n.M
-    noms = noms + [n.nom] if n.nom else noms
+    names = names + [n.label] if n.label else names
     if n.fic:
-        ici = os.path.dirname(n.fic)
+        here = os.path.dirname(n.fic)
     if isinstance(n.tex, tuple):
-        tex = (n.tex[1], ici)
+        tex = (n.tex[1], here)
     if n.g is not None:
         g = n.g
         V = g["V"] @ M[:3, :3].T + M[:3, 3]
         neg = np.linalg.det(M[:3, :3]) < 0
-        if SERRE and MIL is not None and re.search(SERRE[2], "/".join(noms[-4:]), re.I):
-            x0, q = float(SERRE[0]), float(SERRE[1])
+        if TIGHT and MIL is not None and re.search(TIGHT[2], "/".join(names[-4:]), re.I):
+            x0, q = float(TIGHT[0]), float(TIGHT[1])
             u = V[:, 1] - MIL
             y = np.abs(u)
             V = V.copy()
@@ -910,7 +908,7 @@ def plat(n, M, tex, noms, ici):
         t = (
             image(tex[0], tex[1])
             if tex and n.tex
-            else image(n.tex, ici) if n.tex and not isinstance(n.tex, tuple) else None
+            else image(n.tex, here) if n.tex and not isinstance(n.tex, tuple) else None
         )
         T = []
         U = []
@@ -923,7 +921,7 @@ def plat(n, M, tex, noms, ici):
             P = V[poly]
             idx = [(0, i, i + 1) for i in range(1, len(rf) - 1)]
             if len(rf) > 3:
-                idx = oreilles(P) or idx
+                idx = ears(P) or idx
             for a, b, c in idx:
                 if neg:
                     b, c = c, b
@@ -935,8 +933,8 @@ def plat(n, M, tex, noms, ici):
             U = np.array(U) * np.array(g["rep"]) + np.array(g["off"])
             FA.append(
                 dict(
-                    nom="/".join(noms[-4:]),
-                    ch="/".join(noms),
+                    label="/".join(names[-4:]),
+                    ch="/".join(names),
                     V=V,
                     T=np.array(T),
                     U=U,
@@ -948,10 +946,10 @@ def plat(n, M, tex, noms, ici):
                 )
             )
     for c in n.k:
-        plat(c, M, tex, noms, ici)
+        flat(c, M, tex, names, here)
 
 
-def oreilles(P):
+def ears(P):
     n = np.zeros(3)
     for i in range(len(P)):
         a, b = P[i], P[(i + 1) % len(P)]
@@ -991,14 +989,14 @@ def oreilles(P):
     return R
 
 
-plat(rac, np.eye(4), None, [], ROOT)
-if SERRE:  # plan de symétrie = milieu de l'envergure, puis second passage
+flat(rac, np.eye(4), None, [], ROOT)
+if TIGHT:  # plane of symmetry = middle of the wingspan, then a second pass
     y = np.concatenate([o["V"][o["T"]].reshape(-1, 3)[:, 1] for o in FA])
     MIL = (y.min() + y.max()) / 2
     FA.clear()
-    plat(rac, np.eye(4), None, [], ROOT)
+    flat(rac, np.eye(4), None, [], ROOT)
 if not FA:
-    sys.exit("aucune géométrie")
+    sys.exit("no geometry")
 Pv = []
 Pu = []
 Mt = []
@@ -1009,14 +1007,14 @@ MATS = []
 MK = {}
 
 
-def matiere(o, m):
+def material_of(o, m):
     k = (
         o["tex"],
         m,
         id(o["mats"]),
-        bool(PLEIN and PLEIN.search(o["nom"])),
-        bool(VERRE and VERRE.search(o["nom"])),
-        next((i for i, (r, _) in enumerate(COUL) if r.search(o["nom"])), -1),
+        bool(FILLED and FILLED.search(o["nom"])),
+        bool(GLASS and GLASS.search(o["nom"])),
+        next((i for i, (r, _) in enumerate(COLOURS) if r.search(o["nom"])), -1),
     )
     if k in MK:
         return MK[k]
@@ -1026,7 +1024,7 @@ def matiere(o, m):
     v = (tr_ > 0.12 and not k[3]) or k[4]
     r = {"v": bool(v), "c": [1, 1, 1] if o["tex"] else c, "t": None if v else o["tex"]}
     if k[5] >= 0:
-        r = {"v": False, "c": COUL[k[5]][1], "t": None}
+        r = {"v": False, "c": COLOURS[k[5]][1], "t": None}
     MATS.append(r)
     MK[k] = len(MATS) - 1
     return MK[k]
@@ -1035,7 +1033,7 @@ def matiere(o, m):
 for i, o in enumerate(FA):
     Pv.append(o["V"][o["T"]])
     Pu.append(o["U"])
-    Mt.append(np.array([matiere(o, m) for m in o["K"]]))
+    Mt.append(np.array([material_of(o, m) for m in o["K"]]))
     Ob.append(np.full(len(o["T"]), i))
     Li.append(o["W"])
     Cr.append(np.full(len(o["T"]), o["crease"]))
@@ -1047,16 +1045,16 @@ LI = np.concatenate(Li)
 CR = np.concatenate(Cr)
 
 
-def garde(k):
+def keep(k):
     global P, U, MT, OB, LI, CR
     P, U, MT, OB, LI, CR = P[k], U[k], MT[k], OB[k], LI[k], CR[k]
 
 
 nn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
-garde(np.linalg.norm(nn, axis=1) > 1e-9)
+keep(np.linalg.norm(nn, axis=1) > 1e-9)
 
 
-# parties invisibles dans la texture (alpha nul) : ni affichées ni comptées
+# parts invisible in the texture (zero alpha): neither shown nor counted
 def alpha(t):
     return np.asarray(TEX[t].getchannel("A"), dtype=np.uint8)
 
@@ -1064,7 +1062,7 @@ def alpha(t):
 AL = {t: alpha(t) for t in {m["t"] for m in MATS if m["t"]}}
 
 
-def echant(tri, bar):
+def sample(tri, bar):
     a = np.full(len(tri), 255.0)
     uv = np.einsum("nij,i->nj", U[tri], bar)
     for i, m in enumerate(MATS):
@@ -1090,15 +1088,15 @@ BAR = [
         (0.45, 0.1, 0.45),
     )
 ]
-al = np.max([echant(np.arange(len(P)), b) for b in BAR], axis=0)
-garde(al > 10)
+al = np.max([sample(np.arange(len(P)), b) for b in BAR], axis=0)
+keep(al > 10)
 
-# ── ce qui se voit de dehors, et de quel côté ──
+# ── what is seen from outside, and from which side ──
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 
 
-def vue(P, nd=72):
+def view_of(P, nd=72):
     s = rs.EmbreeScene()
     TriangleMesh(s, P.astype(np.float32))
     n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
@@ -1136,18 +1134,18 @@ def vue(P, nd=72):
 
 
 n0 = len(P)
-F_, B_ = vue(P)
+F_, B_ = view_of(P)
 if "tout" not in O:
     k = (F_ + B_) > 0
-    garde(k)
+    keep(k)
     F_, B_ = F_[k], B_[k]
 fl_ = B_ > F_
 P[fl_] = P[fl_][:, ::-1]
 U[fl_] = U[fl_][:, ::-1]
 
 
-# un point de couture a plusieurs places dans l'image : garder celles qui vont ensemble pour chaque triangle, sinon la peinture bave
-def imagettes(F, uv, o, db):
+# a seam point has several places in the image: keep those that go together for each triangle, otherwise the paint bleeds
+def thumbnails_(F, uv, o, db):
     import itertools
 
     R = uv[o[db[F]]].copy()
@@ -1175,16 +1173,16 @@ if "boucle" in O:
         if q == 1:
             nx.setdefault(a, []).append(b)
             nx.setdefault(b, []).append(a)
-    fait = set()
+    done = set()
     nb = 0
     for a0 in list(nx):
-        if a0 in fait or len(nx[a0]) != 2:
+        if a0 in done or len(nx[a0]) != 2:
             continue
         L = [a0]
-        fait.add(a0)
+        done.add(a0)
         cur = nx[a0][0]
-        while cur != a0 and cur not in fait and len(nx[cur]) == 2:
-            fait.add(cur)
+        while cur != a0 and cur not in done and len(nx[cur]) == 2:
+            done.add(cur)
             L.append(cur)
             cur = [z for z in nx[cur] if z != L[-2]][0]
         if cur != a0 or len(L) < 3:
@@ -1206,9 +1204,9 @@ if "boucle" in O:
         CR = np.concatenate([CR, np.full(z, 30.0)])
         if O.get("liste"):
             print("bouche", np.round(m, 2), round(float(d), 2))
-    FA.append(dict(FA[0], nom="vitres ajoutées", tex=None))
-    print("ouvertures bouchées", nb)
-# allègement : vitres et petites pièces intactes, bords (contours de vitres, coutures d'image) jamais bougés, sinon des trous s'ouvrent
+    FA.append(dict(FA[0], label="panes added", tex=None))
+    print("openings filled", nb)
+# lightening: windows and small parts untouched, edges (window outlines, image seams) never moved, otherwise holes open
 if len(P) > TRI:
     import pyfqmr
     from scipy.spatial import cKDTree
@@ -1226,7 +1224,7 @@ if len(P) > TRI:
     np.maximum.at(hi, np.repeat(inv, 3), P.reshape(-1, 3))
     fin = (
         (np.linalg.norm(hi - lo, axis=1) < big * 0.035) & ~vi_ & (nb >= 60)
-    )  # détails minuscules et nombreux (cylindres d'un moteur, mitrailleuses) : allégés d'abord
+    )  # tiny, numerous details (engine cylinders, machine guns): lightened first
     for se in (900, 600, 400, 250, 120):
         pro = vi_ | (~fin & (nb < se)) | (nb < 60)
         if nb[pro].sum() < TRI * 0.55:
@@ -1261,7 +1259,7 @@ if len(P) > TRI:
         parts.append(
             (
                 v2[f2].astype(float),
-                imagettes(w[f2], vu[:, 3:], o, db),
+                thumbnails_(w[f2], vu[:, 3:], o, db),
                 np.full(z, uq[g][1]),
                 np.full(z, uq[g][0]),
                 np.full(z, LI[I[0]]),
@@ -1270,12 +1268,12 @@ if len(P) > TRI:
         )
     P, U, MT, OB, LI, CR = [np.concatenate([p[i] for p in parts]) for i in range(6)]
     nn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
-    garde(np.linalg.norm(nn, axis=1) > 1e-9)
-    F_, B_ = vue(P, 36)
+    keep(np.linalg.norm(nn, axis=1) > 1e-9)
+    F_, B_ = view_of(P, 36)
     fl_ = B_ > F_
     P[fl_] = P[fl_][:, ::-1]
-    U[fl_] = U[fl_][:, ::-1]  # l'allègement peut retourner des faces
-# nez vers +z, haut +y
+    U[fl_] = U[fl_][:, ::-1]  # lightening can flip faces
+# nose towards +z, up +y
 P = np.stack([-P[..., 1], P[..., 2], -P[..., 0]], -1)
 for ax, k in (([1, 0, 0], "rx"), ([0, 1, 0], "ry"), ([0, 0, 1], "rz")):
     if k in O:
@@ -1284,7 +1282,7 @@ q = P.reshape(-1, 3)
 lo, hi = q.min(0), q.max(0)
 P = P - (lo + hi) / 2
 L, E = hi[2] - lo[2], hi[0] - lo[0]
-brut = [round(float(L), 2), round(float(E), 2)]
+raw = [round(float(L), 2), round(float(E), 2)]
 ech = 1
 ec = None
 if "long" in O:
@@ -1322,7 +1320,7 @@ if "bloc" in O:
         OB = np.concatenate([OB, np.full(z, len(FA))])
         LI = np.concatenate([LI, np.zeros(z, bool)])
         CR = np.concatenate([CR, np.full(z, 30.0)])
-    FA.append(dict(FA[0], nom="bloc noir", ch="bloc noir", tex=None))
+    FA.append(dict(FA[0], label="bloc noir", ch="bloc noir", tex=None))
 if "vitre" in O:
     MATS.append({"v": True, "c": [0, 0, 0], "t": None})
     T_ = []
@@ -1339,7 +1337,7 @@ if "vitre" in O:
     OB = np.concatenate([OB, np.full(z, len(FA))])
     LI = np.concatenate([LI, np.zeros(z, bool)])
     CR = np.concatenate([CR, np.full(z, 30.0)])
-    FA.append(dict(FA[0], nom="vitres ajoutées", ch="vitres ajoutées", tex=None))
+    FA.append(dict(FA[0], label="panes added", ch="panes added", tex=None))
 if "rotor" in O:
     rx = re.compile(O.get("rotorx", r"blade|pale|rotor"), re.I)
     sel = np.array(
@@ -1355,7 +1353,7 @@ if "rotor" in O:
     c = q.mean(0)
     for i in range(1, 3000):
         d = q - c
-        c = c + d[np.argmax((d**2).sum(1))] / (i + 1)  # plus petit cercle
+        c = c + d[np.argmax((d**2).sum(1))] / (i + 1)  # smallest circle
     D = 2 * float(np.sqrt(((q - c) ** 2).sum(1).max()))
     k = float(O["rotor"]) / D
     print("rotor : %.2f m -> %s m (x%.3f), centre %s" % (D, O["rotor"], k, np.round(c, 2)), file=sys.stderr)
@@ -1371,19 +1369,19 @@ if "rotor" in O:
     q = P.reshape(-1, 3)
     lo, hi = q.min(0), q.max(0)
     P = P - (lo + hi) / 2
-    brut = [round(float(hi[2] - lo[2]), 2), round(float(hi[0] - lo[0]), 2)]
-# normales : lissées sous l'angle « crease »
+    raw = [round(float(hi[2] - lo[2]), 2), round(float(hi[0] - lo[0]), 2)]
+# normals: smoothed below the "crease" angle
 n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
 ln = np.linalg.norm(n, axis=1)
 nu = n / ln[:, None]
 vk = np.round(P.reshape(-1, 3) / 2e-4).astype(np.int64)
 _, vi = np.unique(np.concatenate([vk, np.repeat(OB, 3)[:, None]], 1), axis=0, return_inverse=True)
 vi = vi.ravel()
-ordre = np.argsort(vi, kind="stable")
-bord = np.flatnonzero(np.r_[True, np.diff(vi[ordre]) != 0, True])
+ordering = np.argsort(vi, kind="stable")
+edge = np.flatnonzero(np.r_[True, np.diff(vi[ordering]) != 0, True])
 NR = np.repeat(nu, 3, axis=0).copy()
-for a, b in zip(bord[:-1], bord[1:]):
-    c = ordre[a:b]
+for a, b in zip(edge[:-1], edge[1:]):
+    c = ordering[a:b]
     f = c // 3
     if len(c) < 2 or len(c) > 400:
         continue
@@ -1395,7 +1393,7 @@ for a, b in zip(bord[:-1], bord[1:]):
     l = np.linalg.norm(s, axis=1)
     g = l > 1e-12
     NR[c[g]] = s[g] / l[g][:, None]
-# ── écriture ──
+# ── writing ──
 if O.get("m"):
     R9 = rot([0, 1, 0], 90)[:3, :3].T
     P = P @ R9
@@ -1420,7 +1418,7 @@ ij = []
 tj = []
 
 
-def vue_b(b, t=None):
+def view_b(b, t=None):
     while len(buf) % 4:
         buf.append(0)
     d = {"buffer": 0, "byteOffset": len(buf), "byteLength": len(b)}
@@ -1431,17 +1429,17 @@ def vue_b(b, t=None):
     return len(bv) - 1
 
 
-def webp(t, lim=None):
+def webp(t, limit=None):
     im = TEX[t]
     w, h = im.size
-    k = min(1, (lim or TMAX) / max(w, h))
+    k = min(1, (limit or TMAX) / max(w, h))
     im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS) if k < 1 else im
     a = np.asarray(im).astype(float)
     al = a[..., 3:] / 255
     cut = bool((a[..., 3] < 10).mean() > 0.0005)
     rgb = a[..., :3]
     f = np.clip((al - 0.35) / 0.55, 0, 1)
-    rgb = np.array([8, 11, 16.0]) * (1 - f) + rgb * f  # à demi transparent = vitre sombre
+    rgb = np.array([8, 11, 16.0]) * (1 - f) + rgb * f  # half transparent = dark window
     out = np.concatenate([rgb, np.where(al < 0.04, 0, 255)], 2).clip(0, 255).astype(np.uint8)
     b = io.BytesIO()
     (Image.fromarray(out, "RGBA") if cut else Image.fromarray(out[..., :3], "RGB")).save(
@@ -1477,7 +1475,7 @@ for k, ids in grp.items():
     nv = len(r)
     vv = r[:, :12].copy().view("<f4").reshape(-1, 3)
     att = {}
-    bb = vue_b(r[:, :12].tobytes(), 34962)
+    bb = view_b(r[:, :12].tobytes(), 34962)
     acc.append(
         {
             "bufferView": bb,
@@ -1489,19 +1487,19 @@ for k, ids in grp.items():
         }
     )
     att["POSITION"] = len(acc) - 1
-    b = vue_b(r[:, 12:16].tobytes(), 34962)
+    b = view_b(r[:, 12:16].tobytes(), 34962)
     bv[b]["byteStride"] = 4
     acc.append({"bufferView": b, "componentType": 5120, "normalized": True, "count": nv, "type": "VEC3"})
     att["NORMAL"] = len(acc) - 1
     if tex:
         acc.append(
-            {"bufferView": vue_b(r[:, 16:].tobytes(), 34962), "componentType": 5126, "count": nv, "type": "VEC2"}
+            {"bufferView": view_b(r[:, 16:].tobytes(), 34962), "componentType": 5126, "count": nv, "type": "VEC2"}
         )
         att["TEXCOORD_0"] = len(acc) - 1
     big = nv > 65535
     acc.append(
         {
-            "bufferView": vue_b(ix.astype("<u4" if big else "<u2").tobytes(), 34963),
+            "bufferView": view_b(ix.astype("<u4" if big else "<u2").tobytes(), 34963),
             "componentType": 5125 if big else 5123,
             "count": len(ix),
             "type": "SCALAR",
@@ -1519,7 +1517,7 @@ for k, ids in grp.items():
             if "livree" in O and re.search(O["livree"], os.path.basename(tex), re.I):
                 mm["name"] = "livery"
             w, cut = webp(tex, 256 if mm["name"] == "livery" else None)
-            ij.append({"bufferView": vue_b(w), "mimeType": "image/webp"})
+            ij.append({"bufferView": view_b(w), "mimeType": "image/webp"})
             tj.append({"source": len(ij) - 1, "sampler": 0})
             pbr["baseColorTexture"] = {"index": len(tj) - 1}
             if cut:
@@ -1527,7 +1525,7 @@ for k, ids in grp.items():
                 mm["alphaCutoff"] = 0.5
     mj.append(mm)
     prim.append({"attributes": att, "indices": len(acc) - 1, "material": len(mj) - 1})
-# silhouette : points extrêmes, triangles d'aire nulle, pour le cadrage et les feux de plane.js
+# silhouette: extreme points, zero-area triangles, for the framing and the lights of plane.js
 i = np.arange(240) + 0.5
 ph = np.arccos(1 - 2 * i / 240)
 th = math.pi * (1 + 5**0.5) * i
@@ -1536,7 +1534,7 @@ q = P.reshape(-1, 3)
 sl = np.unique(q[np.argmax(q @ D.T, axis=0)], axis=0).astype("<f4")
 acc.append(
     {
-        "bufferView": vue_b(sl.tobytes(), 34962),
+        "bufferView": view_b(sl.tobytes(), 34962),
         "componentType": 5126,
         "count": len(sl),
         "type": "VEC3",
@@ -1546,7 +1544,7 @@ acc.append(
 )
 acc.append(
     {
-        "bufferView": vue_b(np.repeat(np.arange(len(sl)), 3).astype("<u2").tobytes(), 34963),
+        "bufferView": view_b(np.repeat(np.arange(len(sl)), 3).astype("<u2").tobytes(), 34963),
         "componentType": 5123,
         "count": 3 * len(sl),
         "type": "SCALAR",
@@ -1609,11 +1607,11 @@ print(
             "tri": len(P),
             "avant": n0,
             "ko": round(os.path.getsize(OUT) / 1024),
-            "brut": brut,
+            "brut": raw,
             "ech": round(float(ech), 4),
             "ecart": ec,
             "images": len(ij),
-            "manque": sorted(manq)[:8],
+            "manque": sorted(missing)[:8],
         },
         ensure_ascii=False,
     )

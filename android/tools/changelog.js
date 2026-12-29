@@ -13,7 +13,7 @@ const entries = vm.runInNewContext(read('app/changelog.js') + ';CHANGELOG');
 const current = /versionName="([^"]+)"/.exec(read('AndroidManifest.xml'))[1];
 const languages = [
   'fr',
-  ...fs.readdirSync(path.join(ROOT, 'langues')).flatMap((f) => /^([a-z]{2})\.json$/.exec(f)?.[1] ?? []),
+  ...fs.readdirSync(path.join(ROOT, 'languages')).flatMap((f) => /^([a-z]{2})\.json$/.exec(f)?.[1] ?? []),
 ];
 const bullets = (entry) => entry.notes.en.map((note) => `- ${note}`).join('\n');
 
@@ -37,7 +37,7 @@ if (mode === '--notes') {
 } else {
   const found = problems();
   if (found.length) {
-    console.error(found.map((line) => `ECHEC changelog: ${line}`).join('\n'));
+    console.error(found.map((line) => `FAILED changelog: ${line}`).join('\n'));
     process.exit(1);
   }
   if (mode !== '--check') {

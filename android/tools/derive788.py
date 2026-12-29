@@ -1,5 +1,5 @@
-"""787-8 d'atlaspop : la dérive manque dans le modèle (trou). On y greffe celle du 787-9, même pièce, même peinture.
-python3 tools/derive788.py <dossier atlaspop> <sortie model.glb>"""
+"""787-8 of atlaspop: the fin is missing from the model (hole). That of the 787-9 is grafted on it, same part, same paint.
+python3 tools/derive788.py <atlaspop folder> <output model.glb>"""
 
 import json, struct, sys
 import numpy as np
@@ -72,7 +72,7 @@ J8, B8 = lit(f"{S}/b788/model.glb")
 R = {}
 
 
-def rud(J, B):
+def rudder(J, B):
     return (
         next(
             (P, U)
@@ -88,10 +88,10 @@ def rud(J, B):
     )
 
 
-(P9, U9), (P8, U8) = rud(J9, B9), rud(J8, B8)
+(P9, U9), (P8, U8) = rudder(J9, B9), rudder(J8, B8)
 d = P8.max(0) - P9.max(0)
 print(
-    "écart gouvernail",
+    "rudder gap",
     d.round(2),
     "peinture",
     U9.min(0).round(3),
@@ -126,7 +126,7 @@ lv = next(
 )
 b = bytearray(B8[: J8["buffers"][0]["byteLength"]])
 A = {}
-for nom, x, t in (
+for label, x, t in (
     ("POSITION", V, "VEC3"),
     ("NORMAL", Q, "VEC3"),
     ("TEXCOORD_0", T, "VEC2"),
@@ -134,14 +134,14 @@ for nom, x, t in (
 ):
     while len(b) % 4:
         b.append(0)
-    x = x.astype("<f4" if nom != "I" else "<u4")
+    x = x.astype("<f4" if label != "I" else "<u4")
     J8["bufferViews"].append(dict(buffer=0, byteOffset=len(b), byteLength=x.nbytes))
-    a = dict(bufferView=len(J8["bufferViews"]) - 1, componentType=5126 if nom != "I" else 5125, count=len(x), type=t)
-    if nom == "POSITION":
+    a = dict(bufferView=len(J8["bufferViews"]) - 1, componentType=5126 if label != "I" else 5125, count=len(x), type=t)
+    if label == "POSITION":
         a.update(min=x.min(0).tolist(), max=x.max(0).tolist())
     b += x.tobytes()
     J8["accessors"].append(a)
-    A[nom] = len(J8["accessors"]) - 1
+    A[label] = len(J8["accessors"]) - 1
 J8["meshes"].append(
     dict(primitives=[dict(attributes={k: v for k, v in A.items() if k != "I"}, indices=A["I"], material=lv)])
 )

@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.35 (2026-12-29)
+
+- The whole code is now in English and tidied up, so that anyone can take part
+- Nothing changes on screen: your cards and settings stay as they are
+
 ## 1.34 (2026-12-29)
 
 - New: this list of changes, in the app and on the release page

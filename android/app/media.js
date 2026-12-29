@@ -1,9 +1,9 @@
-/* Le bon média pour le bon appareil. Règle : une photo n'est montrée que si sa légende dit bien ce modèle.
-   Le même numéro peut désigner deux appareils (Marine nationale : le Rafale 9 et l'Atlantique 9), et la recherche d'images renvoie parfois un voisin (A319 pour A320).
-   La légende est comparée à TOUS les modèles connus : le nôtre doit être celui qui lui correspond le mieux. Dans le doute, pas de photo.
-   Planespotters écrit immatriculation, opérateur et modèle dans l'adresse de la photo ; Wikimedia, dans le titre. Même règle dans Media.java et Regles.swift, avec le même fichier de motifs (motifs.txt). */
+/* The right picture for the right aircraft. Rule: a photo is shown only if its caption really names this model.
+   The same number can belong to two aircraft (French Navy: Rafale 9 and Atlantique 9), and image search sometimes returns a neighbour (A319 for A320).
+   The caption is compared with ALL known models: ours has to be the best match. In doubt, no photo.
+   Planespotters writes registration, operator and model in the address of the photo; Wikimedia, in the title. Same rule in the Java and Swift code, with the same patterns file. */
 var Media = (function () {
-  /* motifs propres à un code, quand le nom ne suffit pas : adresse en minuscules, mots séparés par des tirets */
+  /* Patterns of their own for a code, when the name is not enough: lowercase address, words separated by hyphens. */
   var ALI = {
     A318: 'a318',
     A319: 'a319-\\d{3}(?!n)|a319$',
@@ -301,7 +301,7 @@ var Media = (function () {
     PARA: '.',
     DRON: '.',
     ZZZZ: '.',
-    /* jumeaux d'une même famille, départagés un par un */
+    /* Twins of the same family, told apart one by one. */
     C182: '[a-qsu-z]?182(?!-?rg)',
     C82S: 't182(?!-?rg)',
     C82R: 'r182|182-?rg',
@@ -366,11 +366,11 @@ var Media = (function () {
     LNCE: 'lancair-es',
     LNC2: 'lancair-(320|360|235)|320',
   };
-  var MOT = {},
-    VIDE =
+  var WORDS = {},
+    EMPTY_WORDS =
       /^(private|custom|experimental|club|airlines?|airways|super|light|king|air|turbo|model|series|sport|aircraft|helicopters?|industries|general|north|american|star|eagle|twin|special|jet|aero|avion)$/;
-  /* « San Francisco » → san-francisco : accents retirés, tout le reste en tirets */
-  function plat(s) {
+  /* "San Francisco" → san-francisco: accents removed, everything else as hyphens. */
+  function flatten(s) {
     return String(s || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -378,18 +378,18 @@ var Media = (function () {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
   }
-  /* expression qui reconnaît ce modèle : motif propre, sinon les mots du nom ; un mot avec un chiffre suffit et prime (King Air 200 : 200) */
+  /* Expression that recognises this model: its own pattern, otherwise the words of the name; a word with a digit is enough and wins (King Air 200: 200). */
   function motif(t) {
-    if (MOT[t] != null) return MOT[t];
-    if (ALI[t]) return (MOT[t] = ALI[t]);
+    if (WORDS[t] != null) return WORDS[t];
+    if (ALI[t]) return (WORDS[t] = ALI[t]);
     var g = typeof GLO !== 'undefined' && GLO[t];
-    if (!g) return (MOT[t] = '');
+    if (!g) return (WORDS[t] = '');
     var L = [];
-    plat(g.n.replace(/\//g, ' '))
+    flatten(g.n.replace(/\//g, ' '))
       .split(/-(?=[a-z]{4})|(?<=[a-z]{4})-/)
       .forEach(function (m) {
         m = m.replace(/^-|-$/g, '');
-        if (!m || VIDE.test(m)) return;
+        if (!m || EMPTY_WORDS.test(m)) return;
         L.push(m);
       });
     var C = L.filter(function (m) {
@@ -400,11 +400,11 @@ var Media = (function () {
         : L.filter(function (m) {
             return m.length > 3;
           });
-    return (MOT[t] = W.map(function (m) {
+    return (WORDS[t] = W.map(function (m) {
       return m.replace(/([a-z])-?(\d)/g, '$1-?$2').replace(/(\d)-(\d)/g, '$1-?$2') + (/\d$/.test(m) ? '(?!\\d)' : '');
     }).join('|'));
   }
-  /* début de mot obligatoire : « 172 » n'est pas trouvé dans « n9172x » */
+  /* Start of a word required: "172" is not found in "n9172x". */
   function expr(t) {
     var m = motif(t);
     return m
@@ -414,7 +414,7 @@ var Media = (function () {
   function net(s) {
     return s.replace(/^n\d[a-z0-9]*-/, '');
   }
-  /* constructeurs qui ont changé de nom ou se sont rachetés : la légende peut porter l'un ou l'autre */
+  /* Manufacturers that changed name or bought each other: the caption can carry either. */
   var GRP = [
       'airbus eurocopter aerospatiale mbb bolkow messerschmitt sud nord',
       'boeing mcdonnell douglas',
@@ -439,11 +439,11 @@ var Media = (function () {
       return g.split(' ');
     }),
     MK = {};
-  function marques(t) {
+  function marks(t) {
     if (MK[t]) return MK[t];
     var g = typeof GLO !== 'undefined' && GLO[t],
       L = g
-        ? plat(g.f)
+        ? flatten(g.f)
             .split('-')
             .filter(function (w) {
               return (
@@ -467,7 +467,7 @@ var Media = (function () {
       return o.indexOf(w) === i;
     }));
   }
-  /* accord entre une légende et un modèle : 0 = aucun ; un chiffre reconnu compte triple, le bon constructeur l'emporte */
+  /* Match between a caption and a model: 0 = none; a recognised figure counts three times, the right manufacturer wins. */
   var RX = {};
   function note(s, t) {
     var x = RX[t];
@@ -492,15 +492,15 @@ var Media = (function () {
     if (!n) return 0;
     var W = '-' + s + '-';
     if (
-      marques(t).some(function (w) {
+      marks(t).some(function (w) {
         return W.indexOf('-' + w + '-') >= 0;
       })
     )
       return n + 100;
     return d ? n : 0;
   }
-  /* meilleur modèle pour cette légende ? seul = à égalité, seul le modèle le plus répandu l'emporte (image trouvée par recherche) */
-  function porte(s, t, seul) {
+  /* Best model for this caption? alone = on a tie, only the most common model wins (image found by search). */
+  function gate(s, t, alone) {
     s = net(s);
     var n = note(s, t);
     if (!n) return false;
@@ -509,42 +509,42 @@ var Media = (function () {
         return (R[k] && (R[k].h || R[k].n)) || 0;
       };
     for (var k in GLO) {
-      if (k === t || VAGUE.test(k)) continue;
+      if (k === t || VAGUE_TYPES.test(k)) continue;
       var q = note(s, k);
-      if (q > n || (seul && q === n && f(k) > f(t))) return false;
+      if (q > n || (alone && q === n && f(k) > f(t))) return false;
     }
     return true;
   }
-  var VAGUE = /^(ULAC|GLID|GLIM|BALL|SHIP|GYRO|PARA|DRON|ZZZZ)$/;
-  function legende(u) {
+  var VAGUE_TYPES = /^(ULAC|GLID|GLIM|BALL|SHIP|GYRO|PARA|DRON|ZZZZ)$/;
+  function legend(u) {
     var m = /planespotters\.net\/photo\/\d+\/([^?#]+)/.exec(u || '');
-    return m ? plat(decodeURIComponent(m[1])) : '';
+    return m ? flatten(decodeURIComponent(m[1])) : '';
   }
-  /* immatriculation civile, donc unique au monde : F-GKXY, N707JT, EC-ISI. Un simple numéro militaire ne l'est pas */
-  function civile(r) {
+  /* Civil registration, so unique in the world: F-GKXY, N707JT, EC-ISI. A plain military number is not. */
+  function civilian(r) {
     return /^([A-Z0-9]{1,2}-[A-Z0-9]{3,5}|N\d[A-Z0-9]{1,5})$/.test(r || '');
   }
-  /* photo de cet appareil ? u = page de la photo, t = code du modèle, r = immatriculation si la recherche s'est faite par elle */
-  /* reg = immatriculation de l'appareil : si la légende la porte et cite le bon constructeur, c'est bien lui, même quand son modèle y est écrit autrement ; sauf si elle nomme clairement un autre modèle (immatriculation réattribuée) */
+  /* Photo of this aircraft? u = page of the photo, t = model code, r = registration if the search was made with it. */
+  /* reg = registration of the aircraft: if the caption carries it and names the right manufacturer it is the right one, even when the model is written differently; unless it clearly names another model (reassigned registration). */
   function photo(u, t, r, reg) {
-    if (r != null && !civile(r)) return false;
+    if (r != null && !civilian(r)) return false;
     if (!t) return true;
-    var s = legende(u);
+    var s = legend(u);
     if (!s) return false;
-    if (VAGUE.test(t) || porte(s, t)) return true;
-    if (!civile(reg) || (s + '-').indexOf(plat(reg) + '-') !== 0) return false;
+    if (VAGUE_TYPES.test(t) || gate(s, t)) return true;
+    if (!civilian(reg) || (s + '-').indexOf(flatten(reg) + '-') !== 0) return false;
     var c = '-' + net(s) + '-';
     if (
-      !marques(t).some(function (w) {
+      !marks(t).some(function (w) {
         return c.indexOf('-' + w + '-') >= 0;
       })
     )
       return false;
-    for (var k in GLO) if (k !== t && !VAGUE.test(k) && note(net(s), k) >= 100) return false;
+    for (var k in GLO) if (k !== t && !VAGUE_TYPES.test(k) && note(net(s), k) >= 100) return false;
     return true;
   }
-  /* image trouvée par recherche : le titre doit nommer le modèle */
-  function titre(n, t) {
+  /* Image found by search: the title must name the model. */
+  function titleMatches(n, t) {
     if (!t) return true;
     if (typeof FAM !== 'undefined' && FAM[t]) {
       var m = {
@@ -558,20 +558,20 @@ var Media = (function () {
         PARA: 'paramotor|powered-paraglid|paramoteur',
         DRON: 'quadcopter|drone',
       }[t];
-      return !!m && new RegExp('(^|-)(' + m + ')').test(plat(n));
+      return !!m && new RegExp('(^|-)(' + m + ')').test(flatten(n));
     }
-    return porte(plat(n), t, 1);
+    return gate(flatten(n), t, 1);
   }
-  /* image trouvée par recherche : le titre nomme le modèle, les catégories parlent bien d'un aéronef, et on voit l'appareil de l'extérieur (jamais une éclipse pour l'avion Eclipse, ni un tableau de bord) */
-  var DEDANS =
+  /* Image found by search: the title names the model, the categories are about an aircraft, and it is seen from outside (never an eclipse for the Eclipse jet, nor a cockpit). */
+  var INDOORS =
       /logo|cabin|interior|\bseat|cockpit|scale model|lounge|\bmap\b|users|crew|drawing|3-view|line art|diagram|schema|esquema|instrument|dashboard|panel|wreck|crash|accident|dismantl|scrap|report|undercarriage|landing gear|chassis|fahrwerk|propeller|\bengine|nose art|information board|plaque|overhead|museum display case|\.(svg|pdf|tiff?|ogv|webm|gif)$/i,
     VOLE =
       /aircraft|airplane|aeroplane|helicopter|rotorcraft|autogyro|gyrocopter|glider|sailplane|registration|airport|airfield|aerodrome|aviation|air ?show|air force|airlines|flugzeug|avion|aircraft in flight/i;
-  function vue(n, cat, t) {
+  function captionView(n, cat, t) {
     cat = String(cat || '').replace(/<[^>]*>/g, '');
     return (
-      !DEDANS.test(n) &&
-      titre(String(n).replace(/^File:/, ''), t) &&
+      !INDOORS.test(n) &&
+      titleMatches(String(n).replace(/^File:/, ''), t) &&
       VOLE.test(cat) &&
       !/interiors?|cockpits?|cabins|undercarriage|landing gear|instrument panel|crashes|wrecks|swastika|\bbirds?\b|storks|animals|trees|insects|\bships\b|locomotives|automobiles/i.test(
         cat,
@@ -579,28 +579,28 @@ var Media = (function () {
     );
   }
   return {
-    vue: vue,
+    captionView: captionView,
     expr: expr,
     photo: photo,
-    titre: titre,
-    civile: civile,
+    titleMatches: titleMatches,
+    civilian: civilian,
     motif: motif,
-    marques: marques,
+    marks: marks,
     note: note,
-    plat: plat,
-    porte: porte,
-    legende: legende,
+    flatten: flatten,
+    gate: gate,
+    legend: legend,
   };
 })();
 
-/* images et modèles 3D que l'utilisateur a signalés comme faux : plus jamais montrés, la source suivante prend la place. Un modèle refait depuis (autre empreinte) revient */
-var Refus = (function () {
+/* Pictures and 3D models the user reported as wrong: never shown again, the next source takes over. A model redone since (another fingerprint) comes back. */
+var Rejected = (function () {
   var K = 'zn.non',
     D = { i: {}, m: {} };
   try {
     D = Object.assign(D, JSON.parse(localStorage.getItem(K) || '{}'));
   } catch (e) {}
-  function cle(u) {
+  function key(u) {
     return String(u || '')
       .split('?')[0]
       .split('/')
@@ -608,7 +608,7 @@ var Refus = (function () {
       .replace(/^\d+px-/, '')
       .replace(/_(280|200|t|o)\.jpg$/, '');
   }
-  function garde() {
+  function keep() {
     try {
       localStorage.setItem(K, JSON.stringify(D));
     } catch (e) {}
@@ -619,21 +619,21 @@ var Refus = (function () {
   }
   return {
     image: function (u) {
-      var k = cle(u);
+      var k = key(u);
       if (k) {
         D.i[k] = 1;
-        garde();
+        keep();
       }
     },
     non: function (u) {
-      return !!D.i[cle(u)];
+      return !!D.i[key(u)];
     },
-    modele: function (t, F) {
+    modelRejected: function (t, F) {
       D.m[t] = sha(t, F || {});
-      garde();
+      keep();
       delete MODELS[t];
     },
-    trie: function (F) {
+    byRarity: function (F) {
       Object.keys(D.m).forEach(function (t) {
         if (MODELS[t] && D.m[t] === sha(t, F || {})) delete MODELS[t];
       });
@@ -641,9 +641,9 @@ var Refus = (function () {
     n: function () {
       return Object.keys(D.i).length + Object.keys(D.m).length;
     },
-    vide: function () {
+    empty: function () {
       D = { i: {}, m: {} };
-      garde();
+      keep();
     },
   };
 })();

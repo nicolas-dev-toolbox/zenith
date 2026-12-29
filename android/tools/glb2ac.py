@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Modèle d'atlaspop-models (model.glb, nez vers +x) vers un .ac que lit ac2glb.py : pour montrer en blanc (x3d) un avion de ligne sans livrée actuelle.
-  python3 -I tools/glb2ac.py <dossier du modèle> <dossier de sortie> [livery=fichier.webp] [sans=regex de nœuds]
-Écrit <sortie>/m.ac et ses images .png (peinture blanche : tools/livree.py ... blanc=1), puis : ac2glb.py <sortie> m.ac <x3d.glb> long= env=
-Le nœud « gear » (train sorti) est toujours retiré."""
+"""Model of atlaspop-models (model.glb, nose towards +x) to an .ac read by ac2glb.py: to show in white (x3d) an airliner without a current livery.
+  python3 -I tools/glb2ac.py <model folder> <output folder> [livery=file.webp] [sans=regex of nodes]
+Writes <output>/m.ac and its .png images (white paint: tools/livery.py ... blanc=1), then: ac2glb.py <output> m.ac <x3d.glb> long= env=
+The "gear" node (gear down) is always removed."""
 
 import json, sys, struct, os, re, numpy as np
 from PIL import Image
@@ -75,8 +75,8 @@ OB = []
 def va(i, M):
     n = J["nodes"][i]
     M = M @ mat(n)
-    nom = n.get("name") or "n%d" % i
-    if nom == "gear" or "sans" in A and re.search(A["sans"], nom):
+    label = n.get("name") or "n%d" % i
+    if label == "gear" or "sans" in A and re.search(A["sans"], label):
         return
     if "mesh" in n:
         for k, p in enumerate(J["meshes"][n["mesh"]]["primitives"]):
@@ -89,7 +89,7 @@ def va(i, M):
             _, ix, w = np.unique(np.round(V, 5), axis=0, return_index=True, return_inverse=True)
             w = w.ravel()
             L = (
-                ["OBJECT poly", 'name "%s-%d"' % (nom, k)]
+                ["OBJECT poly", 'name "%s-%d"' % (label, k)]
                 + (['texture "%s"' % TX[m]] if TX[m] else [])
                 + ["crease 40", "numvert %d" % len(ix)]
                 + ["%.5f %.5f %.5f" % (-x, y, -z) for x, y, z in V[ix]]

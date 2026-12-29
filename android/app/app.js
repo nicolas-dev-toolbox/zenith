@@ -6,7 +6,7 @@
     x = cv.getContext('2d'),
     N = window.N;
   function esc(s) {
-    return propre(String(s == null ? '' : s)).replace(/[&<>"']/g, function (c) {
+    return clean(String(s == null ? '' : s)).replace(/[&<>"']/g, function (c) {
       return '&#' + c.charCodeAt(0) + ';';
     });
   }
@@ -34,7 +34,7 @@
   }
   /* ── pont natif ── */
   var cbs = {},
-    cid = 0;
+    callId = 0;
   window.__cb = function (i, c, t) {
     var f = cbs[i];
     delete cbs[i];
@@ -44,7 +44,7 @@
   var lastNet = 0;
   function get(url) {
     return new Promise(function (ok, ko) {
-      var i = ++cid;
+      var i = ++callId;
       cbs[i] = function (c, t) {
         c === 200 ? ok(t) : ko(c);
       };
@@ -55,7 +55,7 @@
     return get(u).then(function (t) {
       return /[\u00c2-\u00c5]|&[a-z#]|\\u00c[2-5]/.test(t)
         ? JSON.parse(t, function (k, v) {
-            return propre(v);
+            return clean(v);
           })
         : JSON.parse(t);
     });
@@ -79,30 +79,30 @@
   try {
     Object.assign(cfg, JSON.parse(N.getCfg() || '{}'));
   } catch (e) {}
-  /* cercle fixe de 25 km, non réglable. Même valeur dans Store.RAYON. */
-  cfg.radius = window.__rayon || 25;
-  /* avant la 4.3, un glissement involontaire décalait le viseur : on repart de zéro une fois */
-  Notif.get(cfg);
-  Notif.sync(cfg);
+  /* Fixed 25 km circle, not adjustable. Same value in the background watch. */
+  cfg.radius = window.__radius || 25;
+  /* Before 4.3 an accidental swipe could shift the viewfinder: start again from zero, once. */
+  Alerts.get(cfg);
+  Alerts.sync(cfg);
   cfg.elOff = 0;
   if (!cfg.vis43) {
     cfg.vis43 = 1;
     cfg.azOff = 0;
   }
-  /* tout ce qui vole dans le cercle compte, même bas (avions en approche). Même règle : Store.portee */
-  function portee() {
+  /* Everything flying inside the circle counts, even low (aircraft on approach). Same rule in the background watch. */
+  function reach() {
     return cfg.radius;
   }
   function save(restart) {
     N.setCfg(JSON.stringify(cfg), !!restart);
   }
-  /* une image refusée ne ressort pas non plus de la mémoire */
+  /* A rejected picture must not come back from the cache either. */
   function photoGet(k, ms) {
     var c = cacheGet(k, ms);
-    return c && c.src && Refus.non(c.src) ? null : c;
+    return c && c.src && Rejected.non(c.src) ? null : c;
   }
-  function bon(o) {
-    if (Refus.non(o.src)) throw 0;
+  function isGood(o) {
+    if (Rejected.non(o.src)) throw 0;
     return o;
   }
   function cacheGet(k, ms) {
@@ -127,12 +127,12 @@
       }
     }
   }
-  /* ── état ── */
+  /* State */
   var view = 'map',
     big = true,
     planes = {},
     sats = [],
-    vis = [],
+    visibleOnes = [],
     sel = null,
     manual = false,
     active = true,
@@ -144,7 +144,7 @@
     W = 1,
     H = 1,
     rot = null,
-    acc = 3,
+    accuracy = 3,
     camOn = false,
     camErr = '',
     focal = 0,
@@ -158,7 +158,7 @@
     return me;
   }
   function nowPos(p) {
-    var dt = Math.min(p.sonde ? 330 : serre() ? 120 : 45, (Date.now() - p.t) / 1000),
+    var dt = Math.min(p.sonde ? 330 : crowded() ? 120 : 45, (Date.now() - p.t) / 1000),
       q = Sky.move(p.lat, p.lon, p.gs, p.track, dt);
     var c = p.fix ? Math.exp(-(Date.now() - p.fix[2]) / 900) : 0;
     return {
@@ -167,9 +167,9 @@
       alt: p.alt + p.vs * dt,
     };
   }
-  /* ── avions ── */
-  /* vitesse (nœuds) et cap calculés sur les positions relevées, quand le service ne les donne pas */
-  function mesure(p) {
+  /* ── aircraft ── */
+  /* Speed (knots) and heading worked out from successive positions when the service does not give them. */
+  function measurePass(p) {
     var T = p.tr,
       b = T[T.length - 1],
       i = T.length - 2;
@@ -181,26 +181,26 @@
       v = ((Math.hypot(n, e) / (b[3] - a[3])) * 36e5) / 1.852;
     return v > 900 ? null : { v: v, c: Sky.norm(Math.atan2(e, n) * 57.2958) };
   }
-  /* fiche vide : le service envoie parfois des zéros à la place de ce qu'il ne sait pas (24/12 : tous les avions « non identifiés », à 0 km/h, plein nord) */
-  function sansAllure(a) {
+  /* Empty record: the service sometimes sends zeros for what it does not know. */
+  function withoutSpeed(a) {
     return !a.gs && !(a.track != null ? a.track : a.true_heading);
   }
-  /* relevé où la moitié des avions en vol n'ont ni vitesse, ni type : une autre source prend le relais tout de suite */
-  function maigre(L) {
+  /* A reading where half of the flying aircraft have neither speed nor type: another source takes over at once. */
+  function thin(L) {
     var V = L.filter(function (a) {
       return a.lat != null && a.alt_baro !== 'ground';
     });
     return (
       V.length > 1 &&
       V.filter(function (a) {
-        return sansAllure(a) || (!a.t && !a.os);
+        return withoutSpeed(a) || (!a.t && !a.os);
       }).length *
         2 >
         V.length
     );
   }
-  /* complète les fiches de A avec celles de B, appareil par appareil ; la position de A est gardée */
-  function fusion(A, B) {
+  /* Completes the records of A with those of B, aircraft by aircraft; the position of A is kept. */
+  function merge(A, B) {
     var M = {};
     B.forEach(function (b) {
       M[b.hex] = b;
@@ -211,16 +211,16 @@
       ['t', 'flight', 'r', 'desc'].forEach(function (k) {
         if (!String(a[k] || '').trim() && b[k]) a[k] = b[k];
       });
-      if (sansAllure(a) && !sansAllure(b)) {
+      if (withoutSpeed(a) && !withoutSpeed(b)) {
         a.gs = b.gs;
         a.track = b.track;
       }
     });
     return A;
   }
-  /* type et immatriculation d'après le code de l'appareil : base adsbdb, gardés 60 jours */
+  /* Type and registration from the aircraft address: adsbdb, kept for 60 days. */
   var IDF = {};
-  function identifie(hex) {
+  function identify(hex) {
     if (!/^[0-9a-f]{6}$/.test(hex)) return Promise.reject();
     var c = cacheGet('ac:' + hex, 60 * 864e5);
     if (c) return Promise.resolve(c);
@@ -266,8 +266,8 @@
         throw e;
       }));
   }
-  /* modèle exact d'un appareil dont on n'a que la famille (ULM, planeur…), quand une base le connaît */
-  function modele(hex) {
+  /* Exact model of an aircraft known only by its family (microlight, glider…), when a database has it. */
+  function model(hex) {
     if (!/^[0-9a-f]{6}$/.test(hex)) return Promise.reject();
     var k = 'md:' + hex,
       c = cacheGet(k, 30 * 864e5);
@@ -284,17 +284,17 @@
   }
   function complete(p) {
     if (p.type) return;
-    identifie(p.id)
+    identify(p.id)
       .then(function (r) {
-        p.type = p.type || (r.t !== p.faux ? r.t : '');
+        p.type = p.type || (r.t !== p.wrong ? r.t : '');
         p.reg = p.reg || r.r;
         p.op = AIRLINES[r.o] ? r.o : '';
         render();
       })
       .catch(function () {});
   }
-  /* passages déjà comptés sans type : identifiés après coup, la carte manquante est ajoutée */
-  function repare() {
+  /* Passes counted without a type: identified afterwards, and the missing card is added. */
+  function repair() {
     var got = 0,
       V = Col.all('v'),
       L = Object.keys(V)
@@ -311,7 +311,7 @@
         if (got) tellNews();
         return;
       }
-      identifie(k)
+      identify(k)
         .then(function (r) {
           if (Col.type(k, r.t, r.r)) got = 1;
         })
@@ -326,7 +326,7 @@
       h = home();
     list.forEach(function (a) {
       if (a.lat == null || a.lon == null || a.alt_baro === 'ground' || /^(GND|TWR|SERV|EMER)$/.test(a.t))
-        return; /* véhicules et balises d'aéroport */
+        return; /* Airport vehicles and beacons. */
       var ft = a.alt_geom != null ? a.alt_geom : a.alt_baro;
       if (typeof ft !== 'number') return;
       var p = planes[a.hex] || (planes[a.hex] = { id: a.hex, tr: [] });
@@ -338,8 +338,8 @@
       p.alt = ft * 0.3048;
       p.vs = ((a.baro_rate != null ? a.baro_rate : a.geom_rate || 0) * 0.3048) / 60;
       p.t = now - 1000 * Math.min(60, a.seen_pos || 0);
-      /* une fiche incomplète n'efface jamais ce qu'on savait déjà */ p.reg = a.r || p.reg || '';
-      p.call = vraiVol((a.flight || '').trim(), p.reg) || p.call || '';
+      /* An incomplete record never erases what was already known. */ p.reg = a.r || p.reg || '';
+      p.call = realFlight((a.flight || '').trim(), p.reg) || p.call || '';
       p.type = a.t || p.type || '';
       p.desc = a.desc || p.desc || '';
       p.seen = now;
@@ -348,22 +348,22 @@
         p.tr.push([p.lat, p.lon, p.alt, p.t]);
         if (p.tr.length > 400) p.tr.shift();
       }
-      if (sansAllure(a)) a.gs = a.track = a.true_heading = null;
+      if (withoutSpeed(a)) a.gs = a.track = a.true_heading = null;
       var cap = a.track != null ? a.track : a.true_heading,
-        z = a.gs && cap != null ? null : mesure(p),
+        z = a.gs && cap != null ? null : measurePass(p),
         v = a.gs || (z ? z.v : a.gs != null && cap != null ? 0 : null);
       if (cap == null && z && z.v > 25) cap = z.c;
       if (v != null && cap != null) {
         p.gs = v;
         p.track = cap;
-        p.sur = 1;
-      } else if (!p.sur) {
+        p.measured = 1;
+      } else if (!p.measured) {
         p.gs = 0;
         p.track = 0;
       }
-      p.flou = !p.sur;
-      if (p.type && !typePossible(p.type, p.gs, p.alt)) p.faux = p.type;
-      if (p.type && p.faux === p.type) {
+      p.blur = !p.measured;
+      if (p.type && !typePossible(p.type, p.gs, p.alt)) p.wrong = p.type;
+      if (p.type && p.wrong === p.type) {
         p.type = '';
         p.desc = '';
       }
@@ -373,19 +373,19 @@
       }
     });
     Object.keys(planes).forEach(function (k) {
-      if (now - planes[k].seen > (planes[k].sonde ? 36e4 : serre() ? 15e4 : 7e4)) delete planes[k];
+      if (now - planes[k].seen > (planes[k].sonde ? 36e4 : crowded() ? 15e4 : 7e4)) delete planes[k];
     });
   }
-  /* un relevé à la fois ; après un échec on espace les essais et on passe par l'autre source, pour ne pas se faire refuser */
-  /* Services d'avions, dans l'ordre de préférence (même liste que Watch.U). Sans clé, sauf FlyItalyADSB (clé gratuite, réglages). Budgets et pauses : Quota.java ; code -1 = demande retenue, rien n'est parti.
-   airplanes.live retiré : fermé au public depuis août 2026. ADSB One retiré : il refuse tout le monde (403), vérifié le 29/12/2026. */
-  function boite(q, km, f) {
+  /* One reading at a time; after a failure the attempts are spaced out and go through the other source, so as not to be refused. */
+  /* Aircraft services, by order of preference (same list in the background watch). No key, except FlyItalyADSB (free key, in the settings). Budgets and pauses are handled natively; code -1 = request held back, nothing was sent.
+     Removed: airplanes.live (closed to the public since August 2026) and ADSB One (refuses everybody with a 403, checked on 2026-12-29). */
+  function dialog(q, km, f) {
     var a = km / 111,
       o = a / Math.cos(q[0] / 57.2958);
     return f((+q[0] - a).toFixed(2), (+q[1] - o).toFixed(2), (+q[0] + a).toFixed(2), (+q[1] + o).toFixed(2));
   }
-  function uOgn(q) {
-    return boite(q, 45, function (a, b, c, d) {
+  function urlOgn(q) {
+    return dialog(q, 45, function (a, b, c, d) {
       return 'https://live.glidernet.org/lxml.php?a=0&c=' + a + '&e=' + b + '&b=' + c + '&d=' + d;
     });
   }
@@ -400,7 +400,7 @@
         return 'https://api.adsb.lol/v2/point/' + q[0] + '/' + q[1] + '/60';
       },
       function (q) {
-        return boite(q, 111, function (a, b, c, d) {
+        return dialog(q, 111, function (a, b, c, d) {
           return (
             'https://opensky-network.org/api/states/all?lamin=' + a + '&lomin=' + b + '&lamax=' + c + '&lomax=' + d
           );
@@ -417,14 +417,14 @@
       ['opensky-network.org', 'OpenSky'],
       ['avioadsb.org', 'AvioADSB'],
       ['live.glidernet.org', 'Open Glider Network'],
-      ['api.v2.sondehub.org', 'SondeHub, ballons-sondes'],
+      ['api.v2.sondehub.org', 'SondeHub, weather balloons'],
     ],
     iRad = 0,
     srcAt = 0,
-    maigreAt = 0,
-    enCours = 0,
-    pasAvant = 0,
-    tour = 0,
+    thinAt = 0,
+    running = 0,
+    notBefore = 0,
+    turnAround = 0,
     ognAt = 0,
     polAt = 0;
   try {
@@ -432,27 +432,27 @@
     iRad = RADAR[s0[0]] ? s0[0] : 0;
     srcAt = s0[1];
   } catch (e) {}
-  function serre() {
+  function crowded() {
     return iRad > 1 && iRad < 5;
   }
-  /* Délai jusqu'au prochain relevé (ms) : les avions avancent seuls à l'écran entre deux, on ne redemande que quand ça apporte quelque chose */
-  function cadence() {
+  /* Delay before the next reading (ms): aircraft move by themselves on screen in between, so ask only when it brings something. */
+  function rate() {
     if (!lastOk || demo) return 0;
     var h = home(),
-      m = serre() ? 2e4 : 1e4,
+      m = crowded() ? 2e4 : 1e4,
       L = sorted();
     if (L.length || (sel && planes[sel])) return m;
     var s = soon();
     return s != null ? Math.max(m, Math.min(3e4, s * 500)) : 3e4;
   }
-  /* liste d'avions d'une réponse, au format commun */
-  function lis(j) {
+  /* Aircraft list of a response, in the common format. */
+  function parse(j) {
     if ('states' in j) return opensky(j.states, Date.now() / 1e3);
     var L = j.ac || j.aircraft;
     if (!Array.isArray(L)) throw 0;
     return L;
   }
-  /* OpenSky : tableaux en unités métriques, sans modèle d'avion (retrouvé ensuite par le code de l'appareil) */
+  /* OpenSky: arrays in metric units, without the aircraft model (found later from the aircraft address). */
   function opensky(S, now) {
     return (S || [])
       .filter(function (s) {
@@ -475,7 +475,7 @@
         return a;
       });
   }
-  /* Open Glider Network : planeurs, ballons et petits avions absents des autres services (le jour seulement). Même règle que Watch.ogn */
+  /* Open Glider Network: gliders, balloons and small aircraft missing from the other services (daytime only). Same rule in the background watch. */
   function ogn(x) {
     var L = [],
       m,
@@ -511,23 +511,23 @@
     }
     return L;
   }
-  /* appareil sans modèle ni immatriculation : souvent un pilote de loisir suivi par une appli (SafeSky) qui le garde anonyme. Open Glider Network dit au moins ce que c'est ; reconnu à sa place, son altitude, sa vitesse et son cap. Jamais de carte pour autant */
-  var SORTE = {
-    2: 'Avion remorqueur',
-    3: 'Hélicoptère léger',
-    5: 'Avion de parachutistes',
-    6: 'Deltaplane',
-    7: 'Parapente',
-    8: 'Petit avion à hélice',
+  /* Aircraft without model or registration: often a leisure pilot tracked by an app (SafeSky) that keeps it anonymous. Open Glider Network at least says what it is; matched by position, altitude, speed and heading. Never worth a card. */
+  var KIND_OF = {
+    2: 'Tow plane',
+    3: 'Light helicopter',
+    5: 'Skydiving plane',
+    6: 'Hang glider',
+    7: 'Paraglider',
+    8: 'Small propeller plane',
   };
-  function anonymes(x) {
+  function anonymous(x) {
     var U = Object.values(planes).filter(function (p) {
-      return p.live && !p.type && !p.reg && !p.flou;
+      return p.live && !p.type && !p.reg && !p.blur;
     });
     if (!U.length) return;
     (x.match(/<m a="[^"]*"/g) || []).forEach(function (m) {
       var f = m.slice(6, -1).split(','),
-        n = SORTE[+f[10]],
+        n = KIND_OF[+f[10]],
         v = +f[8] / 1.852,
         g = +f[6];
       if (!n || f.length < 14 || !(g <= 180)) return;
@@ -541,16 +541,16 @@
           Math.abs(((p.track - +f[7] + 540) % 360) - 180) < 40
         );
       });
-      if (p) p.sorte = n;
+      if (p) p.sortKey = n;
     });
   }
   function planeurs(q) {
     var h = new Date().getHours();
     if (h < 8 || h > 20 || Date.now() - ognAt < 28e3) return;
     ognAt = Date.now();
-    get(uOgn(q))
+    get(urlOgn(q))
       .then(function (t) {
-        if (!demo) anonymes(t);
+        if (!demo) anonymous(t);
         var L = ogn(t).filter(function (a) {
           var p = planes[a.hex];
           return !p || p.ogn;
@@ -566,7 +566,7 @@
       })
       .catch(function () {});
   }
-  /* SondeHub : ballons-sondes météo et ballons amateurs. Le service demande de ne pas l'interroger en boucle : toutes les 30 min, 5 min si un ballon est à moins de 150 km. Une sonde posée au sol est ignorée. Même règle que Watch.sondes */
+  /* SondeHub: weather balloons and amateur balloons. The service asks not to be polled: every 30 min, or 5 min when a balloon is within 150 km. A probe on the ground is ignored. Same rule in the background watch. */
   var TSO = [
       [/RS41/, 'RS41'],
       [/M10/, 'MM10'],
@@ -574,14 +574,14 @@
       [/DFM/, 'GDFM'],
       [/IMET/, 'IMET'],
     ],
-    sonAt = 0;
+    soundAt = 0;
   try {
-    sonAt = +localStorage.getItem('sonT') + 3e5 || 0;
+    soundAt = +localStorage.getItem('sonT') + 3e5 || 0;
   } catch (e) {}
-  function uSon(q, ham) {
+  function urlBalloons(q, amateur) {
     return (
       'https://api.v2.sondehub.org/' +
-      (ham ? 'amateur' : 'sondes') +
+      (amateur ? 'amateur' : 'sondes') +
       '?lat=' +
       q[0] +
       '&lon=' +
@@ -589,7 +589,7 @@
       '&distance=150000&last=900'
     );
   }
-  function sondes(j, now, ham) {
+  function balloonsondes(j, now, amateur) {
     return Object.keys(j || {})
       .map(function (k) {
         var v = j[k];
@@ -606,7 +606,7 @@
         g = Math.max(0, g);
         var alt = v.alt + vv * g;
         if (alt < 300 || (Math.abs(vv) < 1 && v.alt < 2500)) return null;
-        var ty = ham
+        var ty = amateur
             ? 'HAMB'
             : (TSO.find(function (t) {
                 return t[0].test(String(v.type).toUpperCase());
@@ -628,21 +628,21 @@
       })
       .filter(Boolean);
   }
-  function ballons(q) {
+  function balloons(q) {
     var n = Date.now();
-    if (n < sonAt) return;
-    sonAt = n + 18e5;
+    if (n < soundAt) return;
+    soundAt = n + 18e5;
     try {
       localStorage.setItem('sonT', n);
     } catch (e) {}
-    [0, 1].forEach(function (ham) {
+    [0, 1].forEach(function (amateur) {
       setTimeout(function () {
-        getJ(uSon(q, ham))
+        getJ(urlBalloons(q, amateur))
           .then(function (j) {
             if (demo) return;
-            var L = sondes(j, Date.now(), ham);
+            var L = balloonsondes(j, Date.now(), amateur);
             if (!L.length) return;
-            sonAt = Math.min(sonAt, n + 3e5);
+            soundAt = Math.min(soundAt, n + 3e5);
             ingest(L);
             L.forEach(function (a) {
               if (planes[a.hex]) planes[a.hex].sonde = 1;
@@ -652,10 +652,10 @@
             render();
           })
           .catch(function () {});
-      }, ham * 1800);
+      }, amateur * 1800);
     });
   }
-  /* ajoute à A les appareils que seul B connaît */
+  /* Adds to A the aircraft only B knows. */
   function union(A, B) {
     var h = {};
     A.forEach(function (a) {
@@ -667,35 +667,35 @@
       }),
     );
   }
-  /* Sans réponse en 2,5 s, le service suivant part en même temps.
-   Une liste vide n'est jamais crue sur parole (nuit du 24/12 : cinq heures sans aucun passage) : elle doit être confirmée, par trois services si possible.
-   Relevé vide de sens (maigre) : pareil, et les services se complètent. Toutes les 5 min, un autre service, chacun son tour, ajoute ce qu'il est seul à voir ; s'il voit nettement plus d'avions, il passe devant (15 min). Même règle dans Watch.releve */
-  function enVol(L) {
+  /* No answer after 2.5 s: the next service is asked at the same time.
+     An empty list is never taken at its word: it has to be confirmed, by three services if possible.
+     A meaningless reading is treated the same way, and the services complete each other. Every 5 min another service, each in turn, adds what it alone can see; if it sees clearly more aircraft it goes first (15 min). Same rule in the background watch. */
+  function airborne(L) {
     return L.filter(function (a) {
       return a.lat != null && a.alt_baro !== 'ground';
     }).length;
   }
-  var ETAT = { n: 0, rep: 0 },
+  var STATUS = { n: 0, rep: 0 },
     ctrlAt = Date.now() - 24e4,
-    videAt = 0;
-  function releve(q) {
+    emptyAt = 0;
+  function readSky(q) {
     return new Promise(function (ok, ko) {
       if (iRad && Date.now() - srcAt > 9e5) iRad = 0;
       var n = RADAR.length,
         i0 = iRad,
         k = 0,
         att = 0,
-        fini = false,
-        mieux = null,
-        bon = null,
-        vides = 0,
+        finished = false,
+        better = null,
+        isGood = null,
+        blanks = 0,
         rep = 0,
         err,
-        tout = Date.now() - maigreAt > 6e4,
+        whole = Date.now() - thinAt > 6e4,
         ctrl = Date.now() - ctrlAt > 3e5,
-        dec = ctrl ? tour++ % (n - 1) : 0,
+        dec = ctrl ? turnAround++ % (n - 1) : 0,
         T;
-      function garde(i) {
+      function keep(i) {
         if (i === iRad) return;
         iRad = i;
         srcAt = Date.now();
@@ -703,37 +703,37 @@
           localStorage.setItem('src2', JSON.stringify([i, srcAt]));
         } catch (e) {}
       }
-      function fin() {
-        if (fini) return;
-        fini = true;
+      function finish() {
+        if (finished) return;
+        finished = true;
         clearTimeout(T);
-        clearTimeout(lim);
-        if (bon) {
-          garde(bon.i);
-          maigreAt = 0;
-          ETAT = { n: bon.n, rep: rep };
-          return ok(bon.L);
+        clearTimeout(limit);
+        if (isGood) {
+          keep(isGood.i);
+          thinAt = 0;
+          STATUS = { n: isGood.n, rep: rep };
+          return ok(isGood.L);
         }
-        if (mieux) {
-          maigreAt = Date.now();
-          ETAT = { n: enVol(mieux), rep: rep };
-          return ok(mieux);
+        if (better) {
+          thinAt = Date.now();
+          STATUS = { n: airborne(better), rep: rep };
+          return ok(better);
         }
-        if (vides) {
-          if (vides > 1) {
-            videAt = Date.now();
-            ETAT = { n: 0, rep: vides };
-          } else if (Date.now() - videAt > 3e5 || !ETAT.rep || ETAT.n) ETAT = { n: 0, rep: vides };
+        if (blanks) {
+          if (blanks > 1) {
+            emptyAt = Date.now();
+            STATUS = { n: 0, rep: blanks };
+          } else if (Date.now() - emptyAt > 3e5 || !STATUS.rep || STATUS.n) STATUS = { n: 0, rep: blanks };
           return ok([]);
         }
         ko(err);
       }
-      var lim = setTimeout(fin, 13e3);
+      var limit = setTimeout(finish, 13e3);
       function va() {
         clearTimeout(T);
-        if (fini) return;
+        if (finished) return;
         if (k >= n) {
-          if (!att) fin();
+          if (!att) finish();
           return;
         }
         var i = k ? (i0 + 1 + ((k - 1 + dec) % (n - 1))) % n : i0;
@@ -742,61 +742,61 @@
         T = setTimeout(va, 2500);
         getJ(RADAR[i](q))
           .then(function (j) {
-            if (fini) return;
-            var L = lis(j),
+            if (finished) return;
+            var L = parse(j),
               v;
             att--;
             rep++;
-            v = enVol(L);
+            v = airborne(L);
             if (!v) {
-              vides++;
-              return bon || vides > 2 || Date.now() - videAt < 18e4 ? fin() : va();
+              blanks++;
+              return isGood || blanks > 2 || Date.now() - emptyAt < 18e4 ? finish() : va();
             }
-            if (maigre(L)) {
-              mieux = mieux ? fusion(mieux, L) : L;
-              return bon || !tout ? fin() : va();
+            if (thin(L)) {
+              better = better ? merge(better, L) : L;
+              return isGood || !whole ? finish() : va();
             }
-            if (!bon) {
-              bon = { L: L, n: v, i: i };
-              if (!ctrl || rep > 1) return fin();
+            if (!isGood) {
+              isGood = { L: L, n: v, i: i };
+              if (!ctrl || rep > 1) return finish();
               ctrlAt = Date.now();
               return va();
             }
-            if (v > bon.n * 1.3 + 2) bon = { L: union(L, bon.L), n: v, i: i };
-            else bon.L = union(bon.L, L);
-            fin();
+            if (v > isGood.n * 1.3 + 2) isGood = { L: union(L, isGood.L), n: v, i: i };
+            else isGood.L = union(isGood.L, L);
+            finish();
           })
           .catch(function (e) {
             att--;
             if (err == null || e !== -1) err = e;
-            if (fini) return;
-            if (mieux && !tout) fin();
+            if (finished) return;
+            if (better && !whole) finish();
             else va();
           });
       }
       va();
     });
   }
-  /* aucun service ne voit tout : appli ouverte, un deuxième, à tour de rôle parmi ceux au budget large, est lu toutes les 20 s. Avant, un avion que lui seul voyait n'apparaissait qu'une minute sur cinq */
+  /* No service sees everything: while the app is open, a second one, in turn among those with a large budget, is read every 20 s. */
   var DUO = [0, 1],
-    duoAt = 0,
-    duoN = 0,
-    duoOff = {};
-  function complement(q) {
+    pairAt = 0,
+    pairIndex = 0,
+    pairOff = {};
+  function supplement(q) {
     var n = Date.now();
-    if (n - duoAt < 2e4) return;
+    if (n - pairAt < 2e4) return;
     var L = DUO.filter(function (i) {
-      return i !== iRad && !(duoOff[i] > n);
+      return i !== iRad && !(pairOff[i] > n);
     });
     if (!L.length) return;
-    duoAt = n;
-    var i = L[duoN++ % L.length];
+    pairAt = n;
+    var i = L[pairIndex++ % L.length];
     getJ(RADAR[i](q))
       .then(function (j) {
         if (demo || !active) return;
-        var A = lis(j),
+        var A = parse(j),
           t = Date.now();
-        if (maigre(A)) return;
+        if (thin(A)) return;
         A = A.filter(function (a) {
           var p = planes[a.hex],
             s = a.seen_pos || 0;
@@ -809,7 +809,7 @@
         render();
       })
       .catch(function () {
-        duoOff[i] = Date.now() + 12e4;
+        pairOff[i] = Date.now() + 12e4;
       });
   }
   function poll(force) {
@@ -820,19 +820,19 @@
       demoTick();
       return;
     }
-    if ((enCours && now - enCours < 15e3) || (!force && (now < pasAvant || now - polAt < cadence()))) return;
-    enCours = polAt = now;
+    if ((running && now - running < 15e3) || (!force && (now < notBefore || now - polAt < rate()))) return;
+    running = polAt = now;
     var q = [h.lat.toFixed(2), h.lon.toFixed(2)];
-    releve(q).then(
+    readSky(q).then(
       function (ac) {
-        enCours = 0;
+        running = 0;
         netErr = 0;
-        pasAvant = 0;
+        notBefore = 0;
         lastOk = Date.now();
         if (demo) return;
         planeurs(q);
-        ballons(q);
-        complement(q);
+        balloons(q);
+        supplement(q);
         try {
           ingest(ac);
           collect();
@@ -843,10 +843,10 @@
         render();
       },
       function () {
-        enCours = 0;
+        running = 0;
         netErr++;
-        pasAvant = Date.now() + Math.min(30, 6 * netErr) * 1e3;
-        /* internet marche-t-il ? on demande à un autre service */ if (Date.now() - lastNet > 1e4)
+        notBefore = Date.now() + Math.min(30, 6 * netErr) * 1e3;
+        /* Is the internet working? Ask another service. */ if (Date.now() - lastNet > 1e4)
           get('https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&current=cloud_cover')
             .catch(function () {})
             .then(render);
@@ -854,8 +854,8 @@
       },
     );
   }
-  /* '' tant que le dernier relevé a moins de 90 s ; sinon ce qui manque vraiment : internet, ou seulement le service qui suit les avions */
-  function panne() {
+  /* '' while the last reading is less than 90 s old; otherwise what is really missing: the internet, or only the service that tracks aircraft. */
+  function outage() {
     if (!netErr || (lastOk && Date.now() - lastOk < 9e4) || (!lastOk && netErr < 2)) return '';
     return Date.now() - lastNet < 45e3 ? 'service' : 'internet';
   }
@@ -876,22 +876,22 @@
   function sorted() {
     return all().filter(inside);
   }
-  /* avions visibles à l'œil mais hors du cercle (plus de 8° au-dessus de l'horizon, jusqu'à 50 km) : montrés en discret sur la carte et dans le viseur, jamais comptés */
-  /* sur la carte, aucun avion proche n'est caché : hors du cercle, il est dessiné en discret avec sa distance */
-  function proches() {
+  /* Aircraft visible to the eye but outside the circle (more than 8° above the horizon, up to 50 km): shown discreetly on the map and in the viewfinder, never counted. */
+  /* No nearby aircraft is hidden on the map: outside the circle, it is drawn discreetly with its distance. */
+  function nearest() {
     return all()
       .filter(function (p) {
-        return !inside(p) && p.lk.d < 50 && (p.lk.d <= 35 || p.lk.el > 8) && (p.gs > 30 || p.flou);
+        return !inside(p) && p.lk.d < 50 && (p.lk.d <= 35 || p.lk.el > 8) && (p.gs > 30 || p.blur);
       })
       .sort(function (x, y) {
         return x.lk.d - y.lk.d;
       })
       .slice(0, 14);
   }
-  function autour() {
+  function around() {
     return all()
       .filter(function (p) {
-        return !inside(p) && p.lk.el > 8 && p.lk.d < 50 && (p.gs > 30 || p.flou);
+        return !inside(p) && p.lk.el > 8 && p.lk.d < 50 && (p.gs > 30 || p.blur);
       })
       .slice(0, 10);
   }
@@ -906,15 +906,15 @@
       null
     );
   }
-  /* une seule liste : ISS et stations quand elles passent, puis avions, puis autres satellites visibles */
+  /* A single list: the ISS and stations when they pass, then aircraft, then other visible satellites. */
   function items() {
-    return vis.concat(sorted().slice(0, 14));
+    return visibleOnes.concat(sorted().slice(0, 14));
   }
   function live(id) {
     return (
       (id &&
         (id.indexOf('sat:') === 0
-          ? vis.find(function (v) {
+          ? visibleOnes.find(function (v) {
               return v.id === id;
             })
           : sorted().find(function (p) {
@@ -930,21 +930,21 @@
       mode = 'circle';
       goal = null;
     }
-    var s = sorted()[0] || vis[0];
+    var s = sorted()[0] || visibleOnes[0];
     loin = true;
     sel = s ? s.id : null;
   }
-  /* ── fiche : trajet et photo ── */
+  /* Details: route and photo */
   var meta = {};
-  /* un petit avion envoie souvent son immatriculation comme numéro de vol : OMM218 est OM-M218, pas le vol 218 d'une compagnie OMM */
-  function vraiVol(c, r) {
+  /* A small aircraft often sends its registration as its flight number: OMM218 is OM-M218, not flight 218 of an airline called OMM. */
+  function realFlight(c, r) {
     return /^[A-Z]{3}\d/.test(c) && r && r.indexOf('-') > 0 && r.replace(/-/g, '') === c ? r : c;
   }
   function route0(j) {
     var f = j && j.response && j.response.flightroute;
     if (!f) return null;
     function ap(a) {
-      return { c: a.iata_code, n: ville(a.municipality || a.name, a.iata_code), lat: a.latitude, lon: a.longitude };
+      return { c: a.iata_code, n: city(a.municipality || a.name, a.iata_code), lat: a.latitude, lon: a.longitude };
     }
     return {
       legs: [{ o: ap(f.origin), d: ap(f.destination) }].concat(
@@ -965,13 +965,13 @@
           return a && a.lat != null;
         })
         .map(function (a) {
-          return { c: a.iata || a.icao, n: ville(a.location || a.name, a.iata), lat: +a.lat, lon: +a.lon };
+          return { c: a.iata || a.icao, n: city(a.location || a.name, a.iata), lat: +a.lat, lon: +a.lon };
         }),
       o = [];
     for (var i = 1; i < L.length; i++) o.push({ o: L[i - 1], d: L[i] });
     return o.length ? { legs: o } : null;
   }
-  /* deux bases libres, souvent fausses : on ne garde que ce qui colle au vol observé */
+  /* Two free databases, often wrong: keep only what fits the observed flight. */
   function lookup(p, m) {
     var k = 'c4:' + p.call,
       c = cacheGet(k, 6 * 36e5);
@@ -1016,8 +1016,8 @@
       'vrs',
     );
   }
-  /* route vraiment suivie depuis le décollage : historique public du jour chez adsb.lol, demandé seulement pour l'avion choisi, au plus une fois toutes les 3 min */
-  function volDe(j, now) {
+  /* Route really flown since take-off: public history of the day at adsb.lol, asked only for the selected aircraft, at most once every 3 min. */
+  function flightOf(j, now) {
     var T = (j && j.trace) || [],
       t0 = ((j && j.timestamp) || 0) * 1e3,
       L = [],
@@ -1030,61 +1030,61 @@
       if (q[3] === 'ground') L = [[q[1], q[2], 0, t]];
       else L.push([q[1], q[2], 0, t]);
     });
-    var pas = Math.ceil(L.length / 300);
+    var stepSize = Math.ceil(L.length / 300);
     return L.filter(function (q, i) {
-      return i % pas === 0 || i === L.length - 1;
+      return i % stepSize === 0 || i === L.length - 1;
     });
   }
-  var volKo = 0;
-  function vol0(p, m) {
+  var flightRefused = 0;
+  function flight0(p, m) {
     var now = Date.now();
-    if (demo || (m.volT && now - m.volT < 18e4) || volKo > 3 || !/^[0-9a-f]{6}$/.test(p.id)) return;
-    m.volT = now;
+    if (demo || (m.flownAt && now - m.flownAt < 18e4) || flightRefused > 3 || !/^[0-9a-f]{6}$/.test(p.id)) return;
+    m.flownAt = now;
     getJ('https://adsb.lol/data/traces/' + p.id.slice(-2) + '/trace_full_' + p.id + '.json')
       .then(function (j) {
-        volKo = 0;
-        var L = volDe(j, Date.now()),
+        flightRefused = 0;
+        var L = flightOf(j, Date.now()),
           z = L[L.length - 1];
-        if (L.length > 1 && Date.now() - z[3] < 27e5) m.vol = L;
+        if (L.length > 1 && Date.now() - z[3] < 27e5) m.trackSeen = L;
       })
       .catch(function (e) {
-        if (e !== 404) volKo++;
+        if (e !== 404) flightRefused++;
       });
   }
-  /* itinéraire complet : [positions relevées (morceaux), partie supposée avant, partie supposée après] */
-  function itin(s, q) {
+  /* Full itinerary: [observed positions (pieces), assumed part before, assumed part after]. */
+  function itinerary(s, q) {
     var m = meta[s.id] || {},
       r = m.route,
       tr = s.tr,
       t0 = tr[0] ? tr[0][3] : Date.now(),
-      V = (m.vol || []).filter(function (k) {
+      V = (m.trackSeen || []).filter(function (k) {
         return k[3] < t0 - 2e3;
       }),
       K = V.concat(tr).concat([[q.lat, q.lon, 0, Date.now()]]),
-      fait = [[K[0]]],
+      flown = [[K[0]]],
       av = [],
       ap = [];
     for (var i = 1; i < K.length; i++) {
       var a = K[i - 1],
         b = K[i];
       if (b[3] - a[3] > 4e5 && Sky.km(a[0], a[1], b[0], b[1]) > 60) {
-        av.push(Sky.lien(a[0], a[1], b[0], b[1], null, null, 20));
-        fait.push([b]);
-      } else fait[fait.length - 1].push(b);
+        av.push(Sky.linkTo(a[0], a[1], b[0], b[1], null, null, 20));
+        flown.push([b]);
+      } else flown[flown.length - 1].push(b);
     }
     if (r) {
       var k0 = K[0],
         k1 = K.find(function (z) {
           return Sky.km(k0[0], k0[1], z[0], z[1]) > 2;
         }),
-        c0 = k1 ? Sky.bearing(k0[0], k0[1], k1[0], k1[1]) : s.flou ? null : s.track;
-      if (Sky.km(r.o.lat, r.o.lon, k0[0], k0[1]) > 4) av.push(Sky.lien(r.o.lat, r.o.lon, k0[0], k0[1], null, c0, 60));
+        c0 = k1 ? Sky.bearing(k0[0], k0[1], k1[0], k1[1]) : s.blur ? null : s.track;
+      if (Sky.km(r.o.lat, r.o.lon, k0[0], k0[1]) > 4) av.push(Sky.linkTo(r.o.lat, r.o.lon, k0[0], k0[1], null, c0, 60));
       if (Sky.km(r.d.lat, r.d.lon, q.lat, q.lon) > 2)
-        ap = Sky.lien(q.lat, q.lon, r.d.lat, r.d.lon, s.flou ? null : s.track, null, 60);
-    } else if (s.gs > 5 && !s.flou) ap = [[q.lat, q.lon], Sky.move(q.lat, q.lon, s.gs, s.track, 90)];
-    return { fait: fait, av: av, ap: ap };
+        ap = Sky.linkTo(q.lat, q.lon, r.d.lat, r.d.lon, s.blur ? null : s.track, null, 60);
+    } else if (s.gs > 5 && !s.blur) ap = [[q.lat, q.lon], Sky.move(q.lat, q.lon, s.gs, s.track, 90)];
+    return { flown: flown, av: av, ap: ap };
   }
-  /* undefined = en cours, null = inconnu ou incohérent */
+  /* undefined = in progress, null = unknown or inconsistent. */
   function routeOf(p, m) {
     if (m.route0) return m.route0;
     if (!m.cands.length) return m.done < 2 ? undefined : null;
@@ -1135,7 +1135,7 @@
     if (!m.photo) photo(p, m);
     return m;
   }
-  /* photo réelle : l'appareil exact, sinon même compagnie et même modèle, sinon même modèle */
+  /* Real photo: that very aircraft, otherwise same airline and model, otherwise same model. */
   function photo(p, m) {
     function done(o) {
       m.photo = o;
@@ -1145,7 +1145,7 @@
     function ps(u, r) {
       return getJ(u).then(function (j) {
         var f = (j.photos || []).find(function (f) {
-          return !Refus.non((f.thumbnail_large || f.thumbnail).src) && Media.photo(f.link, p.type, r, p.reg);
+          return !Rejected.non((f.thumbnail_large || f.thumbnail).src) && Media.photo(f.link, p.type, r, p.reg);
         });
         if (!f) throw 0;
         return {
@@ -1157,46 +1157,46 @@
       });
     }
     var T = TYPES[p.type],
-      cie = Col.al(p.call) && !Col.cie(p) ? '' : cieName(p.call);
+      airline = Col.al(p.call) && !Col.airlineCode(p) ? '' : airlineName(p.call);
     (demo || /^so-/.test(p.id) ? Promise.reject() : ps('https://api.planespotters.net/pub/photos/hex/' + p.id))
       .catch(function () {
-        return Media.civile(p.reg) && !demo && !/^so-/.test(p.id)
+        return Media.civilian(p.reg) && !demo && !/^so-/.test(p.id)
           ? ps('https://api.planespotters.net/pub/photos/reg/' + encodeURIComponent(p.reg), p.reg)
           : Promise.reject();
       })
       .catch(function () {
-        return cie && T ? commons(cie, T[0], '', p.type) : Promise.reject();
+        return airline && T ? commonsPhoto(airline, T[0], '', p.type) : Promise.reject();
       })
       .catch(function () {
-        return phototype(p.type, cie ? 'Même modèle, autre compagnie' : 'Même modèle');
+        return phototype(p.type, airline ? 'Same model, another airline' : 'Same model');
       })
       .catch(function () {
-        return wiki(T && T[1], cie ? 'Même modèle, autre compagnie' : 'Même modèle', p.type);
+        return wiki(T && T[1], airline ? 'Same model, another airline' : 'Same model', p.type);
       })
       .catch(function () {
-        return exact(p.type, 'Même modèle');
+        return exact(p.type, 'Same model');
       })
       .catch(function () {
-        return wikiq(p.type, 'Même modèle');
+        return wikiq(p.type, 'Same model');
       })
       .catch(function () {
         var g = GLO[p.type];
-        return g ? commons(g.f, g.n, 'Même modèle', p.type) : Promise.reject();
+        return g ? commonsPhoto(g.f, g.n, 'Same model', p.type) : Promise.reject();
       })
       .then(done)
       .catch(function () {
         done({ none: 1 });
       });
   }
-  function commons(cie, type, tag, code) {
-    if (!cie) return Promise.reject();
-    var k = 'cm4:' + cie + type,
+  function commonsPhoto(airline, type, tag, code) {
+    if (!airline) return Promise.reject();
+    var k = 'cm4:' + airline + type,
       c = photoGet(k, 30 * 864e5);
     if (c) return Promise.resolve(c);
-    var short = cie.replace(/ (Airlines|Airways|Air Lines|France|Europe|Malta|UK)$/, '');
+    var short = airline.replace(/ (Airlines|Airways|Air Lines|France|Europe|Malta|UK)$/, '');
     return getJ(
       'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' +
-        encodeURIComponent(cie + ' ' + type + ' filetype:bitmap') +
+        encodeURIComponent(airline + ' ' + type + ' filetype:bitmap') +
         '&prop=imageinfo&iiprop=url%7Cextmetadata%7Csize&iiurlwidth=960',
     ).then(function (j) {
       var L = Object.values((j.query && j.query.pages) || {})
@@ -1207,11 +1207,11 @@
           var i = q.imageinfo && q.imageinfo[0];
           return (
             i &&
-            !Refus.non(i.thumburl || i.url) &&
+            !Rejected.non(i.thumburl || i.url) &&
             i.width > i.height * 1.25 &&
             i.width > 800 &&
             q.title.toLowerCase().indexOf(short.toLowerCase()) >= 0 &&
-            Media.vue(q.title, ((i.extmetadata && i.extmetadata.Categories) || {}).value, code)
+            Media.captionView(q.title, ((i.extmetadata && i.extmetadata.Categories) || {}).value, code)
           );
         });
       if (!L.length) throw 0;
@@ -1224,18 +1224,18 @@
         o = {
           src: i.thumburl || i.url,
           cr:
-            (tag || 'Même compagnie et modèle') +
+            (tag || 'Same airline and model') +
             '. © ' +
             (a || 'Wikimedia Commons') +
             ', ' +
             ((e.LicenseShortName && e.LicenseShortName.value) || ''),
           link: i.descriptionurl,
         };
-      cachePut(k, bon(o));
+      cachePut(k, isGood(o));
       return o;
     });
   }
-  /* la photo vérifiée de ce modèle (photos.js) */
+  /* The checked photo of this model (photos.js). */
   function phototype(t, tag) {
     var n = PHOTOS[t];
     if (!n) return Promise.reject();
@@ -1262,11 +1262,11 @@
           a: '© ' + (a || 'Wikimedia Commons') + ', ' + ((e.LicenseShortName && e.LicenseShortName.value) || ''),
           link: i.descriptionurl,
         };
-      cachePut(k, bon(o));
+      cachePut(k, isGood(o));
       return Object.assign({}, o, { cr: tag + '. ' + o.a });
     });
   }
-  /* modèle rare : le nom exact doit être dans le titre de l'image, et la règle de Media l'accepter */
+  /* Rare model: the exact name must be in the title of the image, and the rule of Media must accept it. */
   function exact(t, tag) {
     var g = GLO[t];
     if (!g || (FAM[t] && FAM[t].x)) return Promise.reject();
@@ -1293,10 +1293,10 @@
           var i = q.imageinfo && q.imageinfo[0];
           return (
             i &&
-            !Refus.non(i.thumburl || i.url) &&
+            !Rejected.non(i.thumburl || i.url) &&
             i.width > i.height * 1.1 &&
             i.width > 600 &&
-            Media.vue(q.title, ((i.extmetadata && i.extmetadata.Categories) || {}).value, t)
+            Media.captionView(q.title, ((i.extmetadata && i.extmetadata.Categories) || {}).value, t)
           );
         });
       if (!L.length) {
@@ -1315,11 +1315,11 @@
             tag + '. © ' + (a || 'Wikimedia Commons') + ', ' + ((e.LicenseShortName && e.LicenseShortName.value) || ''),
           link: i.descriptionurl,
         };
-      cachePut(k, bon(o));
+      cachePut(k, isGood(o));
       return o;
     });
   }
-  /* code = type attendu : l'article d'une famille (« Boeing 737 Next Generation ») montre souvent un autre modèle ; il faut que l'article ou le nom de l'image dise bien celui-ci. Ballons-sondes : jamais de photo, ils ont leur modèle 3D */
+  /* code = expected type: the article of a family ("Boeing 737 Next Generation") often shows another model; the article or the image name has to name this one. Weather balloons: never a photo, they have their 3D model. */
   function wiki(title, tag, code) {
     if (!title || (code && FAM[code] && FAM[code].x)) return Promise.reject();
     tag = FAMW[title] || tag;
@@ -1331,8 +1331,8 @@
         !j.thumbnail ||
         (code &&
           !FAM[code] &&
-          !Media.titre(decodeURIComponent(title), code) &&
-          !Media.titre(decodeURIComponent((j.originalimage || j.thumbnail).source.split('/').pop()), code))
+          !Media.titleMatches(decodeURIComponent(title), code) &&
+          !Media.titleMatches(decodeURIComponent((j.originalimage || j.thumbnail).source.split('/').pop()), code))
       )
         throw 0;
       var small = j.thumbnail.source,
@@ -1340,18 +1340,18 @@
         o = {
           src: w > 960 && /\/\d+px-/.test(small) ? small.replace(/\/\d+px-/, '/960px-') : small,
           alt: small,
-          cr: tag + ', Wikipédia',
+          cr: tag + ', Wikipedia',
           link: j.content_urls.mobile.page,
         };
-      cachePut(k, bon(o));
+      cachePut(k, isGood(o));
       return o;
     });
   }
-  /* modèle sans article connu d'avance : premier résultat de Wikipédia, gardé seulement si son titre porte bien le nom du modèle */
+  /* Model with no article known in advance: first Wikipedia result, kept only if its title carries the name of the model. */
   function wikiq(t, tag) {
     var g = GLO[t];
     if (!g) return Promise.reject();
-    if (FAM[t]) return FAM[t].x ? Promise.reject() : commons(FAM[t].q[0], FAM[t].q[1], FAM[t].ex, t);
+    if (FAM[t]) return FAM[t].x ? Promise.reject() : commonsPhoto(FAM[t].q[0], FAM[t].q[1], FAM[t].ex, t);
     var k = 'w5:q' + t,
       c = photoGet(k, 30 * 864e5);
     if (c) return Promise.resolve(c);
@@ -1365,17 +1365,17 @@
           return a.index - b.index;
         })
         .filter(function (p) {
-          return p.thumbnail && !Refus.non(p.thumbnail.source) && Media.titre(p.title, t);
+          return p.thumbnail && !Rejected.non(p.thumbnail.source) && Media.titleMatches(p.title, t);
         });
       if (!L.length) throw 0;
-      var o = { src: L[0].thumbnail.source, cr: tag + ', Wikipédia', link: L[0].fullurl };
-      cachePut(k, bon(o));
+      var o = { src: L[0].thumbnail.source, cr: tag + ', Wikipedia', link: L[0].fullurl };
+      cachePut(k, isGood(o));
       return o;
     });
   }
-  /* collection : tout ce qui passe au-dessus, appli ouverte ou fermée (relevé du service de veille) */
-  /* écart au zénith : distance au sol entre sa trajectoire et le point juste sous ma verticale, sans l'altitude. t = secondes jusqu'au plus près (négatif : déjà passé) */
-  function ecart(p) {
+  /* Collection: everything that passes over, app open or closed (reading of the background watch). */
+  /* Distance on the ground between its path and the user, ignoring altitude. t = seconds until the closest point (negative: already passed). */
+  function gapTo(p) {
     var q = nowPos(p),
       n = (q.lat - me.lat) * 111.2,
       e = (q.lon - me.lon) * 111.32 * Math.cos(me.lat / 57.2958),
@@ -1386,20 +1386,20 @@
       t = v ? -(e * ve + n * vn) / (v * v) : 0;
     return { t: t, d: t > 0 ? Math.hypot(e + ve * t, n + vn * t) : Math.hypot(e, n) };
   }
-  /* écart au sol entre sa trajectoire et toi : « 850 m à côté de toi ». Jamais « verticale », qu'on lit comme une hauteur */
-  function cote(d) {
-    return d < 0.15 ? 'pile au-dessus de toi' : metres(d) + ' à côté de toi';
+  /* Distance on the ground between its path and you: "850 m to your side". Never a word that reads as a height. */
+  function sideText(d) {
+    return d < 0.15 ? 'right above you' : metresText(d) + ' from you';
   }
-  function Cote(d) {
-    var s = cote(d);
+  function SideText(d) {
+    var s = sideText(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  function metres(km) {
+  function metresText(km) {
     var m = km * 1000;
     return fr(m < 1000 ? Math.round(m / 10) * 10 : Math.round(m / 50) * 50) + '\u00a0m';
   }
-  /* distance au sol la plus courte entre deux relevés, en ligne droite */
-  function pres(p) {
+  /* Shortest distance on the ground between two readings, in a straight line. */
+  function near(p) {
     var q = nowPos(p),
       n = (q.lat - me.lat) * 111.2,
       e = (q.lon - me.lon) * 111.32 * Math.cos(me.lat / 57.2958),
@@ -1410,17 +1410,17 @@
       t = v ? Math.max(-6, Math.min(6, -(e * ve + n * vn) / (v * v))) : 0;
     return Math.hypot(e + ve * t, n + vn * t);
   }
-  /* un objet spatial compte à la seconde où il passe, même si le relevé des avions est en panne */
-  function compteSat() {
+  /* A space object counts the second it passes, even if the aircraft reading is down. */
+  function countSatellites() {
     if (demo || !me) return;
     var n = 0,
       now = Date.now();
-    vis.forEach(function (v) {
+    visibleOnes.forEach(function (v) {
       if (now >= v.cp.t && Col.space(v, v.cp.t, v.cp.d)) n = 1;
     });
     if (n) {
       Col.flush();
-      inedits();
+      unseen();
       tellNews();
     }
   }
@@ -1429,13 +1429,13 @@
     var now = Date.now();
     all().forEach(function (p) {
       if (!p.type && p.lk.d < 50) complete(p);
-      if (now - p.seen < 15000 && Col.over(p.lk.d, portee(p.alt)))
-        Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: pres(p) }, now);
-      else if (p.dans && p.type) Col.trace(p.type, p.tr, me, p.dans, p.call);
-      p.dans = now - p.seen < 15000 && Col.over(p.lk.d, portee(p.alt)) ? now : 0;
+      if (now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)))
+        Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: near(p) }, now);
+      else if (p.inside && p.type) Col.trace(p.type, p.tr, me, p.inside, p.call);
+      p.inside = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
     });
-    Jeu.zone(all());
-    vis.forEach(function (v) {
+    Game.zone(all());
+    visibleOnes.forEach(function (v) {
       if (now >= v.cp.t) Col.space(v, v.cp.t, v.cp.d);
     });
     Col.flush();
@@ -1443,42 +1443,42 @@
   }
   function tellNews() {
     var f = Col.news(),
-      B = Jeu.bilan(),
+      B = Game.bilan(),
       x = 0;
-    pastille();
+    badgeDot();
     if (!f.length) {
       if (B.length) toast(B.slice(0, 2).join('. '));
       return;
     }
-    if (montre()) return;
+    if (present()) return;
     f.forEach(function (e) {
-      x += Jeu.NIV[Jeu.r(e.k, e.id)].x;
+      x += Game.NIV[Game.r(e.k, e.id)].x;
     });
     var L = f.map(function (x) {
-      return x.k === 't' ? nomType(x.id) : Col.get('s', x.id).name;
+      return x.k === 't' ? typeName(x.id) : Col.get('s', x.id).name;
     });
     toast(
-      'Nouveau dans ta collection : ' +
-        (L.length < 4 ? L.join(', ') : L.slice(0, 2).join(', ') + ' et ' + (L.length - 2) + ' autres') +
+      'New in your collection: ' +
+        (L.length < 4 ? L.join(', ') : L.slice(0, 2).join(', ') + ' and ' + (L.length - 2) + ' others') +
         ', +' +
         x +
         ' points' +
         (B.length ? '. ' + B[0] : ''),
       function () {
-        if (Jeu.file().length) Hangar.open({ rev: 1 });
+        if (Game.file().length) Hangar.open({ rev: 1 });
         else Hangar.open({ tab: 'col' });
       },
     );
   }
-  /* une carte à découvrir s'ouvre toute seule dès que l'écran Ciel est libre, quel que soit son niveau, à l'ouverture comme en direct. Remise à plus tard : reproposée à la prochaine ouverture, et comptée sur l'onglet Hangar */
+  /* A card to discover opens by itself as soon as the Sky screen is free, whatever its level. Put off: offered again at the next opening, and counted on the Hangar tab. */
   var OFF = {};
   function propose() {
-    Jeu.file().forEach(function (x) {
-      OFF[Jeu.cle(x)] = 1;
+    Game.file().forEach(function (x) {
+      OFF[Game.keyOf(x)] = 1;
     });
   }
-  function montre() {
-    var F = Jeu.file(),
+  function present() {
+    var F = Game.file(),
       ab =
         shown !== ABSI.n &&
         ABS.some(function (e) {
@@ -1494,23 +1494,23 @@
       pending.indexOf('sat:') === 0 ||
       (EPI && sel === EPI.id) ||
       !F.some(function (x) {
-        return !OFF[Jeu.cle(x)];
+        return !OFF[Game.keyOf(x)];
       })
     )
       return false;
-    if (window.__sansCartes && !ab) return false;
+    if (window.__noCards && !ab) return false;
     propose();
     Hangar.open(ab ? { abs: 1 } : { rev: 1 });
     return true;
   }
-  function pastille() {
-    var n = Jeu.file().length,
+  function badgeDot() {
+    var n = Game.file().length,
       b = $('hangar');
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
-    b.setAttribute('aria-label', 'Hangar' + (n ? ', ' + n + (n > 1 ? ' cartes' : ' carte') + ' à découvrir' : ''));
+    b.setAttribute('aria-label', 'Hangar' + (n ? ', ' + n + (n > 1 ? ' cards' : ' card') + ' to discover' : ''));
   }
-  /* retour dans l'appli : tout ce qui est passé depuis la dernière ouverture, avions (relevés par la veille) et satellites (recalculés) */
+  /* Back in the app: everything that passed since the last opening, aircraft (read by the background watch) and satellites (computed again). */
   var ABS = [],
     ABSI = { from: 0, gap: 0, n: 0 },
     lastUp = +(cacheRaw('ouvert') || 0);
@@ -1522,20 +1522,20 @@
       return null;
     }
   }
-  /* rattrapage : passages réels des jours passés (historique public adsb.lol) que l'appli n'avait pas comptés ; publiés dans le catalogue, appliqués une seule fois */
-  function rattrape() {
+  /* Catch-up: real passes of past days (public history of adsb.lol) the app had not counted; published in the catalogue, applied only once. */
+  function catchUp() {
     if (demo || !me || !Live.hist()) return;
     var r = Col.histo(Live.hist(), me);
     if (!r.n) return;
     Col.news();
     toast(
-      'Rattrapage : ' +
+      'Catch-up: ' +
         fr(r.n) +
-        (r.n > 1 ? ' passages retrouvés' : ' passage retrouvé') +
-        (r.k ? ', ' + r.k + (r.k > 1 ? ' nouveaux modèles' : ' nouveau modèle') : ''),
+        (r.n > 1 ? ' passes recovered' : ' pass recovered') +
+        (r.k ? ', ' + r.k + (r.k > 1 ? ' new models' : ' new model') : ''),
     );
     render();
-    setTimeout(montre, 2500);
+    setTimeout(present, 2500);
   }
   function here() {
     lastUp = Date.now();
@@ -1544,7 +1544,7 @@
     } catch (e) {}
   }
   function away() {
-    setTimeout(repare, 9000);
+    setTimeout(repair, 9000);
     var now = Date.now(),
       from = lastUp,
       L = [],
@@ -1557,7 +1557,7 @@
           })
           .forEach(function (v) {
             if (v.d > cfg.radius) return;
-            var a = Col.cie(v),
+            var a = Col.airlineCode(v),
               nt = !!v.type && !Col.eu(v.type),
               na = !!a && !Col.has('a', a);
             Col.plane({ id: v.id, type: v.type, call: v.call, reg: v.reg, alt: v.alt, d: v.d }, v.t);
@@ -1579,15 +1579,15 @@
     }
     here();
     tellNews();
-    setTimeout(montre, 90);
+    setTimeout(present, 90);
   }
   var scanFrom = 0,
     shown = 0;
-  /* survols calculés dans un fil à part (Worker) : l'écran ne doit jamais attendre ce calcul. Repli si le fil est refusé : une journée d'un seul objet à la fois, et rien pendant que le Hangar est ouvert */
+  /* Passes computed in a Worker: the screen must never wait for them. Fallback if the Worker is refused: one day of one object at a time, and nothing while the Hangar is open. */
   var FIL = null,
-    filN = 0,
-    filQ = {};
-  function fil() {
+    queueLength = 0,
+    queue = {};
+  function thread() {
     if (!FIL)
       FIL = Promise.all(
         ['satellite.min.js', 'sky.js'].map(function (f) {
@@ -1610,13 +1610,13 @@
           ),
         );
         w.onmessage = function (e) {
-          var f = filQ[e.data.n];
-          delete filQ[e.data.n];
+          var f = queue[e.data.n];
+          delete queue[e.data.n];
           if (f) f.ok(e.data.R);
         };
         w.onerror = function () {
-          var Q = filQ;
-          filQ = {};
+          var Q = queue;
+          queue = {};
           FIL = Promise.reject();
           FIL.catch(function () {});
           Object.keys(Q).forEach(function (n) {
@@ -1627,14 +1627,14 @@
       });
     return FIL;
   }
-  function survole(a, b, un, fini) {
+  function overfly(a, b, un, finished) {
     var o = { lat: me.lat, lon: me.lon, alt: me.alt },
       S = sats.slice(),
       I = {};
     S.forEach(function (s) {
       I[s.id] = s;
     });
-    function lent() {
+    function slow() {
       var Q = [];
       S.forEach(function (s) {
         for (var t = a; t < b; t += 864e5) Q.push([s, t, Math.min(b, t + 864e5)]);
@@ -1644,27 +1644,27 @@
           var t1 = performance.now();
           while (Q.length && performance.now() - t1 < 5) {
             var q = Q.shift();
-            Sky.survols(q[0], o, q[1], q[2], cfg.radius).forEach(function (c) {
+            Sky.overflights(q[0], o, q[1], q[2], cfg.radius).forEach(function (c) {
               un(q[0], c);
             });
           }
         }
         if (Q.length) setTimeout(go, 30);
-        else fini();
+        else finished();
       })();
     }
-    if (window.__sansFil) return lent();
-    fil()
+    if (window.__noStream) return slow();
+    thread()
       .then(function (w) {
-        var n = ++filN;
-        filQ[n] = {
+        var n = ++queueLength;
+        queue[n] = {
           ok: function (R) {
             R.forEach(function (r) {
               un(I[r[0]], r[1]);
             });
-            fini();
+            finished();
           },
-          ko: lent,
+          ko: slow,
         };
         w.postMessage({
           n: n,
@@ -1677,9 +1677,9 @@
           r: cfg.radius,
         });
       })
-      .catch(lent);
+      .catch(slow);
   }
-  /* objets spatiaux passés pendant l'absence : même règle que les avions, le point au sol sous l'objet est entré dans le cercle, de jour comme de nuit, éclairé ou non. « satVu » = jusqu'où ils ont vraiment été comptés : il n'avance qu'une fois le calcul fini avec toutes les orbites, donc rien n'est perdu si l'appli se ferme ou si les orbites manquent (3 jours au plus) */
+  /* Space objects that passed while away: same rule as aircraft, the ground point under the object entered the circle, day or night, lit or not. "satVu" = how far they were really counted: it only moves once the computation ended with every orbit, so nothing is lost if the app closes or orbits are missing (3 days at most). */
   function scanSats() {
     if (!scanFrom || !me || !satAll || demo) return;
     var a = Math.max(scanFrom, Date.now() - 2592e5),
@@ -1689,7 +1689,7 @@
       V = [];
     scanFrom = 0;
     if (b - a < 3e4) return;
-    survole(
+    overfly(
       a,
       b,
       function (s, c) {
@@ -1720,35 +1720,35 @@
         try {
           localStorage.setItem('satVu', b);
         } catch (e) {}
-        inedits();
+        unseen();
         if (got && ABSI.n === n) {
           Col.news();
           ABS.sort(function (x, y) {
             return y.t - x.t;
           });
           if (window.Hangar && Hangar.refresh) Hangar.refresh();
-          pastille();
-          montre();
+          badgeDot();
+          present();
         }
       },
     );
   }
-  /* prochains survols, 5 jours : affichés dans les réglages et les fiches, et confiés à la veille pour prévenir appli fermée */
-  /* annoncé comme jamais vu : seulement le premier passage à venir d'un objet absent de la collection ; aux suivants, sa carte est déjà là */
-  function inedits() {
-    var vu = {};
+  /* Next passes, 5 days: shown in the settings and details, and handed to the background watch. */
+  /* Announced as never seen: only the first coming pass of an object missing from the collection. */
+  function unseen() {
+    var seen = {};
     passes.forEach(function (p) {
-      p.nu = !Col.has('s', p.id) && !vu[p.id];
-      vu[p.id] = 1;
+      p.nu = !Col.has('s', p.id) && !seen[p.id];
+      seen[p.id] = 1;
     });
     cfg.passes = passes;
     save(false);
   }
-  function prochains() {
+  function nextOnes() {
     if (!me || !sats.length) return;
     var t = Date.now(),
       L = [];
-    survole(
+    overfly(
       t,
       t + 432e6,
       function (s, c) {
@@ -1759,42 +1759,42 @@
           t: c.t,
           d: c.d,
           text:
-            Cote(c.d) +
+            SideText(c.d) +
             ', à ' +
             hm(c.t) +
-            (q && q.lit && Sky.sunAlt(me, c.t) < -6 ? '. Visible à l\u2019œil nu, lève les yeux' : ''),
+            (q && q.lit && Sky.sunAlt(me, c.t) < -6 ? '. Visible to the naked eye, look up' : ''),
         });
       },
       function () {
         passes = L.sort(function (a, b) {
           return a.t - b.t;
         });
-        inedits();
+        unseen();
         if (!$('set').hidden) settings();
       },
     );
   }
-  /* météo du lieu (Open-Meteo), pour la lumière des modèles et la couleur du ciel */
-  var METEO = { cloud: 0.15, rain: false, t: 0, txt: '' };
-  var HEURES = null;
-  /* versions données par le vrai ciel (coucher de soleil, pleine lune, orage, neige) : vérifiées après chaque relevé de la météo */
-  function ciels() {
+  /* Local weather (Open-Meteo), for the light on the models and the colour of the sky. */
+  var WEATHER = { cloud: 0.15, rain: false, t: 0, txt: '' };
+  var HOURS = null;
+  /* Versions given by the real sky (sunset, full moon, storm, snow): checked after each weather reading. */
+  function skies() {
     if (demo || !me) return;
     try {
       Object.keys(planes).forEach(function (i) {
         var p = planes[i],
           v = Col.get('v', i);
-        if (v && p.type && !p.dans && v.l > Date.now() - 36e5 && !(Col.get('t', p.type) || {}).tr)
+        if (v && p.type && !p.inside && v.l > Date.now() - 36e5 && !(Col.get('t', p.type) || {}).tr)
           Col.trace(p.type, p.tr, me, v.l, p.call);
       });
-      if (Jeu.ciels(me, HEURES, Live.hist())) tellNews();
+      if (Game.skies(me, HOURS, Live.hist())) tellNews();
     } catch (e) {
       console.error('ciels', e && e.message);
     }
   }
-  function meteo() {
-    if (!me || demo || Date.now() - METEO.t < 9e5) return;
-    METEO.t = Date.now();
+  function weather() {
+    if (!me || demo || Date.now() - WEATHER.t < 9e5) return;
+    WEATHER.t = Date.now();
     getJ(
       'https://api.open-meteo.com/v1/forecast?latitude=' +
         me.lat.toFixed(2) +
@@ -1804,28 +1804,28 @@
     )
       .then(function (j) {
         if (j.hourly) {
-          HEURES = {};
+          HOURS = {};
           j.hourly.time.forEach(function (t, i) {
             if (t * 1e3 < Date.now() + 36e5 && j.hourly.weather_code[i] != null)
-              HEURES[Math.floor(t / 3600)] = [j.hourly.weather_code[i], Math.round(j.hourly.temperature_2m[i])];
+              HOURS[Math.floor(t / 3600)] = [j.hourly.weather_code[i], Math.round(j.hourly.temperature_2m[i])];
           });
         }
-        setTimeout(ciels, window.__vite ? 0 : 15e3);
+        setTimeout(skies, window.__vite ? 0 : 15e3);
         var c = j.current,
           w = c.weather_code,
           n = (c.cloud_cover || 0) / 100;
         if (w === 45 || w === 48) n = 1;
-        METEO.cloud = n;
-        METEO.rain = c.precipitation > 0.05 || (w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95;
-        if (METEO.rain) METEO.cloud = Math.max(0.75, n);
-        METEO.txt = METEO.rain ? 'Pluie' : n > 0.8 ? 'Couvert' : n > 0.4 ? 'Nuageux' : 'Dégagé';
-        METEO.orage = w >= 95;
-        if (METEO.orage) METEO.txt = 'Orage';
-        METEO.ok = 1;
+        WEATHER.cloud = n;
+        WEATHER.rain = c.precipitation > 0.05 || (w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95;
+        if (WEATHER.rain) WEATHER.cloud = Math.max(0.75, n);
+        WEATHER.txt = WEATHER.rain ? 'Rain' : n > 0.8 ? 'Overcast' : n > 0.4 ? 'Cloudy' : 'Clear';
+        WEATHER.orage = w >= 95;
+        if (WEATHER.orage) WEATHER.txt = 'Storm';
+        WEATHER.ok = 1;
         render();
       })
       .catch(function () {
-        METEO.t = Date.now() - 78e4;
+        WEATHER.t = Date.now() - 78e4;
       });
   }
   function sunNow() {
@@ -1838,26 +1838,26 @@
     return {
       el: s.alt,
       az: Sky.norm(s.az - (t.track || 0)),
-      cloud: METEO.cloud,
-      rain: METEO.rain,
-      orage: METEO.orage,
+      cloud: WEATHER.cloud,
+      rain: WEATHER.rain,
+      orage: WEATHER.orage,
       am: new Date().getHours() < 12,
     };
   }
   function name(p) {
     var T = TYPES[p.type],
-      g = GLO[p.type] && nomType(p.type);
+      g = GLO[p.type] && typeName(p.type);
     return g && g.length < 25
       ? g
       : T
         ? T[0]
         : GLO[p.type]
-          ? nomType(p.type)
+          ? typeName(p.type)
           : p.desc
             ? p.desc.toLowerCase().replace(/(^|[\s-])\S/g, function (c) {
                 return c.toUpperCase();
               })
-            : p.type || (p.sorte ? p.sorte : p.live || p.sp ? 'Appareil non identifié' : 'Relevé en cours');
+            : p.type || (p.sortKey ? p.sortKey : p.live || p.sp ? 'Unidentified aircraft' : 'Scan in progress');
   }
   /* ── satellites ── */
   var satAll = false,
@@ -1866,8 +1866,8 @@
     var h = home();
     if (!h) return;
     if (!demo)
-      Satcat.charge(getJ).then(function () {
-        Col.refam(Satcat.brut);
+      Satcat.loading(getJ).then(function () {
+        Col.regroup(Satcat.rawText);
       });
     clearTimeout(satTry);
     satState = 'load';
@@ -1897,7 +1897,7 @@
       }),
     ]).then(function (r) {
       var a = Sky.parse(r[0], 1).filter(function (s) {
-          return s.name === 'ISS' || s.name === 'Station Tiangong';
+          return s.name === 'ISS' || s.name === 'Tiangong station';
         }),
         ids = {};
       a.forEach(function (s) {
@@ -1906,16 +1906,16 @@
       Sky.parse(r[1]).forEach(function (s) {
         if (!ids[s.id]) {
           ids[s.id] = 1;
-          s.big = s.name === 'ISS' || s.name === 'Station Tiangong';
+          s.big = s.name === 'ISS' || s.name === 'Tiangong station';
           a.push(s);
         }
       });
       sats = a;
       satState = a.length ? 'ok' : 'err';
       satAll = !!r[1];
-      /* les deux listes, sinon on réessaie : l'ISS seule ne suffit pas */ if (!r[0] || !r[1])
+      /* Both lists, otherwise try again: the ISS alone is not enough. */ if (!r[0] || !r[1])
         satTry = setTimeout(loadSats, 12e4);
-      prochains();
+      nextOnes();
       updSats();
       apply();
       updSats();
@@ -1924,15 +1924,15 @@
       render();
     });
   }
-  /* objet spatial suivi : celui d'une notification ou d'un message touché. Un satellite traverse le cercle en quelques secondes : sans ça, on n'arrivait jamais à temps pour le voir. Montré sur la carte de 15 min avant à 15 min après son passage ; au-delà, sa fiche */
+  /* Followed space object: the one of a notification or message that was tapped. A satellite crosses the circle in a few seconds: without this nobody arrives in time. Shown on the map from 15 min before to 15 min after its pass; beyond that, its details. */
   var EPI = null;
-  function suivre(id) {
+  function followLink(id) {
     var s = sats.find(function (q) {
       return q.id === id;
     });
     if (!s || !me) return false;
     var n = Date.now(),
-      L = Sky.survols(s, me, n - 216e5, n + 9e5, cfg.radius).sort(function (a, b) {
+      L = Sky.overflights(s, me, n - 216e5, n + 9e5, cfg.radius).sort(function (a, b) {
         return Math.abs(a.t - n) - Math.abs(b.t - n);
       }),
       c = L[0];
@@ -1951,8 +1951,11 @@
     toast(
       s.name +
         (t
-          ? ' est passé ' + when(t).replace('à ', 'à ') + (c ? ', ' + cote(c.d) + '' : '') + '. Il est déjà loin.'
-          : ' est déjà loin.'),
+          ? ' passed ' +
+            when(t).replace('¦to', '¦to') +
+            (c ? ', ' + sideText(c.d) + '' : '') +
+            '. It is already far away.'
+          : ' is already far away.'),
     );
     return true;
   }
@@ -1967,9 +1970,9 @@
       a.dark = dark;
       a.eye = !!(a.p && dark && a.p.lit && a.p.el > 10);
     });
-    /* seulement ceux dont la trajectoire traverse le cercle, une minute et demie avant et après le passage */
+    /* Only those whose path crosses the circle, a minute and a half before and after the pass. */
     if (EPI && t > EPI.t + 9e5) EPI = null;
-    vis = sats
+    visibleOnes = sats
       .filter(function (a) {
         if (!a.p) return false;
         if (EPI && a.id === EPI.id) {
@@ -1980,7 +1983,7 @@
         if (a.p.el < 20) return false;
         if (!a.cp || t - a.cv > 2e4 || t < a.cv) {
           a.cv = t;
-          a.cp = Sky.survols(a, o, t - 12e4, t + 12e4, cfg.radius)[0] || { t: 0, d: 1e9 };
+          a.cp = Sky.overflights(a, o, t - 12e4, t + 12e4, cfg.radius)[0] || { t: 0, d: 1e9 };
         }
         return a.cp.d <= cfg.radius && t - a.cp.t > -9e4 && t - a.cp.t < 45e3;
       })
@@ -1990,7 +1993,7 @@
   }
   function le(a) {
     var d = Sky.dir(a);
-    return (/^[eo]/.test(d) ? 'l\u2019' : 'le ') + d;
+    return (/^[eo]/.test(d) ? 'the ¦before a vowel' : 'the ¦masculine') + d;
   }
   function hm(t) {
     return new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
@@ -2002,20 +2005,20 @@
     return (
       (k <= 0
         ? d.getHours() >= 18
-          ? 'ce soir'
-          : 'aujourd\u2019hui'
+          ? 'tonight'
+          : 'today'
         : k === 1
-          ? 'demain'
+          ? 'tomorrow'
           : d.toLocaleDateString(LOC, { weekday: 'long' })) +
-      ' à ' +
+      ' at ' +
       hm(t)
     );
   }
-  /* ── cercle : on ne montre et on ne valide que ce qui passe dedans ── */
+  /* Circle: only what passes inside is shown and counted */
   function inside(p) {
-    return p.lk && p.lk.d <= portee(p.alt) + (p.id === sel ? 0.4 : 0);
+    return p.lk && p.lk.d <= reach(p.alt) + (p.id === sel ? 0.4 : 0);
   }
-  /* prochain passage au plus près dans le cercle, en secondes */
+  /* Next closest pass inside the circle, in seconds. */
   function soon() {
     var b = null,
       h = home();
@@ -2028,7 +2031,7 @@
         vy = v * Math.cos(p.track / 57.2958),
         A = vx * vx + vy * vy,
         B = e[0] * vx + e[1] * vy,
-        R0 = portee(p.alt),
+        R0 = reach(p.alt),
         C = e[0] * e[0] + e[1] * e[1] - R0 * R0,
         D = B * B - A * C;
       if (C <= 0 || D < 0 || B >= 0) return;
@@ -2042,11 +2045,11 @@
     soon.t = b == null ? 0 : Date.now() + b * 1e3;
     return b;
   }
-  /* ciel vide : le dernier passé reste en vedette, avec les chiffres du jour (ne jamais laisser un écran vide) */
+  /* Empty sky: the last one that passed stays in front, with the figures of the day (never an empty screen). */
   var GH = {},
     GHR = false,
     JO = { t: 0 };
-  function fantome(z) {
+  function ghost(z) {
     if (!z) return null;
     if (z.sp) return find(z.id);
     if (!GH.p || GH.p.id !== z.id || GH.p.call !== (z.call || ''))
@@ -2060,7 +2063,7 @@
     }
     return GH.p;
   }
-  function jourJ() {
+  function dayName() {
     if (Date.now() - JO.t < 4e3) return JO;
     var d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -2082,7 +2085,7 @@
       t: Date.now(),
       n: n,
       w: w,
-      m: Jeu.missions().filter(function (m) {
+      m: Game.missions().filter(function (m) {
         return m.ok;
       }).length,
     };
@@ -2091,16 +2094,16 @@
   function ago(t) {
     var m = Math.round((Date.now() - t) / 6e4);
     return m < 1
-      ? 'à l\u2019instant'
+      ? 'just now'
       : m < 60
-        ? PHR('il y a {0}\u00a0min', m)
+        ? PHR('{0} min ago', m)
         : m < 1440
-          ? PHR('il y a {0}\u00a0h', Math.round(m / 60))
-          : PHR('le {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
+          ? PHR('{0} h ago', Math.round(m / 60))
+          : PHR('on {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
   }
-  /* ── rendu ── */
-  /* le ciel réel donne ses couleurs à l'appli */
-  function nomL(l) {
+  /* ── rendering ── */
+  /* The real sky gives the app its colours. */
+  function languageName(l) {
     var x = LANGS.filter(function (v) {
       return v[0] === l;
     })[0];
@@ -2116,11 +2119,11 @@
     ['nl', 'Nederlands'],
   ];
   var TH = [
-    ['ciel', 'Ciel'],
-    ['affiche', 'Affiche'],
+    ['ciel', 'Sky'],
+    ['affiche', 'Poster'],
     ['format', 'Radar'],
-    ['livree', 'Billet'],
-    ['hublot', 'Hublot'],
+    ['livree', 'Ticket'],
+    ['hublot', 'Window'],
   ];
   var OR = '#ff5a1f',
     CASE = 'rgba(4,12,18,.45)',
@@ -2130,20 +2133,20 @@
   function livery(t) {
     return (t && !t.rec && LIVERY[(t.call || '').slice(0, 3)]) || null;
   }
-  /* thème Affiche : l'aplat sous le paysage prend la couleur du soleil ou de la lune, à l'opposé du bleu de Ciel */
+  /* Poster theme: the flat colour under the landscape takes the colour of the sun or the moon. */
   var SOL = { jour: '#ffd25e', or: '#ffc284', nuit: '#f6d873', gris: '#cbd7da', espace: '#b9c8ff' };
   function paint() {
-    pastille();
+    badgeDot();
     if (!me) return;
-    var c = Sky.tint(sunNow().alt, METEO.cloud),
+    var c = Sky.tint(sunNow().alt, WEATHER.cloud),
       T = cfg.theme,
       ink = c.day ? '#061b33' : '#ffffff',
       L = livery(live(sel)),
       v,
       open = !$('set').hidden || !$('welcome').hidden || !$('hg').hidden || !$('po').hidden,
-      nuit = !$('hg').hidden && /\b(vpg|rv)\b/.test($('hg').className);
+      night = !$('hg').hidden && /\b(vpg|rv)\b/.test($('hg').className);
     var r0 = null,
-      sc = { el: sunNow().alt, cloud: METEO.cloud, rain: METEO.rain, esp: !!(live(sel) ? live(sel).rec : GHR) };
+      sc = { el: sunNow().alt, cloud: WEATHER.cloud, rain: WEATHER.rain, esp: !!(live(sel) ? live(sel).rec : GHR) };
     if (T === 'affiche') {
       var so = SOL[Scene.pal(sc)],
         sb = Scene.base(sc);
@@ -2159,8 +2162,8 @@
       r0 = [v[0], v[2]];
       if (open) v = ['#e6eaee', '#e6eaee', '#10161d'];
     }
-    var fonce = !!window.Hangar && !!Hangar.fonce && Hangar.fonce();
-    var k = T + v + open + nuit + fonce + view + big + (L || '') + (T === 'hublot' ? c.a + sc.esp : '');
+    var isDark = !!window.Hangar && !!Hangar.isDark && Hangar.isDark();
+    var k = T + v + open + night + isDark + view + big + (L || '') + (T === 'hublot' ? c.a + sc.esp : '');
     if (k === skyKey) return;
     skyKey = k;
     var r = document.documentElement.style;
@@ -2186,9 +2189,9 @@
     var dark = v[2] !== '#ffffff' && T !== 'format';
     if (N.bars)
       N.bars(
-        nuit && $('hg').classList.contains('rv') ? '#070b16' : v[1],
+        night && $('hg').classList.contains('rv') ? '#070b16' : v[1],
         dark,
-        nuit || fonce
+        night || isDark
           ? false
           : open && r0
             ? r0[1] !== '#ffffff'
@@ -2197,7 +2200,7 @@
               : dark && (open || T === 'hublot'),
       );
   }
-  function place() {
+  function room() {
     $('tog').className = '';
     ['c1', 'c2'].forEach(function (i) {
       $(i).dataset.t = '';
@@ -2213,12 +2216,12 @@
     cfg.theme = t;
     save(false);
     morph(function () {
-      place();
+      room();
       render();
       settings();
     });
   }
-  /* corps et chasse par thème : nom seul (px à top), villes d'un trajet (v) */
+  /* Size and width per theme: name alone (px at top), cities of a route (v). */
   var FIT = {
     ciel: { px: 34, top: 38, a: 50, b: 120, v: 26 },
     affiche: { px: 36, top: 40, a: 100, b: 100, v: 27, col: 54 },
@@ -2226,7 +2229,7 @@
     livree: { px: 36, top: 40, a: 62, b: 110, v: 27, bi: 17, pad: 36 },
     hublot: { px: 32, top: 34, a: 100, b: 100, v: 25, pad: 22 },
   };
-  /* un nom tient toujours sur sa ligne : on règle la chasse de la police, puis le corps si besoin */
+  /* A name always fits on its line: adjust the font width first, then its size. */
   var fits = {},
     probe = document.createElement('span');
   probe.className = 'big';
@@ -2279,9 +2282,9 @@
     var e = $(i);
     if (e.textContent !== t) e.textContent = t;
   }
-  /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
+  /* The right livery if there is one, otherwise the aircraft in white; the photo only if no model exists. */
   function mod3(t) {
-    return habille(model3d(t.type, t.call) || blanc(t.type), t.type, t.call);
+    return dress(model3d(t.type, t.call) || whiteModel(t.type), t.type, t.call);
   }
   function can3d(t) {
     return !!(window.Plane && t && !t.rec && mod3(t));
@@ -2291,20 +2294,20 @@
     var q = mod3(t),
       k = v + (t.id || '') + q.file;
     if (GOOD[k] && Plane.ciel()) return GOOD[k];
-    /* la vignette publiée d'abord : prête tout de suite, même angle que le modèle vivant qui suit. Rien n'est dessiné pour rien */ var vg =
-      v !== 'top' && vigDe(t);
+    /* The published thumbnail first: ready at once, same angle as the live model that follows. Nothing is drawn for nothing. */ var vg =
+      v !== 'top' && thumbnailOf(t);
     if (vg) return vg;
     if (steppedAt + LiveView.CALM_MS > Date.now()) return GOOD[k] || null;
-    /* on fait défiler : rien de lourd */ var u = Plane.get(v, q.def, q.file, lightFor(t));
+    /* Browsing from one to the next: nothing heavy. */ var u = Plane.get(v, q.def, q.file, lightFor(t));
     if (u) GOOD[k] = u;
     return u === null ? GOOD[k] || null : u;
   }
-  function vigDe(t) {
+  function thumbnailOf(t) {
     if (!t || t.rec || !t.type) return '';
-    var a = Col.cie(t);
-    return Hangar.vig(
+    var a = Col.airlineCode(t);
+    return Hangar.thumbnailFor(
       t.type,
-      neutre(t.type, a) && !MODELS[t.type].x ? 'BLC' : MODELS[t.type] && MODELS[t.type].x ? '' : a,
+      neutral(t.type, a) && !MODELS[t.type].x ? 'BLC' : MODELS[t.type] && MODELS[t.type].x ? '' : a,
     );
   }
   function satImg(s) {
@@ -2318,12 +2321,12 @@
       k = '';
     return k ? 'espace/' + k + '-' + (s.p && s.p.lit ? 'soleil' : 'ombre') + '.webp' : '';
   }
-  /* {src, d3, ph, both} : ce qu'il faut montrer pour cette cible */
+  /* {src, d3, ph, both}: what to show for this target. */
   function visual(t, ph, v) {
     var sp = t && t.rec ? satImg(t) : '',
       c = !!sp || can3d(t),
       has = ph && !ph.none,
-      nx = c && !t.rec && has && ph.ex && neutre(t.type, Col.cie(t)),
+      nx = c && !t.rec && has && ph.ex && neutral(t.type, Col.airlineCode(t)),
       d = c && !nx && (cfg.img !== 'photo' || !ph || ph.none),
       s = d ? sp || img3d(t, v) : null;
     if (d && s === '') d = false;
@@ -2356,14 +2359,18 @@
       im = $('im'),
       V = visual(t, ph, cfg.theme === 'livree' ? 'side' : 'q');
     if (V.none && t && !t.rec && /affiche|livree|hublot/.test(cfg.theme)) {
-      /* ni 3D ni photo : la silhouette, plutôt qu'un paysage vide */ V = { d3: 1, src: silh(t.type), none: false };
+      /* Neither 3D nor photo: the silhouette rather than an empty landscape. */ V = {
+        d3: 1,
+        src: silh(t.type),
+        none: false,
+      };
     }
     f.className = V.none || !t ? 'none' : (V.d3 ? 'd3' : 'photo') + (V.both ? ' has' : '');
     put('cr', V.ph && !V.d3 ? V.ph.cr : '');
     $('cr').dataset.link = (V.ph && V.ph.link) || '';
-    $('tog').setAttribute('aria-label', V.d3 ? 'Voir la photo' : 'Voir en 3D');
+    $('tog').setAttribute('aria-label', V.d3 ? 'Show the photo' : 'Show in 3D');
     showSkyModel(t, V.d3 && !(cfg.img === 'photo' && !ph));
-    /* photo choisie et pas encore là : l'image 3D fixe patiente */ var u = V.src || '';
+    /* Photo chosen but not there yet: the still 3D picture waits. */ var u = V.src || '';
     if (im.dataset.u === u) return;
     im.dataset.u = u;
     im.className = '';
@@ -2371,7 +2378,7 @@
     if (u) im.src = u;
     else im.removeAttribute('src');
   }
-  /* écran Ciel : le modèle tourne pour de vrai. Les images fixes (carte, autres appareils) passent d'abord ; arrêté dès qu'une autre page s'ouvre */
+  /* Sky screen: the model really turns. Still pictures (map, other aircraft) go first; stopped as soon as another page opens. */
   var steppedAt = 0; // last move from one aircraft to another
   var skyModel = LiveView.create({
     box: function () {
@@ -2381,13 +2388,13 @@
       return true;
     },
     isReady: function () {
-      return Plane.libre();
+      return Plane.free();
     },
   });
   /** Live model of the Sky screen: only while the screen is in front and the map is not enlarged. */
   function showSkyModel(t, wanted) {
     if (!window.Plane) return;
-    var family = t && t.rec && Hangar.fam(Col.kind(t)),
+    var family = t && t.rec && Hangar.cardFamily(Col.kind(t)),
       inFront = $('hg').hidden && $('set').hidden && $('po').hidden && !document.body.classList.contains('aim'),
       model =
         wanted &&
@@ -2419,7 +2426,7 @@
     save(false);
     render();
   }
-  $('tog').setAttribute('aria-label', 'Passer de la 3D à la photo');
+  $('tog').setAttribute('aria-label', 'Switch between 3D and photo');
   $('tog').onclick = function (e) {
     e.stopPropagation();
     flip();
@@ -2433,7 +2440,7 @@
     var k =
       s.name === 'ISS'
         ? 'International_Space_Station'
-        : s.name === 'Station Tiangong'
+        : s.name === 'Tiangong station'
           ? 'Tiangong_space_station'
           : /Hubble/.test(s.name)
             ? 'Hubble_Space_Telescope'
@@ -2475,7 +2482,7 @@
     });
     return b;
   }
-  /* photo des appareils déjà débloqués qui n'en ont pas encore */
+  /* Photo of the unlocked aircraft that do not have one yet. */
   function fillPics() {
     var V = Col.all('v'),
       L = Object.keys(V)
@@ -2513,15 +2520,15 @@
       a2 = '',
       sub = '',
       note = '',
-      cnt = '',
-      oeil = '',
+      count = '',
+      eye = '',
       gh = null,
       ph = { none: 1 },
       i = L.findIndex(function (p) {
         return p.id === sel;
       }),
       NB = '\u00a0';
-    $('vis').querySelector('span').textContent = view === 'aim' ? 'Carte' : 'Viseur';
+    $('vis').querySelector('span').textContent = view === 'aim' ? 'Map' : 'Finder';
     if (t && t.rec) {
       var p = t.p,
         qd = Math.round((t.cp && t.cp.t ? t.cp.t - Date.now() : 0) / 1e3),
@@ -2533,44 +2540,47 @@
               : '1' + NB + 'min' + (n > 60 ? NB + (n - 60) : '');
         };
       c1 = t.name;
-      /* un seul discours : quand il passe, puis s'il se voit ou non. Pas de distance en biais (844 km) à côté de l'altitude : on ne sait plus laquelle lire */
-      cnt =
+      /* One message: when it passes, then whether it can be seen. No slant distance (844 km) next to the altitude: nobody knows which one to read. */
+      count =
         qd > 4
-          ? 'Passe au-dessus de toi dans ' + aq(qd)
+          ? 'Passes above you in ' + aq(qd)
           : qd < -4
-            ? PHR('Vient de passer, il y a {0}', aq(-qd))
-            : 'Au-dessus de toi, maintenant';
+            ? PHR('Just passed, {0} ago', aq(-qd))
+            : 'Above you, right now';
       var loin = p.el <= 10,
         pq = loin && qd > 4 ? Sky.sat(t, me, t.cp.t) : null;
       sub = loin
         ? qd <= 4
-          ? 'Il est déjà derrière l\u2019horizon.'
+          ? 'It is already below the horizon.'
           : pq && pq.lit && Sky.sunAlt(me, t.cp.t) < -6
-            ? 'Tu pourras le voir à l\u2019œil nu.'
-            : 'Il passera sans être visible à l\u2019œil nu.'
+            ? 'You will be able to see it with the naked eye.'
+            : 'It will pass without being visible to the naked eye.'
         : t.eye
-          ? 'Visible à l\u2019œil nu, regarde vers ' + le(p.az) + '.'
+          ? 'Visible to the naked eye, look towards ' + le(p.az) + '.'
           : t.dark
-            ? 'Invisible : il est dans l\u2019ombre de la Terre.'
-            : 'Trop haut pour être vu en plein jour.';
+            ? 'Invisible: it is in the Earth’s shadow.'
+            : 'Too high to be seen in daylight.';
       ph = satPhoto(t);
       nums([
         [fr(p.h) + NB + 'km', 'altitude'],
-        [fr(Math.round(p.v / 100) * 100) + NB + 'km/h', 'vitesse'],
-        [fr((t.rec.no * 1440) / 6.2831853), 'tours par jour'],
+        [fr(Math.round(p.v / 100) * 100) + NB + 'km/h', 'speed'],
+        [fr((t.rec.no * 1440) / 6.2831853), 'orbits per day'],
       ]);
       var rgt = Satcat.info(t.id);
-      if (rgt && rgt.phrase) note = rgt.phrase;
+      if (rgt && rgt.sentence) note = rgt.sentence;
     } else if (t) {
       var m = enrich(t),
         q = nowPos(t),
         l = Sky.look(home(), q.lat, q.lon, q.alt),
         r = routeOf(t, m),
-        nm = !t.type && !t.desc && IDF[t.id] && IDF[t.id].p ? 'Identification en cours' : name(t),
-        cn = Col.al(t.call) && !Col.cie(t) ? '' : cieName(t.call) || m.air || (t.op ? cieName(t.op + '1') : ''),
-        vol = m.iata || t.call;
+        nm = !t.type && !t.desc && IDF[t.id] && IDF[t.id].p ? 'Identifying' : name(t),
+        cn =
+          Col.al(t.call) && !Col.airlineCode(t)
+            ? ''
+            : airlineName(t.call) || m.air || (t.op ? airlineName(t.op + '1') : ''),
+        flight = m.iata || t.call;
       m.route = r;
-      vol0(t, m);
+      flight0(t, m);
       ph = m.photo;
       if (r) {
         var a = Sky.km(r.o.lat, r.o.lon, q.lat, q.lon),
@@ -2584,141 +2594,136 @@
         $('pl').style.left = pc;
         sub =
           (cn ? cn + ', ' : '') +
-          (t.type && opere(t.type, Col.cie(t))
-            ? PHR('vol assuré par {0}', AIRLINES[opere(t.type, Col.cie(t))]) + ', '
+          (t.type && operates(t.type, Col.airlineCode(t))
+            ? PHR('operated by {0}', AIRLINES[operates(t.type, Col.airlineCode(t))]) + ', '
             : '') +
           nm;
       } else {
         c1 = cn || nm;
-        sub = cn ? nm + (vol ? ', vol ' + vol : '') : t.reg ? (t.sonde ? 'Numéro ' : 'Immatriculé ') + t.reg : t.call;
+        sub = cn
+          ? nm + (flight ? ', flight ' + flight : '')
+          : t.reg
+            ? (t.sonde ? 'Number ' : 'Registration ') + t.reg
+            : t.call;
         note = t.sonde
           ? t.vs > 1
-            ? 'Il monte, emporté par le vent.'
+            ? 'Rising, carried by the wind.'
             : t.vs < -1
-              ? 'Le ballon a éclaté, la sonde retombe.'
-              : 'Il dérive avec le vent.'
+              ? 'The balloon has burst, the probe is falling back.'
+              : 'Drifting with the wind.'
           : r === null
-            ? (!t.type && !t.reg && !t.call ? 'Il vole sans donner son immatriculation.' : 'Trajet inconnu.') +
-              (t.flou ? '' : ' Il va vers ' + le(t.track) + '.')
-            : 'Recherche du trajet';
+            ? (!t.type && !t.reg && !t.call ? 'It flies without giving its registration.' : 'Unknown route.') +
+              (t.blur ? '' : ' Heading ' + le(t.track) + '.')
+            : 'Looking for the route';
       }
       nums([
-        [
-          fr(Math.round(q.alt / 10) * 10) + NB + 'm',
-          t.vs > 1.5 ? 'en montée' : t.vs < -1.5 ? 'en descente' : 'altitude',
-        ],
-        [t.flou ? '…' : fr(t.gs * 1.852) + NB + 'km/h', t.flou ? 'mesure en cours' : 'vitesse'],
-        r ? [fr(Sky.km(q.lat, q.lon, r.d.lat, r.d.lon)) + NB + 'km', 'restants'] : [fr(l.d, 1) + NB + 'km', 'de toi'],
+        [fr(Math.round(q.alt / 10) * 10) + NB + 'm', t.vs > 1.5 ? 'climbing' : t.vs < -1.5 ? 'descending' : 'altitude'],
+        [t.blur ? '…' : fr(t.gs * 1.852) + NB + 'km/h', t.blur ? 'being measured' : 'speed'],
+        r ? [fr(Sky.km(q.lat, q.lon, r.d.lat, r.d.lon)) + NB + 'km', 'to go'] : [fr(l.d, 1) + NB + 'km', 'from you'],
       ]);
-      oeil =
-        'Regarde ' +
-        (/^[eo]/.test(Sky.dir(l.az)) ? 'à l\u2019' : 'au ') +
+      eye =
+        'Look ' +
+        (/^[eo]/.test(Sky.dir(l.az)) ? '¦to, before a vowel' : '¦to, masculine') +
         Sky.dir(l.az) +
         ', ' +
-        (l.el > 70
-          ? 'presque au-dessus de ta tête'
-          : l.el > 45
-            ? 'bien haut'
-            : l.el > 25
-              ? 'à mi-hauteur'
-              : 'assez bas');
+        (l.el > 70 ? 'almost above your head' : l.el > 45 ? 'high up' : l.el > 25 ? 'halfway up' : 'fairly low');
     } else {
       var PR,
-        pn = panne(),
+        pn = outage(),
         off = !!pn,
-        es = Math.max(0, Math.ceil((pasAvant - Date.now()) / 1e3)),
+        es = Math.max(0, Math.ceil((notBefore - Date.now()) / 1e3)),
         s = soon(),
         z = lastSeen(),
         nxs = passes.find(function (q) {
           return q.t > Date.now();
         });
-      c1 =
-        pn === 'internet' ? 'Pas d\u2019internet' : off ? 'Relevé en attente' : lastOk ? 'Ciel dégagé' : 'Un instant';
-      cnt = 'Ton cercle : ' + cfg.radius + NB + 'km';
-      var g0 = !off && lastOk ? fantome(z) : null;
+      c1 = pn === 'internet' ? 'No internet' : off ? 'Scan pending' : lastOk ? 'Clear skies' : 'One moment';
+      count = 'Your circle: ' + cfg.radius + NB + 'km';
+      var g0 = !off && lastOk ? ghost(z) : null;
       if (g0) gh = g0;
       sub =
         pn === 'internet'
-          ? 'Zénith reprendra dès que la connexion sera revenue.'
+          ? 'Zénith will resume as soon as the connection is back.'
           : off
-            ? 'Le service qui suit les avions ne répond pas. ' +
-              (es ? 'Nouvel essai dans ' + es + ' s.' : 'Nouvel essai en cours.')
+            ? 'The aircraft tracking service is not answering. ' +
+              (es ? 'New attempt in ' + es + ' s.' : 'New attempt in progress.')
             : !lastOk
-              ? 'Recherche des avions.'
+              ? 'Looking for aircraft.'
               : s != null
-                ? name(soon.p) + ' approche par ' + le(soon.az) + '. Lève les yeux.'
-                : (PR = proches()).length
-                  ? (PR.length > 1 ? PR.length + ' avions passent' : 'Un avion passe') +
-                    ' juste en dehors de ton cercle : ' +
-                    (PR.length > 1 ? 'ils sont' : 'il est') +
-                    ' sur la carte.'
+                ? name(soon.p) + ' is coming from ' + le(soon.az) + '. Look up.'
+                : (PR = nearest()).length
+                  ? (PR.length > 1 ? PR.length + ' aircraft are passing' : 'One aircraft is passing') +
+                    ' just outside your circle: ' +
+                    (PR.length > 1 ? 'they are' : 'it is') +
+                    ' on the map.'
                   : nxs
-                    ? 'Prochain objet spatial : ' + nxs.name + ', ' + when(nxs.t) + '.'
-                    : 'Rien ne passe au-dessus de toi.';
-      /* dire sur quoi repose un ciel vide */ if (!off && lastOk && s == null && !PR.length)
+                    ? 'Next space object: ' + nxs.name + ', ' + when(nxs.t) + '.'
+                    : 'Nothing is passing above you.';
+      /* Say what an empty sky is based on. */ if (!off && lastOk && s == null && !PR.length)
         sub =
-          (ETAT.n
-            ? ETAT.n + (ETAT.n > 1 ? ' avions' : ' avion') + ' dans la région, aucun près de toi. '
-            : ETAT.rep > 1
-              ? 'Aucun avion à 110 km à la ronde, vérifié sur ' + ETAT.rep + ' services. '
-              : 'Aucun avion signalé, mais un seul service répond : il peut en manquer. ') + (nxs ? sub : '');
+          (STATUS.n
+            ? STATUS.n + (STATUS.n > 1 ? ' aircraft¦many' : ' aircraft¦one') + ' in the area, none near you. '
+            : STATUS.rep > 1
+              ? 'No aircraft within 110 km, checked with ' + STATUS.rep + ' services. '
+              : 'No aircraft reported, but only one service is answering: some may be missing. ') + (nxs ? sub : '');
       if (!off && lastOk && s != null)
         c1 =
-          'Dans ' +
+          'In ' +
           (s < 60
             ? Math.max(1, Math.round(s)) + NB + 's'
             : Math.floor(s / 60) + NB + 'min' + (Math.round(s % 60) > 4 ? NB + Math.min(59, Math.round(s % 60)) : ''));
       if (!off && lastOk) {
-        var J = jourJ();
+        var J = dayName();
         nums([
-          [fr(J.n), J.n > 1 ? 'passés aujourd\u2019hui' : 'passé aujourd\u2019hui'],
-          [fr(J.w), J.w > 1 ? 'nouveautés' : 'nouveauté'],
-          [J.m + NB + 'sur' + NB + '3', 'missions'],
+          [fr(J.n), J.n > 1 ? 'passed today¦many' : 'passed today¦one'],
+          [fr(J.w), J.w > 1 ? 'new finds' : 'new find'],
+          [J.m + NB + 'of' + NB + '3', 'missions'],
         ]);
       }
       if (z && !off) {
-        cnt = '';
+        count = '';
         note =
-          'Dernier passage, ' +
+          'Last pass, ' +
           ago(z.l) +
-          ' : ' +
+          ': ' +
           (z.sp
             ? z.name
-            : (z.type ? nomType(z.type) : 'Type inconnu') + (Col.cie(z) ? ', ' + AIRLINES[Col.cie(z)] : '')) +
-          (z.d != null ? ', passé ' + cote(z.d) + '' : '') +
+            : (z.type ? typeName(z.type) : 'Unknown type') +
+              (Col.airlineCode(z) ? ', ' + AIRLINES[Col.airlineCode(z)] : '')) +
+          (z.d != null ? ', passed ' + sideText(z.d) + '' : '') +
           '.';
       }
     }
     var zt = '';
     if (t && !t.rec && t.gs > 5) {
-      var ec = ecart(t),
+      var ec = gapTo(t),
         V0 = Col.get('v', t.id),
         dv = V0 && V0.d != null && Date.now() - V0.l < 12e5 ? V0.d : null;
       if (ec.t > 4)
         zt =
-          'Passera ' +
-          cote(ec.d) +
-          ' dans ' +
+          'Will pass ' +
+          sideText(ec.d) +
+          ' in ' +
           (ec.t < 60 ? Math.round(ec.t) + NB + 's' : Math.round(ec.t / 60) + NB + 'min');
       else {
         var dm = Math.min(ec.d, dv == null ? 1e9 : dv);
-        zt = 'Passé ' + cote(dm);
+        zt = 'Passed ' + sideText(dm);
       }
     }
     if (t && t.rec && t.cp && t.cp.t)
       zt =
-        (Date.now() < t.cp.t ? 'Passera ' : 'Passé ') +
-        cote(t.cp.d); /* le plus utile d'abord : où regarder ; toucher la ligne ouvre le viseur */
-    put('znt', oeil || zt);
-    put('zns', oeil ? zt : '');
+        (Date.now() < t.cp.t ? 'Will pass ' : 'Passed ') +
+        sideText(t.cp.d); /* The most useful first: where to look; tapping the line opens the viewfinder. */
+    put('znt', eye || zt);
+    put('zns', eye ? zt : '');
     if (t && !t.rec)
-      cnt =
+      count =
         L.length > 1
-          ? i + 1 + ' sur ' + L.length + ' dans ton cercle' + (lastOk ? '' : ', mise à jour\u2026')
+          ? i + 1 + ' of ' + L.length + ' in your circle' + (lastOk ? '' : ', updating…')
           : lastOk
             ? ''
-            : 'Mise à jour\u2026';
-    else if (t && L.length > 1) cnt = i + 1 + ' sur ' + L.length + '. ' + cnt;
+            : 'Updating…';
+    else if (t && L.length > 1) count = i + 1 + ' of ' + L.length + '. ' + count;
     document.body.className =
       't-' +
       cfg.theme +
@@ -2727,7 +2732,7 @@
       (big ? '' : ' compact') +
       (c2 ? '' : ' solo') +
       (t ? '' : ' empty') +
-      (!t && !panne() && lastOk ? ' calme' : '');
+      (!t && !outage() && lastOk ? ' calm' : '');
     if (!!(gh && gh.rec) !== GHR) {
       GHR = !!(gh && gh.rec);
       paint();
@@ -2735,11 +2740,11 @@
     if (gh) ph = gh.rec ? satPhoto(gh) : GH.m.photo || { none: 1 };
     setPhoto(t || gh, ph);
     $('pager').className = L.length > 1 ? '' : 'one';
-    put('count', cnt);
-    var rz = t ? (t.rec ? Jeu.r('s', t.id, Col.kind(t)) : t.type ? Jeu.r('t', t.type) : 1) : 0;
+    put('count', count);
+    var rz = t ? (t.rec ? Game.r('s', t.id, Col.kind(t)) : t.type ? Game.r('t', t.type) : 1) : 0;
     $('rz').hidden = rz < 2;
     if (rz > 1) {
-      put('rz', Jeu.NIV[rz].n);
+      put('rz', Game.NIV[rz].n);
       $('rz').className = 'rb r' + rz;
     }
     put('a1', a1);
@@ -2747,7 +2752,7 @@
     put('sub', sub);
     put('note', note);
     LINK = t;
-    meteo();
+    weather();
     if (c2) {
       var G = { px: F.v, top: F.v, a: F.a, b: F.b, max: (innerWidth - 62) / 2 },
         gd = big && !aim;
@@ -2763,17 +2768,17 @@
       big1($('c1'), c1, big && !aim && F.pad ? Object.assign({}, F, { cut: F.pad }) : F);
       big1($('c2'), '', F);
     }
-    $('title').setAttribute('aria-label', c2 ? PHR('De {0} à {1}', c1, c2) : c1);
+    $('title').setAttribute('aria-label', c2 ? PHR('From {0} to {1}', c1, c2) : c1);
     if (!t && mode === 'route') {
       mode = 'circle';
       goal = null;
     }
     var mt = t && (meta[t.id] || {}),
       bt =
-        mode !== 'circle' && (mode !== 'route' || t.rec || mt.route || mt.vol)
-          ? 'Recentrer'
-          : t && (t.rec || mt.route || mt.vol)
-            ? 'Voir le trajet'
+        mode !== 'circle' && (mode !== 'route' || t.rec || mt.route || mt.trackSeen)
+          ? 'Recenter'
+          : t && (t.rec || mt.route || mt.trackSeen)
+            ? 'Show the route'
             : '';
     put('full', bt);
     size();
@@ -2787,28 +2792,28 @@
     if (i.dataset.alt && i.src !== i.dataset.alt) i.src = i.dataset.alt;
     else if (!i.src.startsWith('data:')) $('ph').className = 'none';
   };
-  function fiche() {
+  function details() {
     if (LINK) window.Hangar.open(LINK.rec ? { sat: LINK } : { plane: LINK, photo: (meta[LINK.id] || {}).photo });
   }
-  function dernier() {
+  function latestPass() {
     var z = lastSeen();
     if (z) window.Hangar.open(z.sp ? { obj: z } : { vu: z.id });
   }
-  /* toucher l'image ou le texte ouvre la fiche ; pas de boutons dédiés */
+  /* Tapping the picture or the text opens the details; no dedicated buttons. */
   $('im').onclick = $('card').onclick = function () {
-    if (document.body.classList.contains('aim') || Date.now() - glisse < 400) return;
-    if (LINK) fiche();
-    else dernier();
+    if (document.body.classList.contains('aim') || Date.now() - slide < 400) return;
+    if (LINK) details();
+    else latestPass();
   };
   $('cr').onclick = function (e) {
     e.stopPropagation();
     var l = this.dataset.link;
     if (l) N.open(l);
   };
-  /* passer d'un avion à l'autre : flèches ou glissement sur les informations */
+  /* Move from one aircraft to the next: arrows, or a swipe on the information. */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches,
     sw0 = null,
-    glisse = 0;
+    slide = 0;
   function step(d) {
     var L = items(),
       i = L.findIndex(function (p) {
@@ -2818,8 +2823,8 @@
     if (n < 2) return;
     steppedAt = Date.now();
     choose(L[(i + d + n) % n].id);
-    /* les deux voisins sont prêts avant le prochain appui */ [1, -1].forEach(function (k) {
-      var u = vigDe(L[(i + d + k + 2 * n) % n]);
+    /* Both neighbours are ready before the next tap. */ [1, -1].forEach(function (k) {
+      var u = thumbnailOf(L[(i + d + k + 2 * n) % n]);
       if (u) new Image().src = u;
     });
     if (!still)
@@ -2846,7 +2851,7 @@
       dy = e.clientY - sw0.y;
     sw0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      glisse = Date.now();
+      slide = Date.now();
       step(dx < 0 ? 1 : -1);
     }
   });
@@ -2860,8 +2865,8 @@
         render();
       });
   }
-  /* avion choisi : la carte recule pour montrer tout son itinéraire, du départ à l'arrivée */
-  /* choisir un appareil ne change pas l'échelle : son trajet se dessine déjà sur la carte telle qu'elle est. Le trajet entier n'arrive qu'avec « Voir le trajet ». Hors de l'écran : retour au cercle, et pour un satellite, lui et moi */
+  /* Selected aircraft: the map steps back to show its whole itinerary, from departure to arrival. */
+  /* Selecting an aircraft does not change the scale: its route is already drawn on the map as it is. The whole route only comes with "Show the route". Off screen: back to the circle, and for a satellite, it and me. */
   var loin = true;
   function choose(id) {
     sel = id;
@@ -2869,23 +2874,23 @@
     var s = live(id),
       g = s && (s.rec ? satNow(s) : nowPos(s)),
       a = g && P(g.lat, g.lon),
-      vu = !!a && a[0] > 0 && a[0] < W && a[1] > topIn && a[1] < H;
-    loin = !vu;
-    if (mode !== 'free' || !vu) {
+      seen = !!a && a[0] > 0 && a[0] < W && a[1] > topIn && a[1] < H;
+    loin = !seen;
+    if (mode !== 'free' || !seen) {
       mode = 'circle';
       goal = null;
     }
     render();
   }
-  /* le menu du bas reste visible dans le Hangar et les Réglages ; le viseur est un bouton de la carte */
-  $('amis').onclick = function () {
+  /* The bottom menu stays visible in the Hangar and the Settings; the viewfinder is a button of the map. */
+  $('friends').onclick = function () {
     if (!$('hg').hidden) Hangar.close();
     if (!$('set').hidden) closeSet();
-    Amis.open();
+    Friends.open();
   };
-  $('ciel').onclick = function () {
+  $('sky').onclick = function () {
     if (!$('po').hidden) {
-      Amis.close();
+      Friends.close();
       return;
     }
     if (!$('hg').hidden || !$('set').hidden) {
@@ -2905,16 +2910,16 @@
   };
   function onglet() {
     var o = !$('po').hidden
-      ? 'amis'
+      ? 'friends'
       : !$('hg').hidden
         ? Hangar.vit()
-          ? 'amis'
+          ? 'friends'
           : 'hangar'
         : !$('set').hidden
           ? 'gear'
-          : 'ciel';
-    if (o !== 'ciel') skyModel.hide();
-    ['ciel', 'hangar', 'amis', 'gear'].forEach(function (i) {
+          : 'sky';
+    if (o !== 'sky') skyModel.hide();
+    ['sky', 'hangar', 'friends', 'gear'].forEach(function (i) {
       $(i).className = i === o ? 'on' : '';
       $(i).setAttribute('aria-current', i === o ? 'page' : 'false');
     });
@@ -2924,16 +2929,16 @@
   });
   onglet();
   $('gear').onclick = function () {
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (!$('hg').hidden) Hangar.close();
     PG = '';
     PY = 0;
     settings();
     $('set').scrollTop = 0;
-    Maj.check(false, 6e4);
+    Updates.check(false, 6e4);
   };
   $('hangar').onclick = function () {
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (!$('set').hidden) closeSet();
     Hangar.open({});
   };
@@ -2954,8 +2959,8 @@
     }
     render();
   };
-  /* ── vue du dessus ── */
-  /* circle = mon cercle plein cadre ; route = trajet entier ; free = déplacée au doigt */
+  /* View from above */
+  /* circle = my circle, full frame; route = whole route; free = moved by hand. */
   var tiles = {},
     dpr = Math.min(3, window.devicePixelRatio || 1),
     cam = { x: 0.5, y: 0.36, z: 11 },
@@ -2979,7 +2984,7 @@
     d -= Math.round(d);
     return [W / 2 + d * k, CY() + (Sky.wy(lat) - cam.y) * k];
   }
-  /* cadre une série de points [lat, lon] */
+  /* Frames a series of points [lat, lon]. */
   function frameOf(pts) {
     var x0 = 9,
       x1 = -9,
@@ -3013,10 +3018,10 @@
   }
   function fit(pts) {
     goal = frameOf(pts);
-    /* un peu plus haut : les boutons sont en bas de la carte */ goal.y +=
-      (PETIT ? 0 : Math.min(30, H * 0.1)) / (256 * Math.pow(2, goal.z));
+    /* Slightly higher: the buttons are at the bottom of the map. */ goal.y +=
+      (SMALL ? 0 : Math.min(30, H * 0.1)) / (256 * Math.pow(2, goal.z));
   }
-  /* position d'un satellite à l'instant, et sa trace en temps réel */
+  /* Position of a satellite right now, and its track in real time. */
   function satNow(s) {
     var q = Sky.sat(s, me, Date.now());
     return q || s.p;
@@ -3045,8 +3050,8 @@
         [me.lat, me.lon],
       ];
     if (r) L.push([r.o.lat, r.o.lon], [r.d.lat, r.d.lon]);
-    if (m && m.vol) L = L.concat(m.vol);
-    if (!r && !(m && m.vol)) {
+    if (m && m.trackSeen) L = L.concat(m.trackSeen);
+    if (!r && !(m && m.trackSeen)) {
       var g = cfg.radius / 111.2,
         e = g / Math.cos(me.lat / 57.2958);
       L = [
@@ -3068,11 +3073,11 @@
     }
     return s.gt.l;
   }
-  var PETIT = false;
+  var SMALL = false;
   function size() {
     var r = $('stage').getBoundingClientRect();
     topIn = r.top < 8 ? insetTop : 0;
-    PETIT = r.width < 180;
+    SMALL = r.width < 180;
     if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) {
       W = r.width;
       H = r.height;
@@ -3080,7 +3085,7 @@
       cv.height = Math.round(H * dpr);
     }
   }
-  /* imagerie Esri, repli sur l'IGN ; noms de lieux Esri par-dessus */
+  /* Esri imagery, IGN as a fallback; Esri place names on top. */
   var SRC = {
     sat: [
       function (z, X, Y) {
@@ -3175,7 +3180,7 @@
             break;
           }
         }
-        /* sinon les images plus fines déjà chargées */
+        /* Otherwise the finer images already loaded. */
         if (u > 8 || z - u < 1)
           for (var d = 1; d <= 2; d++) {
             var F = Math.pow(2, d),
@@ -3188,7 +3193,7 @@
           }
       }
   }
-  /* images larges autour de moi, chargées d'avance */
+  /* Wide images around me, loaded ahead. */
   function base() {
     [4, 6, 8].forEach(function (z) {
       var n = Math.pow(2, z),
@@ -3213,8 +3218,8 @@
     x.fill(PL);
     x.restore();
   }
-  /* cap encore inconnu : un point, jamais un avion tourné au hasard */
-  function rond(X, Y, r, c) {
+  /* Heading still unknown: a dot, never an aircraft turned at random. */
+  function circleAt(X, Y, r, c) {
     x.beginPath();
     x.arc(X, Y, r, 0, 7);
     x.lineWidth = 4;
@@ -3227,11 +3232,11 @@
   var BA = new Path2D(
     'M0-15C6.500-15 10-10.500 10-5.500 10 0 4 4.500 1 6.500L1 10 3.500 10 3.500 15-3.500 15-3.500 10-1 10-1 6.500C-4 4.500-10 0-10-5.500-10-10.500-6.500-15 0-15Z',
   );
-  /* un ballon ne pointe nulle part : jamais tourné */
-  function estBallon(p) {
+  /* A balloon points nowhere: never rotated. */
+  function isBalloon(p) {
     return p && FAM[p.type] && FAM[p.type].i === 'BAL';
   }
-  function ballon(X, Y, s, c) {
+  function balloon(X, Y, s, c) {
     x.save();
     x.translate(X, Y);
     x.scale(s, s);
@@ -3243,13 +3248,13 @@
     x.fill(BA);
     x.restore();
   }
-  function avion(p, X, Y, s) {
-    if (estBallon(p)) ballon(X, Y, s, '#fff');
-    else if (p.flou) rond(X, Y, 7 * s, '#fff');
+  function aircraft(p, X, Y, s) {
+    if (isBalloon(p)) balloon(X, Y, s, '#fff');
+    else if (p.blur) circleAt(X, Y, 7 * s, '#fff');
     else plane(X, Y, (p.track * Math.PI) / 180, s, '#fff');
   }
   function label(s, X, Y, o) {
-    if (PETIT) return;
+    if (SMALL) return;
     o = o || {};
     x.font = (o.b ? '700 ' : '400 ') + (o.s || 12) + 'px ' + FONT + ',sans-serif';
     var w = x.measureText(s).width;
@@ -3334,7 +3339,7 @@
     x.fillRect(q[0] - 5, q[1] - 5, 10, 10);
     label(a.c || a.n, q[0], q[1] - 18, { s: 13, b: 1 });
   }
-  /* traitement de l'image satellite selon le thème */
+  /* Treatment of the satellite image per theme. */
   function wash() {
     var T = cfg.theme;
     if (T !== 'format') return;
@@ -3352,9 +3357,9 @@
   var jump = 1,
     TOPS = {},
     TSIZE = { ciel: 78, affiche: 62, format: 66, livree: 62, hublot: 68 };
-  /* l'avion choisi : modèle 3D vu de dessus, sinon silhouette */
+  /* The selected aircraft: 3D model seen from above, otherwise a silhouette. */
   function hero(X, Y, a, t) {
-    var z = (PETIT ? 46 : TSIZE[cfg.theme]) * (mode === 'route' ? 0.66 : 1),
+    var z = (SMALL ? 46 : TSIZE[cfg.theme]) * (mode === 'route' ? 0.66 : 1),
       u = can3d(t) ? img3d(t, 'top') : null,
       im = null;
     if (u) {
@@ -3364,8 +3369,8 @@
         im.src = u;
       }
     }
-    if (estBallon(t)) {
-      ballon(X, Y, Math.max(1.4, z / 44), OR);
+    if (isBalloon(t)) {
+      balloon(X, Y, Math.max(1.4, z / 44), OR);
       return z / 2;
     }
     if (!im || !im.complete || !im.naturalWidth) {
@@ -3390,11 +3395,11 @@
     hits = [];
     var s = live(sel),
       sq = s && s.rec ? satNow(s) : null;
-    /* vue par défaut : mon cercle ; pour un satellite, lui et moi, en le suivant */
-    /* la feuille du thème Ciel recouvre le bas de la carte */ var AU = proches(),
-      bas =
+    /* Default view: my circle; for a satellite, it and me, following it. */
+    /* The sheet of the Sky theme covers the bottom of the map. */ var AU = nearest(),
+      low =
         cfg.theme === 'ciel' &&
-        !PETIT &&
+        !SMALL &&
         document.body.classList.contains('compact') === false &&
         !document.body.classList.contains('aim')
           ? 26
@@ -3402,7 +3407,7 @@
     if (mode === 'circle') {
       goal = null;
       var rk = cfg.radius,
-        rp = Math.max(40, Math.min(W / 2 - 22, (H - topIn - bas) / 2 - 14)),
+        rp = Math.max(40, Math.min(W / 2 - 22, (H - topIn - low) / 2 - 14)),
         v0 =
           sq && loin
             ? frameOf([
@@ -3415,14 +3420,14 @@
                 z: clampZ(Math.log2(rp / ((rk * 1000) / (40075016.7 * Math.cos((me.lat * Math.PI) / 180))) / 256)),
               },
         e0 = jump || still ? 1 : 0.18;
-      if (sq && loin) v0.y += (PETIT ? 0 : Math.min(34, H * 0.12)) / (256 * Math.pow(2, v0.z));
-      v0.y += bas / 2 / (256 * Math.pow(2, v0.z));
+      if (sq && loin) v0.y += (SMALL ? 0 : Math.min(34, H * 0.12)) / (256 * Math.pow(2, v0.z));
+      v0.y += low / 2 / (256 * Math.pow(2, v0.z));
       ['x', 'y', 'z'].forEach(function (k) {
         cam[k] += (v0[k] - cam[k]) * e0;
       });
       jump = 0;
     }
-    /* recalculé à chaque image : suit l'avion, le trajet qui arrive et la taille de la carte */ if (
+    /* Computed again on every frame: follows the aircraft, the incoming route and the size of the map. */ if (
       mode === 'route' &&
       s
     )
@@ -3439,7 +3444,7 @@
     x.fillStyle = '#0c1a1f';
     x.fillRect(0, 0, W, H);
     layerTiles('sat');
-    if (!PETIT) layerTiles('lab');
+    if (!SMALL) layerTiles('lab');
     wash();
     var m = P(me.lat, me.lon),
       rr = ((cfg.radius * 1000) / (40075016.7 * Math.cos((me.lat * Math.PI) / 180))) * S();
@@ -3454,13 +3459,13 @@
     if (s && !s.rec) {
       var q = nowPos(s),
         r = (meta[s.id] || {}).route,
-        I = itin(s, q);
-      /* tout l'itinéraire, toujours : trait plein orange = route relevée, pointillé orange = début supposé, pointillé blanc = ce qui reste. Les pointillés suivent le cap à la hauteur de l'avion : jamais de faux virage */
+        I = itinerary(s, q);
+      /* The whole itinerary, always: solid orange = observed route, dotted orange = assumed start, dotted white = what is left. The dots follow the heading at the aircraft: never a false turn. */
       I.av.forEach(function (l) {
         stroke(l, OR, 3, [2, 7]);
       });
       if (I.ap.length) stroke(I.ap, '#fff', 3, [2, 7]);
-      I.fait.forEach(function (l) {
+      I.flown.forEach(function (l) {
         stroke(l, OR, 4);
       });
       if (r) {
@@ -3491,7 +3496,7 @@
       );
     }
     meAt(m[0], m[1]);
-    /* ciel vide : balayage radar dans le cercle, et un repère qui bat là où le prochain va entrer */
+    /* Empty sky: radar sweep in the circle, and a mark that beats where the next one will enter. */
     if (!s && rr > 14 && rr < 3 * W && x.createConicGradient) {
       var tt = Date.now() / 1e3;
       if (!still) {
@@ -3534,7 +3539,7 @@
         a = P(q.lat, q.lon);
       if (a[0] < -20 || a[1] < -20 || a[0] > W + 20 || a[1] > H + 20) return;
       x.globalAlpha = 0.72;
-      avion(p, a[0], a[1], 0.72);
+      aircraft(p, a[0], a[1], 0.72);
       x.globalAlpha = 1;
       label(name(p) + ', ' + fr(p.lk.d) + '\u00a0km', a[0], a[1] + 20, { s: 11 });
     });
@@ -3543,11 +3548,11 @@
       var q = nowPos(p),
         a = P(q.lat, q.lon);
       if (a[0] < -20 || a[1] < -20 || a[0] > W + 20 || a[1] > H + 20) return;
-      avion(p, a[0], a[1], 0.9);
+      aircraft(p, a[0], a[1], 0.9);
       hits.push([a[0], a[1], p.id]);
     });
-    /* toujours à sa vraie place : hors de l'écran, il n'est pas dessiné */
-    vis.forEach(function (v) {
+    /* Always at its real place: off screen, it is not drawn. */
+    visibleOnes.forEach(function (v) {
       var S0 = v === s,
         g = S0 ? sq : v.p,
         a = P(g.lat, g.lon);
@@ -3558,16 +3563,16 @@
     });
     if (s && !s.rec) {
       var c = P(q.lat, q.lon);
-      var hz = s.flou ? rond(c[0], c[1], 9, OR) : hero(c[0], c[1], (s.track * Math.PI) / 180, s);
+      var hz = s.blur ? circleAt(c[0], c[1], 9, OR) : hero(c[0], c[1], (s.track * Math.PI) / 180, s);
       hits.push([c[0], c[1], s.id]);
     }
-    var h = bad > 3 && !good ? 'Images satellite indisponibles, nouvel essai en cours' : locErr;
+    var h = bad > 3 && !good ? 'Satellite imagery unavailable, trying again' : locErr;
     if ($('hint').textContent !== h) $('hint').textContent = h;
   }
-  /* ── viseur ── */
-  var decl = 0,
+  /* ── viewfinder ── */
+  var declination = 0,
     drag = null,
-    cale = false;
+    aligned = false;
   function f0() {
     var v = $('cam'),
       L = v.videoWidth
@@ -3589,7 +3594,7 @@
     x.stroke();
   }
   var insetTop = 0;
-  /* un seul instrument : l'anneau se referme en approchant, la pointe indique où tourner */
+  /* One instrument: the ring closes when getting near, the tip shows where to turn. */
   function scope(T, good) {
     var X = W / 2,
       Y = H / 2,
@@ -3633,21 +3638,21 @@
     x.fill();
     x.restore();
   }
-  /* consigne en mots : l'écart le plus grand d'abord */
+  /* Instruction in words: the largest gap first. */
   function cue(T, good) {
     var w = '';
     if (T)
       w = good
-        ? 'Droit devant toi'
+        ? 'Straight ahead'
         : Math.round(T.off) +
           '° ' +
           (Math.abs(T.dx) > Math.abs(T.dy)
             ? T.dx > 0
-              ? 'à droite'
-              : 'à gauche'
+              ? 'to the right'
+              : 'to the left'
             : T.dy < 0
-              ? 'plus haut'
-              : 'plus bas');
+              ? 'higher'
+              : 'lower');
     put('cue', w);
   }
   function drawAim() {
@@ -3663,15 +3668,15 @@
     if (r) {
       var a = r.split(',').map(Number);
       rot = a.slice(0, 9);
-      acc = a[9];
+      accuracy = a[9];
     } else rot = null;
     if (!rot) {
-      $('hint').textContent = camErr || 'Démarrage des capteurs…';
+      $('hint').textContent = camErr || 'Starting the sensors…';
       return;
     }
     var f = f0();
     function P(az, el) {
-      return Sky.project(rot, az - decl + cfg.azOff, el + cfg.elOff, f, W, H);
+      return Sky.project(rot, az - declination + cfg.azOff, el + cfg.elOff, f, W, H);
     }
     var on = 0;
     [
@@ -3749,18 +3754,18 @@
           l.az,
           l.el,
           p.id === sel ? name(p) : p.call || name(p),
-          fr(l.range, 1) + '\u00a0km de toi',
+          fr(l.range, 1) + ' km from you',
           p.id === sel ? OR : '#fff',
         );
     });
-    vis.forEach(function (v) {
+    visibleOnes.forEach(function (v) {
       mark(v.id, v.p.az, v.p.el, v.name, fr(v.p.range) + '\u00a0km', v.id === sel ? OR : '#fff');
     });
-    /* l'horizon est à hauteur d'yeux, souvent caché par les arbres ou les murs : on l'écrit */
+    /* The horizon is at eye level, often hidden by trees or walls: write it. */
     var ce = Sky.aim(rot),
-      hz = P(ce.az + decl - cfg.azOff, 0);
+      hz = P(ce.az + declination - cfg.azOff, 0);
     if (hz.front && hz.y > 90 && hz.y < H - 14) label('Horizon', 34, hz.y - 14, { s: 12 });
-    /* le Soleil sert de contrôle : s'il n'est pas à sa place, la boussole est décalée */
+    /* The Sun is a check: if it is not in its place, the compass is off. */
     var su = sunNow();
     if (su.alt > 1) {
       var sp = P(su.az, su.alt);
@@ -3775,11 +3780,11 @@
           x.arc(sp.x, sp.y, 15, 0, 7);
           x.stroke();
         });
-        label('Soleil', sp.x, sp.y + 28, { s: 12 });
+        label('Sun', sp.x, sp.y + 28, { s: 12 });
       }
     }
-    /* hors du cercle : on aide quand même à le trouver, sans le compter */
-    var AU = autour(),
+    /* Outside the circle: still help to find it, without counting it. */
+    var AU = around(),
       A0 = null;
     AU.forEach(function (p) {
       var q = nowPos(p),
@@ -3792,7 +3797,7 @@
       box(g.x, g.y, 9, '#fff', 2);
       x.globalAlpha = 1;
       label(name(p), g.x, g.y + 24, { b: 1, s: 13 });
-      label('à ' + fr(l.d) + '\u00a0km, hors de ton cercle', g.x, g.y + 42, { s: 12 });
+      label('¦to' + fr(l.d) + ' km, outside your circle', g.x, g.y + 42, { s: 12 });
     });
     if (!s && A0) T = A0.g;
     if (s && s.rec && !T && s.p) T = P(s.p.az, s.p.el);
@@ -3805,20 +3810,19 @@
     }
     if (T && T.off > 9) locked = false;
     if (camErr) hint = camErr;
-    else if (cale)
-      hint = 'Glisse vers la gauche ou la droite pour poser le repère sur l\u2019avion, ou le rond jaune sur le Soleil';
-    else if (acc < 2) hint = 'Boussole imprécise : dessine des 8 avec le téléphone';
+    else if (aligned) hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
+    else if (accuracy < 2) hint = 'Compass inaccurate: draw figure eights with the phone';
     else if (!s)
       hint = A0
-        ? name(A0.p) + ' en vue, à ' + fr(A0.l.d) + '\u00a0km. Il comptera s\u2019il entre dans ton cercle.'
-        : 'Rien en vue pour l\u2019instant';
+        ? name(A0.p) + ' in sight, at ' + fr(A0.l.d) + ' km. It will count if it enters your circle.'
+        : 'Nothing in sight for now';
     if ($('hint').textContent !== hint) $('hint').textContent = hint;
   }
   function camStart() {
     camErr = '';
     var v = $('cam');
     if (!navigator.mediaDevices) {
-      camErr = 'Caméra indisponible';
+      camErr = 'Camera unavailable';
       return;
     }
     var base = { width: { ideal: 1920 }, height: { ideal: 1080 } };
@@ -3850,7 +3854,7 @@
         v.play().catch(function () {});
       })
       .catch(function () {
-        camErr = 'Caméra bloquée : autorise-la dans les réglages du téléphone';
+        camErr = 'Camera blocked: allow it in the phone settings';
       });
   }
   function camStop() {
@@ -3865,23 +3869,23 @@
   }
   window.__cam = function (ok) {
     if (ok) camStart();
-    else camErr = 'Sans caméra, suis les repères et la flèche';
+    else camErr = 'Without the camera, follow the markers and the arrow';
   };
   $('cal').onclick = function () {
-    cale = !cale;
-    this.textContent = cale ? 'C\u2019est calé' : 'Décalé ?';
-    if (!cale) toast('Viseur recalé');
+    aligned = !aligned;
+    this.textContent = aligned ? 'It’s aligned' : 'Off target?';
+    if (!aligned) toast('Finder realigned');
   };
   function setView(v) {
     if (v === view) return;
     view = v;
-    cale = false;
-    $('cal').textContent = 'Décalé ?';
+    aligned = false;
+    $('cal').textContent = 'Off target?';
     $('hint').textContent = '';
     if (v === 'aim') {
       focal = N.focal();
       var o = home();
-      decl = N.decl(o.lat, o.lon, o.alt);
+      declination = N.declination(o.lat, o.lon, o.alt);
       N.sensors(true);
       N.askCamera();
     } else {
@@ -3891,7 +3895,7 @@
     updSats();
     render();
   }
-  /* toucher : choisir une cible ; glisser dans le viseur : recaler la boussole */
+  /* Tap: choose a target; drag in the viewfinder: realign the compass. */
   var pts = {},
     tap0 = 0;
   function mid() {
@@ -3946,9 +3950,9 @@
       drag.m = m;
       return;
     }
-    /* seulement pendant un recalage demandé, et seulement gauche-droite : la hauteur vient de la gravité, qui ne se trompe pas */ if (
+    /* Only during a requested realignment, and only left and right: the height comes from gravity, which is never wrong. */ if (
       rot &&
-      cale
+      aligned
     ) {
       var k = 57.3 / f0(),
         el = Math.min(60, Math.abs(Sky.aim(rot).el));
@@ -3965,7 +3969,7 @@
     var d = drag;
     drag = null;
     if (d.mv) {
-      if (view === 'aim' && cale) save(false);
+      if (view === 'aim' && aligned) save(false);
       return;
     }
     if (e.type !== 'pointerup') return;
@@ -4020,23 +4024,23 @@
     if (me)
       locErr =
         err === 'denied'
-          ? 'Position refusée : dernière position connue'
-          : 'Localisation coupée : dernière position connue';
+          ? 'Location denied: using the last known position'
+          : 'Location is off: using the last known position';
     else ask(err);
   };
   /* ── pages ── */
   function ask(err) {
     $('welcome').hidden = false;
     $('welcome').innerHTML =
-      '<img src="logo.png" alt="Zénith" width="72" height="72" style="margin-bottom:auto"><h2 aria-label="Lève la tête"><span class="big" id="wa"></span><span class="big" id="wb"></span></h2><p>' +
+      '<img src="logo.png" alt="Zénith" width="72" height="72" style="margin-bottom:auto"><h2 aria-label="Look up"><span class="big" id="wa"></span><span class="big" id="wb"></span></h2><p>' +
       (err === 'off'
-        ? 'La localisation du téléphone est coupée. Active-la, puis réessaie.'
+        ? 'Location is turned off on this phone. Turn it on, then try again.'
         : err === 'denied'
-          ? 'Sans ta position, impossible de savoir ce qui passe au-dessus de toi. Autorise-la dans les réglages de l\u2019appli.'
-          : 'Recherche de ta position.') +
+          ? 'Without your location, there is no way to know what passes above you. Allow it in the app settings.'
+          : 'Finding your location.') +
       '</p>' +
       (err
-        ? '<button class="btn main" id="w1">Réessayer</button><button class="btn" id="w2">Ouvrir les réglages de l\u2019appli</button>'
+        ? '<button class="btn main" id="w1">Try again</button><button class="btn" id="w2">Open the app settings</button>'
         : '');
     document.fonts
       .load('800 40px Anybody')
@@ -4044,8 +4048,8 @@
       .then(function () {
         if ($('wa')) {
           var WF = { px: 48, top: 60, a: FIT[cfg.theme].a, b: FIT[cfg.theme].b };
-          big1($('wa'), 'Lève', WF);
-          big1($('wb'), 'la tête', WF);
+          big1($('wa'), 'Look', WF);
+          big1($('wb'), 'up', WF);
         }
       });
     if (err) {
@@ -4091,38 +4095,38 @@
       '</div>'
     );
   }
-  /* Réglages : une page d'accueil courte (apparence, puis une ligne par sujet avec son état), et une page par sujet.
-   Ce qui demande une action est dit en haut ; rien n'est répété d'une page à l'autre (propre et pro) */
+  /* Settings: a short home page (appearance, then one line per subject with its state), and one page per subject.
+     What needs an action is said at the top; nothing is repeated from one page to another. */
   var thX = null,
     PG = '',
     PY = 0,
     PAGES = {
-      maj: ['Mises à jour', ''],
+      updates: ['Updates', ''],
       notif: ['Notifications', ''],
-      perso: ['Personnaliser', 'notif'],
-      veille: ['Appli fermée', ''],
-      modeles: ['Modèles 3D', ''],
-      aide: ['Dépannage', ''],
-      sources: ['Crédits et licences', ''],
+      custom: ['Customise', 'notif'],
+      watch: ['App closed', ''],
+      models: ['3D models', ''],
+      help: ['Troubleshooting', ''],
+      sources: ['Credits and licences', ''],
       licence: ['Licence', 'sources'],
-      vie: ['Conditions et vie privée', ''],
-      langue: ['Langue', ''],
-      services: ['Services d\u2019avions', ''],
-      copie: ['Copie de sécurité', ''],
+      life: ['Terms and privacy', ''],
+      language: ['Language', ''],
+      services: ['Aircraft services', ''],
+      copyInfo: ['Backup', ''],
     };
   var IC = {
     services:
       'M12 12.500V21M8.500 21h7M12 12.500a1.600 1.600 0 1 0 0-3.200 1.600 1.600 0 0 0 0 3.200M8.100 14.800a5.500 5.500 0 0 1 0-7.800M15.900 7a5.500 5.500 0 0 1 0 7.800M5.300 17.600a9.500 9.500 0 0 1 0-13.400M18.700 4.200a9.500 9.500 0 0 1 0 13.400',
-    maj: 'M12 3v11M8 10.500l4 4 4-4M5 19h14',
-    copie: 'M4 7h16v13H4zM8 7V4h8v3M12 11v5M9.500 13.500h5',
-    langue:
+    updates: 'M12 3v11M8 10.500l4 4 4-4M5 19h14',
+    copyInfo: 'M4 7h16v13H4zM8 7V4h8v3M12 11v5M9.500 13.500h5',
+    language:
       'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9M12 3c-3 2.500-4 5.500-4 9s1 6.500 4 9',
-    vie: 'M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM9 12l2.200 2.200L15 10',
+    life: 'M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM9 12l2.200 2.200L15 10',
     notif: 'M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4',
-    perso: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4',
-    veille: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',
-    modeles: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9',
-    aide: 'M14.500 6.500a4 4 0 0 0-5.300 5L4 16.700 7.300 20l5.200-5.200a4 4 0 0 0 5-5.300L15 12l-3-3z',
+    custom: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4',
+    watch: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',
+    models: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9',
+    help: 'M14.500 6.500a4 4 0 0 0-5.300 5L4 16.700 7.300 20l5.200-5.200a4 4 0 0 0 5-5.300L15 12l-3-3z',
     sources: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5.500M12 7.500v.1',
     ok: 'M5 12.500l5 5L19 7',
     ko: 'M12 4L2.500 20h19zM12 10v4.500M12 17.300v.1',
@@ -4131,7 +4135,7 @@
     return '<svg class="li0" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[k] + '"/></svg>';
   }
   var CHV = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  function ligne(k, v, w) {
+  function row(k, v, w) {
     return (
       '<button class="ln" data-pg="' +
       k +
@@ -4161,7 +4165,7 @@
       '</button>'
     );
   }
-  function droit(ok, id, t, d, v) {
+  function permissionRow(ok, id, t, d, v) {
     return ok
       ? '<div class="ln">' + ico('ok') + '<span><b>' + t + '</b><small>' + v + '</small></span></div>'
       : '<button class="ln" id="' +
@@ -4172,9 +4176,9 @@
           t +
           '</b><small class="al">' +
           d +
-          '</small></span><em>Autoriser</em></button>';
+          '</small></span><em>Allow</em></button>';
   }
-  /* page « Services d'avions » : qui répond, combien de demandes aujourd'hui, essai de tous */
+  /* "Aircraft services" page: who answers, how many requests today, test them all. */
   var TST = {};
   function serv() {
     try {
@@ -4183,53 +4187,47 @@
       return {};
     }
   }
-  function nbServ() {
+  function serviceCount() {
     var E = serv(),
       n = SRV.filter(function (s) {
         var e = E[s[0]];
         return e && e.ok && Date.now() - e.ok < 864e5;
       }).length;
-    return n ? n + ' sur ' + SRV.length + ' ont répondu depuis 24\u00a0h' : 'Voir qui répond';
+    return n ? n + ' of ' + SRV.length + ' answered in the last 24 h' : 'See who answers';
   }
-  function pageServ() {
+  function servicesPage() {
     var E = serv(),
       fi = N.hasFi && N.hasFi(),
       now = Date.now();
     return (
-      '<p class="txt0">Zénith interroge le premier, vérifie avec les autres et passe au suivant dès qu\u2019un service ne répond plus.</p><div class="bx grl">' +
+      '<p class="txt0">Zénith asks the first one, checks with the others and moves on to the next as soon as a service stops answering.</p><div class="bx grl">' +
       SRV.map(function (s, i) {
         var e = E[s[0]] || {},
           t = TST[s[0]],
           d;
-        if (i === 1 && !fi) return info2(s[1], 'Demande une clé gratuite, voir plus bas', '\u2013');
+        if (i === 1 && !fi) return info2(s[1], 'Needs a free key, see below', '\u2013');
         d =
           e.max && e.n >= e.max
-            ? 'Budget du jour utilisé, reprend cette nuit'
+            ? 'Daily budget used up, resumes tonight'
             : e.pause > now
               ? (e.code === 429
-                  ? 'Limite atteinte, reprend à '
+                  ? 'Limit reached, resumes at '
                   : e.code < 500
-                    ? 'Accès refusé, nouvel essai à '
-                    : 'En panne, nouvel essai à ') + hms(e.pause)
+                    ? 'Access denied, new attempt at '
+                    : 'Down, new attempt at ') + hms(e.pause)
               : e.ok
-                ? 'A répondu ' + (now - e.ok < 6e4 ? 'à l\u2019instant' : 'à ' + hms(e.ok))
-                : 'Pas encore de réponse';
-        if (e.n)
-          d +=
-            ', ' +
-            e.n +
-            (e.n > 1 ? ' demandes' : ' demande') +
-            (e.max ? ' sur ' + fr(e.max) : '') +
-            ' aujourd\u2019hui';
+                ? 'Answered ' + (now - e.ok < 6e4 ? 'just now' : '¦to' + hms(e.ok))
+                : 'No answer yet';
+        if (e.n) d += ', ' + e.n + (e.n > 1 ? ' requests' : ' request') + (e.max ? ' of ' + fr(e.max) : '') + ' today';
         return info2(s[1], d, t == null ? (e.ok && now - e.ok < 36e5 && !(e.pause > now) ? 'OK' : '\u2013') : t);
       }).join('') +
-      '</div><button class="btn main" id="svt">Tester tous les services</button>' +
-      '<h3>Clé FlyItalyADSB</h3>' +
+      '</div><button class="btn main" id="svt">Test all services</button>' +
+      '<h3>FlyItalyADSB key</h3>' +
       (fi
-        ? '<div class="bx grl">' + act('svx', 'Retirer la clé') + '</div>'
-        : '<p class="txt0">Facultative et gratuite : un service de plus, avec 300\u00a0000 demandes par mois.</p><div class="bx grl">' +
-          act('svo', '1. Créer la clé', 'Avec ton e-mail, sur flyitalyadsb.com') +
-          '</div><input id="svi" class="cle" type="password" autocomplete="off" placeholder="2. Coller la clé ici" aria-label="Clé FlyItalyADSB"><button class="btn main" id="svk">3. Enregistrer la clé</button><p class="txt0">Elle reste sur ce téléphone.</p>')
+        ? '<div class="bx grl">' + act('svx', 'Remove the key') + '</div>'
+        : '<p class="txt0">Optional and free: one more service, with 300,000 requests a month.</p><div class="bx grl">' +
+          act('svo', '1. Create the key', 'With your email, on flyitalyadsb.com') +
+          '</div><input id="svi" class="cle" type="password" autocomplete="off" placeholder="2. Paste the key here" aria-label="FlyItalyADSB key"><button class="btn main" id="svk">3. Save the key</button><p class="txt0">It stays on this phone.</p>')
     );
   }
   function hms(t) {
@@ -4239,13 +4237,13 @@
   function testServ() {
     var h = home();
     if (!h) {
-      toast('Position inconnue');
+      toast('Unknown position');
       return;
     }
-    if (N.leve) N.leve();
+    if (N.retryServices) N.retryServices();
     var q = [h.lat.toFixed(2), h.lon.toFixed(2)];
     TST = {};
-    function fini(k, v) {
+    function finished(k, v) {
       TST[k] = v;
       if (PG === 'services' && !$('set').hidden) {
         var y = $('set').scrollTop,
@@ -4258,17 +4256,20 @@
     SRV.forEach(function (s, i) {
       if (i === 1 && !(N.hasFi && N.hasFi())) return;
       TST[s[0]] = '…';
-      get(RADAR[i] ? RADAR[i](q) : /sondehub/.test(s[0]) ? uSon(q) : uOgn(q))
+      get(RADAR[i] ? RADAR[i](q) : /sondehub/.test(s[0]) ? urlBalloons(q) : urlOgn(q))
         .then(function (t) {
           var n = RADAR[i]
-            ? enVol(lis(JSON.parse(t)))
+            ? airborne(parse(JSON.parse(t)))
             : /sondehub/.test(s[0])
-              ? sondes(JSON.parse(t), Date.now()).length
+              ? balloonsondes(JSON.parse(t), Date.now()).length
               : ogn(t).length;
-          fini(s[0], n + (n > 1 ? ' vus' : ' vu'));
+          finished(s[0], n + (n > 1 ? ' seen¦many' : ' seen¦one'));
         })
         .catch(function (e) {
-          fini(s[0], e === -1 ? 'Pause' : e === 429 ? 'Limite' : e >= 500 ? 'En panne' : e >= 400 ? 'Refusé' : 'Muet');
+          finished(
+            s[0],
+            e === -1 ? 'Paused' : e === 429 ? 'Limit' : e >= 500 ? 'Down' : e >= 400 ? 'Refused' : 'Silent',
+          );
         });
     });
     settings();
@@ -4276,7 +4277,7 @@
   function info2(t, d, v) {
     return '<div class="ln"><span><b>' + t + '</b><small>' + d + '</small></span><em class="v">' + v + '</em></div>';
   }
-  function manque(h) {
+  function missing(h) {
     return !cfg.alerts && !cfg.issAlerts && !cfg.collect
       ? 0
       : (h.notif ? 0 : 1) + (h.battery ? 0 : 1) + (h.always ? 0 : 1);
@@ -4287,28 +4288,28 @@
     PG = p;
     settings();
     s.scrollTop = p ? 0 : PY;
-    if (p === 'maj') Maj.check(false, 6e4);
+    if (p === 'updates') Updates.check(false, 6e4);
   }
   function settings() {
     var h = JSON.parse(N.health()),
       p = $('set'),
       any = cfg.alerts || cfg.issAlerts || cfg.collect,
-      mq = manque(h),
+      mq = missing(h),
       o = '';
     p.hidden = false;
     if (!PG)
       o =
-        (N.majEtat ? Maj.avis(ico('maj'), CHV) : '') +
+        (N.updateState ? Updates.notices(ico('updates'), CHV) : '') +
         (mq
-          ? '<button class="avis" data-pg="veille">' +
+          ? '<button class="notice" data-pg="watch">' +
             ico('ko') +
-            '<span><b>Zénith peut rater des passages</b><small>' +
-            (mq > 1 ? mq + ' autorisations manquent' : 'Une autorisation manque') +
-            ' pour travailler appli fermée.</small></span>' +
+            '<span><b>Zénith may miss some passes</b><small>' +
+            (mq > 1 ? mq + ' permissions are missing' : 'One permission is missing') +
+            ' to work when the app is closed.</small></span>' +
             CHV +
             '</button>'
           : '') +
-        '<h3>Apparence</h3><div id="ths">' +
+        '<h3>Appearance</h3><div id="ths">' +
         TH.map(function (t, i) {
           return (
             '<button data-th="' +
@@ -4325,100 +4326,98 @@
           );
         }).join('') +
         '</div>' +
-        '<div class="bx grl"><div class="ln du"><span><b>Image des appareils</b></span>' +
+        '<div class="bx grl"><div class="ln du"><span><b>Aircraft image</b></span>' +
         chips('img', [
           ['3d', '3D'],
           ['photo', 'Photo'],
         ]) +
         '</div>' +
-        ligne('langue', cfg.lang ? nomL(cfg.lang) : PHR('Automatique, {0}', nomL(LG))) +
+        row('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatic, {0}', languageName(LG))) +
         '</div>' +
-        '<h3>Passages</h3><div class="bx grl">' +
-        ligne('notif', Notif.resume()) +
-        ligne(
-          'veille',
+        '<h3>Passes</h3><div class="bx grl">' +
+        row('notif', Alerts.resume()) +
+        row(
+          'watch',
           !any
-            ? 'Zénith s\u2019arrête quand tu la fermes'
+            ? 'Zénith stops when you close it'
             : mq
               ? mq > 1
-                ? mq + ' autorisations manquent'
-                : 'Une autorisation manque'
-              : 'Zénith veille, tout est autorisé',
+                ? mq + ' permissions are missing'
+                : 'One permission is missing'
+              : 'Zénith is watching, everything is allowed',
           mq,
         ) +
         '</div>' +
-        '<h3>Appli</h3><div class="bx grl">' +
-        (N.majEtat ? ligne('maj', Maj.resume(), Maj.neuve()) : '') +
-        ligne('modeles', 'Mis à jour tout seuls') +
-        ligne('aide', 'Viseur et avions simulés') +
-        ligne('services', N.services ? nbServ() : '') +
-        ligne('copie', 'Pour changer de téléphone') +
-        ligne('sources', 'Sources, auteurs et logiciels') +
-        ligne('vie', 'Gratuite, non commerciale, sans compte') +
+        '<h3>App</h3><div class="bx grl">' +
+        (N.updateState ? row('updates', Updates.resume(), Updates.isNew()) : '') +
+        row('models', 'Updated automatically') +
+        row('help', 'Finder and simulated aircraft') +
+        row('services', N.services ? serviceCount() : '') +
+        row('copyInfo', 'For when you change phones') +
+        row('sources', 'Sources, authors and software') +
+        row('life', 'Free, non-commercial, no account') +
         '</div>';
     else if (PG === 'notif')
       o =
-        Notif.page() +
+        Alerts.page() +
         (any && N.hideOngoing
-          ? '<h3>Notification permanente</h3><p class="txt0">Android oblige Zénith à afficher « Zénith veille » quand l\u2019appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.</p><div class="bx grl">' +
-            act('s5', 'Masquer « Zénith veille »') +
+          ? '<h3>Permanent notification</h3><p class="txt0">Android requires Zénith to show “Zénith is watching” while the app is closed. To hide it, tap the button, then turn off “Watch in progress”. Alerts keep coming.</p><div class="bx grl">' +
+            act('s5', 'Hide “Zénith is watching”') +
             '</div>'
           : '');
-    else if (PG === 'perso') o = Notif.perso();
-    else if (PG === 'veille')
+    else if (PG === 'custom') o = Alerts.custom();
+    else if (PG === 'watch')
       o =
         '<div class="bx grl">' +
-        sw('collect', 'Compléter ma collection', 'Zénith compte tout ce qui passe, en silence, jour et nuit') +
+        sw('collect', 'Fill my collection', 'Zénith counts everything that passes, silently, day and night') +
         '</div>' +
         (any
-          ? '<h3>Autorisations</h3><div class="bx grl">' +
-            droit(h.notif, 's1', 'Notifications', 'Sans elles, aucune annonce', 'Autorisées') +
-            (N.ios ? '' : droit(h.battery, 's2', 'Batterie', 'Samsung peut arrêter la veille', 'Sans restriction')) +
-            droit(h.always, 's4', 'Position', 'Choisis « Toujours autoriser »', 'Toujours autorisée') +
+          ? '<h3>Permissions</h3><div class="bx grl">' +
+            permissionRow(h.notif, 's1', 'Notifications', 'Without it, no alerts', 'Allowed') +
+            (N.ios ? '' : permissionRow(h.battery, 's2', 'Battery', 'Samsung may stop the watch', 'Unrestricted')) +
+            permissionRow(h.always, 's4', 'Location', 'Choose “Allow all the time”', 'Always allowed') +
             '</div>' +
             (N.ios
-              ? '<p class="txt0">Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.</p>'
+              ? '<p class="txt0">Leave Zénith in the background. If you close it by swiping it up, iOS stops the watch.</p>'
               : '') +
             (cfg.alerts || cfg.collect
-              ? '<h3>Batterie</h3><p class="txt0">' +
-                conso() +
+              ? '<h3>Battery</h3><p class="txt0">' +
+                power() +
                 '</p>' +
-                (N.ios
-                  ? ''
-                  : '<div class="bx grl">' + act('s6', 'Consommation exacte', 'Dans les réglages Android') + '</div>')
+                (N.ios ? '' : '<div class="bx grl">' + act('s6', 'Exact usage', 'In the Android settings') + '</div>')
               : '')
           : '');
-    else if (PG === 'maj') o = Maj.page(act, sw, droit);
-    else if (PG === 'modeles')
+    else if (PG === 'updates') o = Updates.page(act, sw, permissionRow);
+    else if (PG === 'models')
       o =
         '<p class="txt0" id="lvst">' +
         esc(Live.text()) +
         '</p>' +
         '<div class="bx grl">' +
-        act('lvc', 'Vérifier maintenant') +
-        (Refus.n() ? act('lvr', PHR('Remettre les images retirées ({0})', Refus.n())) : '') +
+        act('lvc', 'Check now') +
+        (Rejected.n() ? act('lvr', PHR('Restore removed images ({0})', Rejected.n())) : '') +
         '</div>';
-    else if (PG === 'services') o = pageServ();
-    else if (PG === 'aide')
+    else if (PG === 'services') o = servicesPage();
+    else if (PG === 'help')
       o =
         '<div class="bx grl">' +
-        act('s7', 'Remettre le viseur à zéro', 'Annule tes recalages') +
+        act('s7', 'Reset the finder', 'Undoes your adjustments') +
         act(
           's8',
-          demo ? 'Revenir aux vrais avions' : 'Voir des avions simulés',
-          demo ? '' : 'Pour essayer quand le ciel est vide',
+          demo ? 'Back to real aircraft' : 'Show simulated aircraft',
+          demo ? '' : 'To try it when the sky is empty',
         ) +
         '</div>';
-    else if (PG === 'copie')
+    else if (PG === 'copyInfo')
       o =
-        '<p class="txt0">Ta collection, tes réglages et ton profil d\u2019ami dans un fichier. Garde-le pour toi : il contient aussi ta dernière position.</p><div class="bx grl">' +
-        act('cpe', 'Enregistrer une copie') +
-        act('cpr', 'Reprendre une copie', 'Remplace ce qui est dans l\u2019appli') +
+        '<p class="txt0">Your collection, settings and friend profile in one file. Keep it to yourself: it also holds your last position.</p><div class="bx grl">' +
+        act('cpe', 'Save a copy') +
+        act('cpr', 'Restore a copy', 'Replaces what is in the app') +
         '</div>';
-    else if (PG === 'langue')
+    else if (PG === 'language')
       o =
         '<div class="bx grl lgs">' +
-        [['', 'Automatique', nomL(N.langTel ? N.langTel() : 'fr')]]
+        [['', 'Automatic', languageName(N.phoneLanguage ? N.phoneLanguage() : 'fr')]]
           .concat(
             LANGS.map(function (l) {
               return [l[0], l[1], ''];
@@ -4436,7 +4435,7 @@
               '">' +
               l[1] +
               '</b>' +
-              (l[2] ? '<small>' + PHR('Celle du téléphone : {0}', l[2]) + '</small>' : '') +
+              (l[2] ? '<small>' + PHR('Same as the phone: {0}', l[2]) + '</small>' : '') +
               '</span>' +
               (a ? ico('ok') : '') +
               '</button>'
@@ -4444,16 +4443,16 @@
           })
           .join('') +
         '</div>';
-    else if (PG === 'vie') o = Credits.vie();
+    else if (PG === 'life') o = Credits.life();
     else if (PG === 'licence') o = '<p class="txt0 lict" id="lict"></p>';
     else o = Credits.page();
     p.innerHTML =
       '<div class="hd">' +
       (PG
-        ? '<button class="ic" id="sb" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>'
+        ? '<button class="ic" id="sb" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>'
         : '') +
       '<h2 aria-label="' +
-      (PG ? PAGES[PG][0] : 'Réglages') +
+      (PG ? PAGES[PG][0] : 'Settings') +
       '"><span class="big" id="st"></span></h2></div><div class="rg' +
       (PG ? ' sp0' : '') +
       '">' +
@@ -4462,7 +4461,7 @@
     var F0 = FIT[cfg.theme];
     big1(
       $('st'),
-      PG ? PAGES[PG][0] : 'Réglages',
+      PG ? PAGES[PG][0] : 'Settings',
       Object.assign({ cut: PG ? 56 : 0 }, F0, PG ? { px: 26, top: 28 } : {}),
     );
     if ($('ths')) {
@@ -4498,15 +4497,15 @@
         var v = cacheRaw(k);
         if (v) o[k] = v;
       });
-      N.sauve(JSON.stringify(o));
+      N.saveBackup(JSON.stringify(o));
     });
     on('cpr', function () {
-      N.ouvreCopie();
+      N.openBackup();
     });
     on('svt', testServ);
     on('lvr', function () {
-      Refus.vide();
-      toast('Images remises');
+      Rejected.empty();
+      toast('Images restored');
       setTimeout(function () {
         location.reload();
       }, 900);
@@ -4517,11 +4516,11 @@
     on('svk', function () {
       var v = $('svi').value.trim();
       if (!/^\S{12,200}$/.test(v)) {
-        toast('Ça ne ressemble pas à une clé');
+        toast('That does not look like a key');
         return;
       }
       if (N.setFi(v) === false) {
-        toast('Clé non enregistrée');
+        toast('Key not saved');
         return;
       }
       $('svi').value = '';
@@ -4531,12 +4530,12 @@
     on('svx', function () {
       N.setFi('');
       settings();
-      toast('Clé retirée');
+      toast('Key removed');
     });
     on('lvc', function () {
       Live.check(true);
     });
-    Maj.clics(on);
+    Updates.clicks(on);
     on('s1', function () {
       N.askNotif ? N.askNotif() : N.appSettings();
     });
@@ -4547,7 +4546,7 @@
       N.hideOngoing();
     });
     on('s6', function () {
-      toast('Touche « Batterie »');
+      toast('Tap “Battery”');
       N.appSettings();
     });
     on('s4', function () {
@@ -4556,7 +4555,7 @@
     on('s7', function () {
       cfg.azOff = cfg.elOff = 0;
       save(false);
-      toast('Recalage annulé');
+      toast('Adjustment undone');
     });
     on('s8', function () {
       demo = !demo;
@@ -4571,7 +4570,7 @@
     });
   }
   $('set').addEventListener('change', function (e) {
-    if (Notif.choix(e)) {
+    if (Alerts.choice(e)) {
       save(true);
       var y = $('set').scrollTop;
       settings();
@@ -4579,17 +4578,17 @@
     }
   });
   $('set').addEventListener('click', function (e) {
-    if (PG === 'sources' && Credits.clic(e, va)) return;
+    if (PG === 'sources' && Credits.handleClick(e, va)) return;
     var pb = e.target.closest('[data-pg]');
     if (pb) {
       va(pb.dataset.pg);
       return;
     }
-    var nf = Notif.clic(e);
+    var nf = Alerts.handleClick(e);
     if (nf) {
-      if (nf === 3) toast('Garde au moins un choix');
+      if (nf === 3) toast('Keep at least one choice');
       if (nf === 4) save(true);
-      if (nf === 1 && e.target.id === 'ntest') toast('Exemple envoyé');
+      if (nf === 1 && e.target.id === 'ntest') toast('Example sent');
       if (nf > 1 && nf !== 3) {
         var yn = $('set').scrollTop;
         settings();
@@ -4613,41 +4612,41 @@
     settings();
     $('set').scrollTop = y;
   });
-  /* ce que la veille a vraiment fait en 24 h ; le pourcentage de batterie, lui, n'est connu que d'Android */
-  function conso() {
+  /* What the background watch really did in 24 h; the battery percentage itself is only known by Android. */
+  function power() {
     var n = 0,
       ms = 0,
       h0 = 1e12,
       o = {};
     try {
-      o = JSON.parse(N.veille ? N.veille() : '{}');
+      o = JSON.parse(N.watchStats ? N.watchStats() : '{}');
     } catch (e) {}
     Object.keys(o).forEach(function (k) {
       n += o[k][0];
       ms += o[k][1];
       h0 = Math.min(h0, +k);
     });
-    if (n < 2) return 'La veille vient de démarrer : reviens dans quelques heures.';
+    if (n < 2) return 'The watch has just started: come back in a few hours.';
     var h = Math.max(1, Math.min(24, Math.round(Date.now() / 36e5 - h0)));
     return (
-      'Ces ' +
-      (h > 1 ? h + ' dernières heures' : 'dernières 60 minutes') +
-      ' : ' +
+      'Last ' +
+      (h > 1 ? h + ' hours' : '60 minutes') +
+      ': ' +
       fr(n) +
-      ' relevés, ' +
+      ' scans, ' +
       (ms < 6e4 ? Math.round(ms / 1e3) + ' s' : fr(ms / 6e4) + '\u00a0min') +
-      ' d\u2019activité. Le reste du temps, Zénith laisse le téléphone dormir.'
+      ' of activity. The rest of the time, Zénith lets the phone sleep.'
     );
   }
   function closeSet() {
     thX = null;
     $('set').hidden = true;
     render();
-    setTimeout(montre, 250);
+    setTimeout(present, 250);
   }
   window.__back = function () {
     if (window.Hangar && Hangar.back()) return true;
-    if (window.Amis && Amis.back()) return true;
+    if (window.Friends && Friends.back()) return true;
     if (!$('set').hidden) {
       if (PG) va(PAGES[PG][1]);
       else closeSet();
@@ -4673,7 +4672,7 @@
         if (sats.length) scanSats();
       }
       Live.check();
-      Maj.check();
+      Updates.check();
       seed();
       poll(true);
       if (!$('set').hidden) settings();
@@ -4696,14 +4695,14 @@
     $('set').hidden = true;
     if (t.indexOf('lien:') === 0) {
       if (!$('hg').hidden) Hangar.close();
-      Amis.lien(t.slice(5));
+      Friends.linkTo(t.slice(5));
       return;
     }
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (t === 'maj') {
       if (!$('hg').hidden) Hangar.close();
-      va('maj');
-      Maj.check(true);
+      va('updates');
+      Updates.check(true);
       return;
     }
     if (t.indexOf('vu:') === 0) {
@@ -4725,7 +4724,7 @@
       if (!sats.length) return;
       var ps = pending;
       pending = '';
-      if (!suivre(ps)) toast('Cet objet n\u2019est plus suivi : ses coordonnées manquent.');
+      if (!followLink(ps)) toast('This object is no longer tracked: its coordinates are missing.');
       return;
     }
     if (live(pending)) {
@@ -4737,14 +4736,14 @@
   }
   var told = 0;
   function seed() {
-    /* reste d'une ouverture d'il y a plus d'une minute : ces avions sont loin */ var nw = Date.now();
+    /* Left over from an opening more than a minute ago: these aircraft are far away. */ var nw = Date.now();
     Object.keys(planes).forEach(function (k) {
       if (nw - planes[k].seen > 6e4) delete planes[k];
     });
     if (nw - lastOk > 6e4) lastOk = 0;
     try {
       var t = JSON.parse(N.tracks()),
-        C = N.connus ? JSON.parse(N.connus() || '{}') : {};
+        C = N.knownTypes ? JSON.parse(N.knownTypes() || '{}') : {};
       Object.keys(t).forEach(function (k) {
         var p =
             planes[k] ||
@@ -4777,24 +4776,24 @@
           p.seen = z[3];
           var c = C[k] || [],
             v = Col.get('v', k) || {},
-            m = mesure(p);
+            m = measurePass(p);
           p.type = c[0] || v.type || '';
           p.call = c[1] || '';
           p.reg = c[2] || v.reg || '';
-          /* cap et vitesse d'après sa trace ; sans trace, un point, jamais un avion à 0 km/h tourné vers le nord */ if (
+          /* Heading and speed from its track; without a track, a dot, never an aircraft at 0 km/h facing north. */ if (
             m &&
             m.v > 25
           ) {
             p.gs = m.v;
             p.track = m.c;
-            p.sur = 1;
+            p.measured = 1;
           }
-          p.flou = !p.sur;
+          p.blur = !p.measured;
         }
       });
     } catch (e) {}
   }
-  /* démo */
+  /* Demo */
   var d0 = 0;
   function demoTick() {
     var h = home(),
@@ -4867,15 +4866,15 @@
     base();
     setTimeout(fillPics, 12000);
     if (cfg.ver !== 33 && !demo) {
-      /* prévenu à chaque passage dans le cercle, collection tenue appli fermée */ cfg.quiet = true;
+      /* Notified for each pass in the circle, collection kept while the app is closed. */ cfg.quiet = true;
       if (cfg.ver === 32) {
         cfg.ver = 33;
         save(true);
       } else {
         cfg.ver = 33;
         cfg.collect = true;
-        Notif.get(cfg).on = true;
-        Notif.sync(cfg);
+        Alerts.get(cfg).on = true;
+        Alerts.sync(cfg);
         save(true);
       }
     }
@@ -4887,16 +4886,16 @@
       if (!active) return;
       if (Date.now() - lastUp > 9000) here();
       updSats();
-      compteSat();
+      countSatellites();
       if ($('set').hidden) render();
     }, 1000);
     requestAnimationFrame(frame);
   }
   window.ZENITH = {
-    montre: montre,
-    pastille: pastille,
-    cote: cote,
-    metres: metres,
+    present: present,
+    badgeDot: badgeDot,
+    sideText: sideText,
+    metresText: metresText,
     me: home,
     get: getJ,
     esc: esc,
@@ -4904,11 +4903,11 @@
     name: name,
     wiki: wiki,
     wikiq: wikiq,
-    modele: modele,
-    commons: commons,
+    modelOf: model,
+    commonsPhoto: commonsPhoto,
     phototype: phototype,
     exact: exact,
-    oublie: function (id) {
+    forget: function (id) {
       if (meta[id]) meta[id].photo = null;
     },
     sats: function () {
@@ -4917,9 +4916,9 @@
     satAll: function () {
       return satAll;
     },
-    autour: autour,
-    rattrape: rattrape,
-    proches: proches,
+    around: around,
+    catchUp: catchUp,
+    nearest: nearest,
     abs: function () {
       return { l: ABS, i: ABSI };
     },
@@ -4932,7 +4931,7 @@
     light: function (tr) {
       return lightFor({ track: tr || 0 });
     },
-    meteo: METEO,
+    weather: WEATHER,
     toast: toast,
     paint: function () {
       skyKey = '';
@@ -4947,16 +4946,16 @@
     passes: function () {
       return passes;
     },
-    vis: function () {
-      return vis;
+    visibleOnes: function () {
+      return visibleOnes;
     },
     when: when,
     le: le,
     select: choose,
   };
-  window.__maj = function () {
-    Maj.badge();
-    if (!$('set').hidden && (PG === 'maj' || !PG)) {
+  window.__updated = function () {
+    Updates.badge();
+    if (!$('set').hidden && (PG === 'updates' || !PG)) {
       var y = $('set').scrollTop;
       settings();
       $('set').scrollTop = y;
@@ -4968,17 +4967,17 @@
   };
   window.__away = away;
   window.__dbg = {
-    inedits: function (L) {
+    unseen: function (L) {
       passes = L;
-      inedits();
+      unseen();
       return cfg.passes;
     },
-    ciels: ciels,
-    volDe: volDe,
-    itin: itin,
+    skies: skies,
+    flightOf: flightOf,
+    itinerary: itinerary,
     ingest: ingest,
     collect: collect,
-    repare: repare,
+    repair: repair,
     planes: planes,
     get mode() {
       return mode;
@@ -4993,7 +4992,7 @@
       return meta;
     },
     routeOf: routeOf,
-    METEO: METEO,
+    WEATHER: WEATHER,
     P: P,
     setTheme: setTheme,
     get s() {
@@ -5006,7 +5005,7 @@
         view: view,
         planes: planes,
         sats: sats,
-        vis: vis,
+        visibleOnes: visibleOnes,
         passes: passes,
         cfg: cfg,
         hits: hits,
@@ -5021,7 +5020,7 @@
   )
     cfg.theme = 'ciel';
   document.body.className = 't-' + cfg.theme + ' map';
-  place();
+  room();
   ask();
   try {
     if (sessionStorage.getItem('regl')) {
@@ -5036,11 +5035,11 @@
   away();
   N.follow();
   window.__target();
-  Maj.badge();
+  Updates.badge();
   Live.check();
-  setTimeout(rattrape, 1500);
-  setTimeout(Maj.check, 4000);
+  setTimeout(catchUp, 1500);
+  setTimeout(Updates.check, 4000);
   setInterval(function () {
-    if (active) Maj.check();
+    if (active) Updates.check();
   }, 18e4);
 })();

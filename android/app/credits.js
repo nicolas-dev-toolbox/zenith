@@ -1,113 +1,112 @@
-/* Crédits, licences et vie privée (Réglages). Une ligne = [nom, à quoi ça sert, licence ou condition, adresse]. Toute nouvelle source doit être ajoutée ici. */
+/* Credits, licences and privacy (Settings). One line = [name, what it is for, licence or condition, address]. Every new source must be added here. */
 var Credits = (function () {
   var L = [
     [
-      'Avions en direct',
+      'Live aircraft',
       [
-        ['adsb.fi', 'Position des avions', 'Usage personnel, non commercial', 'https://adsb.fi'],
-        ['FlyItalyADSB', 'Position des avions, avec ta clé', 'CC BY-SA 4.0', 'https://flyitalyadsb.com'],
-        ['adsb.lol', 'Position des avions', 'ODbL 1.0', 'https://adsb.lol'],
-        ['OpenSky Network', 'Position des avions', 'Recherche et usage non commercial', 'https://opensky-network.org'],
-        ['AvioADSB', 'Position des avions', 'CC BY-NC 4.0', 'https://avioadsb.org'],
-        ['Open Glider Network', 'Planeurs et ballons', 'ODbL 1.0', 'https://www.glidernet.org'],
-        ['SondeHub', 'Ballons-sondes', 'CC BY-SA 2.0', 'https://sondehub.org'],
+        ['adsb.fi', 'Aircraft positions', 'Personal, non-commercial use', 'https://adsb.fi'],
+        ['FlyItalyADSB', 'Aircraft positions, with your key', 'CC BY-SA 4.0', 'https://flyitalyadsb.com'],
+        ['adsb.lol', 'Aircraft positions', 'ODbL 1.0', 'https://adsb.lol'],
+        ['OpenSky Network', 'Aircraft positions', 'Research and non-commercial use', 'https://opensky-network.org'],
+        ['AvioADSB', 'Aircraft positions', 'CC BY-NC 4.0', 'https://avioadsb.org'],
+        ['Open Glider Network', 'Gliders and balloons', 'ODbL 1.0', 'https://www.glidernet.org'],
+        ['SondeHub', 'Weather balloons', 'CC BY-SA 2.0', 'https://sondehub.org'],
       ],
     ],
     [
-      'Identification et trajets',
+      'Identification and routes',
       [
-        ['adsbdb', 'Modèle, compagnie et trajet', 'Accès libre', 'https://www.adsbdb.com'],
-        ['hexdb.io', 'Modèle, en secours', 'Accès libre', 'https://hexdb.io'],
+        ['adsbdb', 'Model, airline and route', 'Free access', 'https://www.adsbdb.com'],
+        ['hexdb.io', 'Model, as a fallback', 'Free access', 'https://hexdb.io'],
         [
           'VRS Standing Data',
-          'Trajets, types et compagnies',
-          'Accès libre',
+          'Routes, types and airlines',
+          'Free access',
           'https://github.com/vradarserver/standing-data',
         ],
-        ['OpenFlights', 'Anciens noms des compagnies', 'Open Database License', 'https://openflights.org/data'],
+        ['OpenFlights', 'Former airline names', 'Open Database License', 'https://openflights.org/data'],
         [
           'tar1090-db, Mictronics',
-          'Nombre d\u2019appareils, pour la rareté',
-          'Base communautaire publique',
+          'Number of aircraft, for rarity',
+          'Public community database',
           'https://github.com/wiedehopf/tar1090-db',
         ],
       ],
     ],
     [
-      'Espace, météo et carte',
+      'Space, weather and map',
       [
-        ['CelesTrak', 'Orbites et registre des satellites', 'Accès libre', 'https://celestrak.org'],
-        ['SatNOGS DB', 'Opérateur des satellites', 'CC BY-SA 4.0', 'https://db.satnogs.org'],
-        ['Open-Meteo', 'Météo', 'CC BY 4.0, usage non commercial', 'https://open-meteo.com'],
+        ['CelesTrak', 'Orbits and satellite registry', 'Free access', 'https://celestrak.org'],
+        ['SatNOGS DB', 'Satellite operators', 'CC BY-SA 4.0', 'https://db.satnogs.org'],
+        ['Open-Meteo', 'Weather', 'CC BY 4.0, non-commercial use', 'https://open-meteo.com'],
         [
           'Esri, Vantor, Earthstar Geographics',
-          'Images satellite et noms de lieux',
-          'Avec la communauté SIG',
+          'Satellite imagery and place names',
+          'With the GIS community',
           'https://www.esri.com',
         ],
-        ['IGN Géoplateforme', 'Images satellite, en secours', 'Licence Ouverte 2.0', 'https://geoservices.ign.fr'],
+        [
+          'IGN Géoplateforme',
+          'Satellite imagery, as a fallback',
+          'Open Licence 2.0 (France)',
+          'https://geoservices.ign.fr',
+        ],
       ],
     ],
     [
-      'Amis',
+      'Friends',
       [
         [
-          'Relais Nostr',
-          'Transport des profils, chiffrés',
+          'Nostr relays',
+          'Carry the profiles, encrypted',
           'damus.io, primal.net, ditto.pub, coinos.io, nos.lol, offchain.pub',
           'https://nostr.com',
         ],
       ],
     ],
     [
-      'Photos et textes',
+      'Photos and texts',
       [
         [
           'Planespotters.net',
-          'Photo de l\u2019appareil exact',
-          'Photo de son auteur, nommé sous l\u2019image',
+          'Photo of the exact aircraft',
+          'Belongs to its author, named under the image',
           'https://www.planespotters.net',
         ],
-        ['Wikimedia Commons', 'Photos', 'Licence de chaque photo, auteur nommé', 'https://commons.wikimedia.org'],
-        ['Wikipédia', 'Photos et articles', 'CC BY-SA 4.0', 'https://www.wikipedia.org'],
+        ['Wikimedia Commons', 'Photos', 'Licence of each photo, author named', 'https://commons.wikimedia.org'],
+        ['Wikipedia', 'Photos and articles', 'CC BY-SA 4.0', 'https://www.wikipedia.org'],
       ],
     ],
     [
-      'Modèles 3D et livrées',
+      '3D models and liveries',
       [
         [
-          'FlightGear et ses contributeurs',
-          'Avions, hélicoptères et livrées',
-          'GPL v2 ou ultérieure',
+          'FlightGear and its contributors',
+          'Aircraft, helicopters and liveries',
+          'GPL v2 or later',
           'https://www.flightgear.org',
           'LICENSE-modeles-GPL2.txt',
         ],
-        ['NASA', 'Station spatiale et satellites', 'Libre d\u2019usage, source citée', 'https://nasa3d.arc.nasa.gov'],
+        ['NASA', 'Space station and satellites', 'Free to use, source credited', 'https://nasa3d.arc.nasa.gov'],
         [
           'Zénith',
-          'Fusées, satellites et avions dessinés pour l\u2019appli',
-          'GPL v2 ou ultérieure',
+          'Rockets, satellites and aircraft drawn for the app',
+          'GPL v2 or later',
           'https://github.com/nicolas-dev-toolbox/zenith',
         ],
         [
-          'Auteur de chaque modèle',
-          'Liste complète, modèle par modèle',
+          'Author of each model',
+          'Full list, model by model',
           'GPL',
           'https://github.com/nicolas-dev-toolbox/zenith/blob/main/CREDITS.md',
         ],
       ],
     ],
     [
-      'Logiciels',
+      'Software',
       [
-        ['three.js', 'Rendu 3D', 'MIT', 'https://threejs.org', 'LICENSE-three.txt'],
-        [
-          'noble-curves',
-          'Signature des profils',
-          'MIT',
-          'https://github.com/paulmillr/noble-curves',
-          'LICENSE-noble.txt',
-        ],
+        ['three.js', '3D rendering', 'MIT', 'https://threejs.org', 'LICENSE-three.txt'],
+        ['noble-curves', 'Profile signatures', 'MIT', 'https://github.com/paulmillr/noble-curves', 'LICENSE-noble.txt'],
         [
           'qrcode-generator',
           'QR code',
@@ -117,7 +116,7 @@ var Credits = (function () {
         ],
         [
           'satellite.js',
-          'Calcul des orbites',
+          'Orbit calculations',
           'MIT',
           'https://github.com/shashwatak/satellite-js',
           'LICENSE-satellite.js.txt',
@@ -125,29 +124,29 @@ var Credits = (function () {
       ],
     ],
     [
-      'Polices',
+      'Fonts',
       [
-        ['Anybody', 'Titres', 'OFL 1.1', 'https://github.com/Etcetera-Type-Co/Anybody', 'LICENSE-Anybody.txt'],
-        ['B612', 'Thème Radar', 'OFL 1.1', 'https://github.com/polarsys/b612', 'LICENSE-B612.txt'],
+        ['Anybody', 'Titles', 'OFL 1.1', 'https://github.com/Etcetera-Type-Co/Anybody', 'LICENSE-Anybody.txt'],
+        ['B612', 'Radar theme', 'OFL 1.1', 'https://github.com/polarsys/b612', 'LICENSE-B612.txt'],
         [
           'Schibsted Grotesk',
-          'Thème Billet',
+          'Ticket theme',
           'OFL 1.1',
           'https://github.com/schibsted/schibsted-grotesk',
           'LICENSE-schibsted-grotesk.txt',
         ],
         [
           'League Spartan',
-          'Thème Affiche',
+          'Poster theme',
           'OFL 1.1',
           'https://github.com/theleagueof/league-spartan',
           'LICENSE-league-spartan.txt',
         ],
-        ['Mona Sans', 'Thème Ciel', 'OFL 1.1', 'https://github.com/github/mona-sans', 'LICENSE-mona-sans.txt'],
-        ['Archivo', 'Thème Hublot', 'OFL 1.1', 'https://github.com/Omnibus-Type/Archivo', 'LICENSE-archivo.txt'],
+        ['Mona Sans', 'Sky theme', 'OFL 1.1', 'https://github.com/github/mona-sans', 'LICENSE-mona-sans.txt'],
+        ['Archivo', 'Window theme', 'OFL 1.1', 'https://github.com/Omnibus-Type/Archivo', 'LICENSE-archivo.txt'],
         [
           'Hanken Grotesk',
-          'Thème Hublot',
+          'Window theme',
           'OFL 1.1',
           'https://github.com/marcologous/hanken-grotesk',
           'LICENSE-hanken-grotesk.txt',
@@ -157,29 +156,29 @@ var Credits = (function () {
   ];
   var CO = [
     [
-      'Gratuite, sans publicité',
-      'Zénith ne se vend pas, n\u2019affiche aucune publicité et ne contient aucun achat. Plusieurs services sont gratuits à cette condition : ne revends pas l\u2019appli et n\u2019en fais pas un usage commercial.',
+      'Free, no ads',
+      'Zénith is not for sale, shows no ads and contains no purchases. Several services are free on that condition: do not resell the app or use it commercially.',
     ],
     [
-      'Pour le plaisir, jamais pour voler',
-      'Les positions viennent de bénévoles qui captent les signaux des avions. Elles peuvent être fausses, en retard ou manquer. N\u2019utilise jamais Zénith pour piloter ou pour une question de sécurité.',
+      'For fun, never for flying',
+      'Positions come from volunteers who receive aircraft signals. They can be wrong, late or missing. Never use Zénith to fly or for anything related to safety.',
     ],
     [
-      'Ce qui sort du téléphone',
-      'Ta position arrondie à environ un kilomètre, envoyée aux services d\u2019avions, de ballons et de météo pour savoir ce qui passe. La carte demande les images de l\u2019endroit affiché. Chaque service voit aussi ton adresse internet, comme n\u2019importe quel site.',
+      'What leaves the phone',
+      'Your position rounded to about one kilometre, sent to the aircraft, balloon and weather services to know what is passing. The map requests imagery of the place shown. Each service also sees your internet address, like any website.',
     ],
     [
-      'Ce qui reste sur le téléphone',
-      'Ta collection, ton journal, tes réglages et tes clés. Zénith n\u2019a ni compte, ni serveur, ni mesure d\u2019audience.',
+      'What stays on the phone',
+      'Your collection, log, settings and keys. Zénith has no account, no server and no analytics.',
     ],
     [
-      'Si tu crées un profil pour tes amis',
-      'Ton pseudo, tes cartes, le jour où tu les as eues et ta vitrine partent chiffrés sur des relais publics. Seuls ceux qui ont ton lien peuvent les lire. Jamais ta position, ni l\u2019heure ou la distance d\u2019un passage. « Supprimer mon profil » demande aux relais de le vider, mais un relais peut en garder une copie, illisible sans ton lien.',
+      'If you create a friends profile',
+      'Your nickname, your cards, the day you got them and your showcase are sent encrypted to public relays. Only people with your link can read them. Never your position, nor the time or distance of a pass. “Delete my profile” asks the relays to empty it, but a relay may keep a copy, unreadable without your link.',
     ],
-    ['Tout effacer', 'Désinstalle Zénith, ou efface ses données dans les réglages Android.'],
+    ['Clear all', 'Uninstall Zénith, or clear its data in the Android settings.'],
     [
-      'Marques',
-      'Les noms et couleurs des compagnies et des constructeurs leur appartiennent. Zénith n\u2019est lié à aucun d\u2019eux.',
+      'Trademarks',
+      'Airline and manufacturer names and colours belong to them. Zénith is not affiliated with any of them.',
     ],
   ];
   function e(s) {
@@ -187,7 +186,7 @@ var Credits = (function () {
   }
   function page() {
     return (
-      '<p class="txt0">Zénith existe grâce à ces services et à ces auteurs. Touche une ligne pour voir la source.</p>' +
+      '<p class="txt0">Zénith exists thanks to these services and authors. Tap a line to see the source.</p>' +
       L.map(function (g, i) {
         return (
           '<h3>' +
@@ -215,7 +214,7 @@ var Credits = (function () {
           '</div>'
         );
       }).join('') +
-      '<h3>Textes des licences</h3><div class="bx grl">' +
+      '<h3>Licence texts</h3><div class="bx grl">' +
       [].concat
         .apply(
           [],
@@ -244,12 +243,12 @@ var Credits = (function () {
     );
   }
   var CHV = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  function vie() {
+  function life() {
     return CO.map(function (c) {
       return '<h3>' + c[0] + '</h3><p class="txt0">' + c[1] + '</p>';
     }).join('');
   }
-  function clic(ev, va) {
+  function handleClick(ev, va) {
     var b = ev.target.closest('[data-cr],[data-lic]');
     if (!b) return false;
     if (b.dataset.cr) {
@@ -268,5 +267,5 @@ var Credits = (function () {
       });
     return true;
   }
-  return { page: page, vie: vie, clic: clic };
+  return { page: page, life: life, handleClick: handleClick };
 })();

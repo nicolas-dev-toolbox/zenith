@@ -1,4 +1,4 @@
-/* code OACI du modèle -> [nom affiché, article Wikipédia (en) pour la photo de secours] */
+/* ICAO code of the model -> [displayed name, Wikipedia article (en) for the fallback photo] */
 var TYPES = (function () {
   var o = {};
   function a(c, n, w) {
@@ -72,27 +72,27 @@ var TYPES = (function () {
   a('CL2T CL2P CL21', 'Canadair', 'Canadair_CL-415');
   a('C130 C30J', 'Hercules C-130', 'Lockheed_C-130_Hercules');
   a('C160', 'Transall C-160', 'Transall_C-160');
-  a('EC35 H135', 'Hélicoptère EC135', 'Eurocopter_EC135');
-  a('EC45 H145', 'Hélicoptère EC145', 'Eurocopter_EC145');
-  a('EC20', 'Hélicoptère EC120', 'Eurocopter_EC120_Colibri');
-  a('EC30', 'Hélicoptère H130', 'Eurocopter_EC130');
-  a('AS50 AS55', 'Hélicoptère Écureuil', 'Eurocopter_AS350_Écureuil');
-  a('AS65', 'Hélicoptère Dauphin', 'Eurocopter_AS365_Dauphin');
-  a('AS32 EC25', 'Hélicoptère Super Puma', 'Eurocopter_AS332_Super_Puma');
-  a('NH90', 'Hélicoptère NH90', 'NHIndustries_NH90');
-  a('TIGR', 'Hélicoptère Tigre', 'Eurocopter_Tiger');
-  a('GAZL', 'Hélicoptère Gazelle', 'Aérospatiale_Gazelle');
-  a('R44', 'Hélicoptère R44', 'Robinson_R44');
-  a('A139', 'Hélicoptère AW139', 'AgustaWestland_AW139');
+  a('EC35 H135', 'Helicopter EC135', 'Eurocopter_EC135');
+  a('EC45 H145', 'Helicopter EC145', 'Eurocopter_EC145');
+  a('EC20', 'Helicopter EC120', 'Eurocopter_EC120_Colibri');
+  a('EC30', 'Helicopter H130', 'Eurocopter_EC130');
+  a('AS50 AS55', 'Helicopter Écureuil', 'Eurocopter_AS350_Écureuil');
+  a('AS65', 'Helicopter Dauphin', 'Eurocopter_AS365_Dauphin');
+  a('AS32 EC25', 'Helicopter Super Puma', 'Eurocopter_AS332_Super_Puma');
+  a('NH90', 'Helicopter NH90', 'NHIndustries_NH90');
+  a('TIGR', 'Helicopter Tigre', 'Eurocopter_Tiger');
+  a('GAZL', 'Helicopter Gazelle', 'Aérospatiale_Gazelle');
+  a('R44', 'Helicopter R44', 'Robinson_R44');
+  a('A139', 'Helicopter AW139', 'AgustaWestland_AW139');
   a('MD82', 'McDonnell Douglas MD-82', 'McDonnell_Douglas_MD-80');
-  a('B407', 'Hélicoptère Bell 407', 'Bell_407');
-  a('EC55', 'Hélicoptère H155', 'Eurocopter_EC155');
-  a('A109', 'Hélicoptère AW109', 'AgustaWestland_AW109');
-  a('EC75', 'Hélicoptère H175', 'Airbus_Helicopters_H175');
-  a('S76', 'Hélicoptère S-76', 'Sikorsky_S-76');
-  a('B06', 'Hélicoptère JetRanger', 'Bell_206');
-  a('R66', 'Hélicoptère R66', 'Robinson_R66');
-  a('H500', 'Hélicoptère MD 500', 'MD_Helicopters_MD_500');
+  a('B407', 'Helicopter Bell 407', 'Bell_407');
+  a('EC55', 'Helicopter H155', 'Eurocopter_EC155');
+  a('A109', 'Helicopter AW109', 'AgustaWestland_AW109');
+  a('EC75', 'Helicopter H175', 'Airbus_Helicopters_H175');
+  a('S76', 'Helicopter S-76', 'Sikorsky_S-76');
+  a('B06', 'Helicopter JetRanger', 'Bell_206');
+  a('R66', 'Helicopter R66', 'Robinson_R66');
+  a('H500', 'Helicopter MD 500', 'MD_Helicopters_MD_500');
   a('C182', 'Cessna 182', 'Cessna_182_Skylane');
   a('C206', 'Cessna 206', 'Cessna_206');
   a('C210', 'Cessna 210', 'Cessna_210');
