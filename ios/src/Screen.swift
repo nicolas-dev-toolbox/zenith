@@ -100,7 +100,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
             guard a.count > 1, let id = nb(a[0]).map({ Int($0) }) else { return }; let u = txt(a[1])
             Task.detached { var c = 0, t = ""; do { t = String(decoding: try await Api.get(u), as: UTF8.self); c = 200 } catch let e as Http { c = e.code } catch { t = "\(error.localizedDescription)" }; if c != 200 { Walkthrough.note("réseau", "\(c) \(u.prefix(90)) \(t.prefix(80))") }; let code = c, x = t; await MainActor.run { self.js("window.__cb(\(id),\(code)," + json(x) + ")") } }
         case "retryServices": Quota.retryServices()
-        case "syncModels": Task.detached { let r = await Models3D.sync(); Walkthrough.note("modèles", r); await MainActor.run { self.js("window.__models&&window.__models('" + r + "')") } }
+        case "syncModels": Task.detached { let r = await Models3D.sync(); Walkthrough.note("models", r); await MainActor.run { self.js("window.__models&&window.__models('" + r + "')") } }
         case "follow": Place.hereNow.watchPlace()
         case "bars": palette(s0, a.count > 2 && AlertRules.trueOne(a[2]))
         case "askAlways": if !Place.hereNow.requestAlways() { preferences() }
@@ -157,7 +157,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
 
     // MARK: page
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler d: @escaping (WKNavigationActionPolicy) -> Void) { let u = a.request.url; d(u?.scheme == "app" || u?.absoluteString == "about:blank" || u?.scheme == "blob" ? .allow : .cancel) }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { Walkthrough.note("page", "arrêtée par iOS, relancée"); w.load(URLRequest(url: Screen.HOME)) }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { Walkthrough.note("page", "stopped by iOS, restarted"); w.load(URLRequest(url: Screen.HOME)) }
     func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType, decisionHandler d: @escaping (WKPermissionDecision) -> Void) { d(o.host == "zenith.local" && type == .camera ? .grant : .deny) }
 
     static let TYPES = ["html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8", "json": "application/json; charset=utf-8", "txt": "text/plain; charset=utf-8", "webp": "image/webp", "png": "image/png", "woff2": "font/woff2", "glb": "model/gltf-binary"]
@@ -165,7 +165,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         let id = ObjectIdentifier(t); jobs.insert(id); let u = t.request.url!; var p = u.path; if p == "/" || p.isEmpty { p = "/index.html"; Lang.initiated(); Notices.prepare() }; let q = String(p.dropFirst())
         Task.detached(priority: .userInitiated) {
             var d = Models3D.openTarget(q); if d == nil && q.hasPrefix("modeles/") { d = try? await Models3D.atlas(String(q.dropFirst(8))) } else if d == nil && !q.contains("..") { d = Lang.openTarget(q) }
-            let x = d; if x == nil { Walkthrough.note("absent", q) }
+            let x = d; if x == nil { Walkthrough.note("missing", q) }
             await MainActor.run {
                 guard self.jobs.remove(id) != nil else { return }
                 t.didReceive(HTTPURLResponse(url: u, statusCode: x == nil ? 404 : 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": Screen.TYPES[(q as NSString).pathExtension] ?? "application/octet-stream", "Content-Length": "\(x?.count ?? 0)", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache"])!)
