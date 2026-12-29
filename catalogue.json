@@ -2697,6 +2697,27 @@
     29.94,
     27.8
    ]
+  },
+  "RS41": {
+   "x": "rs41"
+  },
+  "MM10": {
+   "x": "mm10"
+  },
+  "MM20": {
+   "x": "mm20"
+  },
+  "GDFM": {
+   "x": "gdfm"
+  },
+  "IMET": {
+   "x": "imet"
+  },
+  "SOND": {
+   "x": "sond"
+  },
+  "HAMB": {
+   "x": "hamb"
   }
  },
  "liv": {
@@ -13616,6 +13637,10 @@
    "sha": "a0bd34fe4a016929d6ab93bb223766d83c2192e5275c7ec4a62a9204bd4d4bab",
    "n": 10548
   },
+  "vignettes/GDFM.webp": {
+   "sha": "6d36651d69a4b4d7caadef0a392bcfc506a80ea03157e0e9a0998a39d0f17294",
+   "n": 3012
+  },
   "vignettes/GFA-B789.webp": {
    "sha": "0902888a1c588bf4ad3360193f7565f1ff9293a05f7ee6a99f6ba3f3444d94b0",
    "n": 6168
@@ -13880,6 +13905,10 @@
    "sha": "5e49b616ee76b93a2c5e07dca196f832ba72b3e0f35add93ef1283253558e74e",
    "n": 9274
   },
+  "vignettes/HAMB.webp": {
+   "sha": "bf3c2d967e63821cb8c1b0de971e1bf464c5dd7d5613586f08c727db231fde7b",
+   "n": 3354
+  },
   "vignettes/HAR.webp": {
    "sha": "fe2f122e9d1cdb46bbe2215f946a50ca6e5095bcbc8cfcb873372a0b98f0bf9a",
    "n": 6342
@@ -14143,6 +14172,10 @@
   "vignettes/IL76_sable.webp": {
    "sha": "73c39e756057d595ee3e2515bd82051c9b0ff5e64105f5c236e96f33072b2d8c",
    "n": 5926
+  },
+  "vignettes/IMET.webp": {
+   "sha": "61147e3f9067bb9130757dd9fac8fbad309aa0d74766b16e597a4cb2c65caa49",
+   "n": 2860
   },
   "vignettes/IRA-A19N.webp": {
    "sha": "650387f778ec8f9adeb158c519f58c0dab64081ae9743c089138a9f5ec8aa842",
@@ -15023,6 +15056,14 @@
   "vignettes/MIRA_grisbleu.webp": {
    "sha": "c30fccd7298fd596ab80743df0ebc7bf58fd416ffe2b4ab8bb3f066943b615f9",
    "n": 4458
+  },
+  "vignettes/MM10.webp": {
+   "sha": "1587e61c559a326ab3fa96a62ddd50220919e2341d4c2293c87cbc35d0d53a2a",
+   "n": 3360
+  },
+  "vignettes/MM20.webp": {
+   "sha": "b1c7587beb3570a9bfb0a960e62d99add2168babceef9c1375f3469db19190fd",
+   "n": 2456
   },
   "vignettes/MMZ-B763.webp": {
    "sha": "2c6b0ae28bf0aec5f9ab1ef8fadca5fafdb4e1e06d4bc244974362482f7282ac",
@@ -16024,6 +16065,10 @@
    "sha": "aefe35a72c48729f5f72f52bf59f84e84e04b71e2431e0b7b663e7e466fbf5ef",
    "n": 7038
   },
+  "vignettes/RS41.webp": {
+   "sha": "0a23a5b12caa2b495593614e7b033ec8c7c026de5d107aad7edea864cefd7370",
+   "n": 3078
+  },
   "vignettes/RV10.webp": {
    "sha": "cf71ca5cfbf73e4fd78b1af8fa85023a361889a3866e19db722b9887cc3b1155",
    "n": 5948
@@ -16479,6 +16524,10 @@
   "vignettes/SNJ-B738.webp": {
    "sha": "ea08fc3233e4196bfded9a61f25b3a568d8bd771efc7f03ba78b6746660fd1e9",
    "n": 6568
+  },
+  "vignettes/SOND.webp": {
+   "sha": "6d22a914631d8f43dc4d22ee7aaaea1db336ae391bab329bd66d59c4cdd033b7",
+   "n": 3250
   },
   "vignettes/SPIT.webp": {
    "sha": "eea5bb41a62b18e024fef9d06d6478b0a92654b164970fe5f0f18d09c658954b",
@@ -22336,6 +22385,10 @@
    "sha": "b350fe2c8a25f2071ab6dff480a3fe1f78cad196b4eeb11615451c0c153debb6",
    "n": 1869940
   },
+  "x3d/gdfm.glb": {
+   "sha": "8d9c7c87850d751c1974b5463059f4238e5e762ee009e6be9092fe5ad39e224a",
+   "n": 617644
+  },
   "x3d/gl5t.glb": {
    "sha": "51d10ee13fe6dd6e3d9913577ee0b887997042401e3e4eb39b89c3965260b818",
    "n": 159376
@@ -22380,6 +22433,10 @@
    "sha": "9cbb19c4b65ddcc7307b888a18c595f16051c948c8bfaa9ac5e5d52ad0f49b54",
    "n": 1602664
   },
+  "x3d/hamb.glb": {
+   "sha": "a2e9f5014bcf5d1725f558e365fe47a1ce4530e32fc12e721d1ab593a02900d3",
+   "n": 601124
+  },
   "x3d/har.glb": {
    "sha": "80677a2f9ff1ceb46af7266a22fc157be42de12061e20e41e204ff0164aec4ce",
    "n": 804768
@@ -22407,6 +22464,10 @@
   "x3d/il76.glb": {
    "sha": "f8a9ede0425a4312932b238cc9c7780ee84e114fa1e7ff7d99b7acf9a682107f",
    "n": 789304
+  },
+  "x3d/imet.glb": {
+   "sha": "cf81324d3a2b24f0bb24b6597b8f1e0acb7fab1ab967f5c94b4d1461e979432a",
+   "n": 617648
   },
   "x3d/isis.glb": {
    "sha": "20999eae4456af1216edafa6918770dd8b7356b7a17e4e982ada13e07f61b614",
@@ -22527,6 +22588,14 @@
   "x3d/mira.glb": {
    "sha": "5e8cb4a27d9f0f81c31ecc0faf3f9b7bb7ee37c35e8812694beaacf3f6d7e441",
    "n": 231568
+  },
+  "x3d/mm10.glb": {
+   "sha": "b91673c0d90e91daacbe6d2038f1f8fe20d7f75bb8402fde1c226f75ed8a5ca6",
+   "n": 617636
+  },
+  "x3d/mm20.glb": {
+   "sha": "aabf5ec9aeb60c764466a48c4b01f365a0918ee48b68b35f47d911c96440ebab",
+   "n": 527696
   },
   "x3d/mrf1.glb": {
    "sha": "32d2ebe7406c3395520a7b0c3a7c5436f5510c4c18ad096baa1e3a91465e2caa",
@@ -22688,6 +22757,10 @@
    "sha": "6e7052af566de377e925b1674f66e43016757fb3f80c927fb89d3c2d6a39ece0",
    "n": 474268
   },
+  "x3d/rs41.glb": {
+   "sha": "8b9f833be2ccb7bff9a50cf7809f2b44af41340dcb7f47b9b594a62954b3072d",
+   "n": 632484
+  },
   "x3d/s22t.glb": {
    "sha": "da8efdc5dfc00c361de07483edf0f64947602390bed37f7c06bc2a0fcf405a86",
    "n": 464172
@@ -22751,6 +22824,10 @@
   "x3d/skymed.glb": {
    "sha": "45845d562b8920daa9086b606a60b506ac04a3c4701c81286b4ec838e1e4cd46",
    "n": 145284
+  },
+  "x3d/sond.glb": {
+   "sha": "76f0f5d14ebb5d60dddba620a854ced916713c228f266d1c4d166d43921cbfc1",
+   "n": 617636
   },
   "x3d/spit.glb": {
    "sha": "474744096326343fce80cd4c7af300c5d4d6a68f6e62a8235b24620476039b35",
@@ -28006,6 +28083,21 @@
    "url": "https://github.com/FGMEMBERS/C130",
    "files": [
     "x3d/dc30j.glb"
+   ]
+  },
+  {
+   "name": "Ballons-sondes (RS41, M10, M20, DFM, iMet, amateurs)",
+   "author": "Zénith",
+   "license": "CC0",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith/blob/main/android/tools/sondes.py",
+   "files": [
+    "x3d/rs41.glb",
+    "x3d/mm10.glb",
+    "x3d/mm20.glb",
+    "x3d/gdfm.glb",
+    "x3d/imet.glb",
+    "x3d/sond.glb",
+    "x3d/hamb.glb"
    ]
   }
  ],

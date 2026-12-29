@@ -4,7 +4,7 @@ var Jeu=(function(){
 var NIV=[null,{n:'Commun',x:10},{n:'Peu commun',x:25},{n:'Rare',x:60},{n:'Épique',x:150},{n:'Légendaire',x:400},{n:'Mythique',x:1000}];
 var USE={L:'Avions de ligne',A:'Avions d\u2019affaires',G:'Avions légers',M:'Militaires et État',H:'Hélicoptères'};
 var RANG=[[1,'Curieux'],[4,'Guetteur'],[8,'Observateur'],[13,'Spotter'],[20,'Chasseur d\u2019avions'],[28,'As du ciel'],[38,'Maître du ciel'],[50,'Légende']];
-var ESPR={iss:4,tiangong:5,hubble:5,fusee:1,satellite:2};
+var ESPR={iss:6,tiangong:5,hubble:5,fusee:1,satellite:2};
 function r(k,id,kind){if(k==='s'){var e=Col.get('s',id);kind=kind||e&&e.kind;return ESPR[kind]||(/fus/i.test(kind||'')?1:2)}var z=RARE[k][id];return z?z.r:k==='t'?1:4}
 function g(){return Col.game()}
 function base(){var x=0,K=['t','s'],n=0;K.forEach(function(k){var L=Col.all(k);Object.keys(L).forEach(function(i){x+=NIV[r(k,i)].x;n+=L[i].n})});return{x:x,n:n}}
@@ -47,7 +47,7 @@ function eds(k,id){var e=Col.get(k,id),b=e&&e.e||0;return ED.filter(function(d){
 function edPts(){var t=0;['t'].forEach(function(k){Object.keys(Col.all(k)).forEach(function(i){eds(k,i).forEach(function(d){t+=Math.round(NIV[r(k,i)].x*d.x/4)})})});return t}
 /* cote de 40 à 99 : le niveau donne la tranche, le nombre d'exemplaires ou de lignes place dedans */
 var TR=[0,[40,54],[55,67],[68,78],[79,87],[88,94],[95,99]],RG={};
-function cote(k,id,kind){var z=r(k,id,kind),T=TR[z];if(k==='s')return Math.round((T[0]+T[1])/2);if(!RG[k]){RG[k]={};for(var q=1;q<7;q++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===q}).sort(function(a,b){return RARE[k][b].n-RARE[k][a].n});L.forEach(function(i,j){RG[k][i]=L.length>1?j/(L.length-1):.5})}}return Math.round(T[0]+(T[1]-T[0])*(RG[k][id]||0))}
+function cote(k,id,kind){var z=r(k,id,kind),T=TR[z];if(k==='s')return id==='sat:25544'?T[1]:Math.round((T[0]+T[1])/2);if(!RG[k]){RG[k]={};for(var q=1;q<7;q++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===q}).sort(function(a,b){return RARE[k][b].n-RARE[k][a].n});L.forEach(function(i,j){RG[k][i]=L.length>1?j/(L.length-1):.5})}}return Math.round(T[0]+(T[1]-T[0])*(RG[k][id]||0))}
 /* missions du jour : trois petites, tirées au sort chaque matin, plus un coffre si les trois sont faites */
 function duJour(){var V=Col.all('v'),m=jour1();return Object.keys(V).filter(function(i){return V[i].l>=m}).map(function(i){return V[i]})}
 function jour1(){var d=new Date();d.setHours(0,0,0,0);return+d}
@@ -101,7 +101,7 @@ function prix(d,i){return[40,80,150,300,600,1000][i]}
 function zone(L){var G=g(),p=G.pr||(G.pr={}),n=0;L.forEach(function(v){if(v.type&&RARE.t[v.type]&&!p['t'+v.type]){p['t'+v.type]=1;n++}});if(Object.keys(p).length>400)G.pr={};if(n)Col.save()}
 /* avis de recherche : trois cibles par semaine, de la plus commune à la plus rare, renouvelées le lundi */
 function lundi(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d}
-function avis(){var G=g(),s=lundi(Date.now());if(!G.w||G.w.s!==s||G.w.L.some(function(c){return c[0]!=='t'})){var pris=[],seed=s/864e5|0;function un(k,z,n){var pr=g().pr||{};for(;z<=5;z++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===z&&!Col.has(k,i)&&!(k==='t'&&Col.eu(i))&&pris.indexOf(i)<0}),L2=L.filter(function(i){return pr[k+i]});if(L2.length)L=L2;L=L.sort(function(a,b){return RARE[k][b].n-RARE[k][a].n}).slice(0,n);if(L.length){seed=(seed*9301+49297)%233280;var i=L[Math.floor(seed/233280*L.length)];pris.push(i);return[k,i,0]}}return null}
+function avis(){var G=g(),s=lundi(Date.now());if(!G.w||G.w.s!==s||G.w.L.some(function(c){return c[0]!=='t'||!c[2]&&introuvable(c[1])})){var pris=[],seed=s/864e5|0;function un(k,z,n){var pr=g().pr||{};for(;z<=5;z++){var L=Object.keys(RARE[k]).filter(function(i){return RARE[k][i].r===z&&!Col.has(k,i)&&!(k==='t'&&(Col.eu(i)||introuvable(i)))&&pris.indexOf(i)<0}),L2=L.filter(function(i){return pr[k+i]});if(L2.length)L=L2;L=L.sort(function(a,b){return RARE[k][b].n-RARE[k][a].n}).slice(0,n);if(L.length){seed=(seed*9301+49297)%233280;var i=L[Math.floor(seed/233280*L.length)];pris.push(i);return[k,i,0]}}return null}
  G.w={s:s,t:Date.now(),L:[un('t',1,8),un('t',2,20),un('t',3,30)].filter(Boolean)};Col.save()}return G.w}
 function bonus(c){return 2*NIV[r(c[0],c[1])].x+40}
 /* à appeler après chaque ajout : coche les cibles et les séries ; renvoie ce qui vient d'être réussi, en clair */
