@@ -178,7 +178,7 @@ public class Watch extends Service {
             if (due > 0 && t0 - due > 75000 && !kick) { if (++retards >= 3) { tenir = t0 + 3600000L; retards = 0; } } else if (due > 0 && retards > 0 && t0 - due < 20000) retards--;
             reveil(this, 600000); // filet : si le relevé échoue ou si la veille est tuée
             JSONObject cfg = Store.cfg(this);
-            try { space(cfg); Notif.bilan(this, cfg); } catch (Exception e) { android.util.Log.w("Zenith", "iss", e); }
+            try { space(cfg); Notif.bilan(this, cfg); Maj.veille(getApplicationContext(), cfg); } catch (Exception e) { android.util.Log.w("Zenith", "iss", e); }
             if (cfg.optBoolean("alerts", false) || cfg.optBoolean("collect", false)) {
                 try { planes(cfg); errors = 0; pause = next; } catch (Exception e) { errors++; android.util.Log.w("Zenith", "releve", e); pause = Math.min(120000, 30000L * errors); }
             } else pause = 300000;

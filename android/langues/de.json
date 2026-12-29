@@ -1335,5 +1335,13 @@
  "Deltaplane": "Drachenflieger",
  "Parapente": "Gleitschirm",
  "Petit avion à hélice": "Kleines Propellerflugzeug",
- "Il vole sans donner son immatriculation.": "Er fliegt, ohne sein Kennzeichen zu nennen."
+ "Il vole sans donner son immatriculation.": "Er fliegt, ohne sein Kennzeichen zu nennen.",
+ "Zénith {0} est installée": "Zénith {0} ist installiert",
+ "Touche pour l'installer, tes cartes restent": "Zum Installieren tippen, deine Karten bleiben",
+ "Touche pour l'ouvrir": "Zum Öffnen tippen",
+ "Réglages, une mise à jour attend": "Einstellungen, ein Update wartet",
+ "Prête, touche pour l'installer": "Bereit, zum Installieren tippen",
+ "Touche pour voir": "Zum Ansehen tippen",
+ "Une notification quand une version est disponible": "Eine Benachrichtigung, wenn eine Version verfügbar ist",
+ "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Über WLAN geladen, installiert, wenn Zénith geschlossen ist"
 }
