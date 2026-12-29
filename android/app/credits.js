@@ -12,6 +12,7 @@ var L=[['Avions en direct',[
 ['adsbdb','Modèle, compagnie et trajet','Accès libre','https://www.adsbdb.com'],
 ['hexdb.io','Modèle, en secours','Accès libre','https://hexdb.io'],
 ['VRS Standing Data','Trajets, types et compagnies','Accès libre','https://github.com/vradarserver/standing-data'],
+['OpenFlights','Anciens noms des compagnies','Open Database License','https://openflights.org/data'],
 ['tar1090-db, Mictronics','Nombre d\u2019appareils, pour la rareté','Base communautaire publique','https://github.com/wiedehopf/tar1090-db']]],
 ['Espace, météo et carte',[
 ['CelesTrak','Orbites et registre des satellites','Accès libre','https://celestrak.org'],

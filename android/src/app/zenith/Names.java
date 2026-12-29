@@ -40,6 +40,8 @@ class Names {
     static synchronized String cats(Context c, String type) {
         try { if (cats == null) cats = parseCats(text(c, "rarete.js"), text(c, "glossaire.js")); String s = cats.get(type); return s == null ? "" : s; } catch (Exception e) { return ""; }
     }
+    /** Immatriculation envoyée comme numéro de vol : ce n'est pas une compagnie. Même règle que vraiVol (app.js). */
+    static String vol(String c, String r) { return c.matches("[A-Z]{3}\\d.*") && r.indexOf('-') > 0 && r.replace("-", "").equals(c) ? r : c; }
     static String code(String call) { return call.matches("[A-Z]{3}\\d.*") ? call.substring(0, 3) : ""; }
     static synchronized String airline(Context c, String code) {
         try { if (cies == null) { String s = text(c, "airlines.js"); cies = new JSONObject(s.substring(s.indexOf('{'), s.lastIndexOf('}') + 1)); } return cies.optString(code, ""); } catch (Exception e) { return ""; }

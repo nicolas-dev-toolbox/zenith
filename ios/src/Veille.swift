@@ -173,7 +173,7 @@ final class Veille {
             var a = a0; guard let la = nb(a["lat"]), let lo = nb(a["lon"]), (nb(a["seen_pos"]) ?? 0) <= 45, !["GND", "TWR", "SERV", "EMER"].contains(txt(a["t"])) else { continue }
             if Veille.sansAllure(a) { a["gs"] = nil; a["track"] = nil; a["true_heading"] = nil }
             let sol = Veille.auSol(a), hex = txt(a["hex"]); var p = avantO[hex]; savoir(hex, &a)
-            var type = txt(a["t"]); let call = txt(a["flight"]).trimmingCharacters(in: .whitespaces); var alt = sol ? 0 : (nb(a["alt_geom"]) ?? nb(a["alt_baro"]) ?? 0) * 0.3048
+            var type = txt(a["t"]); let vol = txt(a["flight"]).trimmingCharacters(in: .whitespaces), imm = txt(a["r"]); let call = imm.contains("-") && vol.dropFirst(3).first?.isNumber == true && imm.replacingOccurrences(of: "-", with: "") == vol ? imm : vol; var alt = sol ? 0 : (nb(a["alt_geom"]) ?? nb(a["alt_baro"]) ?? 0) * 0.3048
             let en = Plan.enKm(lat, lon, la, lo), vu = Double(now) - 1000 * (nb(a["seen_pos"]) ?? 0)
             if let q = p { let x = Plan.enKm(lat, lon, q.la, q.lo); p!.e = x.0; p!.n = x.1 } // l'utilisateur a pu bouger
             let vc = Plan.allure(&p, en.0, en.1, vu, nb(a["gs"]) ?? -1, nb(a["track"]) ?? nb(a["true_heading"]) ?? -1); if !vc.2 { a["gs"] = vc.0; a["track"] = vc.1 }
