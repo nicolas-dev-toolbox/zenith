@@ -1494,7 +1494,7 @@ LN27|Falcomposite|LN-27 Furio|P1
 LN3|Flygfabriken|LN-3 Seagull|P1
 LNC2|Lancair|320|P1
 LNC4|Lancair|4|P1
-LNCE|Lancair|Lancair|P1
+LNCE|Lancair|ES|P1
 LNP4|Lancair|PropJet 4|T1
 LNT4|Lancair|Sentry 4T|T1
 LOCA|Aerolab|LoCamp|P1
