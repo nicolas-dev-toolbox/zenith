@@ -40,12 +40,14 @@ public class Maj extends BroadcastReceiver {
         File f = fichier(c); if (f.length() == 0) return "";
         if (f.lastModified() == vuT) return vu; // le contrôle relit tout le fichier : une fois suffit
         PackageInfo n = c.getPackageManager().getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES), a = info(c);
-        boolean ok = n != null && a != null && a.packageName.equals(n.packageName) && n.versionCode > a.versionCode && n.signatures != null && n.signatures.length > 0 && Arrays.equals(n.signatures, a.signatures);
+        boolean ok = n != null && a != null && a.packageName.equals(n.packageName) && n.versionCode > a.versionCode
+            // certains Android ne lisent pas la signature d'un fichier : l'installation la contrôle de toute façon
+            && (n.signatures == null || n.signatures.length == 0 || Arrays.equals(n.signatures, a.signatures));
         if (!ok) { f.delete(); return ""; }
         vuT = f.lastModified(); vu = n.versionName; return vu;
     }
     static boolean droit(Context c) { try { return (Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(c.getPackageManager()); } catch (Exception e) { return false; } }
-    static boolean wifi(Context c) { return !((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); }
+    static boolean wifi(Context c) { try { return !((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); } catch (Exception e) { return false; } }
     static String etat(Context c) { return "{\"v\":\"" + version(c) + "\",\"pret\":\"" + (pct < 0 ? prete(c) : "") + "\",\"droit\":" + droit(c) + ",\"wifi\":" + wifi(c) + ",\"pct\":" + pct + ",\"faute\":\"" + faute + "\"}"; }
 
     static HttpURLConnection ouvre(String u) throws Exception { try { HttpURLConnection h = Net.open(u, false); h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", Api.UA); h.getResponseCode(); return h; } catch (java.net.UnknownHostException e) { HttpURLConnection h = Net.open(u, true); h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", Api.UA); return h; } }
