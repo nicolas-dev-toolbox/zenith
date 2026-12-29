@@ -67,9 +67,9 @@ final class SkyWatch {
         if km > Planner.ZONE { u = u.replacingOccurrences(of: "/60$", with: "/\(Int((km / 1.852).rounded(.up)))", options: .regularExpression).replacingOccurrences(of: "/111$", with: "/\(Int(km))", options: .regularExpression) }
         let r = visible ? Api.recent(u, 25000) : nil, age = r.map { Double(nowMs() - $0.1) / 1000 } ?? 0
         let d: Data; if let x = r { d = x.0 } else { d = try await Api.get(u) }
-        guard let o = parseJSON(d) as? Record else { throw Refusal("relevé") }
-        if i == 3 { if o["states"] == nil { throw Refusal("relevé") }; return opensky(o["states"] as? [[Any]] ?? [], Date().timeIntervalSince1970) }
-        guard let L = (o["ac"] ?? o["aircraft"]) as? [Record] else { throw Refusal("relevé") }
+        guard let o = parseJSON(d) as? Record else { throw Refusal("reading") }
+        if i == 3 { if o["states"] == nil { throw Refusal("reading") }; return opensky(o["states"] as? [[Any]] ?? [], Date().timeIntervalSince1970) }
+        guard let L = (o["ac"] ?? o["aircraft"]) as? [Record] else { throw Refusal("reading") }
         return age > 1 ? L.map { var a = $0; a["seen_pos"] = (nb(a["seen_pos"]) ?? 0) + age; return a } : L
     }
     static func opensky(_ S: [[Any]], _ now: Double) -> [Record] {
@@ -118,7 +118,7 @@ final class SkyWatch {
         }
         if let b = valid { thinAt = 0; return b }; if let m = better { thinAt = now; return m }
         if emptyCount > 0 { if emptyCount > 1 { emptyAt = now }; return [] }
-        throw err ?? Refusal("relevé")
+        throw err ?? Refusal("reading")
     }
     private func searchEverywhere(_ lat: Double, _ lon: Double, _ km: Double) async throws -> [Record] {
         var T: [Record]?, m = -1, err: Error = Refusal("fouille")

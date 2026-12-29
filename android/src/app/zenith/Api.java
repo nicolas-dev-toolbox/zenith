@@ -169,7 +169,7 @@ class Api {
 
   static byte[] get(String url) throws Exception {
     URL u = new URL(url);
-    if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new Exception("source refusée");
+    if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new Exception("source refused");
     if (radar(url)) return readSky(url, u.getHost());
     try {
       return once(url, false);

@@ -37,7 +37,7 @@ enum Api {
     private static func keepIt(_ u: String, _ o: Data) { guard let d = placeName(u) else { return }; lockBox.lock(); REC[keyFor(u)] = Rec(a: d.0, b: d.1, t: nowMs(), o: o); lockBox.unlock() }
 
     static func get(_ url: String) async throws -> Data {
-        guard let u = URL(string: url), u.scheme == "https", let h = u.host, HOSTS.contains(h) else { throw Refusal("source refusée") }
+        guard let u = URL(string: url), u.scheme == "https", let h = u.host, HOSTS.contains(h) else { throw Refusal("source refused") }
         if !radar(url) { return try await oneOf(url) }
         if let x = recent(url, 4000) { return x.0 }
         if h == KEY && secretKey().isEmpty || !Quota.take(h, nowMs()) { throw Http(code: Quota.REFUSED) }

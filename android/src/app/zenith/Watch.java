@@ -908,7 +908,7 @@ public class Watch extends Service {
       }
       f.renameTo(new java.io.File(getFilesDir(), "veille.json"));
     } catch (Exception e) {
-      android.util.Log.w("Zenith", "mémoire", e);
+      android.util.Log.w("Zenith", "memory", e);
     }
   }
 
@@ -1196,7 +1196,7 @@ public class Watch extends Service {
       JSONArray ph = new JSONObject(
         new String(Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), "UTF-8")
       ).getJSONArray("photos");
-      if (!Media.photo(this, ph.getJSONObject(0).optString("link"), code)) throw new Exception("autre modèle");
+      if (!Media.photo(this, ph.getJSONObject(0).optString("link"), code)) throw new Exception("other model");
       String src = ph.getJSONObject(0).getJSONObject("thumbnail_large").getString("src");
       if (src.startsWith("https://") && new URL(src).getHost().endsWith(".plnspttrs.net")) {
         byte[] b = Api.once(src, false);
