@@ -89,7 +89,7 @@ ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
-9. **Copies of the same rule**: `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Regles.swift`, `Veille.swift`).
+9. **Copies of the same rule**: `cieSure` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Regles.swift`, `Veille.swift`).
 
 ## Interface
 

@@ -52,10 +52,24 @@ enum Noms {
         var r: [String: Int] = [:], k: [String: String] = [:]; let b = entre(Fichiers.texte("rarete.js"))
         if b.count > 1 { for z in cherche("(\\w+?)([1-6])([LAGMH])\\d*(?= |$)", b[1]) { r[z[1]] = Int(z[2]); k[z[1]] = z[3] } }
         for v in lignes() where v.count > 3 && v[3].hasPrefix("H") { let u = k[v[0]] ?? ""; k[v[0]] = u.contains("H") ? u : u + "H" }
+        if b.count > 3 { for z in cherche("(\\w{3})[1-6][^\\d ]*(\\d+)(?= |$)", b[3]) { lgn[z[1]] = Int(z[2]) } }
+        for v in lignes() where v.count > 3 { mot[v[0]] = String(v[3].prefix(1)) }
         rares = r; cat = k
     }
     static func rare(_ t: String) -> Int { verrou.lock(); defer { verrou.unlock() }; charge(); return rares?[t] ?? 0 }
     static func cats(_ t: String) -> String { verrou.lock(); defer { verrou.unlock() }; charge(); return cat?[t] ?? "" }
+    /// Même règle que cieSure et typePossible (models.js) et Names.java.
+    private static var lgn: [String: Int] = [:], mot: [String: String] = [:]
+    static func sure(_ t: String, _ call: String) -> String {
+        let a = code(call); if a.isEmpty || t.isEmpty || colle("LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\\w*|KAL [A-Z]\\w*", a + " " + t) { return a }
+        verrou.lock(); defer { verrou.unlock() }; charge(); let n = lgn[a] ?? 0, c = cat?[t] ?? ""
+        if n >= 600 || ["MAY", "LDA", "CLH", "EWE", "FBU"].contains(a) { return c.isEmpty || c.contains("L") ? a : "" }
+        return n >= 100 && mot[t] == "P" && !["BN2P", "TRIS", "C402", "C404", "P212", "PA31"].contains(t) ? "" : a
+    }
+    static func possible(_ t: String, _ kt: Double, _ m: Double) -> Bool {
+        verrou.lock(); defer { verrou.unlock() }; charge()
+        switch mot[t] ?? "" { case "P": return !(kt > 400 || m > 10700); case "H": return !(kt > 230 || m > 7600); default: return true }
+    }
     static func code(_ call: String) -> String { colle("[A-Z]{3}\\d.*", call) ? String(call.prefix(3)) : "" }
     static func compagnie(_ c: String) -> String {
         if c.isEmpty { return "" }; verrou.lock(); defer { verrou.unlock() }

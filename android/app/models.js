@@ -35,7 +35,11 @@ function styleDe(t,call){var L=STYLES[t];if(!L)return null;var c;if(call)try{c=L
 /* avion de ligne montré sans les couleurs de sa compagnie (a = son code) : la vraie photo de l'appareil passe alors devant le modèle neutre */
 /* même coque 3D que la version d'avant (bouts d'aile, moteurs ou hélices différents) : la photo de l'appareil passe d'abord */
 var PROCHE={AT72:1};
-/* un petit avion à pistons, un planeur ou un ballon n'est jamais celui d'une compagnie d'avions de ligne : le type ou l'indicatif reçu est faux, on n'écrit pas la compagnie (DA42 « easyJet Europe ») */
-function cieSure(t,a){var g=GLO[t];return a&&(CIE[a]||FLEET[a])&&(FAM[t]&&FAM[t].x||g&&/P/.test(g.c+(g.m||'')))?'':a||''}
+/* Compagnie et modèle vont-ils ensemble ? Une grande compagnie (600 lignes connues ou plus) ne vole que sur des avions de ligne ; une plus petite peut avoir hélicoptères, avions d'affaires et petits avions de desserte, jamais un avion d'aéroclub. Sinon le type ou l'indicatif reçu est faux : la compagnie n'est ni écrite ni comptée (DA42 « easyJet Europe »). Même règle : Names.sure (Java), Noms.sure (Swift) */
+var GRANDES=/^(MAY|LDA|CLH|EWE|FBU)$/,MIXTES=/^(LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\w*|KAL [A-Z]\w*)$/,DESSERTE=/^(BN2P|TRIS|C402|C404|P212|PA31)$/;
+function cieSure(t,a){var g=GLO[t],u=RARE.t[t]&&RARE.t[t].u,n=RARE.a[a]?RARE.a[a].n||0:0;if(!a||!t)return a||'';if(FAM[t]&&FAM[t].x)return'';if(MIXTES.test(a+' '+t))return a;
+ if(n>=600||GRANDES.test(a))return u&&u!=='L'?'':a;return n>=100&&g&&g.c==='P'&&!DESSERTE.test(t)?'':a}
+/* un avion à pistons ne vole ni à 740 km/h ni à 10 700 m, un hélicoptère ni à 430 km/h ni à 7 600 m : le type reçu est faux, on ne donne pas sa carte. kt = nœuds, m = mètres */
+function typePossible(t,kt,m){var g=GLO[t];return!g||(g.c==='P'?!(kt>400||m>10700):g.c==='H'?!(kt>230||m>7600):true)}
 function neutre(t,a){var d=MODELS[t];if(!d)return false;if(PROCHE[t]&&!d.x)return true;if(!d.x)return!model3d(t,(a||'')+'1');var s=SPEC[t],L=STYLES[t]||[];if(!(s&&parseInt(s[0],10)>=30)||typeof Col!=='undefined'&&Col.game&&(Col.game().st||{})[t])return false;return!(a&&L.some(function(z){return z.c&&new RegExp('^(?:'+z.c+')').test(a+'1')}))}
 function habille(q,t,call){var s=q&&q.def&&q.def.x&&styleDe(t,call);return s?Object.assign({},q,{def:Object.assign({},q.def,{st:t+'_'+s.k,sl:s.l||0,sb:s.b||0}),near:false}):q}
