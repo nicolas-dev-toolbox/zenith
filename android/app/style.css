@@ -361,3 +361,8 @@ body:not(.aim) #cal{display:none}
 /* signaler une image fausse : discret, en bas de la fiche */.btn.faux{background:none;color:inherit;opacity:.75;text-decoration:underline;padding:0;margin-top:22px;display:flex}.btn.faux[hidden]{display:none}
 .avis.maj{background:var(--i);color:var(--a);margin-bottom:10px}
 #hv.ph:before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--top) + 28px);background:linear-gradient(rgba(4,10,14,.62),rgba(4,10,14,0));pointer-events:none}
+
+/* attente d'une photo ou d'un modèle */
+.hat{position:absolute;inset:0;transition:opacity .3s;pointer-events:none}.hat.fin{opacity:0}.hat img{position:absolute;inset:18% 10% 14%;width:80%;height:68%;object-fit:contain;opacity:.55}.hat i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:#fff;animation:tourne .9s linear infinite}.hat.sans i{display:none}@keyframes tourne{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.hat i{animation-duration:3s}}
+#hre{pointer-events:auto;min-height:44px;margin:-12px 0 -12px 8px;padding:0 8px;color:#fff;font-weight:700;text-decoration:underline}
+.hat img{transition:opacity .4s}.hat.lent img{opacity:1}.hat.lent i{left:auto;right:18px;top:calc(var(--top) + 14px);width:26px;height:26px;margin:0}

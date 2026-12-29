@@ -461,8 +461,6 @@
  "iss station": "iss station",
  "station chinoise": "chinese station",
  "nasa telescope": "nasa telescope",
- "Continuer appli fermée": "Keep going when closed",
- "Pour ne rater aucun passage": "So no pass is missed",
  "Ma vitrine": "My showcase",
  " sur 9": " of 9",
  "Revoir mes nouveautés (": "Review my new finds (",
@@ -511,7 +509,6 @@
  "Rechercher dans le hangar": "Search the hangar",
  "Aucun résultat pour « ": "No results for “",
  " ». Essaie un modèle (A320) ou une immatriculation.": "”. Try a model (A320) or a registration.",
- "Collection active, même appli fermée": "Collection running, even when closed",
  "Maintenant": "Now",
  "Matin": "Morning",
  "Couchant": "Sunset",
@@ -1375,5 +1372,7 @@
  "Une notification quand une version est disponible": "A notification when a version is available",
  "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Downloaded on Wi-Fi, installed when Zénith is closed",
  "Anciens noms des compagnies": "Former airline names",
- "vol assuré par {0}": "operated by {0}"
+ "vol assuré par {0}": "operated by {0}",
+ "Photo en cours de recherche, voici le modèle en attendant": "Still looking for a photo, here is the model meanwhile",
+ "Pas de photo pour le moment : voici le modèle 3D": "No photo for now: here is the 3D model"
 }

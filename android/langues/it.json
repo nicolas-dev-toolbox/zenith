@@ -385,8 +385,6 @@
  "iss station": "iss stazione",
  "station chinoise": "stazione cinese",
  "nasa telescope": "nasa telescopio",
- "Continuer appli fermée": "Continua ad app chiusa",
- "Pour ne rater aucun passage": "Per non perdere nessun passaggio",
  "Ma vitrine": "La mia vetrina",
  "Revoir mes nouveautés (": "Rivedi le mie novità (",
  "Rien ne correspond à ces filtres.": "Nulla corrisponde a questi filtri.",
@@ -434,7 +432,6 @@
  "Rechercher dans le hangar": "Cerca nell’hangar",
  "Aucun résultat pour « ": "Nessun risultato per «",
  " ». Essaie un modèle (A320) ou une immatriculation.": "». Prova un modello (A320) o delle marche.",
- "Collection active, même appli fermée": "Collezione attiva, anche ad app chiusa",
  "Maintenant": "Adesso",
  "Matin": "Mattino",
  "Couchant": "Tramonto",
@@ -1345,5 +1342,7 @@
  "Une notification quand une version est disponible": "Una notifica quando c'è una nuova versione",
  "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Scaricata in Wi-Fi, installata quando Zénith è chiusa",
  "Anciens noms des compagnies": "Vecchi nomi delle compagnie",
- "vol assuré par {0}": "operato da {0}"
+ "vol assuré par {0}": "operato da {0}",
+ "Photo en cours de recherche, voici le modèle en attendant": "Ricerca della foto in corso, intanto ecco il modello",
+ "Pas de photo pour le moment : voici le modèle 3D": "Nessuna foto per ora: ecco il modello 3D"
 }
