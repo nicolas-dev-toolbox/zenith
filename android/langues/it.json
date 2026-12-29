@@ -1328,5 +1328,12 @@
  "Modèle retiré, voici une photo": "Modello rimosso, ecco una foto",
  "Photo retirée, je cherche la suivante": "Foto rimossa, cerco la prossima",
  "Remettre les images retirées ({0})": "Ripristina le immagini rimosse ({0})",
- "Images remises": "Immagini ripristinate"
+ "Images remises": "Immagini ripristinate",
+ "Avion remorqueur": "Aereo da traino",
+ "Hélicoptère léger": "Elicottero leggero",
+ "Avion de parachutistes": "Aereo per paracadutisti",
+ "Deltaplane": "Deltaplano",
+ "Parapente": "Parapendio",
+ "Petit avion à hélice": "Piccolo aereo a elica",
+ "Il vole sans donner son immatriculation.": "Vola senza comunicare la sua matricola."
 }

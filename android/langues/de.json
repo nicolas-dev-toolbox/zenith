@@ -1328,5 +1328,12 @@
  "Modèle retiré, voici une photo": "Modell entfernt, hier ist ein Foto",
  "Photo retirée, je cherche la suivante": "Foto entfernt, ich suche das nächste",
  "Remettre les images retirées ({0})": "Entfernte Bilder wiederherstellen ({0})",
- "Images remises": "Bilder wiederhergestellt"
+ "Images remises": "Bilder wiederhergestellt",
+ "Avion remorqueur": "Schleppflugzeug",
+ "Hélicoptère léger": "Leichter Hubschrauber",
+ "Avion de parachutistes": "Absetzflugzeug",
+ "Deltaplane": "Drachenflieger",
+ "Parapente": "Gleitschirm",
+ "Petit avion à hélice": "Kleines Propellerflugzeug",
+ "Il vole sans donner son immatriculation.": "Er fliegt, ohne sein Kennzeichen zu nennen."
 }

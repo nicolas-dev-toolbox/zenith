@@ -1328,5 +1328,12 @@
  "Modèle retiré, voici une photo": "Modelo removido, aqui está uma foto",
  "Photo retirée, je cherche la suivante": "Foto removida, a procurar a próxima",
  "Remettre les images retirées ({0})": "Repor as imagens removidas ({0})",
- "Images remises": "Imagens repostas"
+ "Images remises": "Imagens repostas",
+ "Avion remorqueur": "Avião rebocador",
+ "Hélicoptère léger": "Helicóptero ligeiro",
+ "Avion de parachutistes": "Avião de paraquedistas",
+ "Deltaplane": "Asa-delta",
+ "Parapente": "Parapente",
+ "Petit avion à hélice": "Pequeno avião a hélice",
+ "Il vole sans donner son immatriculation.": "Voa sem indicar a sua matrícula."
 }
