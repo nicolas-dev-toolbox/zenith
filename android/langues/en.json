@@ -1358,5 +1358,12 @@
  "Modèle retiré, voici une photo": "Model removed, here is a photo",
  "Photo retirée, je cherche la suivante": "Photo removed, looking for the next one",
  "Remettre les images retirées ({0})": "Restore removed images ({0})",
- "Images remises": "Images restored"
+ "Images remises": "Images restored",
+ "Avion remorqueur": "Tow plane",
+ "Hélicoptère léger": "Light helicopter",
+ "Avion de parachutistes": "Skydiving plane",
+ "Deltaplane": "Hang glider",
+ "Parapente": "Paraglider",
+ "Petit avion à hélice": "Small propeller plane",
+ "Il vole sans donner son immatriculation.": "It flies without giving its registration."
 }

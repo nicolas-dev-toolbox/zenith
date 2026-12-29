@@ -1328,5 +1328,12 @@
  "Modèle retiré, voici une photo": "Model verwijderd, hier is een foto",
  "Photo retirée, je cherche la suivante": "Foto verwijderd, ik zoek de volgende",
  "Remettre les images retirées ({0})": "Verwijderde beelden terugzetten ({0})",
- "Images remises": "Beelden teruggezet"
+ "Images remises": "Beelden teruggezet",
+ "Avion remorqueur": "Sleepvliegtuig",
+ "Hélicoptère léger": "Lichte helikopter",
+ "Avion de parachutistes": "Parachutistenvliegtuig",
+ "Deltaplane": "Deltavlieger",
+ "Parapente": "Paraglider",
+ "Petit avion à hélice": "Klein propellervliegtuig",
+ "Il vole sans donner son immatriculation.": "Het vliegt zonder zijn registratie te geven."
 }
