@@ -197,7 +197,7 @@ public class Updater extends BroadcastReceiver {
         .getMethod("createNotificationChannel", k)
         .invoke(
           n,
-          k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, Lang.t("Mises à jour"), 3)
+          k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, Lang.t("Updates"), 3)
         );
     } catch (Exception e) {
       /* Android 7 and earlier. */
@@ -224,7 +224,7 @@ public class Updater extends BroadcastReceiver {
     ) return;
     p.edit().putString("majDit", v).putLong("majDitT", now).apply();
     channel(c);
-    present(c, CH, Lang.f("Zénith {0} est disponible", v), Lang.t("Touche pour l'installer, tes cartes restent"), "maj");
+    present(c, CH, Lang.f("Zénith {0} is available", v), Lang.t("Tap to install, your cards stay"), "maj");
   }
 
   /** After an update: the announcement is removed and replaced, silently, by the installed number. */
@@ -235,7 +235,7 @@ public class Updater extends BroadcastReceiver {
     n.cancel(8);
     if (!permis(c)) return;
     Watch.channels(c);
-    present(c, Watch.CH_DI, Lang.f("Zénith {0} est installée", version(c)), Lang.t("Touche pour l'ouvrir"), "");
+    present(c, Watch.CH_DI, Lang.f("Zénith {0} is installed", version(c)), Lang.t("Tap to open"), "");
   }
 
   private static void present(Context c, String ch, String t, String s, String targetOf) {

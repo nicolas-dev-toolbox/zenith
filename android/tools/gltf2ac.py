@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Modèle FlightGear en .gltf (rendu HDR) vers .ac, à côté du fichier : python3 -I tools/gltf2ac.py <dossier avion>
-FlightGear lit ces .gltf avec z en haut (pas y) : les axes sont remis dans l'ordre du .ac.
-Écrit <nom>-g.ac pour chaque .gltf et change les chemins des XML du dossier (travailler sur un clone, jamais sur le dépôt). Ensuite ac2glb.py comme d'habitude.
+"""FlightGear model in .gltf (HDR rendering) to .ac, next to the file: python3 -I tools/gltf2ac.py <aircraft folder>
+FlightGear reads these .gltf with z upwards (not y): the axes are put back in the order of the .ac.
+Writes <name>-g.ac for each .gltf and changes the paths of the XML files of the folder (work on a clone, never on the repository). Then ac2glb.py as usual.
 """
 
 import json, sys, glob, re, os, numpy as np
@@ -22,7 +22,7 @@ def conv(f):
         o = v.get("byteOffset", 0) + a.get("byteOffset", 0)
         return np.frombuffer(B[o : o + a["count"] * n * s], t).reshape(-1, n)
 
-    par = {c: i for i, n in enumerate(J["nodes"]) for c in n.get("children", [])}
+    per = {c: i for i, n in enumerate(J["nodes"]) for c in n.get("children", [])}
 
     def mat(i):
         n = J["nodes"][i]
@@ -40,7 +40,7 @@ def conv(f):
             )
             M[:3, :3] = R * np.array(n.get("scale", [1, 1, 1]))
             M[:3, 3] = n.get("translation", [0, 0, 0])
-        return mat(par[i]) @ M if i in par else M
+        return mat(per[i]) @ M if i in per else M
 
     mats = J.get("materials", [])
     O = ["AC3Db"]

@@ -115,10 +115,10 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         case "shareImage": if a.count > 4 { image(a) }
         case "saveBackup":
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; let u = FileManager.default.temporaryDirectory.appendingPathComponent("Zenith-" + f.string(from: Date()) + ".json")
-            do { try Backup.createKey(s0).write(to: u); socket = u; let p = UIDocumentPickerViewController(forExporting: [u], asCopy: true); p.delegate = self; present(p, animated: true) } catch { saysAloud("Copie non enregistrée") }
+            do { try Backup.createKey(s0).write(to: u); socket = u; let p = UIDocumentPickerViewController(forExporting: [u], asCopy: true); p.delegate = self; present(p, animated: true) } catch { saysAloud("Copy not saved") }
         case "openBackup": socket = nil; let p = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .text, .data], asCopy: true); p.delegate = self; present(p, animated: true)
         case "open": if let u = URL(string: s0), u.scheme == "https" { UIApplication.shared.open(u) }
-        case "testNotif": Notices.send(id: "exemple", titleOf: Lang.t("Exemple : Nouveau ! Airbus A380"), texte: Lang.t("Tu verras ici sa photo, son trajet et à quelle distance de toi il passe."))
+        case "testNotif": Notices.send(id: "exemple", titleOf: Lang.t("Example: New! Airbus A380"), texte: Lang.t("You will see its photo, its route and how far from you it passes."))
         default: break
         }
     }
@@ -142,17 +142,17 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
 
     // MARK: copy and restore
     func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt L: [URL]) {
-        if socket != nil { socket = nil; saysAloud("Copie enregistrée"); return }
-        guard let u = L.first, let d = try? Data(contentsOf: u), let o = parseJSON(d) as? Record, let n = try? Backup.cards(o) else { saysAloud("Ce fichier n’est pas une copie de Zénith"); return }
+        if socket != nil { socket = nil; saysAloud("Copy saved"); return }
+        guard let u = L.first, let d = try? Data(contentsOf: u), let o = parseJSON(d) as? Record, let n = try? Backup.cards(o) else { saysAloud("This file is not a Zénith copy"); return }
         let f = DateFormatter(); f.locale = Lang.loc; f.dateStyle = .long
-        let v = UIAlertController(title: Lang.t("Reprendre cette collection ?"), message: Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, f.string(from: Date(timeIntervalSince1970: (nb(o["date"]) ?? 0) / 1000))), preferredStyle: .alert)
-        v.addAction(UIAlertAction(title: Lang.t("Annuler"), style: .cancel)); v.addAction(UIAlertAction(title: Lang.t("Reprendre"), style: .default) { _ in self.applyBackup(o, n) }); present(v, animated: true)
+        let v = UIAlertController(title: Lang.t("Restore this collection?"), message: Lang.f("{0} cards, copy from {1}. It replaces what is in the app.", n, f.string(from: Date(timeIntervalSince1970: (nb(o["date"]) ?? 0) / 1000))), preferredStyle: .alert)
+        v.addAction(UIAlertAction(title: Lang.t("Cancel"), style: .cancel)); v.addAction(UIAlertAction(title: Lang.t("Restore"), style: .default) { _ in self.applyBackup(o, n) }); present(v, animated: true)
     }
     // The page is closed first: it can no longer write the old collection over the new one.
     private func applyBackup(_ o: Record, _ n: Int) {
         web.load(URLRequest(url: URL(string: "about:blank")!))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { var ok = false; if let r = try? Backup.restoreFrom(o) { self.takeRestored = r; ok = true }; Lang.initiated(); SkyWatch.hereNow.granted(); self.web.load(URLRequest(url: Screen.HOME))
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { self.js("window.__toast&&window.__toast(" + json(ok ? Lang.f("{0} cartes retrouvées", n) : Lang.t("Reprise impossible")) + ")") } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { self.js("window.__toast&&window.__toast(" + json(ok ? Lang.f("{0} cards restored", n) : Lang.t("Restore failed")) + ")") } }
     }
 
     // MARK: page

@@ -97,7 +97,7 @@ enum Route {
         if !paste("[A-Z]{3}\\d[A-Z0-9]*", call) { return "" }; var best = "", bs = 9.0
         func attempt(_ o: Record, _ d: Record, _ la: String, _ lo: String, _ v: String) {
             guard let a = nb(o[la]), let b = nb(o[lo]), let c = nb(d[la]), let e = nb(d[lo]) else { return }
-            let s = score(a, b, c, e, lat, lon, tr, gs, alt, vs); if s >= 0 && s < bs { bs = s; best = clean(txt(o[v])) + " " + Lang.t("vers") + " " + clean(txt(d[v])) }
+            let s = score(a, b, c, e, lat, lon, tr, gs, alt, vs); if s >= 0 && s < bs { bs = s; best = clean(txt(o[v])) + " " + Lang.t("to") + " " + clean(txt(d[v])) }
         }
         if let d = try? await Api.get("https://api.adsbdb.com/v0/callsign/" + call), let f = ((parseJSON(d) as? Record)?["response"] as? Record)?["flightroute"] as? Record, let o = f["origin"] as? Record, let q = f["destination"] as? Record { attempt(o, q, "latitude", "longitude", "municipality") }
         if let d = try? await Api.get("https://vrs-standing-data.adsb.lol/routes/\(call.prefix(2))/\(call).json"), let l = (parseJSON(d) as? Record)?["_airports"] as? [Record], l.count > 1 { for i in 1..<l.count { attempt(l[i - 1], l[i], "lat", "lon", "location") } }
@@ -142,9 +142,9 @@ enum AlertRules {
     static func summary(_ cfg: Record) {
         let n = de(cfg), h = ent(n, "bilan", 0); if !trueOne(n["on"]) || h == 0 || Calendar.current.component(.hour, from: Date()) != h || Storage.i("bd") == dayOf() || Storage.i("bj") != dayOf() { return }
         Storage.store("bd", dayOf()); let k = Storage.i("bn"), u = Storage.i("bu"), r = Storage.i("br"), top = Storage.s("bt")
-        var s = u == 0 ? Lang.t("Aucune nouveauté.") : u == 1 ? Lang.t("1 nouveauté.") : Lang.f("{0} nouveautés.", u)
-        if r > 1 && !top.isEmpty { s += " " + Lang.t("Le plus rare :") + " " + top + ", " + Lang.t(AircraftNames.LEVELS[r]).lowercased() + "." }
-        Notices.send(id: "bilan", titleOf: Lang.f(k > 1 ? "{0} passages aujourd'hui" : "{0} passage aujourd'hui", k), texte: s)
+        var s = u == 0 ? Lang.t("No new finds.") : u == 1 ? Lang.t("1 new find.") : Lang.f("{0} new finds.", u)
+        if r > 1 && !top.isEmpty { s += " " + Lang.t("The rarest:") + " " + top + ", " + Lang.t(AircraftNames.LEVELS[r]).lowercased() + "." }
+        Notices.send(id: "bilan", titleOf: Lang.f(k > 1 ? "{0} passes today" : "{0} pass today", k), texte: s)
     }
 }
 
@@ -154,7 +154,7 @@ enum Media {
     static let vagueTypes: Set<String> = ["ULAC", "GLID", "GLIM", "BALL", "SHIP", "GYRO", "PARA", "DRON", "ZZZZ"]
     static let D: [String: PatternRule] = {
         var o: [String: PatternRule] = [:]
-        for l in AppFiles.textOf("motifs.txt").split(separator: "\n") {
+        for l in AppFiles.textOf("patterns.txt").split(separator: "\n") {
             let c = l.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             if c.count > 2, let x = try? NSRegularExpression(pattern: c[1]) { o[c[0]] = PatternRule(x: x, f: c[2].split(separator: " ").map(String.init)) }
         }

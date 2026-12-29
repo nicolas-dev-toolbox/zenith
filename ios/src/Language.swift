@@ -10,16 +10,18 @@ enum AppFiles {
 
 // Same rule as Lang.java: chosen language, otherwise that of the phone if it is translated, otherwise English.
 enum Lang {
-    private(set) static var code = "fr"
+    private(set) static var code = ""
     private static var D: [String: String] = [:]
-    static func isThere(_ l: String) -> Bool { FileManager.default.fileExists(atPath: AppFiles.rootFolder.appendingPathComponent(l + "/natif.json").path) }
-    static func phoneOnly() -> String { let l = String((Locale.preferredLanguages.first ?? "en").prefix(2)); return l == "fr" || isThere(l) ? l : "en" }
+    // The source language, English, is at the root; each translation has its folder.
+    private static func folder(_ l: String) -> String { l.isEmpty || l == "en" ? "" : l + "/" }
+    static func isThere(_ l: String) -> Bool { FileManager.default.fileExists(atPath: AppFiles.rootFolder.appendingPathComponent(folder(l) + "native.json").path) }
+    static func phoneOnly() -> String { let l = String((Locale.preferredLanguages.first ?? "en").prefix(2)); return isThere(l) ? l : "en" }
     static func initiated() {
-        let v = txt(Storage.cfg()["lang"]), l = v == "fr" || !v.isEmpty && isThere(v) ? v : phoneOnly()
+        let v = txt(Storage.cfg()["lang"]), l = !v.isEmpty && isThere(v) ? v : phoneOnly()
         if l == code { return }
-        D = l == "fr" ? [:] : (parseJSON(AppFiles.readValue(l + "/natif.json") ?? Data()) as? [String: String] ?? [:]); code = l; AircraftNames.empty()
+        D = parseJSON(AppFiles.readValue(folder(l) + "native.json") ?? Data()) as? [String: String] ?? [:]; code = l; AircraftNames.empty()
     }
-    static func openTarget(_ f: String) -> Data? { if code != "fr", let d = AppFiles.readValue(code + "/" + f) { return d }; return AppFiles.readValue(f) }
+    static func openTarget(_ f: String) -> Data? { if let d = AppFiles.readValue(folder(code) + f) { return d }; return AppFiles.readValue(f) }
     static func t(_ s: String) -> String { D[s.replacingOccurrences(of: "\u{2019}", with: "'")] ?? s }
     static func f(_ s: String, _ x: Any) -> String { t(s).replacingOccurrences(of: "{0}", with: "\(x)") }
     static func f(_ s: String, _ x: Any, _ y: Any) -> String { f(s, x).replacingOccurrences(of: "{1}", with: "\(y)") }
@@ -36,12 +38,12 @@ func paste(_ patternOf: String, _ s: String) -> Bool { s.range(of: "^(?:" + patt
 
 // Names, rarities and categories for the notifications, read from the files of the interface (Names.java).
 enum AircraftNames {
-    static let LEVELS = ["", "Commun", "Peu commun", "Rare", "Épique", "Légendaire", "Mythique"]
+    static let LEVELS = ["", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
     private static let lockBox = NSRecursiveLock()
     private static var types: [String: String]?, rareOnes: [String: Int]?, cat: [String: String]?, airlines: [String: String]?
     static func empty() { lockBox.lock(); types = nil; lockBox.unlock() }
     private static func enterApp(_ s: String) -> [String] { s.components(separatedBy: "`") }
-    private static func rows() -> [[String]] { enterApp(String(data: Lang.openTarget("glossaire.js") ?? Data(), encoding: .utf8) ?? "").dropFirst().first.map { $0.components(separatedBy: "\n").map { $0.components(separatedBy: "|") } } ?? [] }
+    private static func rows() -> [[String]] { enterApp(String(data: Lang.openTarget("glossary.js") ?? Data(), encoding: .utf8) ?? "").dropFirst().first.map { $0.components(separatedBy: "\n").map { $0.components(separatedBy: "|") } } ?? [] }
     static func type(_ c: String) -> String {
         lockBox.lock(); defer { lockBox.unlock() }
         if types == nil { var m: [String: String] = [:]; for v in rows() where v.count > 2 { m[v[0]] = (v[1] + " " + v[2]).trimmingCharacters(in: .whitespaces) }; types = m }
@@ -49,7 +51,7 @@ enum AircraftNames {
     }
     private static func downloading() {
         if rareOnes != nil { return }
-        var r: [String: Int] = [:], k: [String: String] = [:]; let b = enterApp(AppFiles.textOf("rarete.js"))
+        var r: [String: Int] = [:], k: [String: String] = [:]; let b = enterApp(AppFiles.textOf("rarity.js"))
         if b.count > 1 { for z in search("(\\w+?)([1-6])([LAGMH])\\d*(?= |$)", b[1]) { r[z[1]] = Int(z[2]); k[z[1]] = z[3] } }
         for v in rows() where v.count > 3 && v[3].hasPrefix("H") { let u = k[v[0]] ?? ""; k[v[0]] = u.contains("H") ? u : u + "H" }
         if b.count > 3 { for z in search("(\\w{3})[1-6][^\\d ]*(\\d+)(?= |$)", b[3]) { lgn[z[1]] = Int(z[2]) } }

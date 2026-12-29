@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
@@ -12,7 +12,7 @@
   </head>
   <body class="map">
     <main id="main">
-      <section id="stage" aria-label="Carte">
+      <section id="stage" aria-label="Map">
         <video id="cam" autoplay playsinline muted></video><canvas id="cv"></canvas>
         <div id="cues">
           <p id="cue" class="big"></p>
@@ -20,14 +20,14 @@
         </div>
         <p id="osm">Esri, Vantor, Earthstar Geographics</p>
         <div id="mapb">
-          <button id="cal">Décalé ?</button
-          ><button id="vis" aria-label="Viseur ou carte">
+          <button id="cal">Off target?</button
+          ><button id="vis" aria-label="Finder or map">
             <svg viewBox="0 0 24 24">
               <path d="M12 2.500v6M12 15.500v6M2.500 12h6M15.500 12h6" />
               <circle cx="12" cy="12" r="7" /></svg
-            ><span>Viseur</span></button
+            ><span>Finder</span></button
           ><button id="full"></button
-          ><button id="grow" aria-label="Agrandir la carte">
+          ><button id="grow" aria-label="Enlarge the map">
             <svg viewBox="0 0 24 24">
               <path class="g1" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
               <path class="g2" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" />
@@ -37,14 +37,14 @@
       </section>
       <section id="info" aria-live="off">
         <div id="pager">
-          <button id="prev" aria-label="Précédent">
+          <button id="prev" aria-label="Previous">
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <div>
             <p id="count"></p>
             <i id="rz" hidden></i>
           </div>
-          <button id="next" aria-label="Suivant">
+          <button id="next" aria-label="Next">
             <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
@@ -99,7 +99,7 @@
         <svg viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="8.500" />
           <circle cx="12" cy="12" r="3" /></svg
-        >Ciel
+        >Sky
       </button>
       <button id="hangar">
         <svg viewBox="0 0 24 24"><path d="M3 20V10l9-5.500 9 5.500v10M7 20v-7h10v7M7 16.500h10" /></svg>Hangar
@@ -110,55 +110,55 @@
           <path
             d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.500 1 4 3 4 5.800"
           /></svg
-        >Amis
+        >Friends
       </button>
       <button id="gear">
         <svg viewBox="0 0 24 24">
           <path d="M3 8h9M18 8h3M3 16h3M12 16h9" />
           <circle cx="15" cy="8" r="3" />
           <circle cx="9" cy="16" r="3" /></svg
-        >Réglages
+        >Settings
       </button>
     </nav>
     <div id="set" class="page" hidden></div>
     <div id="hg" class="page" hidden></div>
     <div id="po" class="page" hidden></div>
     <div id="af" hidden></div>
-    <button id="haut" aria-label="Revenir en haut" hidden>
+    <button id="haut" aria-label="Back to top" hidden>
       <svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
     </button>
     <div id="welcome" class="page" hidden></div>
     <div id="toast" role="status"></div>
-    <script src="langue.js"></script>
+    <script src="language.js"></script>
     <script src="satellite.min.js"></script>
     <script src="types.js"></script>
     <script src="livery.js"></script>
     <script src="airlines.js"></script>
-    <script src="glossaire.js"></script>
-    <script src="rarete.js"></script>
+    <script src="glossary.js"></script>
+    <script src="rarity.js"></script>
     <script src="credits.js"></script>
-    <script src="familles.js"></script>
+    <script src="families.js"></script>
     <script src="photos.js"></script>
     <script src="media.js"></script>
-    <script src="col.js"></script>
-    <script src="jeu.js"></script>
-    <script src="carte.js"></script>
+    <script src="collection.js"></script>
+    <script src="game.js"></script>
+    <script src="card.js"></script>
     <script src="data.js"></script>
     <script src="models.js"></script>
     <script src="live.js"></script>
     <script src="live-view.js"></script>
     <script src="changelog.js"></script>
-    <script src="maj.js"></script>
+    <script src="updates.js"></script>
     <script src="sky.js"></script>
     <script src="satcat.js"></script>
     <script src="scene.js"></script>
-    <script src="notif.js"></script>
+    <script src="alerts.js"></script>
     <script src="app.js"></script>
     <script src="hangar.js"></script>
     <script src="noble.min.js"></script>
     <script src="qrcode.min.js"></script>
-    <script src="relais.js"></script>
-    <script src="amis.js"></script>
+    <script src="relays.js"></script>
+    <script src="friends.js"></script>
     <script type="module" src="plane.js"></script>
   </body>
 </html>

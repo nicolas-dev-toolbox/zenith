@@ -298,7 +298,7 @@ public class WatchTest {
       );
     }
     Map<String, String> m = Names.parseTypes(
-      new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossaire.js")), "UTF-8")
+      new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossary.js")), "UTF-8")
     );
     ok(
       "noms",
@@ -325,7 +325,7 @@ public class WatchTest {
         w[1].endsWith("m, 887 km/h.")
     );
     Map<String, Integer> ra = Names.parseRare(
-      new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarete.js")), "UTF-8")
+      new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarity.js")), "UTF-8")
     );
     ok(
       "rareté",
@@ -336,8 +336,8 @@ public class WatchTest {
         ra.get("aRYR") == 1 &&
         ra.get("aAAL") == 1
     );
-    String rr = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarete.js")), "UTF-8"),
-      gg = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossaire.js")), "UTF-8");
+    String rr = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarity.js")), "UTF-8"),
+      gg = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossary.js")), "UTF-8");
     Map<String, Integer> ln = Names.parseLines(rr);
     Map<String, String> mt = Names.parseEngines(gg),
       ct = Names.parseCats(rr, gg);

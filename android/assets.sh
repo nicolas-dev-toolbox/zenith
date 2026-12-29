@@ -4,12 +4,12 @@ set -e
 D=$(mkdir -p "$1" && cd "$1" && pwd); cd "$(dirname "$0")"
 cp -r app/. "$D"/
 # Models and liveries of the most common airlines; the others are downloaded by the app.
-bash modeles.sh && cp -r .cache/modeles "$D/modeles"
+bash fetch-models.sh && cp -r .cache/modeles "$D/modeles"
 # No secret in the app: keys are entered in the settings. Another configuration: CONFIG=path.json bash build.sh
 [ -z "$CONFIG" ] || cp "$CONFIG" "$D/config.json"
 # Comments and spaces removed (variable names kept), licences kept.
 E=.cache/esbuild; [ -d $E/node_modules/esbuild ] || npm i --silent --no-fund --no-audit --prefix $E esbuild@0.28.2 >/dev/null
 [ -d $E/node_modules/acorn ] || npm i --silent --no-fund --no-audit --prefix $E acorn@8 >/dev/null
-node tools/langues.js "$D"
-node tools/motifs.js "$D"
-node tools/allege.js "$D"
+node tools/languages.js "$D"
+node tools/patterns.js "$D"
+node tools/minify.js "$D"

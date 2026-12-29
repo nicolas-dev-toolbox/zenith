@@ -2,7 +2,7 @@
    Models and paints: FlightGear and contributors, via atlaspop-models (GPL v2+), see the credits. Rendering: three.js (MIT). */
 import * as T from 'three';
 import { GLTFLoader } from './gltf.js';
-import { decor } from './decor.js';
+import { decor } from './scenery.js';
 const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.toneMapping = T.NeutralToneMapping;
 r.shadowMap.enabled = true;
@@ -703,7 +703,7 @@ async function build(def, file, L, opt) {
       );
       s.add(dc.m);
     } catch (e) {
-      console.warn('décor', e && e.message);
+      console.warn('scenery', e && e.message);
     }
   let rt0;
   if (dc) {
@@ -913,7 +913,7 @@ async function next() {
   try {
     u = await draw(j.v, j.def, j.file, j.L);
   } catch (e) {
-    console.warn('modèle 3D', j.k, e && e.message);
+    console.warn('3D model', j.k, e && e.message);
   }
   cache.set(j.k, u);
   for (const k of cache.keys()) {

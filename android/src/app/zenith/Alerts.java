@@ -153,16 +153,16 @@ class Alerts {
   }
 
   static String[] resume(int n, int nu, int rare, String top) {
-    String s = nu == 0 ? Lang.t("Aucune nouveauté.") : nu == 1 ? Lang.t("1 nouveauté.") : Lang.f("{0} nouveautés.", nu);
+    String s = nu == 0 ? Lang.t("No new finds.") : nu == 1 ? Lang.t("1 new find.") : Lang.f("{0} new finds.", nu);
     if (rare > 1 && top.length() > 0) s +=
       " " +
-      Lang.t("Le plus rare :") +
+      Lang.t("The rarest:") +
       " " +
       top +
       ", " +
       Lang.t(Names.LEVELS[rare]).toLowerCase(java.util.Locale.FRANCE) +
       ".";
-    return new String[] { Lang.f(n > 1 ? "{0} passages aujourd'hui" : "{0} passage aujourd'hui", n), s };
+    return new String[] { Lang.f(n > 1 ? "{0} passes today" : "{0} pass today", n), s };
   }
 
   static void summary(Context c, JSONObject cfg) {

@@ -417,7 +417,7 @@
       ['opensky-network.org', 'OpenSky'],
       ['avioadsb.org', 'AvioADSB'],
       ['live.glidernet.org', 'Open Glider Network'],
-      ['api.v2.sondehub.org', 'SondeHub, ballons-sondes'],
+      ['api.v2.sondehub.org', 'SondeHub, weather balloons'],
     ],
     iRad = 0,
     srcAt = 0,
@@ -513,12 +513,12 @@
   }
   /* Aircraft without model or registration: often a leisure pilot tracked by an app (SafeSky) that keeps it anonymous. Open Glider Network at least says what it is; matched by position, altitude, speed and heading. Never worth a card. */
   var KIND_OF = {
-    2: 'Avion remorqueur',
-    3: 'Hélicoptère léger',
-    5: 'Avion de parachutistes',
-    6: 'Deltaplane',
-    7: 'Parapente',
-    8: 'Petit avion à hélice',
+    2: 'Tow plane',
+    3: 'Light helicopter',
+    5: 'Skydiving plane',
+    6: 'Hang glider',
+    7: 'Paraglider',
+    8: 'Small propeller plane',
   };
   function anonymous(x) {
     var U = Object.values(planes).filter(function (p) {
@@ -1168,20 +1168,20 @@
         return airline && T ? commonsPhoto(airline, T[0], '', p.type) : Promise.reject();
       })
       .catch(function () {
-        return phototype(p.type, airline ? 'Même modèle, autre compagnie' : 'Même modèle');
+        return phototype(p.type, airline ? 'Same model, another airline' : 'Same model');
       })
       .catch(function () {
-        return wiki(T && T[1], airline ? 'Même modèle, autre compagnie' : 'Même modèle', p.type);
+        return wiki(T && T[1], airline ? 'Same model, another airline' : 'Same model', p.type);
       })
       .catch(function () {
-        return exact(p.type, 'Même modèle');
+        return exact(p.type, 'Same model');
       })
       .catch(function () {
-        return wikiq(p.type, 'Même modèle');
+        return wikiq(p.type, 'Same model');
       })
       .catch(function () {
         var g = GLO[p.type];
-        return g ? commonsPhoto(g.f, g.n, 'Même modèle', p.type) : Promise.reject();
+        return g ? commonsPhoto(g.f, g.n, 'Same model', p.type) : Promise.reject();
       })
       .then(done)
       .catch(function () {
@@ -1224,7 +1224,7 @@
         o = {
           src: i.thumburl || i.url,
           cr:
-            (tag || 'Même compagnie et modèle') +
+            (tag || 'Same airline and model') +
             '. © ' +
             (a || 'Wikimedia Commons') +
             ', ' +
@@ -1340,7 +1340,7 @@
         o = {
           src: w > 960 && /\/\d+px-/.test(small) ? small.replace(/\/\d+px-/, '/960px-') : small,
           alt: small,
-          cr: tag + ', Wikipédia',
+          cr: tag + ', Wikipedia',
           link: j.content_urls.mobile.page,
         };
       cachePut(k, isGood(o));
@@ -1368,7 +1368,7 @@
           return p.thumbnail && !Refus.non(p.thumbnail.source) && Media.titleMatches(p.title, t);
         });
       if (!L.length) throw 0;
-      var o = { src: L[0].thumbnail.source, cr: tag + ', Wikipédia', link: L[0].fullurl };
+      var o = { src: L[0].thumbnail.source, cr: tag + ', Wikipedia', link: L[0].fullurl };
       cachePut(k, isGood(o));
       return o;
     });
@@ -1388,7 +1388,7 @@
   }
   /* Distance on the ground between its path and you: "850 m to your side". Never a word that reads as a height. */
   function sideText(d) {
-    return d < 0.15 ? 'pile au-dessus de toi' : metresText(d) + ' à côté de toi';
+    return d < 0.15 ? 'right above you' : metresText(d) + ' from you';
   }
   function Cote(d) {
     var s = sideText(d);
@@ -1458,8 +1458,8 @@
       return x.k === 't' ? typeName(x.id) : Col.get('s', x.id).name;
     });
     toast(
-      'Nouveau dans ta collection : ' +
-        (L.length < 4 ? L.join(', ') : L.slice(0, 2).join(', ') + ' et ' + (L.length - 2) + ' autres') +
+      'New in your collection: ' +
+        (L.length < 4 ? L.join(', ') : L.slice(0, 2).join(', ') + ' and ' + (L.length - 2) + ' others') +
         ', +' +
         x +
         ' points' +
@@ -1508,7 +1508,7 @@
       b = $('hangar');
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
-    b.setAttribute('aria-label', 'Hangar' + (n ? ', ' + n + (n > 1 ? ' cartes' : ' carte') + ' à découvrir' : ''));
+    b.setAttribute('aria-label', 'Hangar' + (n ? ', ' + n + (n > 1 ? ' cards' : ' card') + ' to discover' : ''));
   }
   /* Back in the app: everything that passed since the last opening, aircraft (read by the background watch) and satellites (computed again). */
   var ABS = [],
@@ -1529,10 +1529,10 @@
     if (!r.n) return;
     Col.news();
     toast(
-      'Rattrapage : ' +
+      'Catch-up: ' +
         fr(r.n) +
-        (r.n > 1 ? ' passages retrouvés' : ' passage retrouvé') +
-        (r.k ? ', ' + r.k + (r.k > 1 ? ' nouveaux modèles' : ' nouveau modèle') : ''),
+        (r.n > 1 ? ' passes recovered' : ' pass recovered') +
+        (r.k ? ', ' + r.k + (r.k > 1 ? ' new models' : ' new model') : ''),
     );
     render();
     setTimeout(present, 2500);
@@ -1762,7 +1762,7 @@
             Cote(c.d) +
             ', à ' +
             hm(c.t) +
-            (q && q.lit && Sky.sunAlt(me, c.t) < -6 ? '. Visible à l\u2019œil nu, lève les yeux' : ''),
+            (q && q.lit && Sky.sunAlt(me, c.t) < -6 ? '. Visible to the naked eye, look up' : ''),
         });
       },
       function () {
@@ -1818,9 +1818,9 @@
         WEATHER.cloud = n;
         WEATHER.rain = c.precipitation > 0.05 || (w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95;
         if (WEATHER.rain) WEATHER.cloud = Math.max(0.75, n);
-        WEATHER.txt = WEATHER.rain ? 'Pluie' : n > 0.8 ? 'Couvert' : n > 0.4 ? 'Nuageux' : 'Dégagé';
+        WEATHER.txt = WEATHER.rain ? 'Rain' : n > 0.8 ? 'Overcast' : n > 0.4 ? 'Cloudy' : 'Clear';
         WEATHER.orage = w >= 95;
-        if (WEATHER.orage) WEATHER.txt = 'Orage';
+        if (WEATHER.orage) WEATHER.txt = 'Storm';
         WEATHER.ok = 1;
         render();
       })
@@ -1857,7 +1857,7 @@
             ? p.desc.toLowerCase().replace(/(^|[\s-])\S/g, function (c) {
                 return c.toUpperCase();
               })
-            : p.type || (p.sortKey ? p.sortKey : p.live || p.sp ? 'Appareil non identifié' : 'Relevé en cours');
+            : p.type || (p.sortKey ? p.sortKey : p.live || p.sp ? 'Unidentified aircraft' : 'Scan in progress');
   }
   /* ── satellites ── */
   var satAll = false,
@@ -1897,7 +1897,7 @@
       }),
     ]).then(function (r) {
       var a = Sky.parse(r[0], 1).filter(function (s) {
-          return s.name === 'ISS' || s.name === 'Station Tiangong';
+          return s.name === 'ISS' || s.name === 'Tiangong station';
         }),
         ids = {};
       a.forEach(function (s) {
@@ -1906,7 +1906,7 @@
       Sky.parse(r[1]).forEach(function (s) {
         if (!ids[s.id]) {
           ids[s.id] = 1;
-          s.big = s.name === 'ISS' || s.name === 'Station Tiangong';
+          s.big = s.name === 'ISS' || s.name === 'Tiangong station';
           a.push(s);
         }
       });
@@ -1951,8 +1951,8 @@
     toast(
       s.name +
         (t
-          ? ' est passé ' + when(t).replace('à ', 'à ') + (c ? ', ' + sideText(c.d) + '' : '') + '. Il est déjà loin.'
-          : ' est déjà loin.'),
+          ? ' passed ' + when(t).replace('¦to', '¦to') + (c ? ', ' + sideText(c.d) + '' : '') + '. It is already far away.'
+          : ' is already far away.'),
     );
     return true;
   }
@@ -1990,7 +1990,7 @@
   }
   function le(a) {
     var d = Sky.dir(a);
-    return (/^[eo]/.test(d) ? 'l\u2019' : 'le ') + d;
+    return (/^[eo]/.test(d) ? 'the ¦before a vowel' : 'the ¦masculine') + d;
   }
   function hm(t) {
     return new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
@@ -2002,12 +2002,12 @@
     return (
       (k <= 0
         ? d.getHours() >= 18
-          ? 'ce soir'
-          : 'aujourd\u2019hui'
+          ? 'tonight'
+          : 'today'
         : k === 1
-          ? 'demain'
+          ? 'tomorrow'
           : d.toLocaleDateString(LOC, { weekday: 'long' })) +
-      ' à ' +
+      ' at ' +
       hm(t)
     );
   }
@@ -2091,12 +2091,12 @@
   function ago(t) {
     var m = Math.round((Date.now() - t) / 6e4);
     return m < 1
-      ? 'à l\u2019instant'
+      ? 'just now'
       : m < 60
-        ? PHR('il y a {0}\u00a0min', m)
+        ? PHR('{0} min ago', m)
         : m < 1440
-          ? PHR('il y a {0}\u00a0h', Math.round(m / 60))
-          : PHR('le {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
+          ? PHR('{0} h ago', Math.round(m / 60))
+          : PHR('on {0}', new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }));
   }
   /* ── rendu ── */
   /* The real sky gives the app its colours. */
@@ -2116,11 +2116,11 @@
     ['nl', 'Nederlands'],
   ];
   var TH = [
-    ['ciel', 'Ciel'],
-    ['affiche', 'Affiche'],
+    ['ciel', 'Sky'],
+    ['affiche', 'Poster'],
     ['format', 'Radar'],
-    ['livree', 'Billet'],
-    ['hublot', 'Hublot'],
+    ['livree', 'Ticket'],
+    ['hublot', 'Window'],
   ];
   var OR = '#ff5a1f',
     CASE = 'rgba(4,12,18,.45)',
@@ -2182,7 +2182,7 @@
       r.setProperty('--l3', L ? L[0] : c.a);
     }
     OR = T === 'affiche' ? '#ffb52e' : T === 'format' ? '#5dff9b' : '#ff7a3d';
-    FONT = { ciel: 'Mona', showPoster: 'Schibsted', format: 'B612', livree: 'Archivo', hublot: 'Hanken' }[T];
+    FONT = { ciel: 'Mona', affiche: 'Schibsted', format: 'B612', livree: 'Archivo', hublot: 'Hanken' }[T];
     var dark = v[2] !== '#ffffff' && T !== 'format';
     if (N.bars)
       N.bars(
@@ -2221,7 +2221,7 @@
   /* Size and width per theme: name alone (px at top), cities of a route (v). */
   var FIT = {
     ciel: { px: 34, top: 38, a: 50, b: 120, v: 26 },
-    showPoster: { px: 36, top: 40, a: 100, b: 100, v: 27, col: 54 },
+    affiche: { px: 36, top: 40, a: 100, b: 100, v: 27, col: 54 },
     format: { px: 28, top: 32, a: 100, b: 100, v: 22 },
     livree: { px: 36, top: 40, a: 62, b: 110, v: 27, bi: 17, pad: 36 },
     hublot: { px: 32, top: 34, a: 100, b: 100, v: 25, pad: 22 },
@@ -2361,7 +2361,7 @@
     f.className = V.none || !t ? 'none' : (V.d3 ? 'd3' : 'photo') + (V.both ? ' has' : '');
     put('cr', V.ph && !V.d3 ? V.ph.cr : '');
     $('cr').dataset.link = (V.ph && V.ph.link) || '';
-    $('tog').setAttribute('aria-label', V.d3 ? 'Voir la photo' : 'Voir en 3D');
+    $('tog').setAttribute('aria-label', V.d3 ? 'Show the photo' : 'Show in 3D');
     showSkyModel(t, V.d3 && !(cfg.img === 'photo' && !ph));
     /* Photo chosen but not there yet: the still 3D picture waits. */ var u = V.src || '';
     if (im.dataset.u === u) return;
@@ -2419,7 +2419,7 @@
     save(false);
     render();
   }
-  $('tog').setAttribute('aria-label', 'Passer de la 3D à la photo');
+  $('tog').setAttribute('aria-label', 'Switch between 3D and photo');
   $('tog').onclick = function (e) {
     e.stopPropagation();
     flip();
@@ -2433,7 +2433,7 @@
     var k =
       s.name === 'ISS'
         ? 'International_Space_Station'
-        : s.name === 'Station Tiangong'
+        : s.name === 'Tiangong station'
           ? 'Tiangong_space_station'
           : /Hubble/.test(s.name)
             ? 'Hubble_Space_Telescope'
@@ -2521,7 +2521,7 @@
         return p.id === sel;
       }),
       NB = '\u00a0';
-    $('vis').querySelector('span').textContent = view === 'aim' ? 'Carte' : 'Viseur';
+    $('vis').querySelector('span').textContent = view === 'aim' ? 'Map' : 'Finder';
     if (t && t.rec) {
       var p = t.p,
         qd = Math.round((t.cp && t.cp.t ? t.cp.t - Date.now() : 0) / 1e3),
@@ -2536,28 +2536,28 @@
       /* One message: when it passes, then whether it can be seen. No slant distance (844 km) next to the altitude: nobody knows which one to read. */
       count =
         qd > 4
-          ? 'Passe au-dessus de toi dans ' + aq(qd)
+          ? 'Passes above you in ' + aq(qd)
           : qd < -4
-            ? PHR('Vient de passer, il y a {0}', aq(-qd))
-            : 'Au-dessus de toi, maintenant';
+            ? PHR('Just passed, {0} ago', aq(-qd))
+            : 'Above you, right now';
       var loin = p.el <= 10,
         pq = loin && qd > 4 ? Sky.sat(t, me, t.cp.t) : null;
       sub = loin
         ? qd <= 4
-          ? 'Il est déjà derrière l\u2019horizon.'
+          ? 'It is already below the horizon.'
           : pq && pq.lit && Sky.sunAlt(me, t.cp.t) < -6
-            ? 'Tu pourras le voir à l\u2019œil nu.'
-            : 'Il passera sans être visible à l\u2019œil nu.'
+            ? 'You will be able to see it with the naked eye.'
+            : 'It will pass without being visible to the naked eye.'
         : t.eye
-          ? 'Visible à l\u2019œil nu, regarde vers ' + le(p.az) + '.'
+          ? 'Visible to the naked eye, look towards ' + le(p.az) + '.'
           : t.dark
-            ? 'Invisible : il est dans l\u2019ombre de la Terre.'
-            : 'Trop haut pour être vu en plein jour.';
+            ? 'Invisible: it is in the Earth’s shadow.'
+            : 'Too high to be seen in daylight.';
       ph = satPhoto(t);
       nums([
         [fr(p.h) + NB + 'km', 'altitude'],
-        [fr(Math.round(p.v / 100) * 100) + NB + 'km/h', 'vitesse'],
-        [fr((t.rec.no * 1440) / 6.2831853), 'tours par jour'],
+        [fr(Math.round(p.v / 100) * 100) + NB + 'km/h', 'speed'],
+        [fr((t.rec.no * 1440) / 6.2831853), 'orbits per day'],
       ]);
       var rgt = Satcat.info(t.id);
       if (rgt && rgt.sentence) note = rgt.sentence;
@@ -2566,7 +2566,7 @@
         q = nowPos(t),
         l = Sky.look(home(), q.lat, q.lon, q.alt),
         r = routeOf(t, m),
-        nm = !t.type && !t.desc && IDF[t.id] && IDF[t.id].p ? 'Identification en cours' : name(t),
+        nm = !t.type && !t.desc && IDF[t.id] && IDF[t.id].p ? 'Identifying' : name(t),
         cn = Col.al(t.call) && !Col.airlineCode(t) ? '' : airlineName(t.call) || m.air || (t.op ? airlineName(t.op + '1') : ''),
         flight = m.iata || t.call;
       m.route = r;
@@ -2585,43 +2585,43 @@
         sub =
           (cn ? cn + ', ' : '') +
           (t.type && operates(t.type, Col.airlineCode(t))
-            ? PHR('vol assuré par {0}', AIRLINES[operates(t.type, Col.airlineCode(t))]) + ', '
+            ? PHR('operated by {0}', AIRLINES[operates(t.type, Col.airlineCode(t))]) + ', '
             : '') +
           nm;
       } else {
         c1 = cn || nm;
-        sub = cn ? nm + (flight ? ', vol ' + flight : '') : t.reg ? (t.sonde ? 'Numéro ' : 'Immatriculé ') + t.reg : t.call;
+        sub = cn ? nm + (flight ? ', flight ' + flight : '') : t.reg ? (t.sonde ? 'Number ' : 'Registration ') + t.reg : t.call;
         note = t.sonde
           ? t.vs > 1
-            ? 'Il monte, emporté par le vent.'
+            ? 'Rising, carried by the wind.'
             : t.vs < -1
-              ? 'Le ballon a éclaté, la sonde retombe.'
-              : 'Il dérive avec le vent.'
+              ? 'The balloon has burst, the probe is falling back.'
+              : 'Drifting with the wind.'
           : r === null
-            ? (!t.type && !t.reg && !t.call ? 'Il vole sans donner son immatriculation.' : 'Trajet inconnu.') +
-              (t.blur ? '' : ' Il va vers ' + le(t.track) + '.')
-            : 'Recherche du trajet';
+            ? (!t.type && !t.reg && !t.call ? 'It flies without giving its registration.' : 'Unknown route.') +
+              (t.blur ? '' : ' Heading ' + le(t.track) + '.')
+            : 'Looking for the route';
       }
       nums([
         [
           fr(Math.round(q.alt / 10) * 10) + NB + 'm',
-          t.vs > 1.5 ? 'en montée' : t.vs < -1.5 ? 'en descente' : 'altitude',
+          t.vs > 1.5 ? 'climbing' : t.vs < -1.5 ? 'descending' : 'altitude',
         ],
-        [t.blur ? '…' : fr(t.gs * 1.852) + NB + 'km/h', t.blur ? 'mesure en cours' : 'vitesse'],
-        r ? [fr(Sky.km(q.lat, q.lon, r.d.lat, r.d.lon)) + NB + 'km', 'restants'] : [fr(l.d, 1) + NB + 'km', 'de toi'],
+        [t.blur ? '…' : fr(t.gs * 1.852) + NB + 'km/h', t.blur ? 'being measured' : 'speed'],
+        r ? [fr(Sky.km(q.lat, q.lon, r.d.lat, r.d.lon)) + NB + 'km', 'to go'] : [fr(l.d, 1) + NB + 'km', 'from you'],
       ]);
       eye =
-        'Regarde ' +
-        (/^[eo]/.test(Sky.dir(l.az)) ? 'à l\u2019' : 'au ') +
+        'Look ' +
+        (/^[eo]/.test(Sky.dir(l.az)) ? '¦to, before a vowel' : '¦to, masculine') +
         Sky.dir(l.az) +
         ', ' +
         (l.el > 70
-          ? 'presque au-dessus de ta tête'
+          ? 'almost above your head'
           : l.el > 45
-            ? 'bien haut'
+            ? 'high up'
             : l.el > 25
-              ? 'à mi-hauteur'
-              : 'assez bas');
+              ? 'halfway up'
+              : 'fairly low');
     } else {
       var PR,
         pn = outage(),
@@ -2633,59 +2633,59 @@
           return q.t > Date.now();
         });
       c1 =
-        pn === 'internet' ? 'Pas d\u2019internet' : off ? 'Relevé en attente' : lastOk ? 'Ciel dégagé' : 'Un instant';
-      count = 'Ton cercle : ' + cfg.radius + NB + 'km';
+        pn === 'internet' ? 'No internet' : off ? 'Scan pending' : lastOk ? 'Clear skies' : 'One moment';
+      count = 'Your circle: ' + cfg.radius + NB + 'km';
       var g0 = !off && lastOk ? ghost(z) : null;
       if (g0) gh = g0;
       sub =
         pn === 'internet'
-          ? 'Zénith reprendra dès que la connexion sera revenue.'
+          ? 'Zénith will resume as soon as the connection is back.'
           : off
-            ? 'Le service qui suit les avions ne répond pas. ' +
-              (es ? 'Nouvel essai dans ' + es + ' s.' : 'Nouvel essai en cours.')
+            ? 'The aircraft tracking service is not answering. ' +
+              (es ? 'New attempt in ' + es + ' s.' : 'New attempt in progress.')
             : !lastOk
-              ? 'Recherche des avions.'
+              ? 'Looking for aircraft.'
               : s != null
-                ? name(soon.p) + ' approche par ' + le(soon.az) + '. Lève les yeux.'
+                ? name(soon.p) + ' is coming from ' + le(soon.az) + '. Look up.'
                 : (PR = nearest()).length
-                  ? (PR.length > 1 ? PR.length + ' avions passent' : 'Un avion passe') +
-                    ' juste en dehors de ton cercle : ' +
-                    (PR.length > 1 ? 'ils sont' : 'il est') +
-                    ' sur la carte.'
+                  ? (PR.length > 1 ? PR.length + ' aircraft are passing' : 'One aircraft is passing') +
+                    ' just outside your circle: ' +
+                    (PR.length > 1 ? 'they are' : 'it is') +
+                    ' on the map.'
                   : nxs
-                    ? 'Prochain objet spatial : ' + nxs.name + ', ' + when(nxs.t) + '.'
-                    : 'Rien ne passe au-dessus de toi.';
+                    ? 'Next space object: ' + nxs.name + ', ' + when(nxs.t) + '.'
+                    : 'Nothing is passing above you.';
       /* Say what an empty sky is based on. */ if (!off && lastOk && s == null && !PR.length)
         sub =
           (ETAT.n
-            ? ETAT.n + (ETAT.n > 1 ? ' avions' : ' avion') + ' dans la région, aucun près de toi. '
+            ? ETAT.n + (ETAT.n > 1 ? ' aircraft¦many' : ' aircraft¦one') + ' in the area, none near you. '
             : ETAT.rep > 1
-              ? 'Aucun avion à 110 km à la ronde, vérifié sur ' + ETAT.rep + ' services. '
-              : 'Aucun avion signalé, mais un seul service répond : il peut en manquer. ') + (nxs ? sub : '');
+              ? 'No aircraft within 110 km, checked with ' + ETAT.rep + ' services. '
+              : 'No aircraft reported, but only one service is answering: some may be missing. ') + (nxs ? sub : '');
       if (!off && lastOk && s != null)
         c1 =
-          'Dans ' +
+          'In ' +
           (s < 60
             ? Math.max(1, Math.round(s)) + NB + 's'
             : Math.floor(s / 60) + NB + 'min' + (Math.round(s % 60) > 4 ? NB + Math.min(59, Math.round(s % 60)) : ''));
       if (!off && lastOk) {
         var J = dayName();
         nums([
-          [fr(J.n), J.n > 1 ? 'passés aujourd\u2019hui' : 'passé aujourd\u2019hui'],
-          [fr(J.w), J.w > 1 ? 'nouveautés' : 'nouveauté'],
-          [J.m + NB + 'sur' + NB + '3', 'missions'],
+          [fr(J.n), J.n > 1 ? 'passed today¦many' : 'passed today¦one'],
+          [fr(J.w), J.w > 1 ? 'new finds' : 'new find'],
+          [J.m + NB + 'of' + NB + '3', 'missions'],
         ]);
       }
       if (z && !off) {
         count = '';
         note =
-          'Dernier passage, ' +
+          'Last pass, ' +
           ago(z.l) +
-          ' : ' +
+          ': ' +
           (z.sp
             ? z.name
-            : (z.type ? typeName(z.type) : 'Type inconnu') + (Col.airlineCode(z) ? ', ' + AIRLINES[Col.airlineCode(z)] : '')) +
-          (z.d != null ? ', passé ' + sideText(z.d) + '' : '') +
+            : (z.type ? typeName(z.type) : 'Unknown type') + (Col.airlineCode(z) ? ', ' + AIRLINES[Col.airlineCode(z)] : '')) +
+          (z.d != null ? ', passed ' + sideText(z.d) + '' : '') +
           '.';
       }
     }
@@ -2696,29 +2696,29 @@
         dv = V0 && V0.d != null && Date.now() - V0.l < 12e5 ? V0.d : null;
       if (ec.t > 4)
         zt =
-          'Passera ' +
+          'Will pass ' +
           sideText(ec.d) +
-          ' dans ' +
+          ' in ' +
           (ec.t < 60 ? Math.round(ec.t) + NB + 's' : Math.round(ec.t / 60) + NB + 'min');
       else {
         var dm = Math.min(ec.d, dv == null ? 1e9 : dv);
-        zt = 'Passé ' + sideText(dm);
+        zt = 'Passed ' + sideText(dm);
       }
     }
     if (t && t.rec && t.cp && t.cp.t)
       zt =
-        (Date.now() < t.cp.t ? 'Passera ' : 'Passé ') +
+        (Date.now() < t.cp.t ? 'Will pass ' : 'Passed ') +
         sideText(t.cp.d); /* The most useful first: where to look; tapping the line opens the viewfinder. */
     put('znt', eye || zt);
     put('zns', eye ? zt : '');
     if (t && !t.rec)
       count =
         L.length > 1
-          ? i + 1 + ' sur ' + L.length + ' dans ton cercle' + (lastOk ? '' : ', mise à jour\u2026')
+          ? i + 1 + ' of ' + L.length + ' in your circle' + (lastOk ? '' : ', updating…')
           : lastOk
             ? ''
-            : 'Mise à jour\u2026';
-    else if (t && L.length > 1) count = i + 1 + ' sur ' + L.length + '. ' + count;
+            : 'Updating…';
+    else if (t && L.length > 1) count = i + 1 + ' of ' + L.length + '. ' + count;
     document.body.className =
       't-' +
       cfg.theme +
@@ -2763,7 +2763,7 @@
       big1($('c1'), c1, big && !aim && F.pad ? Object.assign({}, F, { cut: F.pad }) : F);
       big1($('c2'), '', F);
     }
-    $('title').setAttribute('aria-label', c2 ? PHR('De {0} à {1}', c1, c2) : c1);
+    $('title').setAttribute('aria-label', c2 ? PHR('From {0} to {1}', c1, c2) : c1);
     if (!t && mode === 'route') {
       mode = 'circle';
       goal = null;
@@ -2771,9 +2771,9 @@
     var mt = t && (meta[t.id] || {}),
       bt =
         mode !== 'circle' && (mode !== 'route' || t.rec || mt.route || mt.vol)
-          ? 'Recentrer'
+          ? 'Recenter'
           : t && (t.rec || mt.route || mt.vol)
-            ? 'Voir le trajet'
+            ? 'Show the route'
             : '';
     put('full', bt);
     size();
@@ -3351,7 +3351,7 @@
   }
   var jump = 1,
     TOPS = {},
-    TSIZE = { ciel: 78, showPoster: 62, format: 66, livree: 62, hublot: 68 };
+    TSIZE = { ciel: 78, affiche: 62, format: 66, livree: 62, hublot: 68 };
   /* The selected aircraft: 3D model seen from above, otherwise a silhouette. */
   function hero(X, Y, a, t) {
     var z = (SMALL ? 46 : TSIZE[cfg.theme]) * (mode === 'route' ? 0.66 : 1),
@@ -3561,7 +3561,7 @@
       var hz = s.blur ? circleAt(c[0], c[1], 9, OR) : hero(c[0], c[1], (s.track * Math.PI) / 180, s);
       hits.push([c[0], c[1], s.id]);
     }
-    var h = bad > 3 && !good ? 'Images satellite indisponibles, nouvel essai en cours' : locErr;
+    var h = bad > 3 && !good ? 'Satellite imagery unavailable, trying again' : locErr;
     if ($('hint').textContent !== h) $('hint').textContent = h;
   }
   /* ── viseur ── */
@@ -3638,16 +3638,16 @@
     var w = '';
     if (T)
       w = good
-        ? 'Droit devant toi'
+        ? 'Straight ahead'
         : Math.round(T.off) +
           '° ' +
           (Math.abs(T.dx) > Math.abs(T.dy)
             ? T.dx > 0
-              ? 'à droite'
-              : 'à gauche'
+              ? 'to the right'
+              : 'to the left'
             : T.dy < 0
-              ? 'plus haut'
-              : 'plus bas');
+              ? 'higher'
+              : 'lower');
     put('cue', w);
   }
   function drawAim() {
@@ -3666,7 +3666,7 @@
       accuracy = a[9];
     } else rot = null;
     if (!rot) {
-      $('hint').textContent = camErr || 'Démarrage des capteurs…';
+      $('hint').textContent = camErr || 'Starting the sensors…';
       return;
     }
     var f = f0();
@@ -3749,7 +3749,7 @@
           l.az,
           l.el,
           p.id === sel ? name(p) : p.call || name(p),
-          fr(l.range, 1) + '\u00a0km de toi',
+          fr(l.range, 1) + ' km from you',
           p.id === sel ? OR : '#fff',
         );
     });
@@ -3775,7 +3775,7 @@
           x.arc(sp.x, sp.y, 15, 0, 7);
           x.stroke();
         });
-        label('Soleil', sp.x, sp.y + 28, { s: 12 });
+        label('Sun', sp.x, sp.y + 28, { s: 12 });
       }
     }
     /* Outside the circle: still help to find it, without counting it. */
@@ -3792,7 +3792,7 @@
       box(g.x, g.y, 9, '#fff', 2);
       x.globalAlpha = 1;
       label(name(p), g.x, g.y + 24, { b: 1, s: 13 });
-      label('à ' + fr(l.d) + '\u00a0km, hors de ton cercle', g.x, g.y + 42, { s: 12 });
+      label('¦to' + fr(l.d) + ' km, outside your circle', g.x, g.y + 42, { s: 12 });
     });
     if (!s && A0) T = A0.g;
     if (s && s.rec && !T && s.p) T = P(s.p.az, s.p.el);
@@ -3806,19 +3806,19 @@
     if (T && T.off > 9) locked = false;
     if (camErr) hint = camErr;
     else if (aligned)
-      hint = 'Glisse vers la gauche ou la droite pour poser le repère sur l\u2019avion, ou le rond jaune sur le Soleil';
-    else if (accuracy < 2) hint = 'Boussole imprécise : dessine des 8 avec le téléphone';
+      hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
+    else if (accuracy < 2) hint = 'Compass inaccurate: draw figure eights with the phone';
     else if (!s)
       hint = A0
-        ? name(A0.p) + ' en vue, à ' + fr(A0.l.d) + '\u00a0km. Il comptera s\u2019il entre dans ton cercle.'
-        : 'Rien en vue pour l\u2019instant';
+        ? name(A0.p) + ' in sight, at ' + fr(A0.l.d) + ' km. It will count if it enters your circle.'
+        : 'Nothing in sight for now';
     if ($('hint').textContent !== hint) $('hint').textContent = hint;
   }
   function camStart() {
     camErr = '';
     var v = $('cam');
     if (!navigator.mediaDevices) {
-      camErr = 'Caméra indisponible';
+      camErr = 'Camera unavailable';
       return;
     }
     var base = { width: { ideal: 1920 }, height: { ideal: 1080 } };
@@ -3850,7 +3850,7 @@
         v.play().catch(function () {});
       })
       .catch(function () {
-        camErr = 'Caméra bloquée : autorise-la dans les réglages du téléphone';
+        camErr = 'Camera blocked: allow it in the phone settings';
       });
   }
   function camStop() {
@@ -3865,18 +3865,18 @@
   }
   window.__cam = function (ok) {
     if (ok) camStart();
-    else camErr = 'Sans caméra, suis les repères et la flèche';
+    else camErr = 'Without the camera, follow the markers and the arrow';
   };
   $('cal').onclick = function () {
     aligned = !aligned;
-    this.textContent = aligned ? 'C\u2019est calé' : 'Décalé ?';
-    if (!aligned) toast('Viseur recalé');
+    this.textContent = aligned ? 'It’s aligned' : 'Off target?';
+    if (!aligned) toast('Finder realigned');
   };
   function setView(v) {
     if (v === view) return;
     view = v;
     aligned = false;
-    $('cal').textContent = 'Décalé ?';
+    $('cal').textContent = 'Off target?';
     $('hint').textContent = '';
     if (v === 'aim') {
       focal = N.focal();
@@ -4020,23 +4020,23 @@
     if (me)
       locErr =
         err === 'denied'
-          ? 'Position refusée : dernière position connue'
-          : 'Localisation coupée : dernière position connue';
+          ? 'Location denied: using the last known position'
+          : 'Location is off: using the last known position';
     else ask(err);
   };
   /* ── pages ── */
   function ask(err) {
     $('welcome').hidden = false;
     $('welcome').innerHTML =
-      '<img src="logo.png" alt="Zénith" width="72" height="72" style="margin-bottom:auto"><h2 aria-label="Lève la tête"><span class="big" id="wa"></span><span class="big" id="wb"></span></h2><p>' +
+      '<img src="logo.png" alt="Zénith" width="72" height="72" style="margin-bottom:auto"><h2 aria-label="Look up"><span class="big" id="wa"></span><span class="big" id="wb"></span></h2><p>' +
       (err === 'off'
-        ? 'La localisation du téléphone est coupée. Active-la, puis réessaie.'
+        ? 'Location is turned off on this phone. Turn it on, then try again.'
         : err === 'denied'
-          ? 'Sans ta position, impossible de savoir ce qui passe au-dessus de toi. Autorise-la dans les réglages de l\u2019appli.'
-          : 'Recherche de ta position.') +
+          ? 'Without your location, there is no way to know what passes above you. Allow it in the app settings.'
+          : 'Finding your location.') +
       '</p>' +
       (err
-        ? '<button class="btn main" id="w1">Réessayer</button><button class="btn" id="w2">Ouvrir les réglages de l\u2019appli</button>'
+        ? '<button class="btn main" id="w1">Try again</button><button class="btn" id="w2">Open the app settings</button>'
         : '');
     document.fonts
       .load('800 40px Anybody')
@@ -4044,8 +4044,8 @@
       .then(function () {
         if ($('wa')) {
           var WF = { px: 48, top: 60, a: FIT[cfg.theme].a, b: FIT[cfg.theme].b };
-          big1($('wa'), 'Lève', WF);
-          big1($('wb'), 'la tête', WF);
+          big1($('wa'), 'Look', WF);
+          big1($('wb'), 'up', WF);
         }
       });
     if (err) {
@@ -4097,18 +4097,18 @@
     PG = '',
     PY = 0,
     PAGES = {
-      updates: ['Mises à jour', ''],
+      updates: ['Updates', ''],
       notif: ['Notifications', ''],
-      custom: ['Personnaliser', 'notif'],
-      watch: ['Appli fermée', ''],
-      models: ['Modèles 3D', ''],
-      help: ['Dépannage', ''],
-      sources: ['Crédits et licences', ''],
+      custom: ['Customise', 'notif'],
+      watch: ['App closed', ''],
+      models: ['3D models', ''],
+      help: ['Troubleshooting', ''],
+      sources: ['Credits and licences', ''],
       licence: ['Licence', 'sources'],
-      life: ['Conditions et vie privée', ''],
-      language: ['Langue', ''],
-      services: ['Services d\u2019avions', ''],
-      copyInfo: ['Copie de sécurité', ''],
+      life: ['Terms and privacy', ''],
+      language: ['Language', ''],
+      services: ['Aircraft services', ''],
+      copyInfo: ['Backup', ''],
     };
   var IC = {
     services:
@@ -4172,7 +4172,7 @@
           t +
           '</b><small class="al">' +
           d +
-          '</small></span><em>Autoriser</em></button>';
+          '</small></span><em>Allow</em></button>';
   }
   /* "Aircraft services" page: who answers, how many requests today, test them all. */
   var TST = {};
@@ -4189,47 +4189,47 @@
         var e = E[s[0]];
         return e && e.ok && Date.now() - e.ok < 864e5;
       }).length;
-    return n ? n + ' sur ' + SRV.length + ' ont répondu depuis 24\u00a0h' : 'Voir qui répond';
+    return n ? n + ' of ' + SRV.length + ' answered in the last 24 h' : 'See who answers';
   }
   function servicesPage() {
     var E = serv(),
       fi = N.hasFi && N.hasFi(),
       now = Date.now();
     return (
-      '<p class="txt0">Zénith interroge le premier, vérifie avec les autres et passe au suivant dès qu\u2019un service ne répond plus.</p><div class="bx grl">' +
+      '<p class="txt0">Zénith asks the first one, checks with the others and moves on to the next as soon as a service stops answering.</p><div class="bx grl">' +
       SRV.map(function (s, i) {
         var e = E[s[0]] || {},
           t = TST[s[0]],
           d;
-        if (i === 1 && !fi) return info2(s[1], 'Demande une clé gratuite, voir plus bas', '\u2013');
+        if (i === 1 && !fi) return info2(s[1], 'Needs a free key, see below', '\u2013');
         d =
           e.max && e.n >= e.max
-            ? 'Budget du jour utilisé, reprend cette nuit'
+            ? 'Daily budget used up, resumes tonight'
             : e.pause > now
               ? (e.code === 429
-                  ? 'Limite atteinte, reprend à '
+                  ? 'Limit reached, resumes at '
                   : e.code < 500
-                    ? 'Accès refusé, nouvel essai à '
-                    : 'En panne, nouvel essai à ') + hms(e.pause)
+                    ? 'Access denied, new attempt at '
+                    : 'Down, new attempt at ') + hms(e.pause)
               : e.ok
-                ? 'A répondu ' + (now - e.ok < 6e4 ? 'à l\u2019instant' : 'à ' + hms(e.ok))
-                : 'Pas encore de réponse';
+                ? 'Answered ' + (now - e.ok < 6e4 ? 'just now' : '¦to' + hms(e.ok))
+                : 'No answer yet';
         if (e.n)
           d +=
             ', ' +
             e.n +
-            (e.n > 1 ? ' demandes' : ' demande') +
-            (e.max ? ' sur ' + fr(e.max) : '') +
-            ' aujourd\u2019hui';
+            (e.n > 1 ? ' requests' : ' request') +
+            (e.max ? ' of ' + fr(e.max) : '') +
+            ' today';
         return info2(s[1], d, t == null ? (e.ok && now - e.ok < 36e5 && !(e.pause > now) ? 'OK' : '\u2013') : t);
       }).join('') +
-      '</div><button class="btn main" id="svt">Tester tous les services</button>' +
-      '<h3>Clé FlyItalyADSB</h3>' +
+      '</div><button class="btn main" id="svt">Test all services</button>' +
+      '<h3>FlyItalyADSB key</h3>' +
       (fi
-        ? '<div class="bx grl">' + act('svx', 'Retirer la clé') + '</div>'
-        : '<p class="txt0">Facultative et gratuite : un service de plus, avec 300\u00a0000 demandes par mois.</p><div class="bx grl">' +
-          act('svo', '1. Créer la clé', 'Avec ton e-mail, sur flyitalyadsb.com') +
-          '</div><input id="svi" class="cle" type="password" autocomplete="off" placeholder="2. Coller la clé ici" aria-label="Clé FlyItalyADSB"><button class="btn main" id="svk">3. Enregistrer la clé</button><p class="txt0">Elle reste sur ce téléphone.</p>')
+        ? '<div class="bx grl">' + act('svx', 'Remove the key') + '</div>'
+        : '<p class="txt0">Optional and free: one more service, with 300,000 requests a month.</p><div class="bx grl">' +
+          act('svo', '1. Create the key', 'With your email, on flyitalyadsb.com') +
+          '</div><input id="svi" class="cle" type="password" autocomplete="off" placeholder="2. Paste the key here" aria-label="FlyItalyADSB key"><button class="btn main" id="svk">3. Save the key</button><p class="txt0">It stays on this phone.</p>')
     );
   }
   function hms(t) {
@@ -4239,7 +4239,7 @@
   function testServ() {
     var h = home();
     if (!h) {
-      toast('Position inconnue');
+      toast('Unknown position');
       return;
     }
     if (N.retryServices) N.retryServices();
@@ -4265,10 +4265,10 @@
             : /sondehub/.test(s[0])
               ? balloonsondes(JSON.parse(t), Date.now()).length
               : ogn(t).length;
-          finished(s[0], n + (n > 1 ? ' vus' : ' vu'));
+          finished(s[0], n + (n > 1 ? ' seen¦many' : ' seen¦one'));
         })
         .catch(function (e) {
-          finished(s[0], e === -1 ? 'Pause' : e === 429 ? 'Limite' : e >= 500 ? 'En panne' : e >= 400 ? 'Refusé' : 'Muet');
+          finished(s[0], e === -1 ? 'Paused' : e === 429 ? 'Limit' : e >= 500 ? 'Down' : e >= 400 ? 'Refused' : 'Silent');
         });
     });
     settings();
@@ -4302,13 +4302,13 @@
         (mq
           ? '<button class="avis" data-pg="watch">' +
             ico('ko') +
-            '<span><b>Zénith peut rater des passages</b><small>' +
-            (mq > 1 ? mq + ' autorisations manquent' : 'Une autorisation manque') +
-            ' pour travailler appli fermée.</small></span>' +
+            '<span><b>Zénith may miss some passes</b><small>' +
+            (mq > 1 ? mq + ' permissions are missing' : 'One permission is missing') +
+            ' to work when the app is closed.</small></span>' +
             CHV +
             '</button>'
           : '') +
-        '<h3>Apparence</h3><div id="ths">' +
+        '<h3>Appearance</h3><div id="ths">' +
         TH.map(function (t, i) {
           return (
             '<button data-th="' +
@@ -4325,67 +4325,67 @@
           );
         }).join('') +
         '</div>' +
-        '<div class="bx grl"><div class="ln du"><span><b>Image des appareils</b></span>' +
+        '<div class="bx grl"><div class="ln du"><span><b>Aircraft image</b></span>' +
         chips('img', [
           ['3d', '3D'],
           ['photo', 'Photo'],
         ]) +
         '</div>' +
-        row('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatique, {0}', languageName(LG))) +
+        row('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatic, {0}', languageName(LG))) +
         '</div>' +
-        '<h3>Passages</h3><div class="bx grl">' +
+        '<h3>Passes</h3><div class="bx grl">' +
         row('notif', Notif.resume()) +
         row(
           'watch',
           !any
-            ? 'Zénith s\u2019arrête quand tu la fermes'
+            ? 'Zénith stops when you close it'
             : mq
               ? mq > 1
-                ? mq + ' autorisations manquent'
-                : 'Une autorisation manque'
-              : 'Zénith veille, tout est autorisé',
+                ? mq + ' permissions are missing'
+                : 'One permission is missing'
+              : 'Zénith is watching, everything is allowed',
           mq,
         ) +
         '</div>' +
-        '<h3>Appli</h3><div class="bx grl">' +
+        '<h3>App</h3><div class="bx grl">' +
         (N.updateState ? row('updates', Maj.resume(), Maj.isNew()) : '') +
-        row('models', 'Mis à jour tout seuls') +
-        row('help', 'Viseur et avions simulés') +
+        row('models', 'Updated automatically') +
+        row('help', 'Finder and simulated aircraft') +
         row('services', N.services ? serviceCount() : '') +
-        row('copyInfo', 'Pour changer de téléphone') +
-        row('sources', 'Sources, auteurs et logiciels') +
-        row('life', 'Gratuite, non commerciale, sans compte') +
+        row('copyInfo', 'For when you change phones') +
+        row('sources', 'Sources, authors and software') +
+        row('life', 'Free, non-commercial, no account') +
         '</div>';
     else if (PG === 'notif')
       o =
         Notif.page() +
         (any && N.hideOngoing
-          ? '<h3>Notification permanente</h3><p class="txt0">Android oblige Zénith à afficher « Zénith veille » quand l\u2019appli est fermée. Pour la cacher, touche le bouton puis coupe « Surveillance en cours ». Les annonces continuent.</p><div class="bx grl">' +
-            act('s5', 'Masquer « Zénith veille »') +
+          ? '<h3>Permanent notification</h3><p class="txt0">Android requires Zénith to show “Zénith is watching” while the app is closed. To hide it, tap the button, then turn off “Watch in progress”. Alerts keep coming.</p><div class="bx grl">' +
+            act('s5', 'Hide “Zénith is watching”') +
             '</div>'
           : '');
     else if (PG === 'custom') o = Notif.custom();
     else if (PG === 'watch')
       o =
         '<div class="bx grl">' +
-        sw('collect', 'Compléter ma collection', 'Zénith compte tout ce qui passe, en silence, jour et nuit') +
+        sw('collect', 'Fill my collection', 'Zénith counts everything that passes, silently, day and night') +
         '</div>' +
         (any
-          ? '<h3>Autorisations</h3><div class="bx grl">' +
-            permissionRow(h.notif, 's1', 'Notifications', 'Sans elles, aucune annonce', 'Autorisées') +
-            (N.ios ? '' : permissionRow(h.battery, 's2', 'Batterie', 'Samsung peut arrêter la veille', 'Sans restriction')) +
-            permissionRow(h.always, 's4', 'Position', 'Choisis « Toujours autoriser »', 'Toujours autorisée') +
+          ? '<h3>Permissions</h3><div class="bx grl">' +
+            permissionRow(h.notif, 's1', 'Notifications', 'Without it, no alerts', 'Allowed') +
+            (N.ios ? '' : permissionRow(h.battery, 's2', 'Battery', 'Samsung may stop the watch', 'Unrestricted')) +
+            permissionRow(h.always, 's4', 'Location', 'Choose “Allow all the time”', 'Always allowed') +
             '</div>' +
             (N.ios
-              ? '<p class="txt0">Laisse Zénith en arrière-plan. Si tu la fermes en la balayant vers le haut, iOS arrête la veille.</p>'
+              ? '<p class="txt0">Leave Zénith in the background. If you close it by swiping it up, iOS stops the watch.</p>'
               : '') +
             (cfg.alerts || cfg.collect
-              ? '<h3>Batterie</h3><p class="txt0">' +
+              ? '<h3>Battery</h3><p class="txt0">' +
                 power() +
                 '</p>' +
                 (N.ios
                   ? ''
-                  : '<div class="bx grl">' + act('s6', 'Consommation exacte', 'Dans les réglages Android') + '</div>')
+                  : '<div class="bx grl">' + act('s6', 'Exact usage', 'In the Android settings') + '</div>')
               : '')
           : '');
     else if (PG === 'updates') o = Maj.page(act, sw, permissionRow);
@@ -4395,30 +4395,30 @@
         esc(Live.text()) +
         '</p>' +
         '<div class="bx grl">' +
-        act('lvc', 'Vérifier maintenant') +
-        (Refus.n() ? act('lvr', PHR('Remettre les images retirées ({0})', Refus.n())) : '') +
+        act('lvc', 'Check now') +
+        (Refus.n() ? act('lvr', PHR('Restore removed images ({0})', Refus.n())) : '') +
         '</div>';
     else if (PG === 'services') o = servicesPage();
     else if (PG === 'help')
       o =
         '<div class="bx grl">' +
-        act('s7', 'Remettre le viseur à zéro', 'Annule tes recalages') +
+        act('s7', 'Reset the finder', 'Undoes your adjustments') +
         act(
           's8',
-          demo ? 'Revenir aux vrais avions' : 'Voir des avions simulés',
-          demo ? '' : 'Pour essayer quand le ciel est vide',
+          demo ? 'Back to real aircraft' : 'Show simulated aircraft',
+          demo ? '' : 'To try it when the sky is empty',
         ) +
         '</div>';
     else if (PG === 'copyInfo')
       o =
-        '<p class="txt0">Ta collection, tes réglages et ton profil d\u2019ami dans un fichier. Garde-le pour toi : il contient aussi ta dernière position.</p><div class="bx grl">' +
-        act('cpe', 'Enregistrer une copie') +
-        act('cpr', 'Reprendre une copie', 'Remplace ce qui est dans l\u2019appli') +
+        '<p class="txt0">Your collection, settings and friend profile in one file. Keep it to yourself: it also holds your last position.</p><div class="bx grl">' +
+        act('cpe', 'Save a copy') +
+        act('cpr', 'Restore a copy', 'Replaces what is in the app') +
         '</div>';
     else if (PG === 'language')
       o =
         '<div class="bx grl lgs">' +
-        [['', 'Automatique', languageName(N.phoneLanguage ? N.phoneLanguage() : 'fr')]]
+        [['', 'Automatic', languageName(N.phoneLanguage ? N.phoneLanguage() : 'fr')]]
           .concat(
             LANGS.map(function (l) {
               return [l[0], l[1], ''];
@@ -4436,7 +4436,7 @@
               '">' +
               l[1] +
               '</b>' +
-              (l[2] ? '<small>' + PHR('Celle du téléphone : {0}', l[2]) + '</small>' : '') +
+              (l[2] ? '<small>' + PHR('Same as the phone: {0}', l[2]) + '</small>' : '') +
               '</span>' +
               (a ? ico('ok') : '') +
               '</button>'
@@ -4450,10 +4450,10 @@
     p.innerHTML =
       '<div class="hd">' +
       (PG
-        ? '<button class="ic" id="sb" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>'
+        ? '<button class="ic" id="sb" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>'
         : '') +
       '<h2 aria-label="' +
-      (PG ? PAGES[PG][0] : 'Réglages') +
+      (PG ? PAGES[PG][0] : 'Settings') +
       '"><span class="big" id="st"></span></h2></div><div class="rg' +
       (PG ? ' sp0' : '') +
       '">' +
@@ -4462,7 +4462,7 @@
     var F0 = FIT[cfg.theme];
     big1(
       $('st'),
-      PG ? PAGES[PG][0] : 'Réglages',
+      PG ? PAGES[PG][0] : 'Settings',
       Object.assign({ cut: PG ? 56 : 0 }, F0, PG ? { px: 26, top: 28 } : {}),
     );
     if ($('ths')) {
@@ -4506,7 +4506,7 @@
     on('svt', testServ);
     on('lvr', function () {
       Refus.empty();
-      toast('Images remises');
+      toast('Images restored');
       setTimeout(function () {
         location.reload();
       }, 900);
@@ -4517,11 +4517,11 @@
     on('svk', function () {
       var v = $('svi').value.trim();
       if (!/^\S{12,200}$/.test(v)) {
-        toast('Ça ne ressemble pas à une clé');
+        toast('That does not look like a key');
         return;
       }
       if (N.setFi(v) === false) {
-        toast('Clé non enregistrée');
+        toast('Key not saved');
         return;
       }
       $('svi').value = '';
@@ -4531,7 +4531,7 @@
     on('svx', function () {
       N.setFi('');
       settings();
-      toast('Clé retirée');
+      toast('Key removed');
     });
     on('lvc', function () {
       Live.check(true);
@@ -4547,7 +4547,7 @@
       N.hideOngoing();
     });
     on('s6', function () {
-      toast('Touche « Batterie »');
+      toast('Tap “Battery”');
       N.appSettings();
     });
     on('s4', function () {
@@ -4556,7 +4556,7 @@
     on('s7', function () {
       cfg.azOff = cfg.elOff = 0;
       save(false);
-      toast('Recalage annulé');
+      toast('Adjustment undone');
     });
     on('s8', function () {
       demo = !demo;
@@ -4587,9 +4587,9 @@
     }
     var nf = Notif.handleClick(e);
     if (nf) {
-      if (nf === 3) toast('Garde au moins un choix');
+      if (nf === 3) toast('Keep at least one choice');
       if (nf === 4) save(true);
-      if (nf === 1 && e.target.id === 'ntest') toast('Exemple envoyé');
+      if (nf === 1 && e.target.id === 'ntest') toast('Example sent');
       if (nf > 1 && nf !== 3) {
         var yn = $('set').scrollTop;
         settings();
@@ -4627,16 +4627,16 @@
       ms += o[k][1];
       h0 = Math.min(h0, +k);
     });
-    if (n < 2) return 'La veille vient de démarrer : reviens dans quelques heures.';
+    if (n < 2) return 'The watch has just started: come back in a few hours.';
     var h = Math.max(1, Math.min(24, Math.round(Date.now() / 36e5 - h0)));
     return (
-      'Ces ' +
-      (h > 1 ? h + ' dernières heures' : 'dernières 60 minutes') +
-      ' : ' +
+      'Last ' +
+      (h > 1 ? h + ' hours' : '60 minutes') +
+      ': ' +
       fr(n) +
-      ' relevés, ' +
+      ' scans, ' +
       (ms < 6e4 ? Math.round(ms / 1e3) + ' s' : fr(ms / 6e4) + '\u00a0min') +
-      ' d\u2019activité. Le reste du temps, Zénith laisse le téléphone dormir.'
+      ' of activity. The rest of the time, Zénith lets the phone sleep.'
     );
   }
   function closeSet() {
@@ -4725,7 +4725,7 @@
       if (!sats.length) return;
       var ps = pending;
       pending = '';
-      if (!followLink(ps)) toast('Cet objet n\u2019est plus suivi : ses coordonnées manquent.');
+      if (!followLink(ps)) toast('This object is no longer tracked: its coordinates are missing.');
       return;
     }
     if (live(pending)) {

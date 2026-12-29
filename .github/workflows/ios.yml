@@ -2,8 +2,8 @@ name: iOS
 # Compiles the iPhone app on a GitHub Mac, without an Apple account. Zenith.ipa is under "Artifacts" at the bottom of the run page.
 on:
   push:
-    branches: [main, essai-ios]
-    paths: ['ios/**', 'android/app/**', 'android/langues/**', 'android/assets.sh', 'android/AndroidManifest.xml', '.github/workflows/ios.yml']
+    branches: [main, try-ios]
+    paths: ['ios/**', 'android/app/**', 'android/languages/**', 'android/assets.sh', 'android/AndroidManifest.xml', '.github/workflows/ios.yml']
   pull_request:
     paths: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
@@ -19,15 +19,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/cache@v4
-        with: { path: android/.cache, key: 'ios-${{ hashFiles(''android/modeles.sh'', ''android/assets.sh'') }}' }
+        with: { path: android/.cache, key: 'ios-${{ hashFiles(''android/fetch-models.sh'', ''android/assets.sh'') }}' }
       - run: xcodebuild -version && bash ios/build.sh
       - uses: actions/upload-artifact@v4
         with: { name: Zenith-iPhone, path: ios/Zenith.ipa, retention-days: 90 }
       # Walk-through in the simulator: only on request ("Run workflow" button)
-      - name: Simulateur
+      - name: Simulator
         if: github.event_name == 'workflow_dispatch'
-        run: bash ios/build.sh simulateur && bash ios/essai.sh
+        run: bash ios/build.sh simulator && bash ios/walkthrough.sh
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'workflow_dispatch'
-        with: { name: essai-simulateur, path: ios/essai, retention-days: 14 }
+        with: { name: walkthrough-simulator, path: ios/walkthrough, retention-days: 14 }

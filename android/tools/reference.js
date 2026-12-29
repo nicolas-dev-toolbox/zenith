@@ -7,14 +7,14 @@ const fs = require('fs'),
   D = path.join(__dirname, '..'),
   x = { window: {}, console, decodeURIComponent };
 vm.createContext(x);
-for (const f of ['types', 'glossaire', 'rarete', 'familles', 'photos', 'media', 'models'])
+for (const f of ['types', 'glossary', 'rarity', 'families', 'photos', 'media', 'models'])
   vm.runInContext(fs.readFileSync(path.join(D, 'app', f + '.js'), 'utf8'), x);
 const g = (n) => vm.runInContext(n, x),
   G = g('GLO'),
   R = g('RARE.t'),
   P = g('PHOTOS'),
   M = g('MODELS'),
-  I = g('introuvable'),
+  I = g('unfindable'),
   F = g('FAM'),
   C = JSON.parse(fs.readFileSync(path.join(D, '../catalogue.json'), 'utf8')),
   S = JSON.parse(fs.readFileSync(path.join(D, 'sources.json'), 'utf8')).references || {},

@@ -528,7 +528,7 @@
    "licence": "COPYING",
    "cle": "L410",
    "etat": "fait",
-   "options": "gear=0 tex:texture.png blanchie par livree.py"
+   "options": "gear=0 tex:texture.png blanchie par livery.py"
   },
   "FGMEMBERS/Lockheed-Vega": {
    "licence": "COPYING (à lire)",
@@ -1812,7 +1812,7 @@
    "cle": "E3TF",
    "etat": "fait",
    "options": "E3B-set.xml",
-   "E3CF": "préparé (tools/legendes.py) mais écarté : aucun fichier de licence dans le dépôt, à vérifier aussi pour E3TF"
+   "E3CF": "préparé (tools/legends.py) mais écarté : aucun fichier de licence dans le dépôt, à vérifier aussi pour E3TF"
   },
   "robwor/fgdata/F-4": {
    "licence": "GPL (robwor/fgdata : LICENSE.md)",
@@ -2141,7 +2141,7 @@
    "licence": "GPL-2.0 (LICENSE, PROVENANCE.md)",
    "cle": "M20P",
    "etat": "fait",
-   "options": "Mooney-M20M-set.xml gear=0 ; tools/etire.py 1 1 0.908",
+   "options": "Mooney-M20M-set.xml gear=0 ; tools/stretch.py 1 1 0.908",
    "note": "images dans Git LFS, non récupérées : blanc. M20T (M20K, M, TN) reprendrait la même cellule : non publié pour ne pas faire de doublon"
   },
   "gooneybird47/Mooney-M20": {
@@ -2199,7 +2199,7 @@
   "abdu789-boop/aircraft-viewer": "data/aircraft/*.json : 80 appareils, premier vol compris",
   "npm @squawk/icao-registry-data": "registre FAA : année de la première cellule de chaque modèle (npm pack)",
   "FGMEMBERS *-yasim.xml": "fiche technique en commentaire en tête de beaucoup de fichiers",
-  "kiseloMlyako/SKYbrary_txt": "scraped_pages/aircraft-<code>.txt : 350 types (longueur, envergure, croisière en kt, autonomie en NM, historique). La meilleure source : tools/fiche.py",
+  "kiseloMlyako/SKYbrary_txt": "scraped_pages/aircraft-<code>.txt : 350 types (longueur, envergure, croisière en kt, autonomie en NM, historique). La meilleure source : tools/model_facts.py",
   "ayaan00787/aviation-encyclopedia": "database.js : 300 appareils avec premier vol et places (vitesse MAXIMALE pour les avions de combat)",
   "planesdb/database": "aircraft/*.json : 252 avions (dimensions, croisière, autonomie, premier vol, sources) ; dit « Not published » quand la croisière est inconnue. La meilleure pour les militaires et les anciens",
   "aviatlas/t-air": "data/aircraft.json : 656 avions ; speedKmh = croisière pour les avions de ligne, MAXIMALE pour les militaires",
@@ -2214,118 +2214,118 @@
   "LauYeeYu/Touchdown": "packages/refdata/data/type_specs.json (dimensions, croisière, autonomie, places par type) et type_wikidata.json (premier vol)"
  },
  "derives": {
-  "DH8A": "allonge.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z ; bouts.py serre=6.7,0.93",
-  "B461": "allonge.py b463.glb -2.6 -2.2 4.2 10 -11 -4 1.95 z",
-  "B462": "allonge.py b463.glb -1.4 -1.04 4.5 9.5 -11 -4 1.95 z",
-  "E135": "gear=0, livree.py blanc=1 ; allonge.py -1.75 -1.65 3 8.5 -4.9 -1.5 1.25 z ; bouts.py plat=9.5,-1.62",
-  "FA8X": "tools/avion.py FA8X (Falcon 7X allongé) ; dimensions, croisière, autonomie : LauYeeYu/Touchdown packages/refdata/data/type_specs.json et delphicchen/esp32_flight_radar aircraft_specs.csv ; premier vol 2015 : type_wikidata.json du premier",
-  "RV7": "tools/legers.py RV7 (Van's RV-7) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "RV8": "tools/legers.py RV8 (Van's RV-8, biplace en tandem) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "RV10": "tools/legers.py RV10 (Van's RV-10, quatre places) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "BE36": "tools/legers.py BE36 (Bonanza A36) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "C180": "tools/legers.py C180 (Cessna 180, train classique) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "C185": "tools/legers.py C185 (Cessna 185, trois vitres, longue arête, hélice tripale) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "T206": "tools/legers.py T206 (Cessna T206, train tricycle caréné) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "T210": "tools/legers.py T210 (Cessna T210, aile sans hauban, train rentré) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
-  "PA31": "tools/legers.py PA31 (Navajo) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "C414": "tools/legers.py C414 (414A) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "C402": "tools/legers.py C402 (402C, hublots carrés) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "C404": "tools/legers.py C404 (Titan, empennage en V ouvert) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "C441": "tools/legers.py C441 (Conquest II, turbines) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "BE10": "tools/legers.py BE10 (King Air 100) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "LJ31": "tools/legers.py LJ31 (winglets, quilles) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "LJ55": "tools/legers.py LJ55 (fuselage plus haut, winglets) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "LJ24": "tools/legers.py LJ24 (deux hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "LJ25": "tools/legers.py LJ25 (quatre hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/manquants.js pour choisir les suivants",
-  "C500": "tools/legers.py C500 (Citation I) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "GA7C": "tools/legers.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
-  "RV9": "tools/legers.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata",
-  "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legendes.py A337 ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown, planesdb/database",
+  "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z ; wing_tips.py serre=6.7,0.93",
+  "B461": "lengthen.py b463.glb -2.6 -2.2 4.2 10 -11 -4 1.95 z",
+  "B462": "lengthen.py b463.glb -1.4 -1.04 4.5 9.5 -11 -4 1.95 z",
+  "E135": "gear=0, livery.py blanc=1 ; lengthen.py -1.75 -1.65 3 8.5 -4.9 -1.5 1.25 z ; wing_tips.py plat=9.5,-1.62",
+  "FA8X": "tools/aircraft.py FA8X (Falcon 7X allongé) ; dimensions, croisière, autonomie : LauYeeYu/Touchdown packages/refdata/data/type_specs.json et delphicchen/esp32_flight_radar aircraft_specs.csv ; premier vol 2015 : type_wikidata.json du premier",
+  "RV7": "tools/light_aircraft.py RV7 (Van's RV-7) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "RV8": "tools/light_aircraft.py RV8 (Van's RV-8, biplace en tandem) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "RV10": "tools/light_aircraft.py RV10 (Van's RV-10, quatre places) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "BE36": "tools/light_aircraft.py BE36 (Bonanza A36) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "C180": "tools/light_aircraft.py C180 (Cessna 180, train classique) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "C185": "tools/light_aircraft.py C185 (Cessna 185, trois vitres, longue arête, hélice tripale) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "T206": "tools/light_aircraft.py T206 (Cessna T206, train tricycle caréné) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "T210": "tools/light_aircraft.py T210 (Cessna T210, aile sans hauban, train rentré) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft aircraft.sqlite3",
+  "PA31": "tools/light_aircraft.py PA31 (Navajo) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C414": "tools/light_aircraft.py C414 (414A) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C402": "tools/light_aircraft.py C402 (402C, hublots carrés) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C404": "tools/light_aircraft.py C404 (Titan, empennage en V ouvert) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "C441": "tools/light_aircraft.py C441 (Conquest II, turbines) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "BE10": "tools/light_aircraft.py BE10 (King Air 100) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ31": "tools/light_aircraft.py LJ31 (winglets, quilles) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ55": "tools/light_aircraft.py LJ55 (fuselage plus haut, winglets) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ24": "tools/light_aircraft.py LJ24 (deux hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "LJ25": "tools/light_aircraft.py LJ25 (quatre hublots, réservoirs de bout d’aile) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "_donnees": "LauYeeYu/Touchdown (type_specs, type_wikidata, type_wikipedia) donne dimensions, croisière, autonomie et premier vol de nombreux types : y croiser tools/missing.js pour choisir les suivants",
+  "C500": "tools/light_aircraft.py C500 (Citation I) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "GA7C": "tools/light_aircraft.py GA7C (G700, dix hublots par côté) ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata)",
+  "RV9": "tools/light_aircraft.py RV9 (Van's RV-9A) ; delphicchen/esp32_flight_radar aircraft_specs.csv, michalfudali/requiem-aircraft, type_wikidata",
+  "A337": "FGMEMBERS/A330-200 A330-243-set.xml, livrée blanche, puis tools/legends.py A337 ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown, planesdb/database",
   "A3ST": "FGMEMBERS/A300-600ST, livrée « Beluga 2 » du dépôt (texture Models/Liveries/Beluga2.png), immatriculations effacées ; dimensions, croisière, autonomie, premier vol : LauYeeYu/Touchdown packages/refdata/data (type_specs, type_wikidata), alphakilo133/refdata-aircrafts",
-  "BLCF": "FGMEMBERS/747-400 livrée BLANK, hublots effacés, puis tools/legendes.py BLCF ; coque blanche, livrée non vérifiée ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "BLCF": "FGMEMBERS/747-400 livrée BLANK, hublots effacés, puis tools/legends.py BLCF ; coque blanche, livrée non vérifiée ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
   "A124": "FGMEMBERS/An-124 An-124-set.xml modele=interior cache=Interior couleur:CP-=0.012,0.014,0.018 ; texture refaite de zéro (Authors.txt : livrées prises sur internet, non reprises) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
   "JU52": "FGMEMBERS/ju52 gear=1 modele=interiour verre=glass|(?<!rear.)windows$|frontwindows garde=glass|windows noir=1 bloc=-0.80,-0.5,-1.6,0.80,0.80,6.0;-0.62,-0.3,6.0,0.62,0.92,7.2, texture ju52-1b.png sans ses inscriptions ; dimensions 18,90 x 29,25 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "F35": "FGMEMBERS/F-35B cache=antennas, dérives et insignes repeints en gris, puis tools/legendes.py F35 (sans la bosse de la soufflante) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "P8": "FGMEMBERS/737-800 sans winglets ni poste de pilotage, puis tools/legendes.py P8 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "C17": "tools/geants.py C17 ; dimensions 53.0 x 51.76 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "A400": "tools/geants.py A400 ; dimensions 45.1 x 42.4 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "P3": "tools/geants.py P3 ; dimensions 35.61 x 30.37 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "Q4": "tools/geants.py Q4 ; dimensions 14.5 x 39.9 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
-  "MI26": "tools/geants.py MI26 ; dimensions 40.0 x 32.0 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "F35": "FGMEMBERS/F-35B cache=antennas, dérives et insignes repeints en gris, puis tools/legends.py F35 (sans la bosse de la soufflante) ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "P8": "FGMEMBERS/737-800 sans winglets ni poste de pilotage, puis tools/legends.py P8 ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "C17": "tools/giants.py C17 ; dimensions 53.0 x 51.76 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "A400": "tools/giants.py A400 ; dimensions 45.1 x 42.4 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "P3": "tools/giants.py P3 ; dimensions 35.61 x 30.37 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "Q4": "tools/giants.py Q4 ; dimensions 14.5 x 39.9 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
+  "MI26": "tools/giants.py MI26 ; dimensions 40.0 x 32.0 m ; données : LauYeeYu/Touchdown, planesdb/database, alphakilo133/refdata-aircrafts",
   "SHIP": "FGMEMBERS/ZLT-NT Models/ZLT-NT.xml long=75.1 env=19.7 ; dimensions du README du modèle",
-  "C170": "tools/legers2.py C170 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, Touchdown (type_specs, type_wikidata)",
-  "BE33": "tools/legers.py BE33 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, SKYbrary_txt, esp32_flight_radar aircraft_specs.csv, graphrag-toolkit wiki-aircraft-md",
-  "CH7A": "tools/legers2.py CH7A ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
-  "HUSK": "tools/legers2.py HUSK ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
-  "PA11": "tools/legers2.py PA11 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
-  "PA30": "tools/legers2.py PA30 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
-  "T38": "tools/legers2.py T38 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), refdata-aircrafts (Eurocontrol), esp32_flight_radar aircraft_specs.csv",
-  "BE60": "tools/legers2.py BE60 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "BE76": "tools/legers2.py BE76 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "TOBA": "tools/legers2.py TOBA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "C162": "tools/legers2.py C162 ; dimensions, croisière, autonomie, premier vol : SKYbrary_txt, Touchdown (type_specs, type_wikidata)",
-  "BE77": "tools/legers2.py BE77 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "CH60": "tools/legers2.py CH60 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
-  "G120": "tools/legers2.py G120 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
-  "TB30": "tools/legers2.py TB30 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "TUCA": "tools/legers2.py TUCA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "PTS2": "tools/legers2.py PTS2 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
-  "E300": "tools/legers2.py E300 ; dimensions, croisière, autonomie, premier vol : planesdb/database",
-  "M4": "tools/legers2.py M4 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "MU2": "tools/legers2.py MU2 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "BE50": "tools/legers2.py BE50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "C303": "tools/legers2.py C303 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "C425": "tools/legers2.py C425 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "EA50": "tools/legers2.py EA50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "FA20": "tools/legers2.py FA20 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "FA10": "tools/legers2.py FA10 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "LJ40": "tools/legers2.py LJ40 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "B505": "tools/helicos.py B505 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "A119": "tools/serie3.py A119 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "B212": "tools/helicos.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "B412": "tools/helicos.py B412 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "NH90": "tools/helicos.py NH90 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "A189": "tools/helicos.py A189 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "PUMA": "tools/helicos.py PUMA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "MI8": "tools/helicos.py MI8 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, planesdb/database",
-  "S92": "tools/serie3.py S92 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "C30J": "tools/legendes.py C30J ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
-  "C295": "tools/geants.py C295 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
-  "CN35": "tools/geants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
-  "C140": "tools/legers2.py C140 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "C175": "tools/legers2.py C175 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
-  "PA44": "tools/legers2.py PA44 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "C340": "tools/legers2.py C340 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, SKYbrary_txt",
-  "SU95": "tools/legers2.py SU95 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
-  "C919": "tools/serie3.py C919 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "T204": "tools/serie3.py T204 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "DC93": "tools/serie3.py DC93 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "DC91": "tools/serie3.py DC91 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "F28": "tools/serie3.py F28 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "AJ27": "tools/serie3.py AJ27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "L188": "tools/serie3.py L188 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "F27": "tools/serie3.py F27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "IL18": "tools/serie3.py IL18 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "IL62": "tools/serie3.py IL62 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "A148": "tools/serie3.py A148 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "AN72": "tools/serie3.py AN72 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "C210": "tools/serie3.py C210 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68 ; même cellule que le T210, donc 0,936 au contrôle des jumeaux : différence faite sur les vitres (porte puis une longue vitre), peinture d’office ambre contre gris acier",
-  "C411": "tools/serie3.py C411 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "E110": "tools/serie3.py E110 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "P68": "tools/serie3.py P68 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "CT4": "tools/serie3.py CT4 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "A109": "tools/serie3.py A109 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "B429": "tools/serie3.py B429 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
-  "AS50": "tools/serie3.py AS50 (remplace celui de avion.py : cabine trop haute, nez trop rond)"
+  "C170": "tools/light_aircraft2.py C170 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, Touchdown (type_specs, type_wikidata)",
+  "BE33": "tools/light_aircraft.py BE33 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, SKYbrary_txt, esp32_flight_radar aircraft_specs.csv, graphrag-toolkit wiki-aircraft-md",
+  "CH7A": "tools/light_aircraft2.py CH7A ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "HUSK": "tools/light_aircraft2.py HUSK ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "PA11": "tools/light_aircraft2.py PA11 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "PA30": "tools/light_aircraft2.py PA30 ; dimensions, croisière, autonomie, premier vol : AeroSandbox planephd airplanes_data.csv, Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
+  "T38": "tools/light_aircraft2.py T38 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), refdata-aircrafts (Eurocontrol), esp32_flight_radar aircraft_specs.csv",
+  "BE60": "tools/light_aircraft2.py BE60 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "BE76": "tools/light_aircraft2.py BE76 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "TOBA": "tools/light_aircraft2.py TOBA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "C162": "tools/light_aircraft2.py C162 ; dimensions, croisière, autonomie, premier vol : SKYbrary_txt, Touchdown (type_specs, type_wikidata)",
+  "BE77": "tools/light_aircraft2.py BE77 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "CH60": "tools/light_aircraft2.py CH60 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "G120": "tools/light_aircraft2.py G120 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "TB30": "tools/light_aircraft2.py TB30 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "TUCA": "tools/light_aircraft2.py TUCA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "PTS2": "tools/light_aircraft2.py PTS2 ; dimensions, croisière, autonomie, premier vol : graphrag-toolkit wiki-aircraft-md",
+  "E300": "tools/light_aircraft2.py E300 ; dimensions, croisière, autonomie, premier vol : planesdb/database",
+  "M4": "tools/light_aircraft2.py M4 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "MU2": "tools/light_aircraft2.py MU2 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "BE50": "tools/light_aircraft2.py BE50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "C303": "tools/light_aircraft2.py C303 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "C425": "tools/light_aircraft2.py C425 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "EA50": "tools/light_aircraft2.py EA50 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "FA20": "tools/light_aircraft2.py FA20 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "FA10": "tools/light_aircraft2.py FA10 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "LJ40": "tools/light_aircraft2.py LJ40 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "B505": "tools/helicopters.py B505 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "A119": "tools/series3.py A119 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "B212": "tools/helicopters.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "B412": "tools/helicopters.py B412 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "NH90": "tools/helicopters.py NH90 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "A189": "tools/helicopters.py A189 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "PUMA": "tools/helicopters.py PUMA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
+  "MI8": "tools/helicopters.py MI8 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, planesdb/database",
+  "S92": "tools/series3.py S92 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "C30J": "tools/legends.py C30J ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "C295": "tools/giants.py C295 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
+  "CN35": "tools/giants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
+  "C140": "tools/light_aircraft2.py C140 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "C175": "tools/light_aircraft2.py C175 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
+  "PA44": "tools/light_aircraft2.py PA44 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "C340": "tools/light_aircraft2.py C340 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, SKYbrary_txt",
+  "SU95": "tools/light_aircraft2.py SU95 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "C919": "tools/series3.py C919 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "T204": "tools/series3.py T204 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "DC93": "tools/series3.py DC93 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "DC91": "tools/series3.py DC91 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "F28": "tools/series3.py F28 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AJ27": "tools/series3.py AJ27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "L188": "tools/series3.py L188 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "F27": "tools/series3.py F27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "IL18": "tools/series3.py IL18 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "IL62": "tools/series3.py IL62 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "A148": "tools/series3.py A148 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AN72": "tools/series3.py AN72 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "C210": "tools/series3.py C210 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68 ; même cellule que le T210, donc 0,936 au contrôle des jumeaux : différence faite sur les vitres (porte puis une longue vitre), peinture d’office ambre contre gris acier",
+  "C411": "tools/series3.py C411 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "E110": "tools/series3.py E110 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "P68": "tools/series3.py P68 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "CT4": "tools/series3.py CT4 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "A109": "tools/series3.py A109 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "B429": "tools/series3.py B429 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AS50": "tools/series3.py AS50 (remplace celui de aircraft.py : cabine trop haute, nez trop rond)"
  },
  "livrees_reportees": {
-  "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
+  "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/livery-sheet.js",
   "conversion": "ac2glb.py AI/Aircraft/<X> <X>-default.xml long= env= gear=0 prop:velocities/true-airspeed-kt=300",
   "A319": "converti à la longueur de l'A320 (37.57) pour a20n",
   "A350": "m = a359, long=66.8 env=64.75",
   "787": "modèles réparés par tools/derive787.py ; 788 : 788-default.xml long=56.72 env=60.12 ; 789 : 789-default.xml long=62.81 ; transfert avec dy=-0.45 garde=1. Fait : voir catalogue. Écartées ou à vérifier : Oman Air, Royal Jordanian (nouvelle livrée), Uzbekistan, Aeromexico, Avianca, ANA et China Southern 787-8 (grand « 787 » de lancement), Royal Air Maroc 787-8 (ancienne), Saudia, Thai, Norwegian",
-  "E190 E195": "hublots ressortis (tools/hublots.py). capots=2,5.9,2.6,5.6,1.2,<e190/liv/default.webp, fond noir blanchi>. Hublots et portes AI à effacer avant le report. TAP E190 : peinture de l'E95, etire=1. Reste : Bulgaria Air (préparée, flotte à vérifier). Austrian : « myAustrian », périmée",
+  "E190 E195": "hublots ressortis (tools/cabin_windows.py). capots=2,5.9,2.6,5.6,1.2,<e190/liv/default.webp, fond noir blanchi>. Hublots et portes AI à effacer avant le report. TAP E190 : peinture de l'E95, etire=1. Reste : Bulgaria Air (préparée, flotte à vérifier). Austrian : « myAustrian », périmée",
   "A300": "ABY-default.xml long=54.08 env=44.84, peinture ABY-tex.png ; capots=-0.5,5,6.5,9.3,-0.7,<a306/liv/DLH-2.webp>. EgyptAir Cargo et Air Hong Kong : flotte à vérifier",
   "A380": "report très bon (Singapore, Qatar, Etihad, Lufthansa, Korean), mais le modèle a388 garde les capots bleu British et une partie du gouvernail reste blanche : refaire le modèle (capots en matière « livery ») avant de publier",
   "A350-1000": "British Airways : peinture 787-9 du dossier 787, etire=1, hublots effacés",
@@ -2338,7 +2338,7 @@
   "747-8 (2512-1741)": "partout=derive : fuselage et dérive très bons, mais aile, plan arrière et moteurs du modèle b748 réutilisent l'image de la dérive : refaire ces coordonnées avant de publier Cargolux et Cathay",
   "Q400 CRJ900 (2512-1741)": "DH4 : garde=1 partout=1, long=32.83 env=28.42. CR9 : dy=0.25, vierge = hublots seuls, effacer le bandeau du cockpit ; long=36.40 env=24.85. Moteurs du crj9 toujours blancs",
   "E175 A332 739 (2512-1741)": "E175 : ERJ175-*.xml long=31.68 env=26.00, capots=1.5,5.4,2.8,5.2,0.35,<e175/liv/default.webp, fond blanchi> ; A332 : garde=1 capots=-1.9,3.3,7.3,11.4,-0.9,<a332 idem> ; 739 : 73J-default.xml long=42.11 env=35.79 garde=1",
-  "outil": "tools/report.py (depuis le 29/12/2026) : reporte une livrée d’un modèle de ligne sur un autre ; lire son en-tête",
+  "outil": "tools/transfer_paint.py (depuis le 29/12/2026) : reporte une livrée d’un modèle de ligne sur un autre ; lire son en-tête",
   "essais_2912": "E190 Air France (depuis A320) : bon, mais la petite mention HOP sous le titre manque, non publiée. 737 Air India Express (depuis A320neo) : le motif de dérive change à chaque avion, non publiée. Neos 787-9 : vu seulement par dessous. Icelandair 737 : la peinture libre est l’ancienne. ITA A320 : aucune peinture libre trouvée. Emirates A380 : modèle à corriger d’abord"
  },
  "pretes_types": {
@@ -2351,7 +2351,7 @@
   "date": "2026-12-24",
   "types": "C56X E295 E55P CL35 CRUZ EVSS C25C C510 DA62 EC75 GLF6 PC24 SF50 BE9L C25B C68A DA50 E290 F2TH G2CA JS32 WT9 ASTR C650 F900 FA7X GL7T H160 LJ45 LJ60 TBM7",
   "essaye": "FGMEMBERS (770), fgdata next (100), FlightAirMap, FR24, 194 dépôts flightgear, recherche GitHub par nom de type, WebSearch. PA34 : FGMEMBERS/SenecaII sans licence. PC24 : modèle de helijah sur Sketchfab, site bloqué. Ne pas rechercher avant le 31/12/2026.",
-  "RV6": "dessiné dans tools/legers.py et prêt (peintures : tools/motifs.py), autonomie non trouvée dans une source lisible : à publier dès qu'elle l'est",
+  "RV6": "dessiné dans tools/light_aircraft.py et prêt (peintures : tools/paint_patterns.py), autonomie non trouvée dans une source lisible : à publier dès qu'elle l'est",
   "RV14": "idem : dessiné, date du premier vol non trouvée",
   "AA5": "idem : dessiné, autonomie et premier vol non trouvés"
  },
@@ -2366,7 +2366,7 @@
   "REU B788": "seulement l'ancienne livrée des 777"
  },
  "peintures": {
-  "note": "peintures au choix (tools/formes.js puis tools/pinceau.py). Une décoration réelle est comparée aux textures de deux dépôts FlightGear indépendants : la recherche web ne rend que des titres. Champ « b » très bas (0,003 à 0,06) pour couvrir les anciennes marques ; les vitres à part ne sont pas touchées.",
+  "note": "peintures au choix (tools/shapes.js puis tools/brush.py). Une décoration réelle est comparée aux textures de deux dépôts FlightGear indépendants : la recherche web ne rend que des titres. Champ « b » très bas (0,003 à 0,06) pour couvrir les anciennes marques ; les vitres à part ne sont pas touchées.",
   "reelles": {
    "EC35_gendarmerie, EC45_gendarmerie": {
     "etat": "fait",
@@ -2410,14 +2410,14 @@
   "ecartees": {
    "B407": {
     "etat": "a_faire",
-    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (textes.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/doublons.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
+    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (texts.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/duplicates.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
    },
    "C182": {
     "etat": "a_faire",
-    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (textes.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/doublons.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
+    "raison": "dessins et texte en noir pur dans le modèle de l'appli (android/app/x3d) : une peinture ne peut pas les couvrir. Une copie corrigée dans x3d/ marche (texts.py, zones 1: et 3: pour B407, tout sauf les roues pour C182 ; sources FGMEMBERS/Bell407 et FGMEMBERS/c182s, GPL v2) mais test/duplicates.js refuse un type déjà dans l'appli : à corriger dans l'appli elle-même"
    }
   },
-  "noirs": "tools/noirs.py <modele.glb> 16 remonte les noirs purs sans que l'œil le voie ; ensuite b = 0.003 couvre tout. Fait : cl415, hawk, b350, pc7, l39, f15, be58, pa34, k35r, eufi, dhc2, c421, mt6, d228, pc6t, dv20, l410, pa22, b190, c337, pa24, pa27. Hublots dessinés dans l'image : à redessiner dans la peinture (B350, B190). tools/vitre.py bouche une vitre manquante (pare-brise du k35r).",
+  "noirs": "tools/blacks.py <modele.glb> 16 remonte les noirs purs sans que l'œil le voie ; ensuite b = 0.003 couvre tout. Fait : cl415, hawk, b350, pc7, l39, f15, be58, pa34, k35r, eufi, dhc2, c421, mt6, d228, pc6t, dv20, l410, pa22, b190, c337, pa24, pa27. Hublots dessinés dans l'image : à redessiner dans la peinture (B350, B190). tools/glass.py bouche une vitre manquante (pare-brise du k35r).",
   "formes": {
    "note": "réglages d'Avion(dossier,type,**réglages) quand la forme trouvée est fausse",
    "types": {
@@ -3554,7 +3554,7 @@
     }
    }
   },
-  "_motifs": "tools/motifs.py : motifs pour avions légers (virgule, bicolore, retro, plein, rayons, metal, vagues, coupe, chasse, brousse), posés par pinceau.py ; toujours écrire « l » dans le catalogue, la demi-largeur du fuselage",
+  "_motifs": "tools/paint_patterns.py : motifs pour avions légers (virgule, bicolore, retro, plein, rayons, metal, vagues, coupe, chasse, brousse), posés par brush.py ; toujours écrire « l » dans le catalogue, la demi-largeur du fuselage",
   "_a_faire": {
    "C82R": "immatriculation noire dans la texture, vitres aussi : effacer le texte dans l'image d'abord",
    "DHC1": "numéro WG407 et cocardes noirs, roues dans la même image",
@@ -3571,7 +3571,7 @@
    "CAT": "textes d'origine visibles",
    "DHC4": "cocardes d'origine visibles",
    "D328": "dérive noire dans la texture",
-   "E121": "dérive en T : l'antenne fausse son contour (formes.js)",
+   "E121": "dérive en T : l'antenne fausse son contour (shapes.js)",
    "E120": "dérive en T : bord arrière non couvert",
    "YS11": "nom écrit en noir dans la texture",
    "DC6": "nom de compagnie d'origine noir dans la texture"
@@ -3579,10 +3579,10 @@
   "_b": "« b » bas (0,02 à 0,12) efface immatriculations grises et logos d'origine ; vérifier que les pneus restent noirs",
   "A337_sourire": "vraie livrée : bouche et yeux de baleine sur le nez, choisis par vote en 2017 (planesdb/database airbus-belugaxl.json, communiqué Airbus de juin 2018 cité par Razziat/ai-assistant-investissement-scraping) ; place, taille et couleurs : ejekanshjain/flight-sim src/scene/airliner.ts (sourire de 0,8 m sur 10 m avec la pointe relevée, œil à 15 m du nez, queue bleue). Logos et textes non repris, faute de les avoir vérifiés",
   "_methode": {
-   "textes": "tools/textes.py : les textes noirs montent à 26/255 dans leurs zones, les vitres dessinées descendent à 0 ; puis b 0.008. Rien ne change à l'œil sur le modèle d'origine",
-   "decalques": "tools/efface.py : les images MASK sont souvent la vraie surface ; fond=r,g,b bouche les trous et garde la marque, uni=r,g,b l'enlève (B29, BUC, F8, EUFI)",
+   "textes": "tools/texts.py : les textes noirs montent à 26/255 dans leurs zones, les vitres dessinées descendent à 0 ; puis b 0.008. Rien ne change à l'œil sur le modèle d'origine",
+   "decalques": "tools/erase_marks.py : les images MASK sont souvent la vraie surface ; fond=r,g,b bouche les trous et garde la marque, uni=r,g,b l'enlève (B29, BUC, F8, EUFI)",
    "largeur": "« l » : demi-largeur à couvrir, flotteurs, nacelles et roues compris, sinon ils gardent la couleur d'origine",
-   "tests": "test/modeles.js, test/ajours.js et vignettes_neuves.js plantaient sans LG : tools/lot.js le fournit et ne teste que les types nouveaux"
+   "tests": "test/models.js, test/gaps.js et new-thumbnails.js plantaient sans LG : tools/batch.js le fournit et ne teste que les types nouveaux"
   }
  },
  "ecartes_27_12": {
@@ -3793,7 +3793,7 @@
    "depot": "https://github.com/Angel-Informatico/atlaspop-models",
    "licence": "GPL v2",
    "auteur": "contributeurs FlightGear (777)",
-   "reglages": "tools/report.py depuis b773/AFR-2 : titre à 1,15, bouts d’aile marine",
+   "reglages": "tools/transfer_paint.py depuis b773/AFR-2 : titre à 1,15, bouts d’aile marine",
    "photos": [
     "transavia320-code/spotter.github F-HUVO.jpeg, F-HUVP.jpg"
    ]
@@ -3803,7 +3803,7 @@
    "depot": "https://github.com/Devansh1007/FG-A320-Livery",
    "licence": "GPL v2",
    "auteur": "Devansh1007",
-   "reglages": "tools/report.py depuis AICn : titre à 1,62, capots rouges, bouts d’aile dorés",
+   "reglages": "tools/transfer_paint.py depuis AICn : titre à 1,62, capots rouges, bouts d’aile dorés",
    "photos": [
     "balancedmedia2025-del/flyingturbo-images air-india-airbus-a350-parked.jpg, air-india-airbus-a350-runway.jpg"
    ]
@@ -3813,7 +3813,7 @@
    "depot": "https://github.com/Angel-Informatico/atlaspop-models",
    "licence": "GPL v2",
    "auteur": "contributeurs FlightGear (787)",
-   "reglages": "tools/report.py depuis b789/VIR-1 : titre à 1,22, capots et bouts d’aile rouges, nom de baptême effacé",
+   "reglages": "tools/transfer_paint.py depuis b789/VIR-1 : titre à 1,22, capots et bouts d’aile rouges, nom de baptême effacé",
    "photos": [
     "efimovnikita/luaw-aircraft-photos A35K.jpg",
     "flightsenses/flight-senses a350-1000.jpg"
@@ -3824,7 +3824,7 @@
    "depot": "https://github.com/Angel-Informatico/atlaspop-models",
    "licence": "GPL v2",
    "auteur": "Iskender Wang et contributeurs FlightGear (787)",
-   "reglages": "tools/report.py depuis b789/BAW-1 : capots bleus",
+   "reglages": "tools/transfer_paint.py depuis b789/BAW-1 : capots bleus",
    "photos": [
     "efimovnikita/luaw-aircraft-photos B78X.jpg"
    ]
@@ -3834,7 +3834,7 @@
    "depot": "https://github.com/robwor/fgdata",
    "licence": "GPL v2",
    "auteur": "contributeurs FlightGear (AI/Aircraft/734)",
-   "reglages": "tools/report.py depuis 734/73P-ASL",
+   "reglages": "tools/transfer_paint.py depuis 734/73P-ASL",
    "photos": [
     "transavia320-code/spotter.github F-HIXC.JPG"
    ]
@@ -3854,7 +3854,7 @@
    "depot": "https://github.com/Devansh1007/FG-A320-Livery",
    "licence": "GPL v2",
    "auteur": "Devansh1007",
-   "reglages": "tools/report.py depuis AZU : titre à 1,42, capots marine",
+   "reglages": "tools/transfer_paint.py depuis AZU : titre à 1,42, capots marine",
    "photos": [
     "DavidPcpUser/imagens-aeronaves PR-ANZ.jpeg"
    ]
@@ -3864,7 +3864,7 @@
    "depot": "https://github.com/Devansh1007/FG-A320-Livery",
    "licence": "GPL v2",
    "auteur": "Devansh1007",
-   "reglages": "tools/report.py depuis AZU : titre à 0,5 précédé du plan du Brésil ; adresse du site non reprise",
+   "reglages": "tools/transfer_paint.py depuis AZU : titre à 0,5 précédé du plan du Brésil ; adresse du site non reprise",
    "photos": [
     "DavidPcpUser/imagens-aeronaves PR-AKA.jpeg, PR-AQA.jpeg"
    ]
@@ -3874,9 +3874,9 @@
   "C170": "nez et dérive à affiner d’après photo",
   "C175": "nez trop lourd, à affiner d’après photo",
   "EH10": "dessiné puis écarté le 29/12/2026 : nez et flancs trop ronds comparés à « AgustaWestland AW101 Merlin »",
-  "NH90": "dessin de tools/helicos.py encore trop rond comparé aux photos (coque à arêtes)",
+  "NH90": "dessin de tools/helicopters.py encore trop rond comparé aux photos (coque à arêtes)",
   "A169": "nombre de pales du rotor de queue illisible sur les photos vues",
-  "YK42 YK40 DHC7 M28": "dessinés (tools/serie3.py, ou DH7 de fgdata), mais les photos vues ne montrent qu’une partie de l’appareil : à comparer à une photo entière",
+  "YK42 YK40 DHC7 M28": "dessinés (tools/series3.py, ou DH7 de fgdata), mais les photos vues ne montrent qu’une partie de l’appareil : à comparer à une photo entière",
   "C206 AA5 BE23 PA38 AC11 HUSK PA25 C188 BL8 S108 LA4 SS2P C320 COL3 PAY3 SBR1 HA4T BE65 EC20 H269 EN28": "photos vues et dimensions trouvées, il manque l’année du premier vol dans une source lisible"
  }
 }

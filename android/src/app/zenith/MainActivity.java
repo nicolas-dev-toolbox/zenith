@@ -497,8 +497,8 @@ public class MainActivity extends Activity implements SensorEventListener {
       Watch.alert(
         MainActivity.this,
         "",
-        Lang.t("Exemple : Nouveau ! Airbus A380"),
-        Lang.t("Tu verras ici sa photo, son trajet et à quelle distance de toi il passe."),
+        Lang.t("Example: New! Airbus A380"),
+        Lang.t("You will see its photo, its route and how far from you it passes."),
         null,
         4
       );
@@ -530,7 +530,7 @@ public class MainActivity extends Activity implements SensorEventListener {
           try {
             startActivityForResult(i, code);
           } catch (Exception e) {
-            saysAloud("Impossible d’ouvrir cette page");
+            saysAloud("This page cannot be opened");
           }
         }
       }
@@ -551,10 +551,10 @@ public class MainActivity extends Activity implements SensorEventListener {
         public void run() {
           try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) {
             o.write(Backup.createKey(MainActivity.this, page).getBytes("UTF-8"));
-            saysAloud("Copie enregistrée");
+            saysAloud("Copy saved");
           } catch (Exception e) {
             android.util.Log.w("Zenith", "copie", e);
-            saysAloud("Copie non enregistrée");
+            saysAloud("Copy not saved");
           }
         }
       }
@@ -579,11 +579,11 @@ public class MainActivity extends Activity implements SensorEventListener {
                     MainActivity.this,
                     android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
                   )
-                    .setTitle(Lang.t("Reprendre cette collection ?"))
-                    .setMessage(Lang.f("{0} cartes, copie du {1}. Elle remplace ce qui est dans l’appli.", n, dayOf))
-                    .setNegativeButton(Lang.t("Annuler"), null)
+                    .setTitle(Lang.t("Restore this collection?"))
+                    .setMessage(Lang.f("{0} cards, copy from {1}. It replaces what is in the app.", n, dayOf))
+                    .setNegativeButton(Lang.t("Cancel"), null)
                     .setPositiveButton(
-                      Lang.t("Reprendre"),
+                      Lang.t("Restore"),
                       new android.content.DialogInterface.OnClickListener() {
                         public void onClick(android.content.DialogInterface d, int w) {
                           applyBackup(o, n);
@@ -596,7 +596,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             );
           } catch (Exception e) {
             android.util.Log.w("Zenith", "reprise", e);
-            saysAloud("Ce fichier n’est pas une copie de Zénith");
+            saysAloud("This file is not a Zénith copy");
           }
         }
       }
@@ -620,7 +620,7 @@ public class MainActivity extends Activity implements SensorEventListener {
           }
           web.loadUrl(HOME);
           web.clearHistory();
-          final String t = ok ? Lang.f("{0} cartes retrouvées", n) : Lang.t("Reprise impossible");
+          final String t = ok ? Lang.f("{0} cards restored", n) : Lang.t("Restore failed");
           new android.os.Handler(getMainLooper()).postDelayed(
             new Runnable() {
               public void run() {
@@ -642,7 +642,7 @@ public class MainActivity extends Activity implements SensorEventListener {
           try {
             startActivity(i);
           } catch (Exception e) {
-            js("window.__toast('" + Lang.t("Impossible d’ouvrir cette page") + "')");
+            js("window.__toast('" + Lang.t("This page cannot be opened") + "')");
           }
         }
       }
@@ -753,7 +753,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     Sensor r = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR),
       m = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
     if (r == null) {
-      js("window.__toast('" + Lang.t("Boussole ou gyroscope indisponible sur ce téléphone") + "')");
+      js("window.__toast('" + Lang.t("No compass or gyroscope on this phone") + "')");
       return;
     }
     sm.registerListener(this, r, SensorManager.SENSOR_DELAY_GAME);

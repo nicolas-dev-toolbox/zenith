@@ -36,8 +36,8 @@ final class Scene: UIResponder, UIWindowSceneDelegate {
 // Automatic walk-through in the simulator: none of this exists in the iPhone app.
 enum Walkthrough {
     #if targetEnvironment(simulator)
-    static let activity = ProcessInfo.processInfo.environment["ZENITH_ESSAI"] != nil
-    private static let q = DispatchQueue(label: "essai"), f = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("essai.txt")
+    static let activity = ProcessInfo.processInfo.environment["ZENITH_WALKTHROUGH"] != nil
+    private static let q = DispatchQueue(label: "walkthrough"), f = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("walkthrough.txt")
     static let earlier = activity ? "window.__er=[];addEventListener('error',function(e){__er.push('erreur '+(e.message||(e.target&&(e.target.src||e.target.href)))+' '+(e.filename||'')+':'+(e.lineno||''))},true);addEventListener('unhandledrejection',function(e){__er.push('rejet '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){__er.push(k+' '+[].map.call(arguments,String).join(' '));o.apply(console,arguments)}});\n" : ""
     static func note(_ k: String, _ t: String) { if !activity { return }; let l = "\(Date().formatted(.iso8601)) \(k) : \(t)\n"; q.async { if let h = try? FileHandle(forWritingTo: f) { h.seekToEndOfFile(); h.write(Data(l.utf8)); try? h.close() } else { try? l.write(to: f, atomically: true, encoding: .utf8) } } }
     static func launch(_ e: Screen) {

@@ -70,7 +70,7 @@ class Media {
   static boolean photo(Context c, String u, String type) {
     try {
       if (M == null) {
-        BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("motifs.txt"), "UTF-8"));
+        BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("patterns.txt"), "UTF-8"));
         try {
           downloading(r);
         } finally {

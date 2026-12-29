@@ -6,65 +6,65 @@ var SPEC = (function () {
       o[k] = [s, v, r, y];
     });
   }
-  a('A318', '107 à 132', 829, 5750, 2002);
-  a('A319', '124 à 156', 829, 6950, 1995);
-  a('A320', '150 à 186', 829, 6100, 1987);
-  a('A321', '185 à 230', 829, 5950, 1993);
-  a('A19N', '140 à 160', 833, 6850, 2017);
-  a('A20N', '165 à 194', 833, 6300, 2014);
-  a('A21N', '206 à 244', 833, 7400, 2016);
-  a('A332', '220 à 260', 871, 13450, 1997);
-  a('A333', '250 à 300', 871, 11750, 1992);
-  a('A338', '220 à 260', 871, 15100, 2018);
-  a('A339', '260 à 300', 871, 13350, 2017);
-  a('A346', '320 à 370', 881, 14450, 2001);
-  a('A306', 'Fret', 833, 7500, 1983);
-  a('A359', '300 à 350', 903, 15400, 2013);
-  a('A35K', '350 à 410', 903, 16100, 2016);
-  a('A388', '500 à 550', 903, 14800, 2005);
-  a('BCS1', '100 à 120', 829, 6700, 2013);
-  a('BCS3', '130 à 150', 829, 6700, 2015);
-  a('B733', '126 à 149', 800, 4200, 1984);
-  a('B737', '126 à 149', 838, 5570, 1997);
-  a('B738', '162 à 189', 838, 5440, 1997);
-  a('B739', '178 à 215', 838, 5460, 2000);
-  a('B37M', '138 à 172', 839, 7040, 2018);
-  a('B38M', '162 à 210', 839, 6480, 2016);
-  a('B39M', '178 à 220', 839, 6110, 2017);
-  a('B744', '416 à 524', 913, 13450, 1988);
-  a('B748', '410 à 467', 914, 14320, 2010);
-  a('B752', '200 à 239', 854, 7250, 1982);
-  a('B763', '218 à 269', 851, 11070, 1986);
-  a('B772', '305 à 400', 892, 13080, 1994);
+  a('A318', '107 to 132', 829, 5750, 2002);
+  a('A319', '124 to 156', 829, 6950, 1995);
+  a('A320', '150 to 186', 829, 6100, 1987);
+  a('A321', '185 to 230', 829, 5950, 1993);
+  a('A19N', '140 to 160', 833, 6850, 2017);
+  a('A20N', '165 to 194', 833, 6300, 2014);
+  a('A21N', '206 to 244', 833, 7400, 2016);
+  a('A332', '220 to 260', 871, 13450, 1997);
+  a('A333', '250 to 300', 871, 11750, 1992);
+  a('A338', '220 to 260', 871, 15100, 2018);
+  a('A339', '260 to 300', 871, 13350, 2017);
+  a('A346', '320 to 370', 881, 14450, 2001);
+  a('A306', 'Cargo', 833, 7500, 1983);
+  a('A359', '300 to 350', 903, 15400, 2013);
+  a('A35K', '350 to 410', 903, 16100, 2016);
+  a('A388', '500 to 550', 903, 14800, 2005);
+  a('BCS1', '100 to 120', 829, 6700, 2013);
+  a('BCS3', '130 to 150', 829, 6700, 2015);
+  a('B733', '126 to 149', 800, 4200, 1984);
+  a('B737', '126 to 149', 838, 5570, 1997);
+  a('B738', '162 to 189', 838, 5440, 1997);
+  a('B739', '178 to 215', 838, 5460, 2000);
+  a('B37M', '138 to 172', 839, 7040, 2018);
+  a('B38M', '162 to 210', 839, 6480, 2016);
+  a('B39M', '178 to 220', 839, 6110, 2017);
+  a('B744', '416 to 524', 913, 13450, 1988);
+  a('B748', '410 to 467', 914, 14320, 2010);
+  a('B752', '200 to 239', 854, 7250, 1982);
+  a('B763', '218 to 269', 851, 11070, 1986);
+  a('B772', '305 to 400', 892, 13080, 1994);
   a('B77L', '317', 892, 15840, 2005);
-  a('B773', '368 à 451', 892, 11120, 1997);
-  a('B77W', '350 à 396', 892, 13650, 2003);
+  a('B773', '368 to 451', 892, 11120, 1997);
+  a('B77W', '350 to 396', 892, 13650, 2003);
   a('B788', '242', 903, 13530, 2009);
   a('B789', '296', 903, 14010, 2013);
   a('B78X', '330', 903, 11730, 2017);
-  a('AT72 AT75 AT76', '68 à 78', 510, 1500, 1988);
-  a('DH8D', '74 à 82', 667, 2040, 1998);
-  a('E170', '66 à 78', 829, 3980, 2002);
-  a('E75L E75S', '76 à 88', 829, 3700, 2003);
-  a('E190', '96 à 114', 829, 4540, 2004);
-  a('E195', '100 à 124', 829, 4260, 2004);
-  a('CRJ7', '66 à 78', 829, 2550, 1999);
-  a('CRJ9', '76 à 90', 829, 2870, 2001);
+  a('AT72 AT75 AT76', '68 to 78', 510, 1500, 1988);
+  a('DH8D', '74 to 82', 667, 2040, 1998);
+  a('E170', '66 to 78', 829, 3980, 2002);
+  a('E75L E75S', '76 to 88', 829, 3700, 2003);
+  a('E190', '96 to 114', 829, 4540, 2004);
+  a('E195', '100 to 124', 829, 4260, 2004);
+  a('CRJ7', '66 to 78', 829, 2550, 1999);
+  a('CRJ9', '76 to 90', 829, 2870, 2001);
   a('E145', '50', 833, 2870, 1995);
-  a('MD11', 'Fret', 876, 12670, 1990);
-  a('MD82', '150 à 172', 811, 3800, 1981);
-  a('EC35 H135', '6 à 7', 252, 635, 1994);
-  a('EC45 H145', '8 à 10', 246, 680, 1999);
-  a('GAZL', '4 à 5', 264, 670, 1967);
-  a('B407', '6 à 7', 246, 610, 1995);
-  a('AS50', '5 à 6', 245, 660, 1974);
+  a('MD11', 'Cargo', 876, 12670, 1990);
+  a('MD82', '150 to 172', 811, 3800, 1981);
+  a('EC35 H135', '6 to 7', 252, 635, 1994);
+  a('EC45 H145', '8 to 10', 246, 680, 1999);
+  a('GAZL', '4 to 5', 264, 670, 1967);
+  a('B407', '6 to 7', 246, 610, 1995);
+  a('AS50', '5 to 6', 245, 660, 1974);
   a('DR40', '4', 245, 1450, 1972);
   a('C182', '4', 269, 1720, 1956);
   a('C172', '4', 226, 1190, 1955);
   a('PA28 P28A', '4', 230, 1000, 1960);
-  a('SR22', '4 à 5', 339, 2170, 2000);
-  a('PC12', '6 à 9', 528, 3340, 1991);
-  a('C550', '6 à 8', 746, 3700, 1977);
+  a('SR22', '4 to 5', 339, 2170, 2000);
+  a('PC12', '6 to 9', 528, 3340, 1991);
+  a('C550', '6 to 8', 746, 3700, 1977);
   a('PC21', '2', 685, 1330, 2002);
   return o;
 })();
@@ -72,11 +72,11 @@ var SPEC = (function () {
 var CIE = (function () {
   var o = {};
   (
-    'AFR|Air France|France|airfrance.fr;HOP|Air France Hop|France|airfrance.fr;TVF|Transavia France|France|transavia.com;TRA|Transavia|Pays-Bas|transavia.com;VOE|Volotea|Espagne|volotea.com;CCM|Air Corsica|France|aircorsica.com;EZY|easyJet|Royaume-Uni|easyjet.com;EJU|easyJet Europe|Autriche|easyjet.com;EZS|easyJet Switzerland|Suisse|easyjet.com;RYR|Ryanair|Irlande|ryanair.com;RUK|Ryanair UK|Royaume-Uni|ryanair.com;MAY|Malta Air|Malte|ryanair.com;LDA|Lauda Europe|Malte|ryanair.com;VLG|Vueling|Espagne|vueling.com;WZZ|Wizz Air|Hongrie|wizzair.com;WMT|Wizz Air Malta|Malte|wizzair.com;WUK|Wizz Air UK|Royaume-Uni|wizzair.com;' +
-    'BAW|British Airways|Royaume-Uni|britishairways.com;CFE|BA CityFlyer|Royaume-Uni|britishairways.com;DLH|Lufthansa|Allemagne|lufthansa.com;CLH|Lufthansa CityLine|Allemagne|lufthansa.com;DLA|Air Dolomiti|Italie|airdolomiti.eu;EWG|Eurowings|Allemagne|eurowings.com;EWE|Eurowings Europe|Malte|eurowings.com;CFG|Condor|Allemagne|condor.com;KLM|KLM|Pays-Bas|klm.com;KLC|KLM Cityhopper|Pays-Bas|klm.com;SWR|Swiss|Suisse|swiss.com;EDW|Edelweiss Air|Suisse|flyedelweiss.com;AUA|Austrian Airlines|Autriche|austrian.com;IBE|Iberia|Espagne|iberia.com;IBS|Iberia Express|Espagne|iberiaexpress.com;ANE|Air Nostrum|Espagne|airnostrum.es;AEA|Air Europa|Espagne|aireuropa.com;ITY|ITA Airways|Italie|ita-airways.com;NOS|Neos|Italie|neosair.it;TAP|TAP Air Portugal|Portugal|flytap.com;BEL|Brussels Airlines|Belgique|brusselsairlines.com;LGL|Luxair|Luxembourg|luxair.lu;' +
-    'SAS|SAS|Scandinavie|flysas.com;NOZ|Norwegian|Norvège|norwegian.com;NSZ|Norwegian Sweden|Suède|norwegian.com;FIN|Finnair|Finlande|finnair.com;ICE|Icelandair|Islande|icelandair.com;LOT|LOT|Pologne|lot.com;CSA|Czech Airlines|Tchéquie|csa.cz;CTN|Croatia Airlines|Croatie|croatiaairlines.com;EIN|Aer Lingus|Irlande|aerlingus.com;EXS|Jet2|Royaume-Uni|jet2.com;TOM|TUI Airways|Royaume-Uni|tui.co.uk;TUI|TUI fly|Allemagne|tuifly.com;VIR|Virgin Atlantic|Royaume-Uni|virginatlantic.com;AEE|Aegean|Grèce|aegeanair.com;' +
-    'THY|Turkish Airlines|Turquie|turkishairlines.com;PGT|Pegasus|Turquie|flypgs.com;DAH|Air Algérie|Algérie|airalgerie.dz;TAR|Tunisair|Tunisie|tunisair.com;RAM|Royal Air Maroc|Maroc|royalairmaroc.com;MAC|Air Arabia Maroc|Maroc|airarabia.com;MSR|EgyptAir|Égypte|egyptair.com;ETH|Ethiopian Airlines|Éthiopie|ethiopianairlines.com;ELY|El Al|Israël|elal.com;MEA|Middle East Airlines|Liban|mea.com.lb;RJA|Royal Jordanian|Jordanie|rj.com;UAE|Emirates|Émirats arabes unis|emirates.com;ETD|Etihad Airways|Émirats arabes unis|etihad.com;QTR|Qatar Airways|Qatar|qatarairways.com;SVA|Saudia|Arabie saoudite|saudia.com;KAC|Kuwait Airways|Koweït|kuwaitairways.com;OMA|Oman Air|Oman|omanair.com;' +
-    'AAL|American Airlines|États-Unis|aa.com;DAL|Delta Air Lines|États-Unis|delta.com;UAL|United Airlines|États-Unis|united.com;ACA|Air Canada|Canada|aircanada.com;TSC|Air Transat|Canada|airtransat.com;TAM|LATAM Brasil|Brésil|latamairlines.com;AVA|Avianca|Colombie|avianca.com;FWI|Air Caraïbes|France|aircaraibes.com;FBU|French bee|France|frenchbee.com;CRL|Corsair|France|flycorsair.com;SEY|Air Seychelles|Seychelles|airseychelles.com;SIA|Singapore Airlines|Singapour|singaporeair.com;CPA|Cathay Pacific|Hong Kong|cathaypacific.com;ANA|All Nippon Airways|Japon|ana.co.jp;JAL|Japan Airlines|Japon|jal.co.jp;KAL|Korean Air|Corée du Sud|koreanair.com;CCA|Air China|Chine|airchina.com;CES|China Eastern|Chine|ceair.com;CSN|China Southern|Chine|csair.com;CAL|China Airlines|Taïwan|china-airlines.com;EVA|EVA Air|Taïwan|evaair.com;THA|Thai Airways|Thaïlande|thaiairways.com;HVN|Vietnam Airlines|Viêt Nam|vietnamairlines.com;AIC|Air India|Inde|airindia.com;MAS|Malaysia Airlines|Malaisie|malaysiaairlines.com;QFA|Qantas|Australie|qantas.com;FDX|FedEx|États-Unis|fedex.com;UPS|UPS Airlines|États-Unis|ups.com;DHL|DHL|Allemagne|dhl.com;BCS|DHL (EAT Leipzig)|Allemagne|dhl.com;DHK|DHL Air UK|Royaume-Uni|dhl.com'
+    'AFR|Air France|France|airfrance.fr;HOP|Air France Hop|France|airfrance.fr;TVF|Transavia France|France|transavia.com;TRA|Transavia|Netherlands|transavia.com;VOE|Volotea|Spain|volotea.com;CCM|Air Corsica|France|aircorsica.com;EZY|easyJet|United Kingdom|easyjet.com;EJU|easyJet Europe|Austria|easyjet.com;EZS|easyJet Switzerland|Switzerland|easyjet.com;RYR|Ryanair|Ireland|ryanair.com;RUK|Ryanair UK|United Kingdom|ryanair.com;MAY|Malta Air|Malta|ryanair.com;LDA|Lauda Europe|Malta|ryanair.com;VLG|Vueling|Spain|vueling.com;WZZ|Wizz Air|Hungary|wizzair.com;WMT|Wizz Air Malta|Malta|wizzair.com;WUK|Wizz Air UK|United Kingdom|wizzair.com;' +
+    'BAW|British Airways|United Kingdom|britishairways.com;CFE|BA CityFlyer|United Kingdom|britishairways.com;DLH|Lufthansa|Germany|lufthansa.com;CLH|Lufthansa CityLine|Germany|lufthansa.com;DLA|Air Dolomiti|Italy|airdolomiti.eu;EWG|Eurowings|Germany|eurowings.com;EWE|Eurowings Europe|Malta|eurowings.com;CFG|Condor|Germany|condor.com;KLM|KLM|Netherlands|klm.com;KLC|KLM Cityhopper|Netherlands|klm.com;SWR|Swiss|Switzerland|swiss.com;EDW|Edelweiss Air|Switzerland|flyedelweiss.com;AUA|Austrian Airlines|Austria|austrian.com;IBE|Iberia|Spain|iberia.com;IBS|Iberia Express|Spain|iberiaexpress.com;ANE|Air Nostrum|Spain|airnostrum.es;AEA|Air Europa|Spain|aireuropa.com;ITY|ITA Airways|Italy|ita-airways.com;NOS|Neos|Italy|neosair.it;TAP|TAP Air Portugal|Portugal|flytap.com;BEL|Brussels Airlines|Belgium|brusselsairlines.com;LGL|Luxair|Luxembourg|luxair.lu;' +
+    'SAS|SAS|Scandinavie|flysas.com;NOZ|Norwegian|Norway|norwegian.com;NSZ|Norwegian Sweden|Sweden|norwegian.com;FIN|Finnair|Finland|finnair.com;ICE|Icelandair|Iceland|icelandair.com;LOT|LOT|Poland|lot.com;CSA|Czech Airlines|Czechia|csa.cz;CTN|Croatia Airlines|Croatia|croatiaairlines.com;EIN|Aer Lingus|Ireland|aerlingus.com;EXS|Jet2|United Kingdom|jet2.com;TOM|TUI Airways|United Kingdom|tui.co.uk;TUI|TUI fly|Germany|tuifly.com;VIR|Virgin Atlantic|United Kingdom|virginatlantic.com;AEE|Aegean|Greece|aegeanair.com;' +
+    'THY|Turkish Airlines|Türkiye|turkishairlines.com;PGT|Pegasus|Türkiye|flypgs.com;DAH|Air Algérie|Algeria|airalgerie.dz;TAR|Tunisair|Tunisia|tunisair.com;RAM|Royal Air Maroc|Morocco|royalairmaroc.com;MAC|Air Arabia Maroc|Morocco|airarabia.com;MSR|EgyptAir|Egypt|egyptair.com;ETH|Ethiopian Airlines|Ethiopia|ethiopianairlines.com;ELY|El Al|Israel|elal.com;MEA|Middle East Airlines|Lebanon|mea.com.lb;RJA|Royal Jordanian|Jordan|rj.com;UAE|Emirates|United Arab Emirates|emirates.com;ETD|Etihad Airways|United Arab Emirates|etihad.com;QTR|Qatar Airways|Qatar|qatarairways.com;SVA|Saudia|Saudi Arabia|saudia.com;KAC|Kuwait Airways|Kuwait|kuwaitairways.com;OMA|Oman Air|Oman|omanair.com;' +
+    'AAL|American Airlines|United States|aa.com;DAL|Delta Air Lines|United States|delta.com;UAL|United Airlines|United States|united.com;ACA|Air Canada|Canada|aircanada.com;TSC|Air Transat|Canada|airtransat.com;TAM|LATAM Brasil|Brazil|latamairlines.com;AVA|Avianca|Colombia|avianca.com;FWI|Air Caraïbes|France|aircaraibes.com;FBU|French bee|France|frenchbee.com;CRL|Corsair|France|flycorsair.com;SEY|Air Seychelles|Seychelles|airseychelles.com;SIA|Singapore Airlines|Singapore|singaporeair.com;CPA|Cathay Pacific|Hong Kong|cathaypacific.com;ANA|All Nippon Airways|Japan|ana.co.jp;JAL|Japan Airlines|Japan|jal.co.jp;KAL|Korean Air|South Korea|koreanair.com;CCA|Air China|China|airchina.com;CES|China Eastern|China|ceair.com;CSN|China Southern|China|csair.com;CAL|China Airlines|Taiwan|china-airlines.com;EVA|EVA Air|Taiwan|evaair.com;THA|Thai Airways|Thailand|thaiairways.com;HVN|Vietnam Airlines|Vietnam|vietnamairlines.com;AIC|Air India|India|airindia.com;MAS|Malaysia Airlines|Malaysia|malaysiaairlines.com;QFA|Qantas|Australia|qantas.com;FDX|FedEx|United States|fedex.com;UPS|UPS Airlines|United States|ups.com;DHL|DHL|Germany|dhl.com;BCS|DHL (EAT Leipzig)|Germany|dhl.com;DHK|DHL Air UK|United Kingdom|dhl.com'
   )
     .split(';')
     .forEach(function (l) {

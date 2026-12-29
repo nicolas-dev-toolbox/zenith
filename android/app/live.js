@@ -69,8 +69,8 @@ var Live = (function () {
     });
     Object.keys(b.liv || {}).forEach(function (m) {
       Object.keys(b.liv[m]).forEach(function (c) {
-        if (!((a.liv || {})[m] || {})[c] && o.indexOf('livrée ' + (CIE[c] || [c])[0]) < 0)
-          o.push('livrée ' + (CIE[c] || [c])[0]);
+        if (!((a.liv || {})[m] || {})[c] && o.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
+          o.push('livery ' + (CIE[c] || [c])[0]);
       });
     });
     (b.esp || []).forEach(function (e) {
@@ -88,7 +88,7 @@ var Live = (function () {
             return z.k === s.k;
           });
         }).length;
-      if (m) o.push(typeName(t) + ' (peinture)');
+      if (m) o.push(typeName(t) + ' (paint)');
     });
     return o;
   }
@@ -110,7 +110,7 @@ var Live = (function () {
         var d = diff(old, cat);
         if (d.length)
           ZENITH.toast(
-            (d.length > 1 ? d.length + ' nouveautés 3D : ' : 'Nouveau en 3D : ') +
+            (d.length > 1 ? d.length + ' new 3D models: ' : 'New in 3D: ') +
               d.slice(0, 3).join(', ') +
               (d.length > 3 ? '\u2026' : ''),
           );
@@ -140,7 +140,7 @@ var Live = (function () {
     if (P[1] > 5 && Date.now() - describe > 6e5) {
       describe = Date.now();
       ZENITH.toast(
-        'Nouveaux modèles 3D en route : ' + P[1] + ' fichiers, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' Mo',
+        'New 3D models on their way: ' + P[1] + ' files, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' MB',
       );
     }
     var s = document.getElementById('lvst');
@@ -153,7 +153,7 @@ var Live = (function () {
     setTimeout(progress, 700);
   }
   function sentence() {
-    return P && P[1] ? 'Nouveaux modèles 3D : ' + P[0] + ' sur ' + P[1] + ' reçus. Garde l\u2019appli ouverte.' : '';
+    return P && P[1] ? 'New 3D models: ' + P[0] + ' of ' + P[1] + ' received. Keep the app open.' : '';
   }
   function check(force) {
     if (!N.syncModels || busy || (!force && Date.now() - at < 18e5)) return;
@@ -172,22 +172,22 @@ var Live = (function () {
           (cat.esp || []).length
         : 0,
       b = cat
-        ? 'Catalogue du ' +
+        ? 'Catalogue of ' +
           new Date(cat.date).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) +
           ', ' +
           n +
-          (n > 1 ? ' ajouts' : ' ajout') +
+          (n > 1 ? ' additions' : ' addition') +
           '. '
         : '';
     return busy
-      ? sentence() || 'Vérification en cours\u2026'
+      ? sentence() || 'Checking…'
       : b +
           (state === 'http-404'
-            ? 'Le catalogue en ligne n\u2019est pas disponible. Les modèles déjà reçus restent.'
+            ? 'The online catalogue is unavailable. Models already received are kept.'
             : state === 'reseau' || /^http/.test(state)
-              ? 'Vérification impossible, nouvel essai plus tard.'
+              ? 'Could not check, will try again later.'
               : state
-                ? 'À jour.'
+                ? 'Up to date.'
                 : '');
   }
   try {

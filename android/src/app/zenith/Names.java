@@ -13,7 +13,7 @@ class Names {
 
   private static String text(Context c, String f) throws Exception {
     return new String(
-      Api.read(f.equals("glossaire.js") ? Lang.open(c.getAssets(), f) : c.getAssets().open(f)),
+      Api.read(f.equals("glossary.js") ? Lang.open(c.getAssets(), f) : c.getAssets().open(f)),
       "UTF-8"
     );
   }
@@ -29,7 +29,7 @@ class Names {
 
   static synchronized String type(Context c, String code) {
     try {
-      if (types == null) types = parseTypes(text(c, "glossaire.js"));
+      if (types == null) types = parseTypes(text(c, "glossary.js"));
       String n = types.get(code);
       return n == null ? "" : n;
     } catch (Exception e) {
@@ -38,7 +38,7 @@ class Names {
   }
 
   /** Rarity 1 to 6 (same source as the interface); 0 if unknown. */
-  static final String[] LEVELS = { "", "Commun", "Peu commun", "Rare", "Épique", "Légendaire", "Mythique" };
+  static final String[] LEVELS = { "", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" };
   private static Map<String, Integer> rare;
 
   static Map<String, Integer> parseRare(String s) {
@@ -54,7 +54,7 @@ class Names {
 
   static synchronized int rare(Context c, String type, String carrier) {
     try {
-      if (rare == null) rare = parseRare(text(c, "rarete.js"));
+      if (rare == null) rare = parseRare(text(c, "rarity.js"));
       Integer t = rare.get("t" + type),
         a = rare.get("a" + carrier);
       return Math.max(t == null ? 0 : t, a == null ? 0 : a);
@@ -84,7 +84,7 @@ class Names {
 
   static synchronized String cats(Context c, String type) {
     try {
-      if (cats == null) cats = parseCats(text(c, "rarete.js"), text(c, "glossaire.js"));
+      if (cats == null) cats = parseCats(text(c, "rarity.js"), text(c, "glossary.js"));
       String s = cats.get(type);
       return s == null ? "" : s;
     } catch (Exception e) {
@@ -135,7 +135,7 @@ class Names {
 
   private static synchronized String engine(Context c, String t) {
     try {
-      if (engines == null) engines = parseEngines(text(c, "glossaire.js"));
+      if (engines == null) engines = parseEngines(text(c, "glossary.js"));
       String s = engines.get(t);
       return s == null ? "" : s;
     } catch (Exception e) {
@@ -147,7 +147,7 @@ class Names {
   static synchronized String sure(Context c, String type, String call) {
     String a = code(call);
     try {
-      if (rows == null) rows = parseLines(text(c, "rarete.js"));
+      if (rows == null) rows = parseLines(text(c, "rarity.js"));
       Integer n = rows.get(a);
       return sure(type, a, cats(c, type), engine(c, type), n == null ? 0 : n) ? a : "";
     } catch (Exception e) {

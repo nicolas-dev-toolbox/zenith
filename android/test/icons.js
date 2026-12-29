@@ -6,4 +6,4 @@ async function shot(f,size,vb,svg){await p.setViewportSize({width:size,height:si
 const m=marque(40,'#fff'),full='<clipPath id="c"><rect x="-36" y="-36" width="72" height="72" rx="19"/></clipPath><g clip-path="url(#c)">'+backdrop+m+'</g>';
 await shot('res/drawable-nodpi/ic_bg.png',432,'-54 -54 108 108',backdrop);await shot('res/drawable-nodpi/ic_fg.png',432,'-54 -54 108 108',m);
 await shot('res/mipmap-xxxhdpi/ic_launcher.png',192,'-36 -36 72 72',full);await shot('app/logo.png',288,'-36 -36 72 72',full);
-await shot('res/drawable-xxhdpi/ic_notif.png',72,'-12 -12 24 24',marque(20,'#fff'));await shot('../ios/icone.png',1024,'-36 -36 72 72',backdrop+m);await b.close()})()
+await shot('res/drawable-xxhdpi/ic_notif.png',72,'-12 -12 24 24',marque(20,'#fff'));await shot('../ios/icon.png',1024,'-36 -36 72 72',backdrop+m);await b.close()})()

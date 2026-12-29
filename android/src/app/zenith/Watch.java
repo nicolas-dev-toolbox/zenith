@@ -113,15 +113,15 @@ public class Watch extends Service {
       Class<?> k = Class.forName("android.app.NotificationChannel");
       Object a = k
         .getConstructor(String.class, CharSequence.class, int.class)
-        .newInstance(CH_ON, Lang.t("Surveillance en cours"), 1);
+        .newInstance(CH_ON, Lang.t("Watch in progress"), 1);
       Object b = k
         .getConstructor(String.class, CharSequence.class, int.class)
-        .newInstance(CH_AL, Lang.t("Passages au-dessus de toi"), 4);
+        .newInstance(CH_AL, Lang.t("Passes above you"), 4);
       nm.getClass().getMethod("createNotificationChannel", k).invoke(nm, a);
       nm.getClass().getMethod("createNotificationChannel", k).invoke(nm, b);
       Object r = k
         .getConstructor(String.class, CharSequence.class, int.class)
-        .newInstance(CH_RA, Lang.t("Raretés au-dessus de toi"), 4);
+        .newInstance(CH_RA, Lang.t("Rarities above you"), 4);
       k.getMethod("enableVibration", boolean.class).invoke(r, true);
       k.getMethod("setVibrationPattern", long[].class).invoke(r, new long[] { 0, 80, 60, 80, 60, 260 });
       nm.getClass().getMethod("createNotificationChannel", k).invoke(nm, r);
@@ -131,7 +131,7 @@ public class Watch extends Service {
           nm,
           k
             .getConstructor(String.class, CharSequence.class, int.class)
-            .newInstance(CH_DI, Lang.t("Annonces discrètes"), 2)
+            .newInstance(CH_DI, Lang.t("Discreet alerts"), 2)
         );
     } catch (Exception e) {
       android.util.Log.w("Zenith", "canaux", e);
@@ -174,7 +174,7 @@ public class Watch extends Service {
   private static void button(Context c, Notification.Builder b, int nid) {
     try {
       PendingIntent pi = restartWatch(c, nid, new Intent(c, Watch.class).putExtra("muet", true).putExtra("nid", nid));
-      b.addAction(new Notification.Action.Builder(null, Lang.t("Pause jusqu'à demain"), pi).build());
+      b.addAction(new Notification.Action.Builder(null, Lang.t("Pause until tomorrow"), pi).build());
     } catch (Exception e) {
       android.util.Log.w("Zenith", "bouton", e);
     }
@@ -205,18 +205,18 @@ public class Watch extends Service {
     Lang.init(this);
     channels(this);
     Quota.ctx = getApplicationContext();
-    String saysAloud = Alerts.active(this, Store.cfg(this))
-      ? Lang.t("Je note ce qui passe et je te préviens selon tes réglages.")
-      : Lang.t("Je compte en silence, sans rien annoncer.");
+    String headline = Alerts.active(this, Store.cfg(this))
+      ? Lang.t("Recording what passes and alerting you according to your settings.")
+      : Lang.t("Counting silently, no alerts.");
     Notification.Builder vb = builder(this, CH_ON)
-      .setContentTitle(Lang.t("Zénith veille"))
-      .setContentText(saysAloud)
+      .setContentTitle(Lang.t("Zénith is watching"))
+      .setContentText(headline)
       .setStyle(
         new Notification.BigTextStyle().bigText(
-          saysAloud +
+          headline +
             "\n" +
             Lang.t(
-              "Pour me cacher : touche « Masquer », puis coupe « Surveillance en cours ». Les annonces continuent."
+              "To hide me: tap “Hide”, then turn off “Watch in progress”. Alerts keep coming."
             )
         )
       )
@@ -226,7 +226,7 @@ public class Watch extends Service {
     vb.addAction(
       new Notification.Action.Builder(
         null,
-        Lang.t("Masquer"),
+        Lang.t("Hide"),
         PendingIntent.getActivity(
           this,
           2,
@@ -429,7 +429,7 @@ public class Watch extends Service {
         alert(
           this,
           p.optString("id"),
-          p.optString("name") + " " + (m > 0 ? Lang.f("passe dans {0} min", m) : Lang.t("passe maintenant")),
+          p.optString("name") + " " + (m > 0 ? Lang.f("passes in {0} min", m) : Lang.t("is passing now")),
           p.optString("text"),
           null,
           3
@@ -1144,7 +1144,7 @@ public class Watch extends Service {
   static String near(double km) {
     long m = Math.round(km * 1000);
     m = m < 1000 ? Math.round(m / 10.0) * 10 : Math.round(m / 50.0) * 50;
-    return m < 150 ? Lang.t("Pile au-dessus de toi.") : Lang.f("Passe {0} m à côté de toi.", Lang.nb(m));
+    return m < 150 ? Lang.t("Right above you.") : Lang.f("Passing {0} m from you.", Lang.nb(m));
   }
 
   /** Title and text: what is new first, then who, what, where. */
@@ -1163,25 +1163,25 @@ public class Watch extends Service {
     int rare
   ) {
     String who = carrier.length() > 0 ? type + ", " + carrier : type;
-    String title = fresh[0] ? Lang.t("Nouveau !") + " " + who : who;
+    String title = fresh[0] ? Lang.t("New!") + " " + who : who;
     if (rare > 2) title =
       Lang.t(Names.LEVELS[rare]) +
       (Lang.code.equals("fr") ? " ! " : "! ") +
-      (fresh[0] ? Lang.t("Nouveau :") + " " + who : who);
+      (fresh[0] ? Lang.t("New:") + " " + who : who);
     String line =
       (route.length() > 0 ? route + ". " : "") +
-      Lang.f("À {0} m", Lang.nb(alt)) +
+      Lang.f("At {0} m", Lang.nb(alt)) +
       (kmh > 0 ? ", " + kmh + " km/h" : "") +
       (carrier.length() == 0 && reg.length() > 0 ? ", " + reg : "") +
       ".";
-    return new String[] { title, line, fresh[0] ? Lang.t("Ajouté à ta collection") : Lang.t("Au-dessus de toi") };
+    return new String[] { title, line, fresh[0] ? Lang.t("Added to your collection") : Lang.t("Above you") };
   }
 
   private void tell(JSONObject a, String code, String call, double altM, boolean[] fresh, double gap) {
     String hex = a.optString("hex"),
       type = Names.type(this, code),
       credit = "";
-    if (type.length() == 0) type = code.length() > 0 ? code : Lang.t("Appareil inconnu");
+    if (type.length() == 0) type = code.length() > 0 ? code : Lang.t("Unknown aircraft");
     String route = Route.text(
       call,
       a.optDouble("lat"),

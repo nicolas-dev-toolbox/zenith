@@ -43,7 +43,7 @@ final class SkyWatch {
             Storage.store("issLast", t); let id = txt(p["id"])
             if !AlertRules.object(cfg, id, AlertRules.trueOne(p["nu"]), nb(p["d"]) ?? 0) { continue }
             AlertRules.tally(); let m = max(0, Int((Double(t - now) / 60000).rounded()))
-            Notices.send(id: "espace", targetOf: id, titleOf: txt(p["name"]) + " " + (m > 0 ? Lang.f("passe dans {0} min", m) : Lang.t("passe maintenant")), texte: txt(p["text"]))
+            Notices.send(id: "espace", targetOf: id, titleOf: txt(p["name"]) + " " + (m > 0 ? Lang.f("passes in {0} min", m) : Lang.t("is passing now")), texte: txt(p["text"]))
         }
     }
 
@@ -204,18 +204,18 @@ final class SkyWatch {
         suite = 1000 * Planner.nextTime(zone, Planner.RADIUS, Planner.ZONE, cap, src > 1 && src < 5 ? 120 : 90)
     }
 
-    static func gap(_ km: Double) -> String { var m = km * 1000; m = m < 1000 ? (m / 10).rounded() * 10 : (m / 50).rounded() * 50; return m < 150 ? Lang.t("Pile au-dessus de toi.") : Lang.f("Passe {0} m à côté de toi.", Lang.number(Int(m))) }
+    static func gap(_ km: Double) -> String { var m = km * 1000; m = m < 1000 ? (m / 10).rounded() * 10 : (m / 50).rounded() * 50; return m < 150 ? Lang.t("Right above you.") : Lang.f("Passing {0} m from you.", Lang.number(Int(m))) }
     private func saysAloud(_ a: Record, _ code: String, _ call: String, _ alt: Double, _ nu: Bool, _ km: Double) async {
-        let hex = txt(a["hex"]), n = AircraftNames.type(code), type = n.isEmpty ? (code.isEmpty ? Lang.t("Appareil inconnu") : code) : n, gs = nb(a["gs"]) ?? 0, ra = AircraftNames.rare(code), carrier = AircraftNames.airlineOf(AircraftNames.sure(code, call)), reg = txt(a["r"])
+        let hex = txt(a["hex"]), n = AircraftNames.type(code), type = n.isEmpty ? (code.isEmpty ? Lang.t("Unknown aircraft") : code) : n, gs = nb(a["gs"]) ?? 0, ra = AircraftNames.rare(code), carrier = AircraftNames.airlineOf(AircraftNames.sure(code, call)), reg = txt(a["r"])
         let route = await Route.textOf(call, nb(a["lat"]) ?? 0, nb(a["lon"]) ?? 0, nb(a["track"]) ?? 0, gs, alt, (nb(a["baro_rate"]) ?? 0) * 0.3048 / 60)
         var photo: Data?, credit = ""
         if !hex.hasPrefix("so-"), let d = try? await Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), let f = ((parseJSON(d) as? Record)?["photos"] as? [Record])?.first(where: { Media.photo(txt($0["link"]), code) }), let s = (f["thumbnail_large"] as? Record)?["src"] as? String, URL(string: s)?.host?.hasSuffix(".plnspttrs.net") == true {
             photo = try? await Api.oneOf(s); if photo != nil { credit = " Photo © " + txt(f["photographer"]) + ", Planespotters" }
         }
-        let qui = carrier.isEmpty ? type : type + ", " + carrier, kmh = Int((gs * 1.852).rounded()); var titleOf = nu ? Lang.t("Nouveau !") + " " + qui : qui
-        if ra > 2 { titleOf = Lang.t(AircraftNames.LEVELS[ra]) + (Lang.code == "fr" ? " ! " : "! ") + (nu ? Lang.t("Nouveau :") + " " + qui : qui) }
-        let row = (route.isEmpty ? "" : route + ". ") + Lang.f("À {0} m", Lang.number(Int((alt / 10).rounded() * 10))) + (kmh > 0 ? ", \(kmh) km/h" : "") + (carrier.isEmpty && !reg.isEmpty ? ", " + reg : "") + "."
-        Notices.send(id: "p-" + hex, targetOf: "vu:" + hex, titleOf: titleOf, texte: SkyWatch.gap(km) + " " + row + credit, below: nu ? Lang.t("Ajouté à ta collection") : Lang.t("Au-dessus de toi"), photo: photo, pass: true)
+        let qui = carrier.isEmpty ? type : type + ", " + carrier, kmh = Int((gs * 1.852).rounded()); var titleOf = nu ? Lang.t("New!") + " " + qui : qui
+        if ra > 2 { titleOf = Lang.t(AircraftNames.LEVELS[ra]) + (Lang.code == "fr" ? " ! " : "! ") + (nu ? Lang.t("New:") + " " + qui : qui) }
+        let row = (route.isEmpty ? "" : route + ". ") + Lang.f("At {0} m", Lang.number(Int((alt / 10).rounded() * 10))) + (kmh > 0 ? ", \(kmh) km/h" : "") + (carrier.isEmpty && !reg.isEmpty ? ", " + reg : "") + "."
+        Notices.send(id: "p-" + hex, targetOf: "vu:" + hex, titleOf: titleOf, texte: SkyWatch.gap(km) + " " + row + credit, below: nu ? Lang.t("Added to your collection") : Lang.t("Above you"), photo: photo, pass: true)
     }
 }
 
@@ -254,7 +254,7 @@ enum RunLog {
 /// Notifications.
 enum Notices {
     static func prepare() {
-        let pause = UNNotificationAction(identifier: "muet", title: Lang.t("Pause jusqu'à demain"))
+        let pause = UNNotificationAction(identifier: "muet", title: Lang.t("Pause until tomorrow"))
         UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: "passage", actions: [pause], intentIdentifiers: [])])
     }
     static func send(id: String, targetOf: String = "", titleOf: String, texte: String, below: String = "", photo: Data? = nil, pass: Bool = false) {

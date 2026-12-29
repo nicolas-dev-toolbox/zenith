@@ -5,90 +5,90 @@ var Satcat = (function () {
     T = {},
     lu = 0;
   var P = {
-    US: 'États-Unis',
-    CIS: 'Ex-URSS',
-    PRC: 'Chine',
+    US: 'United States',
+    CIS: 'Former USSR',
+    PRC: 'China',
     FR: 'France',
     ESA: 'Europe (ESA)',
-    JPN: 'Japon',
-    IND: 'Inde',
-    ISRO: 'Inde',
-    GER: 'Allemagne',
-    IT: 'Italie',
-    UK: 'Royaume-Uni',
+    JPN: 'Japan',
+    IND: 'India',
+    ISRO: 'India',
+    GER: 'Germany',
+    IT: 'Italy',
+    UK: 'United Kingdom',
     CA: 'Canada',
     ISS: 'International',
     EUME: 'Europe (Eumetsat)',
-    KOR: 'Corée du Sud',
-    SKOR: 'Corée du Sud',
-    NKOR: 'Corée du Nord',
-    ISRA: 'Israël',
-    BRAZ: 'Brésil',
-    CHBZ: 'Chine et Brésil',
-    SPN: 'Espagne',
-    TURK: 'Turquie',
-    UAE: 'Émirats arabes unis',
+    KOR: 'South Korea',
+    SKOR: 'South Korea',
+    NKOR: 'North Korea',
+    ISRA: 'Israel',
+    BRAZ: 'Brazil',
+    CHBZ: 'China and Brazil',
+    SPN: 'Spain',
+    TURK: 'Türkiye',
+    UAE: 'United Arab Emirates',
     KAZ: 'Kazakhstan',
     UKR: 'Ukraine',
-    ARGN: 'Argentine',
-    AUS: 'Australie',
+    ARGN: 'Argentina',
+    AUS: 'Australia',
     IRAN: 'Iran',
     GLOB: 'Globalstar',
     IRID: 'Iridium',
     ORB: 'Orbcomm',
-    SAUD: 'Arabie saoudite',
-    FRIT: 'France et Italie',
-    FGER: 'France et Allemagne',
-    SWED: 'Suède',
-    NOR: 'Norvège',
-    FIN: 'Finlande',
-    POL: 'Pologne',
-    EGYP: 'Égypte',
+    SAUD: 'Saudi Arabia',
+    FRIT: 'France and Italy',
+    FGER: 'France and Germany',
+    SWED: 'Sweden',
+    NOR: 'Norway',
+    FIN: 'Finland',
+    POL: 'Poland',
+    EGYP: 'Egypt',
     SEAL: 'Sea Launch',
   };
   var L = {
-    AFETR: 'Cap Canaveral',
-    AFWTR: 'Vandenberg, Californie',
-    TYMSC: 'Baïkonour',
+    AFETR: 'Cape Canaveral',
+    AFWTR: 'Vandenberg, California',
+    TYMSC: 'Baikonur',
     PLMSC: 'Plessetsk',
-    FRGUI: 'Kourou, Guyane',
-    TAISC: 'Taiyuan, Chine',
-    JSC: 'Jiuquan, Chine',
-    XICLF: 'Xichang, Chine',
-    WSC: 'Wenchang, Chine',
-    TANSC: 'Tanegashima, Japon',
-    KSCUT: 'Uchinoura, Japon',
-    SRILR: 'Sriharikota, Inde',
-    WLPIS: 'Wallops, Virginie',
-    RLLB: 'Mahia, Nouvelle-Zélande',
-    VOSTO: 'Vostotchny',
+    FRGUI: 'Kourou, French Guiana',
+    TAISC: 'Taiyuan, China',
+    JSC: 'Jiuquan, China',
+    XICLF: 'Xichang, China',
+    WSC: 'Wenchang, China',
+    TANSC: 'Tanegashima, Japan',
+    KSCUT: 'Uchinoura, Japan',
+    SRILR: 'Sriharikota, India',
+    WLPIS: 'Wallops, Virginia',
+    RLLB: 'Mahia, New Zealand',
+    VOSTO: 'Vostochny',
     SVOBO: 'Svobodny',
-    KYMSC: 'Kapoustine Iar',
-    DLS: 'Dombarovski',
-    SEAL: 'Une plateforme en mer',
-    NSC: 'Naro, Corée du Sud',
+    KYMSC: 'Kapustin Yar',
+    DLS: 'Dombarovsky',
+    SEAL: 'An offshore platform',
+    NSC: 'Naro, South Korea',
     KODAK: 'Kodiak, Alaska',
     STARB: 'Starbase, Texas',
-    YAVNE: 'Palmachim, Israël',
+    YAVNE: 'Palmachim, Israel',
     SEMLS: 'Semnan, Iran',
-    YUN: 'Sohae, Corée du Nord',
+    YUN: 'Sohae, North Korea',
     SNMLP: 'San Marco, Kenya',
-    WOMRA: 'Woomera, Australie',
-    ANDSP: 'Andøya, Norvège',
+    WOMRA: 'Woomera, Australia',
+    ANDSP: 'Andøya, Norway',
   };
   /* Name of the rocket, from the registry name: SL codes are the ones the US military gave to Soviet and Russian rockets. */
   var F = [
     [/^SL-3\b/, 'Vostok'],
-    [/^SL-4\b/, 'Soyouz'],
-    [/^SL-6\b/, 'Molnia'],
+    [/^SL-4\b/, 'Soyuz'],
+    [/^SL-6\b/, 'Molniya'],
     [/^SL-8\b/, 'Cosmos-3M'],
-    [/^SL-11\b/, 'Tsiklon-2'],
+    [/^SL-11\b/, 'Tsyklon-2'],
     [/^SL-12\b/, 'Proton'],
-    [/^SL-14\b/, 'Tsiklon-3'],
+    [/^SL-14\b/, 'Tsyklon-3'],
     [/^SL-16\b/, 'Zenit-2'],
     [/^SL-19\b/, 'Rokot'],
-    [/^SL-24\b/, 'Dniepr'],
-    [/^CZ-(\w+)/, 'Longue Marche $1'],
+    [/^SL-24\b/, 'Dnepr'],
+    [/^CZ-(\w+)/, 'Long March $1'],
     [/^ARIANE 40/, 'Ariane 4'],
     [/^ARIANE (\d)/, 'Ariane $1'],
     [/^H-2A/, 'H-IIA'],
@@ -193,30 +193,30 @@ var Satcat = (function () {
         r[5] && r[6]
           ? r[6] - r[5] < 40
             ? fr(Math.round((r[5] + r[6]) / 20) * 10) + ' km'
-            : fr(Math.round(r[5] / 10) * 10) + ' à ' + fr(Math.round(r[6] / 10) * 10) + ' km'
+            : fr(Math.round(r[5] / 10) * 10) + ' to ' + fr(Math.round(r[6] / 10) * 10) + ' km'
           : '',
       tours = r[4] && an > 0.05 ? (an * 525960) / r[4] : 0,
       stage = /R\/B/.test(r[0] + r[8]),
       statusText = stage
         ? ''
         : {
-            '+': 'En service',
-            P: 'En partie en service',
-            B: 'De secours',
-            S: 'En réserve',
-            X: 'En service, mission prolongée',
-            '-': 'Hors service',
+            '+': 'In service',
+            P: 'Partly in service',
+            B: 'Backup',
+            S: 'In reserve',
+            X: 'In service, extended mission',
+            '-': 'Out of service',
           }[r[7]] || '';
     var A = [];
-    if (f) A.push([f.n, 'fusée']);
+    if (f) A.push([f.n, 'rocket']);
     if (d)
       A.push([
         new Date(d).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
-        'lancement',
+        'launch',
       ]);
-    if (lieu) A.push([lieu, 'lieu de lancement']);
-    if (country) A.push([country, 'pays ou organisation']);
-    if (an >= 1) A.push([Math.floor(an) + (an >= 2 ? ' ans' : ' an'), 'en orbite']);
+    if (lieu) A.push([lieu, 'launch site']);
+    if (country) A.push([country, 'country or organisation']);
+    if (an >= 1) A.push([Math.floor(an) + (an >= 2 ? ' years' : ' year'), 'in orbit']);
     if (h) A.push([h, 'altitude']);
     /* A low object came down over the years: its number of orbits would be overestimated, so it is not given. */ if (
       tours > 100 &&
@@ -224,14 +224,14 @@ var Satcat = (function () {
     )
       A.push([
         fr(tours >= 1e4 ? Math.round(tours / 1e3) * 1e3 : Math.round(tours / 100) * 100),
-        'tours de la Terre, environ',
+        'orbits of the Earth, about',
       ]);
-    if (statusText) A.push([statusText, 'état']);
+    if (statusText) A.push([statusText, 'status']);
     var C = [];
-    if (d) C.push([String(new Date(d).getUTCFullYear()), 'lancement']);
-    if (f && f.n.length < 12) C.push([f.n, 'fusée']);
-    else if (country && country.length < 12) C.push([country, 'pays']);
-    if (an >= 1) C.push([Math.floor(an) + (an >= 2 ? ' ans' : ' an'), 'en orbite']);
+    if (d) C.push([String(new Date(d).getUTCFullYear()), 'launch']);
+    if (f && f.n.length < 12) C.push([f.n, 'rocket']);
+    else if (country && country.length < 12) C.push([country, 'country']);
+    if (an >= 1) C.push([Math.floor(an) + (an >= 2 ? ' years' : ' year'), 'in orbit']);
     if (r[5]) C.push([fr(Math.round((r[5] + r[6]) / 20) * 10) + ' km', 'altitude']);
     return {
       A: A,
@@ -239,10 +239,10 @@ var Satcat = (function () {
       f: f,
       etage: stage,
       sentence: d
-        ? (stage ? (f ? 'Fusée ' + f.n + ', lancée' : 'Lancé') : 'Lancé') +
-          ' en ' +
+        ? (stage ? (f ? 'Rocket: ' + f.n + ', launched' : 'Launched') : 'Launched') +
+          ' in ' +
           new Date(d).getUTCFullYear() +
-          (lieu ? ', depuis ' + lieu.replace(/^Une /, 'une ').replace(/,.*/, '') : '') +
+          (lieu ? ', from ' + lieu.replace(/^An /, 'an ').replace(/,.*/, '') : '') +
           '.'
         : '',
     };

@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: '${{ github.event.workflow_run.head_sha }}' }
       - uses: actions/download-artifact@v4
-        with: { name: ios, path: sortie }
-      - run: bash .github/publie.sh sortie/Zenith.ipa
+        with: { name: ios, path: output }
+      - run: bash .github/publish.sh output/Zenith.ipa
         env:
           GH_TOKEN: ${{ github.token }}

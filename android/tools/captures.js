@@ -1,4 +1,4 @@
-// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets LANGUE=en; node test/ui.js apercus; node test/amis.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
+// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node test/ui.js apercus; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
 const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
@@ -6,7 +6,7 @@ const { chromium } = require('playwright'),
   M = path.join(__dirname, '../modeles'),
   O = path.join(__dirname, '../../docs/img');
 fs.mkdirSync(O, { recursive: true });
-const LG = process.env.LANGUE || 'en',
+const LG = process.env.APP_LANG || 'en',
   W = O + '/' + LG;
 fs.mkdirSync(W, { recursive: true });
 (async () => {
@@ -19,7 +19,7 @@ fs.mkdirSync(W, { recursive: true });
     if (u.host === 'shots') return r.fulfill({ path: '/tmp' + u.pathname });
     if (u.host !== 'zenith.local') return r.abort();
     const n = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname);
-    for (const d of [A + '/' + LG, A, M])
+    for (const d of [LG === 'en' ? A : A + '/' + LG, A, M])
       if (fs.existsSync(path.join(d, n)))
         return r.fulfill({ path: path.join(d, n), contentType: n.endsWith('.js') ? 'text/javascript' : undefined });
     r.fulfill({ status: 404, body: '' });
@@ -27,7 +27,7 @@ fs.mkdirSync(W, { recursive: true });
   await p.addInitScript(
     'window.__cat=' +
       JSON.stringify(fs.readFileSync(M + '/catalogue.json', 'utf8')) +
-      ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",langTel:()=>"' +
+      ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"' +
       LG +
       '"},{get:(o,k)=>k in o?o[k]:()=>{}})',
   );
@@ -149,7 +149,7 @@ fs.mkdirSync(W, { recursive: true });
       const n = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname),
         C = process.env.MODELES || path.join(__dirname, '../.cache/modeles'),
         L = [
-          A + '/' + LG + '/' + n,
+          (LG === 'en' ? A : A + '/' + LG) + '/' + n,
           A + '/' + n,
           M + '/' + n,
           path.join(C, n.replace(/^.modeles./, '')),
@@ -164,7 +164,7 @@ fs.mkdirSync(W, { recursive: true });
     await q.addInitScript(
       'window.__cat=' +
         JSON.stringify(fs.readFileSync(path.join(__dirname, '../../catalogue.json'), 'utf8')) +
-        ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",langTel:()=>"en",inset:()=>70,follow:()=>setTimeout(()=>window.__loc({lat:45,lon:0,alt:60}),50)},{get:(o,k)=>k in o?o[k]:()=>{}})',
+        ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"en",inset:()=>70,follow:()=>setTimeout(()=>window.__loc({lat:45,lon:0,alt:60}),50)},{get:(o,k)=>k in o?o[k]:()=>{}})',
     );
     await q.goto('https://zenith.local/');
     await q.waitForTimeout(1500);

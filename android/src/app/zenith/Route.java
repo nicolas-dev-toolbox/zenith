@@ -86,7 +86,7 @@ class Route {
         best =
           TextRepair.clean(o.optString("municipality")) +
           " " +
-          Lang.t("vers") +
+          Lang.t("to") +
           " " +
           TextRepair.clean(d.optString("municipality"));
       }
@@ -117,7 +117,7 @@ class Route {
         );
         if (s >= 0 && s < bs) {
           bs = s;
-          best = TextRepair.clean(o.optString("location")) + " " + Lang.t("vers") + " " + TextRepair.clean(d.optString("location"));
+          best = TextRepair.clean(o.optString("location")) + " " + Lang.t("to") + " " + TextRepair.clean(d.optString("location"));
         }
       }
     } catch (Exception e) {

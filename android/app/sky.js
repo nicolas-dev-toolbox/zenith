@@ -176,12 +176,12 @@ var Sky = (function () {
   }
   function nice(n) {
     if (/^ISS \(ZARYA\)/.test(n)) return 'ISS';
-    if (/^CSS \(TIANHE/.test(n)) return 'Station Tiangong';
-    if (/HST/.test(n)) return 'Télescope Hubble';
+    if (/^CSS \(TIANHE/.test(n)) return 'Tiangong station';
+    if (/HST/.test(n)) return 'Hubble telescope';
     if (/R\/B/.test(n)) {
       /* The real name of the rocket rather than the American code (SL-14 = Tsyklon-3). */ var f =
         typeof Satcat !== 'undefined' && Satcat.fusee(n);
-      return 'Étage de fusée ' + (f ? f.n : n.replace(/\s*R\/B.*$/, ''));
+      return 'Rocket stage ' + (f ? f.n : n.replace(/\s*R\/B.*$/, ''));
     }
     var b = /^SPACEMOBILE-0*(\d+)/.exec(n);
     if (b) return 'BlueBird ' + b[1];
@@ -388,7 +388,7 @@ var Sky = (function () {
       }
     return { a: L[n - 1][1], b: L[n - 1][2], day: d };
   }
-  var D8 = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
+  var D8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
   function dir(a) {
     return D8[Math.round(norm(a) / 45) % 8];
   }

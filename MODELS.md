@@ -37,7 +37,7 @@ Models published before this rule are being checked: `node tools/reference.js --
 
 - Withdrawn because the shape was too generic, to be redrawn from photos first: CH7A PA11 HUSK C140 M4 PTS2 PUMA B212 B412 NH90 S92 A189 EC75 A119 B505 H160. Their photo is in `photos.js`.
 - Never borrow the model of a neighbour (a C172 for a C152). The 737 MAX, A330neo and 777 variants start from the sister hull and get their own engines, wing tips and span in `VAR` (`plane.js`). AT72 (first ATR 72) still has the later hull, so its photo comes first.
-- `docs/controle.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=sans` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
+- `docs/review.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=sans` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
 
 ## Avoid duplicates
 
@@ -45,19 +45,19 @@ A key is a type (`A388`), a livery (`a20n/VLG`) or a space object (`esp/sl16`).
 
 ```bash
 cd android
-node tools/manquants.js 60             # types without a model, most flown in the world first
-node test/doublons.js libre NH90 A388  # free, already published, or reserved
+node tools/missing.js 60             # types without a model, most flown in the world first
+node test/duplicates.js libre NH90 A388  # free, already published, or reserved
 ```
 
 - Read [`android/sources.json`](android/sources.json) before searching. It lists every repository already examined, its licence, the conversion options that worked, and why some were rejected. Add what you examine, including failures.
-- Without write access, open an issue "Model: NH90" before starting. With write access: `node test/doublons.js reserver <run> <keys>`, then `verifier <run>` before each push and `liberer <run>` at the end.
+- Without write access, open an issue "Model: NH90" before starting. With write access: `node test/duplicates.js reserver <run> <keys>`, then `verifier <run>` before each push and `liberer <run>` at the end.
 - A type marked `near` in the catalogue shows a similar model and is still free.
 
 ## Sources
 
 In this order:
 
-1. [`Angel-Informatico/atlaspop-models`](https://github.com/Angel-Informatico/atlaspop-models), airliners and liveries. The commit is pinned in `android/modeles.sh`.
+1. [`Angel-Informatico/atlaspop-models`](https://github.com/Angel-Informatico/atlaspop-models), airliners and liveries. The commit is pinned in `android/fetch-models.sh`.
 2. [`FGMEMBERS`](https://github.com/FGMEMBERS), mirrors of FlightGear aircraft. Check `COPYING` in each repository.
 3. The AI traffic of FlightGear (`fgdata`, folder `AI/Aircraft`): simple models, many airline liveries.
 4. [`Ysurac/FlightAirMap-3dmodels`](https://github.com/Ysurac/FlightAirMap-3dmodels) and [`nasa/NASA-3D-Resources`](https://github.com/nasa/NASA-3D-Resources).
@@ -72,10 +72,10 @@ Tools are in `android/tools`; each file starts with its full instructions (in Fr
 |---|---|
 | FlightGear aircraft (`.ac` and XML animations) | `ac2glb.py`: gear up, doors closed, hidden parts removed, windows made opaque, real scale |
 | FlightGear aircraft in `.gltf` | `gltf2ac.py`, then `ac2glb.py` |
-| No free model exists | `avion.py`: aircraft and helicopters built from their real dimensions and layout, white, no brand |
-| Rocket stages and satellites | `orbite.py`, then `espace.js` for the images |
-| Longer or shorter variant | `allonge.py`, `bouts.py`, `etire.py` |
-| Livery texture | `livree.py` (convert, erase outdated text, whiten), `blanc.py` (plain white from all liveries) |
+| No free model exists | `aircraft.py`: aircraft and helicopters built from their real dimensions and layout, white, no brand |
+| Rocket stages and satellites | `orbit.py`, then `space-images.js` for the images |
+| Longer or shorter variant | `lengthen.py`, `wing_tips.py`, `stretch.py` |
+| Livery texture | `livery.py` (convert, erase outdated text, whiten), `white_model.py` (plain white from all liveries) |
 
 ```bash
 pip install numpy pillow embreex scipy pyfqmr
@@ -97,9 +97,9 @@ An `x3d` model never changes for this. A paint is one small image projected on i
 
 ```bash
 cd android
-node tools/peinture.js gabarit FA7X /tmp/g.png                         # template: the aircraft under the three bands
-node tools/peinture.js pose FA7X anthracite peintures/FA7X_anthracite.svg   # writes the image and its thumbnail
-node tools/peinture.js planche /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
+node tools/paint.js gabarit FA7X /tmp/g.png                         # template: the aircraft under the three bands
+node tools/paint.js pose FA7X anthracite peintures/FA7X_anthracite.svg   # writes the image and its thumbnail
+node tools/paint.js planche /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
 ```
 
 The drawing is an SVG of 1024 x 1536, kept in `android/peintures/<TYPE>_<k>.svg`, with three bands of 512:
@@ -145,12 +145,12 @@ Rules:
 ## Checks
 
 ```bash
-cd android && bash modeles.sh && M=$PWD/.cache/modeles
-node tools/planche.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
-node tools/nez.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
-node test/ajours.js $M --lot                               # see-through parts
-node tools/vignettes_neuves.js $M                          # missing thumbnails, for every livery (without one, the card comes out white)
-python3 tools/jumeaux.py 0.93                              # two types that look the same: fix the real differences
+cd android && bash fetch-models.sh && M=$PWD/.cache/modeles
+node tools/sheet.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
+node tools/nose.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
+node test/gaps.js $M --lot                               # see-through parts
+node tools/new-thumbnails.js $M                          # missing thumbnails, for every livery (without one, the card comes out white)
+python3 tools/twins.py 0.93                              # two types that look the same: fix the real differences
 node test/catalogue.js --sha && node test/catalogue.js     # fingerprints, then everything must be ok
 python3 tools/credits.py                                   # licences, and CREDITS.md
 ```

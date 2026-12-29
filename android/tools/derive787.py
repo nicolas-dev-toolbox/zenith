@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""787 d'atlaspop (b788, b789, b78x) réparés :
-- la peinture de la compagnie n'est plus plaquée au hasard sur les moteurs et les ailes : ils gardent leur propre image ; seuls les capots
-  suivent la compagnie, dans la bande libre du bas de l'image (y de 0,775 à 0,895) ;
-- 787-9 et 787-10 : coque à facettes remplacée par celle du 787-8, allongée ;
-- 787-8 : l'avant de la dérive manquait (on voyait à travers), repris du 787-9 du même auteur.
-  python3 -I tools/derive787.py <atlas> modeles/modeles        écrit b788, b789 et b78x (model.glb)"""
+"""787 of atlaspop (b788, b789, b78x) repaired:
+- the paint of the airline is no longer laid at random on the engines and wings: they keep their own image; only the cowlings
+  follow the airline, in the free strip at the bottom of the image (y from 0.775 to 0.895);
+- 787-9 and 787-10: hull with facets replaced by that of the 787-8, stretched;
+- 787-8: the front of the fin was missing (one could see through), taken from the 787-9 of the same author.
+  python3 -I tools/derive787.py <atlas> modeles/modeles        writes b788, b789 and b78x (model.glb)"""
 
 import struct, json, sys, os, numpy as np
 
@@ -32,10 +32,10 @@ def acc(J, D, i):
     ).copy()
 
 
-def ajoute(J, D, a, t, cible):
+def add_part(J, D, a, t, target):
     while len(D) % 4:
         D.append(0)
-    J["bufferViews"].append({"buffer": 0, "byteOffset": len(D), "byteLength": a.nbytes, "target": cible})
+    J["bufferViews"].append({"buffer": 0, "byteOffset": len(D), "byteLength": a.nbytes, "target": target})
     D.extend(a.tobytes())
     x = {
         "bufferView": len(J["bufferViews"]) - 1,
@@ -53,8 +53,8 @@ def ajoute(J, D, a, t, cible):
 def prim(J, D, at, I, mat):
     u, inv = np.unique(I, return_inverse=True)
     return {
-        "attributes": {k: ajoute(J, D, v[u].astype("<f4"), "VEC%d" % v.shape[1], 34962) for k, v in at.items()},
-        "indices": ajoute(J, D, inv.reshape(-1, 1).astype("<u4"), "SCALAR", 34963),
+        "attributes": {k: add_part(J, D, v[u].astype("<f4"), "VEC%d" % v.shape[1], 34962) for k, v in at.items()},
+        "indices": add_part(J, D, inv.reshape(-1, 1).astype("<u4"), "SCALAR", 34963),
         "material": mat,
     }
 
@@ -68,22 +68,22 @@ def lon(J, D, p):
     return np.ptp(acc(J, D, p["attributes"]["POSITION"])[:, 0])
 
 
-atl, sortie = sys.argv[1:3]
+atl, output = sys.argv[1:3]
 M = {m: lit(f"{atl}/{m}/model.glb") for m in ("b788", "b789", "b78x")}
-DER = {}
+LATEST = {}
 for m, (J, D) in M.items():
-    liv = [p for x in J["meshes"] for p in x["primitives"] if J["materials"][p["material"]].get("name") == "livery"]
-    fus = next(p for p in liv if lon(J, D, p) > 50 and "787" in uri(J, J["materials"][p["material"]]))
-    DER[m] = (
+    livery = [p for x in J["meshes"] for p in x["primitives"] if J["materials"][p["material"]].get("name") == "livery"]
+    fus = next(p for p in livery if lon(J, D, p) > 50 and "787" in uri(J, J["materials"][p["material"]]))
+    LATEST[m] = (
         fus,
         min(
             acc(J, D, p["attributes"]["POSITION"])[:, 0].min()
-            for p in liv
+            for p in livery
             if J["accessors"][p["indices"]]["count"] == 374 * 3
         ),
     )
 J9, D9 = M["b789"]
-ref, q9 = DER["b789"]
+ref, q9 = LATEST["b789"]
 at9 = {k: acc(J9, D9, v) for k, v in ref["attributes"].items()}
 I9 = acc(J9, D9, ref["indices"]).reshape(-1, 3).astype(int)
 V = at9["POSITION"]
@@ -95,15 +95,15 @@ F9 = I9[
 import copy
 
 J8, D8 = M["b788"]
-q8 = DER["b788"][1]
+q8 = LATEST["b788"][1]
 n8 = max(acc(J8, D8, p["attributes"]["POSITION"])[:, 0].max() for x in J8["meshes"] for p in x["primitives"])
 for m in ("b789", "b78x"):
     Jo, Do = M[m]
     av = max(acc(Jo, Do, p["attributes"]["POSITION"])[:, 0].max() for x in Jo["meshes"] for p in x["primitives"]) - n8
-    ar = DER[m][1] - q8
+    ar = LATEST[m][1] - q8
     print(m, "allongé de", round(float(av), 2), round(float(ar), 2))
     J, D = copy.deepcopy(J8), bytearray(D8)
-    vit = next(
+    speed = next(
         p for x in Jo["meshes"] for p in x["primitives"] if "windows-dim" in uri(Jo, Jo["materials"][p["material"]])
     )
     for x in J["meshes"]:
@@ -113,8 +113,8 @@ for m in ("b789", "b78x"):
                 y = prim(
                     J,
                     D,
-                    {k: acc(Jo, Do, v) for k, v in vit["attributes"].items()},
-                    acc(Jo, Do, vit["indices"]).reshape(-1, 3).astype(int),
+                    {k: acc(Jo, Do, v) for k, v in speed["attributes"].items()},
+                    acc(Jo, Do, speed["indices"]).reshape(-1, 3).astype(int),
                     p["material"],
                 )
                 p.clear()
@@ -147,17 +147,17 @@ for m in ("b789", "b78x"):
         if "787-8" in i["uri"]:
             i["uri"] = i["uri"].replace("787-8", "787-9" if m == "b789" else "787-10")
     M[m] = (J, D)
-    DER[m] = (
+    LATEST[m] = (
         next(
             p
             for x in J["meshes"]
             for p in x["primitives"]
             if J["materials"][p["material"]].get("name") == "livery" and lon(J, D, p) > 50
         ),
-        DER[m][1],
+        LATEST[m][1],
     )
 for m, (J, D) in M.items():
-    fus, q = DER[m]
+    fus, q = LATEST[m]
     n = 0
     for i, x in enumerate(J["materials"]):
         u = uri(J, x)
@@ -210,7 +210,7 @@ for m, (J, D) in M.items():
     Q = at["POSITION"][I]
     NN = at["NORMAL"][I].mean(1)
     d = (NN * np.c_[np.zeros(len(Q)), Q.mean(1)[:, 1] - 1.2, Q.mean(1)[:, 2]]).sum(1)
-    milieu = (
+    middle = (
         (np.abs(Q[:, :, 2]).max(1) < 3.2)
         & (np.abs(Q[:, :, 2]).min(1) > 1.2)
         & (Q[:, :, 1].max(1) < 4)
@@ -218,21 +218,21 @@ for m, (J, D) in M.items():
         & (Q[:, :, 0].min(1) > 9)
     )
     cl = [tuple(sorted(map(tuple, q.round(2)))) for q in Q]
-    bon = {k for k, x, y in zip(cl, d, milieu) if y and x > 0}
-    jete = np.array([bool(y and x < 0) for k, x, y in zip(cl, d, milieu)])
-    print(m, "panneaux à l'envers", jete.sum(), "dont doublés", sum(bool(j and k in bon) for j, k in zip(jete, cl)))
-    if jete.any():
-        g = np.array([not (j and (k in bon)) for j, k in zip(jete, cl)])
+    valid = {k for k, x, y in zip(cl, d, middle) if y and x > 0}
+    toss = np.array([bool(y and x < 0) for k, x, y in zip(cl, d, middle)])
+    print(m, "inside-out panels", toss.sum(), "dont doublés", sum(bool(j and k in valid) for j, k in zip(toss, cl)))
+    if toss.any():
+        g = np.array([not (j and (k in valid)) for j, k in zip(toss, cl)])
         y = prim(J, D, at, I[g], fus["material"])
         fus.clear()
         fus.update(y)
     # buffer flattened again: only what is used
     N = bytearray()
-    vues = []
+    views = []
     ac = []
     idx = {}
 
-    def garde(i):
+    def keep(i):
         if i in idx:
             return idx[i]
         a = dict(J["accessors"][i])
@@ -244,8 +244,8 @@ for m, (J, D) in M.items():
             {k: J["bufferViews"][a["bufferView"]][k] for k in ("target",) if k in J["bufferViews"][a["bufferView"]]}
         )
         N.extend(v.tobytes())
-        vues.append(w)
-        a["bufferView"] = len(vues) - 1
+        views.append(w)
+        a["bufferView"] = len(views) - 1
         a.pop("byteOffset", None)
         ac.append(a)
         idx[i] = len(ac) - 1
@@ -253,16 +253,16 @@ for m, (J, D) in M.items():
 
     for x in J["meshes"]:
         for p in x["primitives"]:
-            p["attributes"] = {k: garde(v) for k, v in p["attributes"].items()}
-            p["indices"] = garde(p["indices"])
+            p["attributes"] = {k: keep(v) for k, v in p["attributes"].items()}
+            p["indices"] = keep(p["indices"])
     while len(N) % 4:
         N.append(0)
     J["accessors"] = ac
-    J["bufferViews"] = vues
+    J["bufferViews"] = views
     J["buffers"] = [{"byteLength": len(N)}]
     js = json.dumps(J, separators=(",", ":")).encode()
     js += b" " * (-len(js) % 4)
-    o = f"{sortie}/{m}/model.glb"
+    o = f"{output}/{m}/model.glb"
     os.makedirs(os.path.dirname(o), exist_ok=True)
     open(o, "wb").write(
         struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(N))
