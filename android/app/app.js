@@ -125,7 +125,7 @@ function find(id){return id&&(id.indexOf('sat:')===0?sats.find(function(s){retur
 /* une seule liste : ISS et stations quand elles passent, puis avions, puis autres satellites visibles */
 function items(){return vis.concat(sorted().slice(0,14))}
 function live(id){return id&&(id.indexOf('sat:')===0?vis.find(function(v){return v.id===id}):sorted().find(function(p){return p.id===id}))||null}
-function pick(){if(manual&&live(sel))return;manual=false;if(mode==='route'){mode='circle';goal=null}var s=sorted()[0]||vis[0];sel=s?s.id:null}
+function pick(){if(manual&&live(sel))return;manual=false;if(mode==='route'){mode='circle';goal=null}var s=sorted()[0]||vis[0];loin=true;sel=s?s.id:null}
 /* ── fiche : trajet et photo ── */
 var meta={};
 /* un petit avion envoie souvent son immatriculation comme numéro de vol : OMM218 est OM-M218, pas le vol 218 d'une compagnie OMM */
@@ -350,7 +350,8 @@ $('prev').onclick=function(){step(-1)};$('next').onclick=function(){step(1)};
 $('info').addEventListener('pointerdown',function(e){sw0={x:e.clientX,y:e.clientY}});$('info').addEventListener('pointerup',function(e){if(!sw0)return;var dx=e.clientX-sw0.x,dy=e.clientY-sw0.y;sw0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){glisse=Date.now();step(dx<0?1:-1)}});$('info').addEventListener('pointercancel',function(){sw0=null});
 function toggle(b){if(b!==big)morph(function(){big=b;render()})}
 /* avion choisi : la carte recule pour montrer tout son itinéraire, du départ à l'arrivée */
-function choose(id){sel=id;manual=true;mode=id&&id.indexOf('sat:')?'route':'circle';goal=null;render()}
+/* choisir un appareil ne change pas l'échelle : son trajet se dessine déjà sur la carte telle qu'elle est. Le trajet entier n'arrive qu'avec « Voir le trajet ». Hors de l'écran : retour au cercle, et pour un satellite, lui et moi */
+var loin=true;function choose(id){sel=id;manual=true;var s=live(id),g=s&&(s.rec?satNow(s):nowPos(s)),a=g&&P(g.lat,g.lon),vu=!!a&&a[0]>0&&a[0]<W&&a[1]>topIn&&a[1]<H;loin=!vu;if(mode!=='free'||!vu){mode='circle';goal=null}render()}
 /* le menu du bas reste visible dans le Hangar et les Réglages ; le viseur est un bouton de la carte */
 $('amis').onclick=function(){if(!$('hg').hidden)Hangar.close();if(!$('set').hidden)closeSet();Amis.open()};
 $('ciel').onclick=function(){if(!$('po').hidden){Amis.close();return}if(!$('hg').hidden||!$('set').hidden){if(!$('hg').hidden)Hangar.close();if(!$('set').hidden)closeSet()}else if(view==='aim')setView('map');else{mode='circle';toggle(true)}};
@@ -419,7 +420,7 @@ function hero(X,Y,a,t){var z=(PETIT?46:TSIZE[cfg.theme])*(mode==='route'?.66:1),
  x.save();x.translate(X-z*.1,Y+z*.17);x.rotate(a);x.scale(z/33,z/33);x.fillStyle='rgba(0,0,0,.32)';x.fill(PL);x.restore();x.save();x.translate(X,Y);x.rotate(a);x.drawImage(im,-z/2,-z/2,z,z);x.restore();return z/2}
 function drawMap(){hits=[];var s=live(sel),sq=s&&s.rec?satNow(s):null;
  /* vue par défaut : mon cercle ; pour un satellite, lui et moi, en le suivant */
- /* la feuille du thème Ciel recouvre le bas de la carte */var AU=proches(),bas=cfg.theme==='ciel'&&!PETIT&&document.body.classList.contains('compact')===false&&!document.body.classList.contains('aim')?26:0;if(mode==='circle'){goal=null;var rk=cfg.radius,rp=Math.max(40,Math.min(W/2-22,(H-topIn-bas)/2-14)),v0=sq?frameOf([[me.lat,me.lon],[sq.lat,sq.lon]]):{x:Sky.wx(me.lon),y:Sky.wy(me.lat),z:clampZ(Math.log2(rp/(rk*1000/(40075016.7*Math.cos(me.lat*Math.PI/180)))/256))},e0=jump||still?1:.18;if(sq)v0.y+=(PETIT?0:Math.min(34,H*.12))/(256*Math.pow(2,v0.z));v0.y+=bas/2/(256*Math.pow(2,v0.z));['x','y','z'].forEach(function(k){cam[k]+=(v0[k]-cam[k])*e0});jump=0}
+ /* la feuille du thème Ciel recouvre le bas de la carte */var AU=proches(),bas=cfg.theme==='ciel'&&!PETIT&&document.body.classList.contains('compact')===false&&!document.body.classList.contains('aim')?26:0;if(mode==='circle'){goal=null;var rk=cfg.radius,rp=Math.max(40,Math.min(W/2-22,(H-topIn-bas)/2-14)),v0=sq&&loin?frameOf([[me.lat,me.lon],[sq.lat,sq.lon]]):{x:Sky.wx(me.lon),y:Sky.wy(me.lat),z:clampZ(Math.log2(rp/(rk*1000/(40075016.7*Math.cos(me.lat*Math.PI/180)))/256))},e0=jump||still?1:.18;if(sq&&loin)v0.y+=(PETIT?0:Math.min(34,H*.12))/(256*Math.pow(2,v0.z));v0.y+=bas/2/(256*Math.pow(2,v0.z));['x','y','z'].forEach(function(k){cam[k]+=(v0[k]-cam[k])*e0});jump=0}
  /* recalculé à chaque image : suit l'avion, le trajet qui arrive et la taille de la carte */if(mode==='route'&&s)whole();
  if(goal){['x','y','z'].forEach(function(k){cam[k]+=(goal[k]-cam[k])*.2});if(Math.abs(goal.z-cam.z)<.004&&Math.hypot(goal.x-cam.x,goal.y-cam.y)*S()<.6){cam=goal;goal=null}}
  x.fillStyle='#0c1a1f';x.fillRect(0,0,W,H);layerTiles('sat');if(!PETIT)layerTiles('lab');wash();
