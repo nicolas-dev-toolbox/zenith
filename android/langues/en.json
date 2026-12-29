@@ -1345,5 +1345,6 @@
  "Téléchargée en Wi-Fi, installée quand tu quittes Zénith": "Downloaded over Wi-Fi, installed when you leave Zénith",
  "Le téléchargement a échoué. Réessaie avec une meilleure connexion.": "The download failed. Try again with a better connection.",
  "Le fichier reçu n’était pas le bon : il a été effacé.": "The file received was not the right one: it was deleted.",
- "Android a refusé l’installation.": "Android refused the installation."
+ "Android a refusé l’installation.": "Android refused the installation.",
+ "Ouvrir la page des versions": "Open the versions page"
 }
