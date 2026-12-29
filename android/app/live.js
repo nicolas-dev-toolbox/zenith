@@ -2,27 +2,27 @@
    types {code: {x|m, real, p, rot, near}}, liv {model: {airline: number}}, fleet {airline: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {path: {sha, n}} */
 var Live = (function () {
   var cat = null,
-    at = 0,
+    appliedAt = 0,
     busy = false,
     state = '',
     thumbnail = {},
     esp = [];
   function apply(j) {
-    var c;
+    var content;
     try {
-      c = typeof j === 'string' ? JSON.parse(j) : j;
+      content = typeof j === 'string' ? JSON.parse(j) : j;
     } catch (e) {
       return false;
     }
-    if (!c || !c.files) return false;
+    if (!content || !content.files) return false;
     if (LG !== 'fr') {
-      Object.keys(c.cie || {}).forEach(function (a) {
-        c.cie[a][1] = TD(c.cie[a][1]);
+      Object.keys(content.cie || {}).forEach(function (a) {
+        content.cie[a][1] = TD(content.cie[a][1]);
       });
-      Object.keys(c.spec || {}).forEach(function (t) {
-        c.spec[t][0] = TD(String(c.spec[t][0]));
+      Object.keys(content.spec || {}).forEach(function (t) {
+        content.spec[t][0] = TD(String(content.spec[t][0]));
       });
-      (c.esp || []).forEach(function (e) {
+      (content.esp || []).forEach(function (e) {
         e.n = TD(e.n);
         e.s = TD(e.s);
         (e.spec || []).forEach(function (q) {
@@ -31,80 +31,80 @@ var Live = (function () {
         });
       });
     }
-    Object.keys(c.types || {}).forEach(function (t) {
-      MODELS[t] = c.types[t];
+    Object.keys(content.types || {}).forEach(function (t) {
+      MODELS[t] = content.types[t];
     });
-    Object.keys(c.liv || {}).forEach(function (m) {
-      LIV[m] = Object.assign(LIV[m] || {}, c.liv[m]);
+    Object.keys(content.liv || {}).forEach(function (m) {
+      LIV[m] = Object.assign(LIV[m] || {}, content.liv[m]);
     });
     LIV.a320 = LIV.a20n;
-    Object.keys(c.fleet || {}).forEach(function (a) {
+    Object.keys(content.fleet || {}).forEach(function (a) {
       var F = (FLEET[a] = FLEET[a] || []);
-      c.fleet[a].forEach(function (t) {
+      content.fleet[a].forEach(function (t) {
         if (F.indexOf(t) < 0) F.push(t);
       });
     });
-    Object.assign(SPEC, c.spec || {});
-    Object.keys(c.cie || {}).forEach(function (a) {
-      CIE[a] = c.cie[a];
+    Object.assign(SPEC, content.spec || {});
+    Object.keys(content.cie || {}).forEach(function (a) {
+      CIE[a] = content.cie[a];
       AIRLINES[a] = CIE[a][0];
     });
-    STYLES = c.styles || {};
-    esp = c.esp || [];
+    STYLES = content.styles || {};
+    esp = content.esp || [];
     thumbnail = {};
-    Object.keys(c.files).forEach(function (f) {
+    Object.keys(content.files).forEach(function (f) {
       var m = /^vignettes\/(.+)\.webp$/.exec(f);
       if (m) thumbnail[m[1]] = 1;
     });
-    cat = c;
-    Rejected.byRarity(c.files);
+    cat = content;
+    Rejected.byRarity(content.files);
     return true;
   }
   /* What a catalogue brings compared with the previous one, in words. */
-  function diff(a, b) {
-    var o = [];
-    a = a || {};
-    Object.keys(b.types || {}).forEach(function (t) {
-      if (!(a.types || {})[t]) o.push(typeName(t));
+  function diff(before, after) {
+    var news = [];
+    before = before || {};
+    Object.keys(after.types || {}).forEach(function (t) {
+      if (!(before.types || {})[t]) news.push(typeName(t));
     });
-    Object.keys(b.liv || {}).forEach(function (m) {
-      Object.keys(b.liv[m]).forEach(function (c) {
-        if (!((a.liv || {})[m] || {})[c] && o.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
-          o.push('livery ' + (CIE[c] || [c])[0]);
+    Object.keys(after.liv || {}).forEach(function (m) {
+      Object.keys(after.liv[m]).forEach(function (c) {
+        if (!((before.liv || {})[m] || {})[c] && news.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
+          news.push('livery ' + (CIE[c] || [c])[0]);
       });
     });
-    (b.esp || []).forEach(function (e) {
+    (after.esp || []).forEach(function (e) {
       if (
-        !(a.esp || []).some(function (z) {
+        !(before.esp || []).some(function (z) {
           return z.k === e.k;
         })
       )
-        o.push(e.n);
+        news.push(e.n);
     });
-    Object.keys(b.styles || {}).forEach(function (t) {
-      var x = (a.styles || {})[t] || [],
-        m = b.styles[t].filter(function (s) {
+    Object.keys(after.styles || {}).forEach(function (t) {
+      var x = (before.styles || {})[t] || [],
+        m = after.styles[t].filter(function (s) {
           return !x.some(function (z) {
             return z.k === s.k;
           });
         }).length;
-      if (m) o.push(typeName(t) + ' (paint)');
+      if (m) news.push(typeName(t) + ' (paint)');
     });
-    return o;
+    return news;
   }
-  window.__models = function (r) {
+  window.__models = function (result) {
     busy = false;
-    P = null;
-    if (r === 'reseau' || /^http-5/.test(r)) {
-      clearTimeout(re);
-      if (n++ < 8)
-        re = setTimeout(function () {
+    latest = null;
+    if (result === 'reseau' || /^http-5/.test(result)) {
+      clearTimeout(restart);
+      if (polls++ < 8)
+        restart = setTimeout(function () {
           check(true);
         }, 6e4);
-    } else n = 0;
-    state = r;
-    at = Date.now();
-    if (r === 'neuf') {
+    } else polls = 0;
+    state = result;
+    appliedAt = Date.now();
+    if (result === 'neuf') {
       var old = cat;
       if (apply(N.getModels())) {
         var d = diff(old, cat);
@@ -121,42 +121,44 @@ var Live = (function () {
     }
     var h = document.getElementById('lvp');
     if (h) h.hidden = true;
-    if (r === 'neuf' && window.Hangar && Hangar.refresh) Hangar.refresh();
+    if (result === 'neuf' && window.Hangar && Hangar.refresh) Hangar.refresh();
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   };
   /* Progress: say what is coming and how much is left, instead of several minutes of silence. */
-  var P = null,
+  var latest = null,
     describe = 0,
-    n = 0,
-    re = 0;
+    polls = 0,
+    restart = 0;
   function progress() {
     if (!busy) return;
     try {
-      P = JSON.parse(N.modelsProgress());
+      latest = JSON.parse(N.modelsProgress());
     } catch (e) {
       return;
     }
-    if (P[1] > 5 && Date.now() - describe > 6e5) {
+    if (latest[1] > 5 && Date.now() - describe > 6e5) {
       describe = Date.now();
       ZENITH.toast(
-        'New 3D models on their way: ' + P[1] + ' files, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' MB',
+        'New 3D models on their way: ' + latest[1] + ' files, ' + Math.max(1, Math.round(latest[2] / 1048576)) + ' MB',
       );
     }
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
     var h = document.getElementById('lvp');
     if (h) {
-      h.hidden = !P[1];
-      if (P[1]) h.textContent = sentence();
+      h.hidden = !latest[1];
+      if (latest[1]) h.textContent = sentence();
     }
     setTimeout(progress, 700);
   }
   function sentence() {
-    return P && P[1] ? 'New 3D models: ' + P[0] + ' of ' + P[1] + ' received. Keep the app open.' : '';
+    return latest && latest[1]
+      ? 'New 3D models: ' + latest[0] + ' of ' + latest[1] + ' received. Keep the app open.'
+      : '';
   }
   function check(force) {
-    if (!N.syncModels || busy || (!force && Date.now() - at < 18e5)) return;
+    if (!N.syncModels || busy || (!force && Date.now() - appliedAt < 18e5)) return;
     busy = true;
     N.syncModels();
     if (N.modelsProgress) setTimeout(progress, 1200);

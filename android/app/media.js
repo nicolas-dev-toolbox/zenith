@@ -379,11 +379,11 @@ var Media = (function () {
       .replace(/^-|-$/g, '');
   }
   /* Expression that recognises this model: its own pattern, otherwise the words of the name; a word with a digit is enough and wins (King Air 200: 200). */
-  function motif(t) {
-    if (WORDS[t] != null) return WORDS[t];
-    if (ALI[t]) return (WORDS[t] = ALI[t]);
-    var g = typeof GLO !== 'undefined' && GLO[t];
-    if (!g) return (WORDS[t] = '');
+  function motif(type) {
+    if (WORDS[type] != null) return WORDS[type];
+    if (ALI[type]) return (WORDS[type] = ALI[type]);
+    var g = typeof GLO !== 'undefined' && GLO[type];
+    if (!g) return (WORDS[type] = '');
     var L = [];
     flatten(g.n.replace(/\//g, ' '))
       .split(/-(?=[a-z]{4})|(?<=[a-z]{4})-/)
@@ -400,7 +400,7 @@ var Media = (function () {
         : L.filter(function (m) {
             return m.length > 3;
           });
-    return (WORDS[t] = W.map(function (m) {
+    return (WORDS[type] = W.map(function (m) {
       return m.replace(/([a-z])-?(\d)/g, '$1-?$2').replace(/(\d)-(\d)/g, '$1-?$2') + (/\d$/.test(m) ? '(?!\\d)' : '');
     }).join('|'));
   }
@@ -438,11 +438,11 @@ var Media = (function () {
     ].map(function (g) {
       return g.split(' ');
     }),
-    MK = {};
-  function marks(t) {
-    if (MK[t]) return MK[t];
-    var g = typeof GLO !== 'undefined' && GLO[t],
-      L = g
+    markCache = {};
+  function marks(type) {
+    if (markCache[type]) return markCache[type];
+    var g = typeof GLO !== 'undefined' && GLO[type],
+      marksFound = g
         ? flatten(g.f)
             .split('-')
             .filter(function (w) {
@@ -454,50 +454,50 @@ var Media = (function () {
               );
             })
         : [],
-      o = L.slice();
+      o = marksFound.slice();
     GRP.forEach(function (q) {
       if (
-        L.some(function (w) {
+        marksFound.some(function (w) {
           return q.indexOf(w) >= 0;
         })
       )
         o = o.concat(q);
     });
-    return (MK[t] = o.filter(function (w, i) {
+    return (markCache[type] = o.filter(function (w, i) {
       return o.indexOf(w) === i;
     }));
   }
   /* Match between a caption and a model: 0 = none; a recognised figure counts three times, the right manufacturer wins. */
   var RX = {};
-  function note(s, t) {
-    var x = RX[t];
+  function note(caption, type) {
+    var x = RX[type];
     if (x === undefined) {
-      var e = expr(t);
-      x = RX[t] = e ? new RegExp(e, 'g') : null;
+      var e = expr(type);
+      x = RX[type] = e ? new RegExp(e, 'g') : null;
     }
     if (!x) return 0;
     x.lastIndex = 0;
     var m,
-      n = 0,
-      d = 0;
-    while ((m = x.exec(s))) {
+      score = 0,
+      digits = 0;
+    while ((m = x.exec(caption))) {
       if (!m[0]) {
         x.lastIndex++;
         continue;
       }
       var w = m[0].replace(/-/g, '');
-      n += w.length * (/\d/.test(w) ? 3 : 1);
-      if (/[a-z]/.test(w) && w.length > 2) d = 1;
+      score += w.length * (/\d/.test(w) ? 3 : 1);
+      if (/[a-z]/.test(w) && w.length > 2) digits = 1;
     }
-    if (!n) return 0;
-    var W = '-' + s + '-';
+    if (!score) return 0;
+    var W = '-' + caption + '-';
     if (
-      marks(t).some(function (w) {
+      marks(type).some(function (w) {
         return W.indexOf('-' + w + '-') >= 0;
       })
     )
-      return n + 100;
-    return d ? n : 0;
+      return score + 100;
+    return digits ? score : 0;
   }
   /* Best model for this caption? alone = on a tie, only the most common model wins (image found by search). */
   function gate(s, t, alone) {
@@ -544,9 +544,9 @@ var Media = (function () {
     return true;
   }
   /* Image found by search: the title must name the model. */
-  function titleMatches(n, t) {
-    if (!t) return true;
-    if (typeof FAM !== 'undefined' && FAM[t]) {
+  function titleMatches(title, type) {
+    if (!type) return true;
+    if (typeof FAM !== 'undefined' && FAM[type]) {
       var m = {
         ULAC: 'ultralight|ulm|microlight',
         GLID: 'glider|sailplane|planeur',
@@ -557,10 +557,10 @@ var Media = (function () {
         UHEL: 'mini-500|ultralight-helicopter',
         PARA: 'paramotor|powered-paraglid|paramoteur',
         DRON: 'quadcopter|drone',
-      }[t];
-      return !!m && new RegExp('(^|-)(' + m + ')').test(flatten(n));
+      }[type];
+      return !!m && new RegExp('(^|-)(' + m + ')').test(flatten(title));
     }
-    return gate(flatten(n), t, 1);
+    return gate(flatten(title), type, 1);
   }
   /* Image found by search: the title names the model, the categories are about an aircraft, and it is seen from outside (never an eclipse for the Eclipse jet, nor a cockpit). */
   var INDOORS =
@@ -595,10 +595,10 @@ var Media = (function () {
 
 /* Pictures and 3D models the user reported as wrong: never shown again, the next source takes over. A model redone since (another fingerprint) comes back. */
 var Rejected = (function () {
-  var K = 'zn.non',
-    D = { i: {}, m: {} };
+  var STORAGE_KEY = 'zn.non',
+    rejected = { i: {}, m: {} };
   try {
-    D = Object.assign(D, JSON.parse(localStorage.getItem(K) || '{}'));
+    rejected = Object.assign(rejected, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
   } catch (e) {}
   function key(u) {
     return String(u || '')
@@ -610,7 +610,7 @@ var Rejected = (function () {
   }
   function keep() {
     try {
-      localStorage.setItem(K, JSON.stringify(D));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rejected));
     } catch (e) {}
   }
   function sha(t, F) {
@@ -621,28 +621,28 @@ var Rejected = (function () {
     image: function (u) {
       var k = key(u);
       if (k) {
-        D.i[k] = 1;
+        rejected.i[k] = 1;
         keep();
       }
     },
     non: function (u) {
-      return !!D.i[key(u)];
+      return !!rejected.i[key(u)];
     },
     modelRejected: function (t, F) {
-      D.m[t] = sha(t, F || {});
+      rejected.m[t] = sha(t, F || {});
       keep();
       delete MODELS[t];
     },
     byRarity: function (F) {
-      Object.keys(D.m).forEach(function (t) {
-        if (MODELS[t] && D.m[t] === sha(t, F || {})) delete MODELS[t];
+      Object.keys(rejected.m).forEach(function (t) {
+        if (MODELS[t] && rejected.m[t] === sha(t, F || {})) delete MODELS[t];
       });
     },
     n: function () {
-      return Object.keys(D.i).length + Object.keys(D.m).length;
+      return Object.keys(rejected.i).length + Object.keys(rejected.m).length;
     },
     empty: function () {
-      D = { i: {}, m: {} };
+      rejected = { i: {}, m: {} };
       keep();
     },
   };

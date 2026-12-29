@@ -1,5 +1,28 @@
 // White thumbnails (BLC-<TYPE>): node test/white-thumbnails.js <atlaspop models> [TYPES...]
-const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const R=path.join(__dirname,'..')+'/',[A,...K]=process.argv.slice(2);
-(async()=>{const sv=http.createServer((q,r)=>{const u=path.posix.normalize(decodeURIComponent(q.url.split('?')[0]));if(u==='/')return r.writeHead(200,{'content-type':'text/html'}),r.end('<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script>window.N={getModels:()=>""};'+['types','airlines','glossary','collection','data','models','live'].map(f=>fs.readFileSync(R+'app/'+f+'.js','utf8')).join('\n')+'</script><script type="module" src="plane.js"></script>');const f=(u.startsWith('/modeles/')?[R+'modeles'+u,A+'/'+u.slice(9)]:[R+'app'+u]).find(x=>fs.existsSync(x));r.writeHead(f?200:404,{'content-type':u.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(f?fs.readFileSync(f):'')}).listen(0);
-const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']}),p=await b.newPage();await p.goto('http://localhost:'+sv.address().port+'/');await p.waitForFunction('window.Plane');await p.evaluate(c=>Live.apply(c),fs.readFileSync(R+'modeles/catalogue.json','utf8'));
-const T=(await p.evaluate(()=>Object.keys(MODELS).filter(t=>whiteModel(t)))).filter(t=>!K.length||K.includes(t)).sort();let n=0;for(const t of T){const u=await p.evaluate(async t=>{const q=whiteModel(t),r=await Plane.test('q',q.def,q.file,{el:40,az:60,cloud:.1}),i=new Image();i.src=r.u;await i.decode();const k=document.createElement('canvas');k.width=312;k.height=173;k.getContext('2d').drawImage(i,0,0,312,173);return k.toDataURL('image/webp',.86)},t);fs.writeFileSync(R+'modeles/vignettes/BLC-'+t+'.webp',Buffer.from(u.split(',')[1],'base64'));n++}console.log(n,T.join(' '));await b.close();sv.close()})()
+const { PUBLISHED, openModelPage, writeImage } = require('../tools/model-page');
+const [A, ...K] = process.argv.slice(2);
+(async () => {
+  const { page: p, close } = await openModelPage({ data: true, atlaspop: A });
+  const T = (await p.evaluate(() => Object.keys(MODELS).filter((t) => whiteModel(t))))
+    .filter((t) => !K.length || K.includes(t))
+    .sort();
+  let n = 0;
+  for (const t of T) {
+    const u = await p.evaluate(async (t) => {
+      const q = whiteModel(t),
+        r = await Plane.test('q', q.def, q.file, { el: 40, az: 60, cloud: 0.1 }),
+        i = new Image();
+      i.src = r.u;
+      await i.decode();
+      const k = document.createElement('canvas');
+      k.width = 312;
+      k.height = 173;
+      k.getContext('2d').drawImage(i, 0, 0, 312, 173);
+      return k.toDataURL('image/webp', 0.86);
+    }, t);
+    writeImage(PUBLISHED + '/vignettes/BLC-' + t + '.webp', u);
+    n++;
+  }
+  console.log(n, T.join(' '));
+  await close();
+})();

@@ -121,7 +121,7 @@ class LiveModels {
   private static void take(Context c, String p, String s) throws Exception {
     for (int i = 0; ; i++) try {
       byte[] d = fetch(c, p);
-      if (!sha(d).equals(s)) throw new Exception("fichier abime");
+      if (!sha(d).equals(s)) throw new Exception("damaged file");
       write(new File(dir(c), s), d);
       doneFiles.incrementAndGet();
       return;

@@ -9,17 +9,11 @@ const A = vm.runInContext('AIRLINES', w),
   D = Object.assign({}, vm.runInContext('CIE', w), JSON.parse(fs.readFileSync(R + '../catalogue.json', 'utf8')).cie),
   L = Object.keys(D).filter((k) => A[k] !== D[k][0]);
 if (process.argv[2] === '--check') {
-  vm.runInContext(
-    ['rarity', 'models', 'hangar']
-      .slice(0, 2)
-      .map((f) => fs.readFileSync(R + 'app/' + f + '.js', 'utf8'))
-      .join('\n'),
-    w,
-  );
+  vm.runInContext(['rarity', 'models'].map((f) => fs.readFileSync(R + 'app/' + f + '.js', 'utf8')).join('\n'), w);
   const RA = vm.runInContext('RARE.a', w),
     AL = vm.runInContext('ALIAS', w),
     cn = vm.runInContext('airlineName', w),
-    v = /function realFlight\(c, r\) \{([\s\S]*?)\n  \}/.exec(fs.readFileSync(R + 'app/app.js', 'utf8'))[1],
+    v = /function realFlight\(c, r\) \{([\s\S]*?)\n\}/.exec(fs.readFileSync(R + 'app/main/routes.js', 'utf8'))[1],
     flight = new Function('c', 'r', v);
   const wrongOnes = Object.keys(A).filter(
       (k) =>

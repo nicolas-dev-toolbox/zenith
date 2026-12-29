@@ -1,6 +1,6 @@
 /* Public Nostr relays: we drop an encrypted, signed text and read it back. No account, no server of ours. Used by the app and the web page (docs/). */
 var Relays = (function () {
-  var U = window.__relais || [
+  var RELAYS = window.__relais || [
     'wss://relay.damus.io',
     'wss://relay.primal.net',
     'wss://relay.ditto.pub',
@@ -90,9 +90,9 @@ var Relays = (function () {
     return t ? t[1] : '';
   }
   /* One relay: opens, talks, closes. Never more than ms milliseconds. */
-  function talk(u, say, listener, ms) {
+  function talk(address, say, listener, timeout) {
     return new Promise(function (finish) {
-      var w,
+      var socket,
         f = false,
         T;
       function closeSocket(v) {
@@ -100,32 +100,32 @@ var Relays = (function () {
         f = true;
         clearTimeout(T);
         try {
-          w.close();
+          socket.close();
         } catch (e) {}
         finish(v);
       }
       T = setTimeout(function () {
         closeSocket(false);
-      }, ms);
+      }, timeout);
       try {
-        w = new WebSocket(u);
+        socket = new WebSocket(address);
       } catch (e) {
         return closeSocket(false);
       }
-      w.onopen = function () {
-        say(w);
+      socket.onopen = function () {
+        say(socket);
       };
-      w.onmessage = function (m) {
+      socket.onmessage = function (m) {
         var j;
         try {
           j = JSON.parse(m.data);
         } catch (e) {
           return;
         }
-        var r = listener(j, w);
+        var r = listener(j, socket);
         if (r !== undefined) closeSocket(r);
       };
-      w.onerror = w.onclose = function () {
+      socket.onerror = socket.onclose = function () {
         closeSocket(false);
       };
     });
@@ -133,7 +133,7 @@ var Relays = (function () {
   /* Drops on every relay; returns the number of those that accepted. */
   function publish(e) {
     return Promise.all(
-      U.map(function (u) {
+      RELAYS.map(function (u) {
         return talk(
           u,
           function (w) {
@@ -151,10 +151,10 @@ var Relays = (function () {
   }
   /* Asks all of them; keeps, per author and name, the most recent one with a valid signature. n = relays that answered. */
   function lit(filters) {
-    var M = {},
-      n = 0;
+    var messages = {},
+      answered = 0;
     return Promise.all(
-      U.map(function (u) {
+      RELAYS.map(function (u) {
         return talk(
           u,
           function (w) {
@@ -164,10 +164,14 @@ var Relays = (function () {
             if (j[0] === 'EVENT' && j[2]) {
               var e = j[2],
                 k = e.pubkey + '|' + userName(e);
-              if ((!M[k] || M[k].created_at < e.created_at) && e.created_at < Date.now() / 1000 + 600 && real(e))
-                M[k] = e;
+              if (
+                (!messages[k] || messages[k].created_at < e.created_at) &&
+                e.created_at < Date.now() / 1000 + 600 &&
+                real(e)
+              )
+                messages[k] = e;
             } else if (j[0] === 'EOSE' || j[0] === 'CLOSED') {
-              if (j[0] === 'EOSE') n++;
+              if (j[0] === 'EOSE') answered++;
               return true;
             }
           },
@@ -176,15 +180,15 @@ var Relays = (function () {
       }),
     ).then(function () {
       return {
-        n: n,
-        L: Object.keys(M).map(function (k) {
-          return M[k];
+        n: answered,
+        L: Object.keys(messages).map(function (k) {
+          return messages[k];
         }),
       };
     });
   }
   return {
-    U: U,
+    U: RELAYS,
     EVENT_KIND: EVENT_KIND,
     b64: b64,
     de64: de64,

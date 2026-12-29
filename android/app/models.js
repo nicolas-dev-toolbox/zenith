@@ -382,7 +382,8 @@ function sureAirline(t, a) {
 /* A piston aircraft flies neither at 740 km/h nor at 10,700 m, a helicopter neither at 430 km/h nor at 7,600 m: the type received is wrong, its card is not given. kt = knots, m = metres. */
 function typePossible(t, kt, m) {
   var g = GLO[t];
-  return !g || (g.c === 'P' ? !(kt > 400 || m > 10700) : g.c === 'H' ? !(kt > 230 || m > 7600) : true);
+  /* No engine (balloon, glider): no limit, a weather balloon climbs to 30 km. */
+  return !g || g.m === '0' || (g.c === 'P' ? !(kt > 400 || m > 10700) : g.c === 'H' ? !(kt > 230 || m > 7600) : true);
 }
 function neutral(t, a) {
   var d = MODELS[t];

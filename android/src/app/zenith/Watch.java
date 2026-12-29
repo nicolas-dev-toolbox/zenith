@@ -484,7 +484,7 @@ public class Watch extends Service {
     return n;
   }
 
-  /** Aircraft services, by order of preference (same list as in app.js); budgets in Quota. */
+  /** Aircraft services, by order of preference (same list as in main/services.js); budgets in Quota. */
   static final String[] U = {
     "https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60",
     "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111",
@@ -568,7 +568,7 @@ public class Watch extends Service {
 
   private static final java.util.regex.Pattern OGN = java.util.regex.Pattern.compile("<m a=\"([^\"]*)\"");
 
-  /** Open Glider Network: gliders, balloons and small aircraft missing from the other services. Same rule in app.js. */
+  /** Open Glider Network: gliders, balloons and small aircraft missing from the other services. Same rule in main/gliders.js. */
   static JSONArray ogn(String x) throws Exception {
     JSONArray L = new JSONArray();
     java.util.regex.Matcher m = OGN.matcher(x);
@@ -606,7 +606,7 @@ public class Watch extends Service {
     return L;
   }
 
-  /** SondeHub: weather and amateur balloons, position brought to now. Same rule in app.js. */
+  /** SondeHub: weather and amateur balloons, position brought to now. Same rule in main/balloons.js. */
   static JSONArray weatherBalloons(JSONObject j, long now, boolean amateur) throws Exception {
     JSONArray L = new JSONArray();
     java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
@@ -722,7 +722,7 @@ public class Watch extends Service {
     ognAt = 0;
   private static int turnIndex = 0;
 
-  /** Same rule as in app.js: an empty list is believed only if confirmed (3 services at most), an empty record neither; every 20 minutes another service, each in turn, completes the reading. */
+  /** Same rule as in main/read-sky.js: an empty list is believed only if confirmed (3 services at most), an empty record neither; every 20 minutes another service, each in turn, completes the reading. */
   static JSONArray readSky(double lat, double lon, double km) throws Exception {
     return readSky(lat, lon, km, null);
   }

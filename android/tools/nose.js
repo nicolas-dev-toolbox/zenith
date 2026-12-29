@@ -1,36 +1,14 @@
 // Close-up of the nose and windows (3 angles): shows the holes the sheet hides.
 //   node tools/nose.js <output.jpg> <file.glb> [other.glb ...]     4 at most per image advised
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  http = require('http'),
-  path = require('path');
-const app = path.join(__dirname, '../app'),
-  [out, ...G] = process.argv.slice(2);
+const path = require('path'),
+  { openModelPage, writeImage } = require('./model-page');
+const [out, ...G] = process.argv.slice(2);
 (async () => {
-  const MT = { '.js': 'text/javascript', '.glb': 'model/gltf-binary' };
-  const sv = http
-    .createServer((q, r) => {
-      const u = decodeURIComponent(q.url.split('?')[0]);
-      if (u === '/')
-        return (
-          r.writeHead(200, { 'content-type': 'text/html' }),
-          r.end(
-            '<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script type="module" src="plane.js"></script>',
-          )
-        );
-      const m = /^\/x3d\/g(\d+)\.glb$/.exec(u);
-      fs.readFile(m ? G[+m[1]] : path.join(app, u), (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(u)] || 'application/octet-stream' });
-        r.end(e ? '' : b);
-      });
-    })
-    .listen(0);
-  const b = await chromium.launch({
-      args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-    }),
-    p = await b.newPage();
-  await p.goto('http://localhost:' + sv.address().port + '/');
-  await p.waitForFunction('window.Plane');
+  const file = (address) => {
+      const model = /^\/x3d\/g(\d+)\.glb$/.exec(address);
+      return model && G[+model[1]];
+    },
+    { page: p, close } = await openModelPage({ file });
   const u = await p.evaluate(
     async (G) => {
       const T = Plane.T,
@@ -74,7 +52,6 @@ const app = path.join(__dirname, '../app'),
     },
     G.map((f) => path.basename(f)),
   );
-  fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64'));
-  await b.close();
-  sv.close();
+  writeImage(out, u);
+  await close();
 })();

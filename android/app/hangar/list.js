@@ -1,0 +1,266 @@
+/* The main page: search, tabs, list. */
+import { brandNews } from './away.js';
+import { byId, escapeHtml } from './base.js';
+import { matchesQuery, normalized, shownName } from './catalog.js';
+import { challenges, levelName } from './challenges.js';
+import { clearItem, sheet } from './dialogs.js';
+import { rocketFamily } from './facts.js';
+import {
+  CATEGORIES,
+  TABS,
+  baseItems,
+  categoryBar,
+  filterBar,
+  listOf,
+  noFilters,
+  seenOnes,
+  tabFilters,
+} from './filters.js';
+import { openPage } from './navigation.js';
+import { shortName } from './pictures.js';
+import { objectRow, seenRow, spaceCatalogue, typeRow } from './rows.js';
+import { share } from './share.js';
+import { state } from './state.js';
+import { ALL_TYPES, fullTitle } from './world.js';
+
+var liveSighting = function (x) {
+  return x;
+};
+var objectId = function (o) {
+  return o.id;
+};
+function listRows() {
+  var all = state.query.trim() !== '',
+    groups = [],
+    text;
+  function sec(t, L) {
+    if (L.length) groups = groups.concat([t + '<small>' + ZENITH.fr(L.length) + '</small>'], L);
+  }
+  if (all) {
+    text = share(
+      ALL_TYPES.filter(function (t) {
+        return matchesQuery(shownName(t) + ' ' + t + ' ' + (TYPES[t] || [''])[0] + ' ' + kindOf(t));
+      }),
+      't',
+      typeRow,
+      liveSighting,
+    );
+    sec('In my cards', text.a);
+    sec('To find', text.b);
+    text = share(
+      spaceCatalogue().filter(function (x) {
+        return matchesQuery(
+          x.n +
+            ' espace ' +
+            (x.k === 'satellite'
+              ? 'satellites'
+              : x.k === 'fusee'
+                ? 'fusee'
+                : x.k === 'iss'
+                  ? 'iss station'
+                  : x.k === 'tiangong'
+                    ? 'chinese station'
+                    : 'nasa telescope'),
+        );
+      }),
+      's',
+      objectRow,
+      objectId,
+    );
+    if (text.a.length + text.b.length && /^(iss|station|fus|esp|sat|hub|tel|tia|nasa)/.test(normalized(state.query))) {
+      var o2 = groups;
+      groups = [];
+      sec('Space', text.a.concat(text.b));
+      groups = groups.concat(o2);
+    } else sec('Space', text.a.concat(text.b));
+    sec(
+      'Passes',
+      seenOnes()
+        .filter(function (v) {
+          return v.sp
+            ? matchesQuery(v.name + ' ' + (rocketFamily(v.kind) ? 'fusee' : v.kind))
+            : matchesQuery(
+                shownName(v.type) + ' ' + v.type + ' ' + fullTitle(Col.airlineCode(v)) + ' ' + v.reg + ' ' + v.call,
+              );
+        })
+        .slice(0, 200)
+        .map(function (v) {
+          return [seenRow, v];
+        }),
+    );
+    return groups;
+  }
+  return state.tab === 'defi' ? [] : listOf();
+}
+
+function progressHeader(n) {
+  if (state.query.trim()) return '';
+  if (state.tab === 'defi') return levelName() + challenges();
+  return (
+    categoryBar() +
+    filterBar(n) +
+    (state.tab === 'vus' && brandNews().length
+      ? '<button class="btn" id="habs" style="margin:12px 0 0">Review my new finds (' +
+        brandNews().length +
+        ')</button>'
+      : '')
+  );
+}
+
+/* Empty list: say why, and offer what comes next. */
+function emptyText() {
+  var c = CATEGORIES.find(function (c) {
+      return c[0] === state.category;
+    })[1].toLowerCase(),
+    b = baseItems(state.tab, state.category).length;
+  if (b)
+    return '<p class="none-yet">Nothing matches these filters.</p><button class="btn" data-rx="*">Clear the filters</button>';
+  if (state.tab === 'todo') return '<p class="none-yet">You have found everything here. Well done!</p>';
+  return (
+    '<p class="none-yet">' +
+    (state.tab === 'vus'
+      ? 'No pass recorded' + (state.category ? ' in “' + c + '”' : '') + ' for now.'
+      : state.category
+        ? 'No cards in “' + c + '” for now.'
+        : 'No cards yet. The first one arrives as soon as an aircraft passes above you.') +
+    '</p>' +
+    (state.tab === 'col' ? '<button class="btn" data-vt="todo">See what there is to find</button>' : '')
+  );
+}
+
+export function showList() {
+  window.Plane && window.Plane.stop();
+  state.drawToken++;
+  var page = byId('hg');
+  page.className = 'page';
+  page.innerHTML =
+    '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
+    Game.level(Game.points()).n +
+    '</button></div><div id="hnv"></div><p class="txt0" id="lvp" role="status" style="margin:0 0 12px"' +
+    (Live.sentence() ? '' : ' hidden') +
+    '>' +
+    escapeHtml(Live.sentence()) +
+    '</p><input id="hq" type="search" placeholder="Model, registration, airline" aria-label="Search the hangar" value="' +
+    escapeHtml(state.query) +
+    '"><div class="opt" id="hs">' +
+    TABS.map(function (t) {
+      return '<button data-t="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') +
+    '</div><div id="hl"></div>';
+  title('hh', 'Hangar');
+  var groups = [],
+    position = 0,
+    section = 0;
+  function more(n) {
+    var o = '';
+    for (var z = Math.min(groups.length, position + n); position < z; position++)
+      o +=
+        typeof groups[position] === 'string'
+          ? '<h3>' + groups[position] + '</h3>'
+          : groups[position][0](groups[position][1]);
+    if (o) byId('hr').insertAdjacentHTML('beforeend', o);
+  }
+  function refresh() {
+    var k0 = byId('hk');
+    if (k0) section = k0.scrollLeft;
+    var searching = !!state.query.trim();
+    byId('hs').hidden = searching;
+    byId('hs')
+      .querySelectorAll('button')
+      .forEach(function (b) {
+        b.className = b.dataset.t === state.tab ? 'on' : '';
+      });
+    byId('hnv').innerHTML = shortName();
+    groups = listRows();
+    position = 0;
+    var n = groups.filter(function (x) {
+      return typeof x !== 'string';
+    }).length;
+    byId('hl').innerHTML =
+      progressHeader(n) +
+      '<div id="hr" class="gr' +
+      (state.tab === 'vus' && !searching ? ' jr1' : '') +
+      '"></div>' +
+      (n || (state.tab === 'defi' && !searching)
+        ? ''
+        : searching
+          ? '<p class="none-yet">No results for “' +
+            escapeHtml(state.query) +
+            '”. Try a model (A320) or a registration.</p>'
+          : emptyText());
+    more(60);
+    var k = byId('hk');
+    if (k) {
+      k.scrollLeft = section;
+      var b = k.querySelector('.on');
+      if (b && (b.offsetLeft < k.scrollLeft || b.offsetLeft + b.offsetWidth + 20 > k.scrollLeft + k.clientWidth))
+        k.scrollLeft = b.offsetLeft - (k.clientWidth - b.offsetWidth) / 2;
+    }
+  }
+  function showTab(t) {
+    state.tab = t;
+    state.query = '';
+    byId('hq').value = '';
+    refresh();
+    page.scrollTop = 0;
+  }
+  page.onscroll = function () {
+    if (byId('hr') && page.scrollTop + page.clientHeight > page.scrollHeight - 1200) more(60);
+    if (byId('hq')) showList.y = page.scrollTop;
+  };
+  state.update = function () {
+    refresh();
+    page.scrollTop = 0;
+  };
+  refresh();
+  while (position < groups.length && page.scrollHeight < (showList.y || 0) + page.clientHeight + 200) more(120);
+  byId('hq').oninput = function () {
+    state.query = this.value;
+    refresh();
+  };
+  byId('hs').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (b) showTab(b.dataset.t);
+  };
+  byId('hl').addEventListener('click', function (event) {
+    var g = event.target.closest('[data-g]'),
+      x = event.target.closest('[data-rx]'),
+      moreButton = event.target.closest('[data-vt]');
+    /* Changing category removes the previous filters: never an invisible or impossible filter. */
+    if (g) {
+      state.category = g.dataset.g;
+      ['col', 'todo', 'vus'].forEach(function (t) {
+        tabFilters[t] = Object.assign(noFilters(), { tri: tabFilters[t].tri });
+      });
+      refresh();
+    } else if (x) {
+      var f = tabFilters[state.tab],
+        k = x.dataset.rx;
+      if (k === '*') clearItem();
+      else if (k === 'r') f.r.splice(f.r.indexOf(+x.dataset.rv), 1);
+      else f[k] = k === 'd3' || k === 'nv' ? false : '';
+      refresh();
+    } else if (moreButton) showTab(moreButton.dataset.vt);
+    else if (event.target.closest('#htr')) sheet('tri');
+    else if (event.target.closest('#hft')) sheet('filtre');
+    else if (event.target.closest('#hvt')) openPage({ k: 'vit' });
+    else if (event.target.closest('#habs')) openPage({ k: 'abs' });
+  });
+  byId('hnv').onclick = function (e) {
+    if (e.target.closest('#hr0')) openPage({ k: 'rev' });
+  };
+  byId('hn').onclick = function () {
+    showTab('defi');
+  };
+  page.scrollTop = showList.y || 0;
+}
+
+export function title(id, t) {
+  ZENITH.big1(
+    byId(id),
+    t,
+    Object.assign({}, ZENITH.FIT[ZENITH.cfg.theme], {
+      cut: id === 'hh' ? (byId('hn') ? 122 : byId('hx') ? 60 : 0) : 0,
+    }),
+  );
+}

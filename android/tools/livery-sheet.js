@@ -1,46 +1,15 @@
 // Check sheet of the liveries: 3/4 day, 3/4 rear, right profile, left profile, top, with the real rendering of the app.
 //   node tools/livery-sheet.js <output.jpg> <atlaspop models> <model>=<livery.webp> [...]     6 at most per image advised
 //   crj9@1.7,1,4,13,-8,-4=...: tries a stretch (field p of the catalogue)
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  http = require('http'),
-  path = require('path');
-const app = path.join(__dirname, '../app'),
-  lot = path.join(__dirname, '../modeles'),
-  [out, atl, ...G] = process.argv.slice(2),
+const { openModelPage, writeImage } = require('./model-page');
+const [out, atlaspop, ...G] = process.argv.slice(2),
   L = G.map((g) => g.split('='));
 (async () => {
-  const MT = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
-  const sv = http
-    .createServer((q, r) => {
-      const u = decodeURIComponent(q.url.split('?')[0]);
-      if (u === '/')
-        return (
-          r.writeHead(200, { 'content-type': 'text/html' }),
-          r.end(
-            '<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script type="module" src="plane.js"></script>',
-          )
-        );
-      const m = /\/liv\/g(\d+)\.webp$/.exec(u);
-      let f = m
-        ? L[+m[1]][1]
-        : u.startsWith('/modeles/')
-          ? fs.existsSync(lot + u)
-            ? lot + u
-            : path.join(atl, u.slice(9))
-          : path.join(app, u);
-      fs.readFile(f, (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(u)] || 'application/octet-stream' });
-        r.end(e ? '' : b);
-      });
-    })
-    .listen(0);
-  const b = await chromium.launch({
-      args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-    }),
-    p = await b.newPage();
-  await p.goto('http://localhost:' + sv.address().port + '/');
-  await p.waitForFunction('window.Plane');
+  const file = (address) => {
+      const livery = /\/liv\/g(\d+)\.webp$/.exec(address);
+      return livery && L[+livery[1]][1];
+    },
+    { page: p, close } = await openModelPage({ atlaspop, file });
   const u = await p.evaluate(
     async (G) => {
       const W = 480,
@@ -62,17 +31,14 @@ const app = path.join(__dirname, '../app'),
           ['q', Math.PI],
         ]) {
           try {
-            const r = await Plane.test(
-              v,
-              {
-                m: G[i].split('@')[0],
-                p: G[i].split('@')[1] ? G[i].split('@')[1].split(',').map(Number) : undefined,
-                real: [1, 1],
-                rot: [0, t, 0],
-              },
-              'g' + i + '.webp',
-              J,
-            );
+            const [m, stretch] = G[i].split('@'),
+              def = { m, p: stretch && stretch.split(',').map(Number), real: [1, 1] },
+              model = await Plane.modelOf(def),
+              center = model.box.getCenter(new Plane.T.Vector3());
+            /* half a turn on the spot */
+            model.o.rotation.y = t;
+            model.o.position.set(t ? 2 * center.x : 0, 0, t ? 2 * center.z : 0);
+            const r = await Plane.test(v, def, 'g' + i + '.webp', J);
             const im = new Image();
             im.src = r.u;
             await im.decode();
@@ -97,7 +63,6 @@ const app = path.join(__dirname, '../app'),
     },
     L.map((l) => l[0]),
   );
-  fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64'));
-  await b.close();
-  sv.close();
+  writeImage(out, u);
+  await close();
 })();

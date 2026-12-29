@@ -9,18 +9,28 @@ Zénith is an Android app. It watches a 25 km circle around the user and turns e
 ## Map
 
 ```
-android/app/          interface (classic scripts, one global per file, no bundler, no framework)
-  app.js              screens, settings, plane services in relay (RADAR, readSky)     global ZENITH
+android/app/          interface: classic scripts, one global per file, no framework
+  main/               the app, one module per subject; built into app.js              global ZENITH
+    read-sky.js services.js gliders.js balloons.js planes.js   services in relay, from a reading to an aircraft
+    sky-screen.js sky-actions.js pictures.js themes.js         the Sky screen
+    map*.js viewfinder.js gestures.js                          map and viewfinder
+    settings*.js services-page.js                              settings
+    state.js                                                   what several of these modules change
+    index.js                                                   the public functions, window.ZENITH
+  hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
+    list.js filters.js rows.js cards.js                        lists
+    details.js airline-page.js enter.js facts.js               pages
+    pack.js reveal.js effects.js card-back.js showcase.js      opening cards, showing them
+    state.js index.js                                          as in main/
   sky.js              geometry, sun, moon, satellites, route checks                   global Sky
   media.js            is this photo really this model? the only judge                 global Media
   updates.js          app update from the GitHub releases                             global Updates
   collection.js       the collection                                                  global Col
   game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
-  hangar.js           card album, detail page, card opening, showcase                 global Hangar
   card.js             card drawing (SVG, one frame per rarity)                        global Card
   live-view.js        when a picture turns into the live 3D model, everywhere         global LiveView
   friends.js relays.js   friends screens; Nostr, encryption, signatures               globals Friends, Relays
-  plane.js scenery.js 3D (three.js), the only ES modules                              global Plane
+  plane.js scenery.js 3D (three.js), ES modules loaded as they are                    global Plane
   photos.js           one checked photo per type without a 3D model                   global PHOTOS
   data.js models.js families.js glossary.js airlines.js   facts, types, airlines
   alerts.js credits.js language.js live.js changelog.js   alerts, credits, languages, downloaded models, what is new
@@ -32,7 +42,8 @@ android/src/app/zenith/   Java shell
   LiveModels ShareProvider Backup Alerts Route Lang Updater    models, sharing, backup, alerts, routes, translations, app update
 ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included
-android/test tools/   checks, generators
+android/test/         checks: screens/ (one file per subject), app/ (fake phone and services), watch, models
+android/tools/        generators and modelling tools; bundle.js gathers main/ and hangar/, model-page.js renders a model
 catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
 docs/                 web page (GitHub Pages), in English, also opened by friend links
 resources/            example of a scheduled task for an AI agent that adds models
@@ -43,8 +54,9 @@ resources/            example of a scheduled task for an AI agent that adds mode
 1. **English everywhere**: names of variables, functions, files and folders, comments, texts, commit names. The only French is in `languages/`, in the French part of `changelog.js`, and in the data listed below. `node tools/english.js`, part of `check.sh`, refuses the rest.
 2. **Names that say what the thing is**: `readSky`, `sureAirline`, `publishProfile`. A very short name is fine for a coordinate or inside three lines, nowhere else.
 3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 9 below.
+   Modules of `main/` and `hangar/`: one subject per file, its first line says which. A value changed by several modules goes in `state.js` (`state.position`); a value changed by one module stays there and is exported. The other scripts only use `window.ZENITH` and `window.Hangar`. Do not read an import while a module is loading, except a plain constant: modules import each other.
 4. **Small functions, early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
-5. **No new dependency** and no build step for the page. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
+5. **No new dependency.** The build only gathers `main/` and `hangar/`, translates and lightens. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
 6. **Never a regression**: run the checks before changing anything, and the same ones after. For a refactoring, prove that nothing changed (same screens, same texts, same generated files) rather than hope so. A failed check is fixed, never disabled.
 7. **A new case of an old bug means the rule was wrong**: look for every case of the same kind, and add a check that covers them all.
 8. **Every version has its changelog entry**, in every language.
@@ -65,7 +77,8 @@ cd android
 bash build.sh                       # zenith.apk
 npm i -g playwright && npx playwright install chromium   # once, for the checks
 bash check.sh                       # languages, screens in French and English, friends, watch, catalogue: about 1 min
-node test/quick.js list             # names of the longer check blocks; pass a word to run one
+node test/screens.js balloons       # the checks of one subject (list: all of them)
+node test/screens.js all            # every screen check, about 15 min: before a large change is published
 adb install -r zenith.apk
 ```
 
@@ -78,7 +91,7 @@ adb install -r zenith.apk
 - Every version starts with an entry at the top of `app/changelog.js`, in every language, for the user: what changed, not how. `tools/changelog.js` turns it into `CHANGELOG.md`, the release page and the updates page of the app.
 - Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
 - README and web page images: `node tools/captures.js`, its header says how. No real place on them.
-- The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
+- The page also runs in a desktop browser with a fake bridge: see `test/app/phone.js`, which defines `window.N`, and `test/app/harness.js`.
 
 ## iOS
 
@@ -123,7 +136,7 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 
 ## Adding a language
 
-Copy `languages/es.json` to `languages/<code>.json`, translate the right-hand side, add the code to `LANGS` in `app.js`, then run the checks with `APP_LANG=<code>`. The header of `tools/languages.js` explains the three parts of the file.
+Copy `languages/es.json` to `languages/<code>.json`, translate the right-hand side, add the code to `LANGS` in `main/languages.js`, then run the checks with `APP_LANG=<code>`. The header of `tools/languages.js` explains the three parts of the file.
 
 ## Tone with the owner
 

@@ -148,8 +148,8 @@ Rules:
 cd android && bash fetch-models.sh && M=$PWD/.cache/modeles
 node tools/sheet.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
 node tools/nose.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
-node test/gaps.js $M --batch                               # see-through parts
-node tools/new-thumbnails.js $M                          # missing thumbnails, for every livery (without one, the card comes out white)
+node test/gaps.js $M --new                                 # see-through parts of the types just added (--batch: all)
+node test/thumbnails.js $M --batch --missing             # missing thumbnails, for every livery (without one, the card comes out white)
 python3 tools/twins.py 0.93                              # two types that look the same: fix the real differences
 node test/catalogue.js --sha && node test/catalogue.js     # fingerprints, then everything must be ok
 python3 tools/credits.py                                   # licences, and CREDITS.md

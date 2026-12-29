@@ -1,44 +1,11 @@
 // Shapes of an aircraft for tools/brush.py: the painted triangles, in the frame of the three strips (see paint.js).
 //   node tools/shapes.js <folder> <TYPE> [...]   writes <folder>/<TYPE>.json (length, height, width, half fuselage) and <TYPE>.f32 (triangles: x, y, z in metres from the nose, top, axis)
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  http = require('http'),
-  path = require('path'),
-  app = path.join(__dirname, '../app'),
-  D = path.join(__dirname, '../modeles'),
+const fs = require('fs'),
+  { openModelPage } = require('./model-page'),
   [S, ...L] = process.argv.slice(2);
 (async () => {
-  const C = JSON.parse(fs.readFileSync(D + '/catalogue.json', 'utf8')),
-    MT = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
   fs.mkdirSync(S, { recursive: true });
-  const sv = http
-    .createServer((q, r) => {
-      const u = decodeURIComponent(q.url.split('?')[0]);
-      if (u === '/')
-        return (
-          r.writeHead(200, { 'content-type': 'text/html' }),
-          r.end(
-            '<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script>window.N={getModels:()=>""};window.LG="fr";' +
-              ['types', 'airlines', 'glossary', 'media', 'collection', 'data', 'models', 'live']
-                .map((f) => fs.readFileSync(app + '/' + f + '.js', 'utf8'))
-                .join('\n') +
-              '</script><script type="module" src="plane.js"></script>',
-          )
-        );
-      const f = fs.existsSync(D + u) ? D + u : path.join(app, u);
-      fs.readFile(f, (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(f)] || 'application/octet-stream' });
-        r.end(e ? '' : b);
-      });
-    })
-    .listen(0);
-  const b = await chromium.launch({
-      args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-    }),
-    p = await b.newPage();
-  await p.goto('http://localhost:' + sv.address().port + '/');
-  await p.waitForFunction('window.Plane');
-  await p.evaluate((c) => Live.apply(c), C);
+  const { page: p, close } = await openModelPage({ data: true });
   for (const t of L) {
     const r = await p.evaluate(async (t) => {
       const T = Plane.T,
@@ -78,8 +45,7 @@ const { chromium } = require('playwright'),
     fs.writeFileSync(S + '/' + t + '.json', JSON.stringify(r.j));
     console.log(t, r.j.dim.map((v) => v.toFixed(2)).join('x'), JSON.stringify(r.j.mats).slice(0, 300));
   }
-  await b.close();
-  sv.close();
+  await close();
 })().catch((e) => {
   console.error(e.message);
   process.exit(1);

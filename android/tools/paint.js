@@ -2,59 +2,14 @@
 //   node tools/paint.js template <TYPE> <output.png>         the three strips to paint, with the aircraft below: see MODELS.md
 //   node tools/paint.js place <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../vignettes/<TYPE>_<k>.webp
 //   node tools/paint.js sheet <output.jpg> <TYPE_k> [...]   3/4 front, 3/4 rear, left side, right side, top, night: one line per style (ZOOM=2: twice as large)
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  http = require('http'),
-  path = require('path'),
-  app = path.join(__dirname, '../app'),
-  D = path.join(__dirname, '../modeles'),
+const path = require('path'),
+  { PUBLISHED, openModelPage, writeImage } = require('./model-page'),
   [mode, ...A] = process.argv.slice(2),
   W = 1024,
   H = 1536;
 (async () => {
-  const C = JSON.parse(fs.readFileSync(D + '/catalogue.json', 'utf8')),
-    MT = {
-      '.js': 'text/javascript',
-      '.glb': 'model/gltf-binary',
-      '.webp': 'image/webp',
-      '.svg': 'image/svg+xml',
-      '.png': 'image/png',
-    };
-  const sv = http
-    .createServer((q, r) => {
-      const u = decodeURIComponent(q.url.split('?')[0]);
-      if (u === '/')
-        return (
-          r.writeHead(200, { 'content-type': 'text/html' }),
-          r.end(
-            '<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script>window.N={getModels:()=>""};window.LG="fr";' +
-              ['types', 'airlines', 'glossary', 'media', 'collection', 'data', 'models', 'live']
-                .map((f) => fs.readFileSync(app + '/' + f + '.js', 'utf8'))
-                .join('\n') +
-              '</script><script type="module" src="plane.js"></script>',
-          )
-        );
-      const f = u.startsWith('/dessin.') ? A[2] : fs.existsSync(D + u) ? D + u : path.join(app, u);
-      fs.readFile(f, (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(f)] || 'application/octet-stream' });
-        r.end(e ? '' : b);
-      });
-    })
-    .listen(0);
-  const b = await chromium.launch({
-      args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-    }),
-    p = await b.newPage();
-  p.on('console', (m) => /error|warn/i.test(m.type()) && !/404/.test(m.text()) && console.log(m.text().slice(0, 300)));
-  p.on('pageerror', (e) => console.log('ERREUR', e.message));
-  await p.goto('http://localhost:' + sv.address().port + '/');
-  await p.waitForFunction('window.Plane');
-  await p.evaluate((c) => Live.apply(c), C);
-  const writeOut = (f, u) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')),
-    finish = async () => {
-      await b.close();
-      sv.close();
-    };
+  const file = (address) => address.startsWith('/dessin.') && A[2],
+    { page: p, close } = await openModelPage({ data: true, file });
   /* dressing: as in the app, with the requested style */
   await p.evaluate(() => {
     window.dressed = (t, k) => {
@@ -67,7 +22,7 @@ const { chromium } = require('playwright'),
     const u = await p.evaluate(
       async ([t, W, H]) => {
         const d = MODELS[t];
-        if (!d || !d.x) throw Error('type sans modèle x3d : ' + t);
+        if (!d || !d.x) throw Error('type without an x3d model: ' + t);
         const T = Plane.T,
           M = await Plane.modelOf(d),
           B = M.box,
@@ -118,7 +73,7 @@ const { chromium } = require('playwright'),
       },
       [A[0], W, H],
     );
-    writeOut(A[1], u.u);
+    writeImage(A[1], u.u);
     console.log(
       'longueur, hauteur, largeur (m) :',
       u.t.join(' x '),
@@ -126,7 +81,7 @@ const { chromium } = require('playwright'),
       u.l,
       'm from the axis (yellow line), adjustable with "l"',
     );
-    return finish();
+    return close();
   }
   if (mode === 'place') {
     const [t, k, f] = A;
@@ -149,7 +104,7 @@ const { chromium } = require('playwright'),
       );
       Q -= 0.12;
     } while (u.length * 0.75 > 48000 && Q > 0.3);
-    writeOut(D + '/x3d/' + t + '_' + k + '.webp', u);
+    writeImage(PUBLISHED + '/x3d/' + t + '_' + k + '.webp', u);
     const v = await p.evaluate(
       async ([t, k]) => {
         const r = await Plane.test('q', dressed(t, k), '', { el: 40, az: 60, cloud: 0.1 }),
@@ -164,9 +119,9 @@ const { chromium } = require('playwright'),
       },
       [t, k],
     );
-    writeOut(D + '/vignettes/' + t + '_' + k + '.webp', v);
+    writeImage(PUBLISHED + '/vignettes/' + t + '_' + k + '.webp', v);
     console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' Ko');
-    return finish();
+    return close();
   }
   if (mode === 'sheet') {
     const [o, ...S] = A,
@@ -217,8 +172,8 @@ const { chromium } = require('playwright'),
         },
         [S, +process.env.ZOOM || 1],
       );
-    writeOut(o, u);
-    return finish();
+    writeImage(o, u);
+    return close();
   }
   throw Error('gabarit, pose ou planche');
 })().catch((e) => {

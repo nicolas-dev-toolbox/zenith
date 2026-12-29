@@ -1,34 +1,11 @@
 // Images of space objects (sun and shade): node tools/space-images.js <models folder> <name> <rx,ry,rz> [<name> <rx,ry,rz>...]   -> espace/<name>-soleil.webp and -ombre.webp
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  http = require('http'),
-  path = require('path');
-const app = path.join(__dirname, '../app'),
-  [D, ...JOBS] = process.argv.slice(2);
+const fs = require('fs'),
+  path = require('path'),
+  { openModelPage, writeImage } = require('./model-page');
+const [D, ...JOBS] = process.argv.slice(2);
 (async () => {
-  const MT = { '.js': 'text/javascript', '.glb': 'model/gltf-binary' };
-  const sv = http
-    .createServer((q, r) => {
-      const u = decodeURIComponent(q.url.split('?')[0]);
-      if (u === '/')
-        return (
-          r.writeHead(200, { 'content-type': 'text/html' }),
-          r.end(
-            '<script type="importmap">{"imports":{"three":"./three.min.js"}}</script><script type="module" src="plane.js"></script>',
-          )
-        );
-      fs.readFile(u.startsWith('/x3d/') ? path.join(D, u) : path.join(app, u), (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(u)] || 'application/octet-stream' });
-        r.end(e ? '' : b);
-      });
-    })
-    .listen(0);
-  const b = await chromium.launch({
-      args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-    }),
-    p = await b.newPage();
-  await p.goto('http://localhost:' + sv.address().port + '/');
-  await p.waitForFunction('window.Plane');
+  const file = (address) => address.startsWith('/x3d/') && path.join(D, address),
+    { page: p, close } = await openModelPage({ file });
   fs.mkdirSync(D + '/espace', { recursive: true });
   for (let j = 0; j < JOBS.length; j += 2) {
     const k = JOBS[j],
@@ -145,10 +122,7 @@ const app = path.join(__dirname, '../app'),
       },
       [k, rot.split(',').map(Number)],
     );
-    ['soleil', 'ombre'].forEach((n, i) =>
-      fs.writeFileSync(D + '/espace/' + k + '-' + n + '.webp', Buffer.from(o[i].split(',')[1], 'base64')),
-    );
+    ['soleil', 'ombre'].forEach((n, i) => writeImage(D + '/espace/' + k + '-' + n + '.webp', o[i]));
   }
-  await b.close();
-  sv.close();
+  await close();
 })();

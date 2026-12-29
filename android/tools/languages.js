@@ -12,7 +12,8 @@ const fs = require('fs'),
   path = require('path'),
   ROOT = path.join(__dirname, '..'),
   LANGUAGES = path.join(ROOT, 'languages'),
-  acorn = require(path.join(ROOT, '.cache/esbuild/node_modules/acorn'));
+  acorn = require(path.join(ROOT, '.cache/esbuild/node_modules/acorn')),
+  { BUNDLES, bundled } = require('./bundle');
 
 const SOURCE = 'en',
   CODES = fs
@@ -22,9 +23,11 @@ const SOURCE = 'en',
 /* Scripts without a text of their own; glossary.js and language.js are handled apart. */
 const SKIP = /^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossary|scenery|changelog|language|media|photos)/;
 
-const readApp = (file) => fs.readFileSync(path.join(ROOT, 'app', file), 'utf8');
-const translatedFiles = () =>
-  fs.readdirSync(path.join(ROOT, 'app')).filter((f) => /\.(js|html)$/.test(f) && !SKIP.test(f));
+const readApp = (file) => (BUNDLES[file] ? bundled(file) : fs.readFileSync(path.join(ROOT, 'app', file), 'utf8'));
+const translatedFiles = () => [
+  ...fs.readdirSync(path.join(ROOT, 'app')).filter((f) => /\.(js|html)$/.test(f) && !SKIP.test(f)),
+  ...Object.keys(BUNDLES),
+];
 /* Same key whatever the apostrophe or the space. */
 const normal = (s) => s.replace(/[\u2019]/g, "'").replace(/\u00a0/g, ' ');
 const withoutContext = (s) => s.replace(/¦[^¦]*$/, '');

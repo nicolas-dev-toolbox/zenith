@@ -47,7 +47,7 @@ final class SkyWatch {
         }
     }
 
-    // MARK: aircraft services, by order of preference (same list as in app.js)
+    // MARK: aircraft services, by order of preference (same list as in main/services.js)
     static let U = ["https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60", "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111", "https://api.adsb.lol/v2/point/%.2f/%.2f/60", "", "https://avioadsb.org/v1/point/%.2f/%.2f/60"]
     private var src = 0, srcAt: Int64 = 0, thinAt: Int64 = 0, ctrlAt: Int64 = 0, emptyAt: Int64 = 0, turnIndex = 0
     static func withoutSpeed(_ a: Record) -> Bool { (nb(a["gs"]) ?? 0) == 0 && (nb(a["track"]) ?? nb(a["true_heading"]) ?? 0) == 0 }

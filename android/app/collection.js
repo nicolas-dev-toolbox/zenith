@@ -1,7 +1,7 @@
 /* Collection: what really passed overhead. t = types, a = airlines, p = airline-type pairs, s = space objects; {n passes, f first, l last}. */
 var Col = (function () {
-  var D = { t: {}, a: {}, p: {}, s: {}, v: {}, g: {} },
-    H = 36e5,
+  var data = { t: {}, a: {}, p: {}, s: {}, v: {}, g: {} },
+    HOUR = 36e5,
     fresh = [],
     lazy = 0;
   function load() {
@@ -17,35 +17,35 @@ var Col = (function () {
       try {
         var o = JSON.parse(j);
         ['t', 'a', 'p', 's', 'v'].forEach(function (k) {
-          D[k] = o[k] || {};
+          data[k] = o[k] || {};
         });
-        Object.keys(D.s).forEach(function (i) {
-          D.s[i].name = TN(D.s[i].name);
+        Object.keys(data.s).forEach(function (i) {
+          data.s[i].name = TN(data.s[i].name);
         });
-        D.r = o.r;
-        D.g = o.g || {};
+        data.r = o.r;
+        data.g = o.g || {};
         byRarity();
       } catch (e) {}
   }
   /* Once: photos kept before the rule of media.js are read again; those of another model, or of a general search, go. No card is touched. */
   function byRarity() {
-    if (D.g.med >= 3) return;
-    Object.keys(D.v).forEach(function (i) {
-      var v = D.v[i];
+    if (data.g.med >= 3) return;
+    Object.keys(data.v).forEach(function (i) {
+      var v = data.v[i];
       if (v.pic && !(/Planespotters/.test(v.cr || '') && Media.photo(v.link, v.type, null, v.reg))) {
         delete v.pic;
         delete v.cr;
         delete v.link;
       }
     });
-    Object.keys(D.t).forEach(function (t) {
-      delete D.t[t].im;
-      delete D.t[t].ic;
+    Object.keys(data.t).forEach(function (t) {
+      delete data.t[t].im;
+      delete data.t[t].ic;
     });
-    D.g.med = 3;
+    data.g.med = 3;
   }
   function save() {
-    var j = JSON.stringify(D);
+    var j = JSON.stringify(data);
     if (N.setCol) N.setCol(j);
     else
       try {
@@ -58,7 +58,7 @@ var Col = (function () {
   }
   /* Photo of the aircraft that passed, for the thumbnail when its livery does not exist in 3D. */
   function pic(id, src, cr, link) {
-    var v = D.v[id];
+    var v = data.v[id];
     if (v && v.pic !== src) {
       v.pic = src;
       v.cr = cr;
@@ -68,7 +68,7 @@ var Col = (function () {
   }
   /* Photo kept for a type, when the aircraft that passed has none of its own. */
   function photo(t, src, cr) {
-    var e = D.t[t];
+    var e = data.t[t];
     if (!e || e.im === src) return;
     if (src) {
       e.im = src;
@@ -82,10 +82,10 @@ var Col = (function () {
   /* o = circumstances of the first encounter: flight, registration, altitude. */
   function add(k, id, t, o) {
     if (!id) return false;
-    var e = D[k][id],
+    var e = data[k][id],
       n = !e;
     if (n) {
-      e = D[k][id] = { n: 0, f: t };
+      e = data[k][id] = { n: 0, f: t };
       if (o) e.o = { c: o.call || '', g: o.reg || '', h: Math.round(o.alt || 0) };
     }
     e.n++;
@@ -95,14 +95,14 @@ var Col = (function () {
   /* New: announced at once, and kept to be revealed in the Hangar. */
   function brandNew(x) {
     fresh.push(x);
-    (D.g.q = D.g.q || []).push(x);
+    (data.g.q = data.g.q || []).push(x);
   }
-  function al(call) {
+  function airlineOfCall(call) {
     return /^[A-Z]{3}\d/.test(call || '') && AIRLINES[call.slice(0, 3)] ? call.slice(0, 3) : '';
   }
   /* Airline of an aircraft, only if it goes with its model. */
   function airlineCode(v) {
-    return sureAirline(v.type, al(v.call));
+    return sureAirline(v.type, airlineOfCall(v.call));
   }
   /* v = {id, type, call, reg}. The same aircraft counts again only after an hour without a pass. */
   /* Editions earned by this pass: night, low, right overhead (d = distance on the ground in km). */
@@ -114,7 +114,7 @@ var Col = (function () {
       ['t', v.type],
       ['a', A],
     ].forEach(function (c) {
-      var e = c[1] && D[c[0]][c[1]];
+      var e = c[1] && data[c[0]][c[1]];
       if (e && ((e.e || 0) | b) !== e.e) {
         e.e = (e.e || 0) | b;
         lazy = 1;
@@ -124,7 +124,7 @@ var Col = (function () {
   /* d = distance on the ground in km: the smallest of the pass for the aircraft, the record for the type and the airline. */
   function near(v) {
     if (v.d == null || v.d > (window.__radius || 25)) return;
-    var e = D.v[v.id],
+    var e = data.v[v.id],
       L = [
         ['t', v.type],
         ['a', airlineCode(v)],
@@ -134,7 +134,7 @@ var Col = (function () {
       lazy = 1;
     }
     L.forEach(function (c) {
-      var q = c[1] && D[c[0]][c[1]];
+      var q = c[1] && data[c[0]][c[1]];
       if (q && !(q.d <= v.d)) {
         q.d = v.d;
         lazy = 1;
@@ -143,8 +143,8 @@ var Col = (function () {
   }
   /* Two official codes for the same model (E75L and E75S: Embraer 175): the card already owned counts, no identical second one is given. Same rule in the background watch. Returns the code already owned, or ''. */
   var SAME = null;
-  function eu(t) {
-    if (!t || D.t[t]) return t || '';
+  function ownedTwin(t) {
+    if (!t || data.t[t]) return t || '';
     if (!SAME) {
       SAME = {};
       Object.keys(GLO).forEach(function (c) {
@@ -156,74 +156,74 @@ var Col = (function () {
     return (
       (g &&
         SAME[g.f + ' ' + g.n].find(function (c) {
-          return D.t[c];
+          return data.t[c];
         })) ||
       ''
     );
   }
   function plane(v, t) {
-    v.type = eu(v.type) || v.type;
+    v.type = ownedTwin(v.type) || v.type;
     edit(v, t, airlineCode(v));
     var neu = plane0(v, t);
     if (neu) edit(v, t, airlineCode(v));
     near(v);
     return neu;
   }
-  function plane0(v, t) {
-    var o = D.v[v.id],
-      A = airlineCode(v);
-    if (o && t - o.l < H) {
-      if (t > o.l + 6e4) {
-        o.l = t;
+  function plane0(pass, time) {
+    var known = data.v[pass.id],
+      airline = airlineCode(pass);
+    if (known && time - known.l < HOUR) {
+      if (time > known.l + 6e4) {
+        known.l = time;
         lazy = 1;
       }
-      if (!o.type && v.type) type(v.id, v.type, v.reg);
-      if (!o.call && v.call) {
-        o.call = v.call;
-        if (A) {
-          add('a', A, t);
-          if (v.type) add('p', A + '-' + v.type, t);
+      if (!known.type && pass.type) type(pass.id, pass.type, pass.reg);
+      if (!known.call && pass.call) {
+        known.call = pass.call;
+        if (airline) {
+          add('a', airline, time);
+          if (pass.type) add('p', airline + '-' + pass.type, time);
           save();
         }
       }
       return false;
     }
-    if (o && o.type !== (v.type || '')) o = { n: o.n };
-    D.v[v.id] = {
-      pic: o && o.pic,
-      cr: o && o.cr,
-      link: o && o.link,
-      n: (o ? o.n : 0) + 1,
-      t: t,
-      l: t,
-      type: v.type || '',
-      call: v.call || '',
-      reg: v.reg || '',
+    if (known && known.type !== (pass.type || '')) known = { n: known.n };
+    data.v[pass.id] = {
+      pic: known && known.pic,
+      cr: known && known.cr,
+      link: known && known.link,
+      n: (known ? known.n : 0) + 1,
+      t: time,
+      l: time,
+      type: pass.type || '',
+      call: pass.call || '',
+      reg: pass.reg || '',
     };
-    if (v.type && add('t', v.type, t, v)) brandNew({ k: 't', id: v.type });
-    if (A) add('a', A, t, v);
-    if (A && v.type) add('p', A + '-' + v.type, t);
-    var K = Object.keys(D.v);
+    if (pass.type && add('t', pass.type, time, pass)) brandNew({ k: 't', id: pass.type });
+    if (airline) add('a', airline, time, pass);
+    if (airline && pass.type) add('p', airline + '-' + pass.type, time);
+    var K = Object.keys(data.v);
     if (K.length > 4000)
       K.sort(function (a, b) {
-        return D.v[a].l - D.v[b].l;
+        return data.v[a].l - data.v[b].l;
       })
         .slice(0, 200)
         .forEach(function (q) {
-          delete D.v[q];
+          delete data.v[q];
         });
     save();
     return true;
   }
   /* An aircraft counted without a type has just been identified: its card is unlocked, at the time of its pass. */
   function type(id, t, reg) {
-    var o = D.v[id];
+    var o = data.v[id];
     if (!o || o.type || !t) return false;
-    o.type = t = eu(t) || t;
+    o.type = t = ownedTwin(t) || t;
     o.reg = o.reg || reg || '';
     var A = airlineCode(o),
       n = add('t', t, o.l, o),
-      e = D.t[t];
+      e = data.t[t];
     if (o.d != null && !(e.d <= o.d)) e.d = o.d;
     if (n) brandNew({ k: 't', id: t });
     if (A) add('p', A + '-' + t, o.l);
@@ -232,8 +232,8 @@ var Col = (function () {
   }
   /* Catch-up. H = {day: {ref: [lat, lon], p: [[id, time, distance km, altitude m, flight, type, registration]]}}. Never a duplicate: each aircraft is completed up to its real number of passes. A day only applies within 5 km of the reference point. */
   function histo(H, o) {
-    var G = (D.g.hj = D.g.hj || {}),
-      R = { n: 0, k: 0 },
+    var merged = (data.g.hj = data.g.hj || {}),
+      result = { n: 0, k: 0 },
       cum = {},
       MX = window.__radius || 25;
     Object.keys(H || {})
@@ -248,42 +248,42 @@ var Col = (function () {
           cum[p[0]] = (cum[p[0]] || 0) + 1;
           (J[p[0]] = J[p[0]] || []).push(p);
         });
-        if (G[j]) return;
-        G[j] = 1;
+        if (merged[j]) return;
+        merged[j] = 1;
         Object.keys(J).forEach(function (id) {
-          var L = J[id],
-            e = D.v[id],
-            m = Math.min(L.length, Math.max(0, cum[id] - (e ? e.n : 0)));
-          L.slice(L.length - m).forEach(function (p) {
-            var t = p[1],
-              v = { id: id, alt: p[3], d: p[2], call: p[4], type: eu(p[5]) || p[5], reg: p[6] },
-              A = airlineCode(v),
-              e = D.v[id];
-            if (!e) e = D.v[id] = { n: 0, t: t, l: t, type: v.type, call: v.call, reg: v.reg };
+          var passes = J[id],
+            known = data.v[id],
+            m = Math.min(passes.length, Math.max(0, cum[id] - (known ? known.n : 0)));
+          passes.slice(passes.length - m).forEach(function (p) {
+            var time = p[1],
+              pass = { id: id, alt: p[3], d: p[2], call: p[4], type: ownedTwin(p[5]) || p[5], reg: p[6] },
+              airline = airlineCode(pass),
+              e = data.v[id];
+            if (!e) e = data.v[id] = { n: 0, t: time, l: time, type: pass.type, call: pass.call, reg: pass.reg };
             e.n++;
-            if (t > e.l) {
-              e.l = e.t = t;
+            if (time > e.l) {
+              e.l = e.t = time;
             }
-            if (v.type) {
-              if (add('t', v.type, t, v)) {
-                brandNew({ k: 't', id: v.type });
-                R.k++;
-              } else if (t < D.t[v.type].f) D.t[v.type].f = t;
+            if (pass.type) {
+              if (add('t', pass.type, time, pass)) {
+                brandNew({ k: 't', id: pass.type });
+                result.k++;
+              } else if (time < data.t[pass.type].f) data.t[pass.type].f = time;
             }
-            if (A) {
-              add('a', A, t, v);
-              if (v.type) add('p', A + '-' + v.type, t);
+            if (airline) {
+              add('a', airline, time, pass);
+              if (pass.type) add('p', airline + '-' + pass.type, time);
             }
-            edit(v, t, A);
-            near(v);
-            R.n++;
+            edit(pass, time, airline);
+            near(pass);
+            result.n++;
           });
-          e = D.v[id];
-          if (e && !e.type && L[0][5] && type(id, L[0][5], L[0][6])) R.k++;
+          known = data.v[id];
+          if (known && !known.type && passes[0][5] && type(id, passes[0][5], passes[0][6])) result.k++;
         });
       });
     save();
-    return R;
+    return result;
   }
   function kind(s) {
     var L = Live.object(s.raw);
@@ -300,14 +300,14 @@ var Col = (function () {
               : 'satellite';
   }
   function space(s, t, d) {
-    var e = D.s[s.id];
+    var e = data.s[s.id];
     if (e && d != null && !(e.d <= d)) {
       e.d = d;
       lazy = 1;
     }
-    if (e && t - e.l < H) return false;
+    if (e && t - e.l < HOUR) return false;
     if (add('s', s.id, t)) brandNew({ k: 's', id: s.id });
-    e = D.s[s.id];
+    e = data.s[s.id];
     if (d != null && !(e.d <= d)) e.d = d;
     e.name = s.name;
     e.kind = kind(s);
@@ -316,27 +316,27 @@ var Col = (function () {
   }
   /* An object already seen takes its real model as soon as it exists, without waiting for another pass. */
   function regroup(raw) {
-    var ch = 0;
-    Object.keys(D.s).forEach(function (i) {
+    var changed = 0;
+    Object.keys(data.s).forEach(function (i) {
       var w = raw(i),
         L = Live.object(w),
         m = w && Sky.nice(w);
-      if (m && D.s[i].name !== m) {
-        D.s[i].name = m;
-        ch = 1;
+      if (m && data.s[i].name !== m) {
+        data.s[i].name = m;
+        changed = 1;
       }
-      if (L && D.s[i].kind !== L.k) {
-        D.s[i].kind = L.k;
-        ch = 1;
+      if (L && data.s[i].kind !== L.k) {
+        data.s[i].kind = L.k;
+        changed = 1;
       }
     });
-    if (ch) save();
-    return ch;
+    if (changed) save();
+    return changed;
   }
   /* Path of the last followed pass, in km around the user: shown on the back of the card. pts = [[lat, lon]…]. */
   function trace(t, pts, o, whenText, call) {
-    var e = D.t[t];
-    if (!e || pts.length < 3 || !o) return;
+    var entry = data.t[t];
+    if (!entry || pts.length < 3 || !o) return;
     var c = 111.32 * Math.cos(o.lat / 57.2958),
       P = pts
         .map(function (p) {
@@ -353,7 +353,7 @@ var Col = (function () {
       R.push([+p[0].toFixed(1), +p[1].toFixed(1)]);
     }
     if (Math.hypot(R[0][0] - R[n - 1][0], R[0][1] - R[n - 1][1]) < 1) return;
-    e.tr = { p: R, t: whenText, c: call || '' };
+    entry.tr = { p: R, t: whenText, c: call || '' };
     lazy = 1;
   }
   function flush() {
@@ -372,13 +372,13 @@ var Col = (function () {
   (function () {
     var R = window.__radius || 25;
     ['v', 't', 'a', 's'].forEach(function (k) {
-      Object.keys(D[k]).forEach(function (i) {
-        if (D[k][i].d > R) delete D[k][i].d;
+      Object.keys(data[k]).forEach(function (i) {
+        if (data[k][i].d > R) delete data[k][i].d;
       });
     });
   })();
   /* v3.2 had set aside what the old rule had validated; everything is put back, nothing is ever removed. */
-  if (D.r !== 3) {
+  if (data.r !== 3) {
     var old = null;
     try {
       old = JSON.parse(localStorage.getItem('col-ancienne') || 'null');
@@ -387,9 +387,9 @@ var Col = (function () {
       ['t', 'a', 'p', 's', 'v'].forEach(function (k) {
         var o = old[k] || {};
         Object.keys(o).forEach(function (i) {
-          var a = D[k][i],
+          var a = data[k][i],
             b = o[i];
-          if (!a) D[k][i] = b;
+          if (!a) data[k][i] = b;
           else {
             a.n += b.n || 0;
             if (b.f) a.f = Math.min(a.f || b.f, b.f);
@@ -397,19 +397,19 @@ var Col = (function () {
           }
         });
       });
-    D.r = 3;
+    data.r = 3;
     save();
     try {
       localStorage.removeItem('col-ancienne');
     } catch (e) {}
   }
   return {
-    eu: eu,
+    eu: ownedTwin,
     trace: trace,
     regroup: regroup,
     save: save,
     game: function () {
-      return D.g;
+      return data.g;
     },
     pic: pic,
     photo: photo,
@@ -421,19 +421,19 @@ var Col = (function () {
     kind: kind,
     news: news,
     flush: flush,
-    al: al,
+    al: airlineOfCall,
     airlineCode: airlineCode,
     has: function (k, id) {
-      return !!D[k][id];
+      return !!data[k][id];
     },
     get: function (k, id) {
-      return D[k][id];
+      return data[k][id];
     },
     all: function (k) {
-      return D[k];
+      return data[k];
     },
     count: function (k) {
-      return Object.keys(D[k]).length;
+      return Object.keys(data[k]).length;
     },
   };
 })();

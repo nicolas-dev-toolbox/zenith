@@ -1,4 +1,4 @@
-# After "node test/ui.js previews": python3 tools/previews.py writes app/th1..5.webp
+# After "node tools/theme-previews.js": python3 tools/previews.py writes app/th1..5.webp
 from PIL import Image
 import os
 

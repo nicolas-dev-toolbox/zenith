@@ -43,7 +43,7 @@ public class WatchTest {
           .put(new org.json.JSONObject().put("name", "zenith.apk").put("digest", "sha256:" + h))
       );
     ok(
-      "mise à jour lue",
+      "update read",
       Updater.readEntry(rel) != null &&
         Updater.readEntry(rel)[0].equals("1.13") &&
         Updater.readEntry(rel)[1].equals(h) &&
@@ -53,19 +53,19 @@ public class WatchTest {
         !Updater.plus("1.13", "1.13")
     );
     ok(
-      "mise à jour annoncée une fois, rappelée 3 jours après, jamais la nuit",
+      "update announced once, again 3 days later, never at night",
       Updater.say("1.13", "1.12", 0, 1000000000L, 10) &&
         !Updater.say("1.13", "1.13", 1000, 2000, 10) &&
         Updater.say("1.13", "1.13", 0, 4 * 86400000L, 10) &&
         !Updater.say("1.13", "", 0, 1000000000L, 3)
     );
-    ok("source vide : une autre prend le relais", rel(aircraftList(0), aircraftList(5), aircraftList(4)) == 5);
-    ok("la bonne source est gardée", rel(aircraftList(0), aircraftList(6), aircraftList(9)) == 6 && Watch.src == 1);
-    ok("source en panne puis vide : la troisième répond", rel(aircraftList(3), null, aircraftList(0)) == 3);
-    ok("toutes vides : ciel vide", rel(aircraftList(0), aircraftList(0), aircraftList(0)) == 0);
+    ok("empty source: another takes over", rel(aircraftList(0), aircraftList(5), aircraftList(4)) == 5);
+    ok("the good source is kept", rel(aircraftList(0), aircraftList(6), aircraftList(9)) == 6 && Watch.src == 1);
+    ok("source down then empty: the third one answers", rel(aircraftList(3), null, aircraftList(0)) == 3);
+    ok("all empty: empty sky", rel(aircraftList(0), aircraftList(0), aircraftList(0)) == 0);
     Watch.src = 0;
     ok(
-      "silence suspect : tous les services réunis",
+      "suspicious silence: every service together",
       Watch.searchEverywhere(43.3, 5.4, 111, new org.json.JSONArray[] { aircraftList(0), null, aircraftList(3), aircraftList(6) }).length() == 6 &&
         Watch.src == 3
     );
@@ -85,7 +85,7 @@ public class WatchTest {
           .put("datetime", "2025-12-25T06:58:20.000000Z")
       )
       .put(
-        "POSEE",
+        "LANDED",
         new org.json.JSONObject()
           .put("lat", 43.3)
           .put("lon", 5.4)
@@ -96,7 +96,7 @@ public class WatchTest {
           .put("datetime", "2025-12-25T06:58:20Z")
       )
       .put(
-        "VIEILLE",
+        "OLD",
         new org.json.JSONObject()
           .put("lat", 43.3)
           .put("lon", 5.4)
@@ -108,17 +108,17 @@ public class WatchTest {
     org.json.JSONArray bl = Watch.weatherBalloons(bj, bn, false);
     org.json.JSONObject b0 = bl.optJSONObject(0);
     ok(
-      "ballons : en vol seulement, ramenés à maintenant",
+      "balloons: only in flight, brought to now",
       bl.length() == 1 &&
         "MM20".equals(b0.optString("t")) &&
         Math.abs(b0.optDouble("alt_geom") * .3048 - 9500) < 1 &&
         Math.abs(b0.optDouble("lon") - 5.4247) < .001
     );
     ok(
-      "batterie : jamais tenu éveillé la nuit, sauf branché",
+      "battery: never kept awake at night, unless plugged in",
       !Watch.stayAwake(2, false) && !Watch.stayAwake(23, false) && Watch.stayAwake(2, true) && Watch.stayAwake(12, false)
     );
-    ok("union : ajoute sans doublon", Watch.union(aircraftList(2), aircraftList(5)).length() == 5);
+    ok("union: adds without duplicates", Watch.union(aircraftList(2), aircraftList(5)).length() == 5);
     org.json.JSONArray s = new org.json.JSONArray();
     for (Object v : new Object[] {
       "39c4a1",
@@ -139,7 +139,7 @@ public class WatchTest {
       s.put(v);
     org.json.JSONObject a = Watch.opensky(new org.json.JSONArray().put(s), 1004).optJSONObject(0);
     ok(
-      "OpenSky converti",
+      "OpenSky converted",
       Math.abs(a.optDouble("gs") - 388.8) < .1 &&
         Math.round(a.optDouble("alt_geom")) == 33136 &&
         a.optDouble("seen_pos") == 4 &&
@@ -149,7 +149,7 @@ public class WatchTest {
       "<markers><m a=\"43.3,5.4,DRF,F-CABC,1000,20:45:52,14,293,100,-0.8,1,LFMA,DD0C07,db9d\"/><m a=\"43.3,5.4,x,F-CXYZ,100,20:45:52,14,293,0,0,1,LFMA,DD0C08,db9e\"/><m a=\"43.3,5.4,_0e,a07f,900,20:47:57,15,0,40,-0.3,7,LFMA,0,a07f\"/></markers>"
     );
     ok(
-      "planeurs : en vol seulement",
+      "gliders: only in flight",
       g.length() == 1 &&
         "GLID".equals(g.optJSONObject(0).optString("t")) &&
         "dd0c07".equals(g.optJSONObject(0).optString("hex"))
@@ -161,25 +161,25 @@ public class WatchTest {
       k++;
       if (i > 11400) nuit++;
     }
-    ok("budget étalé : " + k + " demandes, dont " + nuit + " après 19 h", k <= 480 && k > 470 && nuit > 60);
+    ok("budget spread: " + k + " requests, of which " + nuit + " after 7 pm", k <= 480 && k > 470 && nuit > 60);
     long m = j + 3 * 86400000L;
     Quota.record("opendata.adsb.fi", 429, 300, m);
     ok(
-      "pause demandée par le service",
+      "pause asked for by the service",
       !Quota.take("opendata.adsb.fi", m + 299000) && Quota.take("opendata.adsb.fi", m + 301000)
     );
     Quota.record("avioadsb.org", 403, 0, m);
     ok(
-      "service fermé : laissé tranquille 12 h",
+      "service closed: left alone for 12 h",
       !Quota.take("avioadsb.org", m + 3600000L) && Quota.take("avioadsb.org", m + 13 * 3600000L)
     );
     Rhythm r = new Rhythm();
-    ok("heure inconnue : prudence", r.cap(3, 0) == 210);
+    ok("unknown hour: caution", r.cap(3, 0) == 210);
     r.note(3, 11000, 0);
     r.note(4, 11000, 30);
     r.note(14, 11000, 40);
     ok(
-      "heure calme apprise, heure chargée surveillée",
+      "quiet hour learnt, busy hour watched",
       r.cap(3, 0) == 300 && r.cap(3, 55) == 210 && r.cap(14, 0) == 210 && r.cap(27, 0) == 210
     );
   }
@@ -195,11 +195,11 @@ public class WatchTest {
     sources();
     double[] landed = { -21.5, 12.7, 20, 150, 0, 0, 1 },
       flight = { -23, 15, 160, 310, 300, 60000, 0 };
-    ok("roulage au bord du cercle : pas un passage", Planner.closest(landed, flight)[0] > 25);
+    ok("taxiing at the edge of the circle: not a passage", Planner.closest(landed, flight)[0] > 25);
     double[] part = { 100, 3, 450, 90, 11000, 600000, 0 },
       vient = { -100, 3, 450, 90, 11000, 0, 0 };
     ok(
-      "coupure : route remontée et prolongée",
+      "interruption: route traced back and extended",
       Math.abs(Planner.earlier(part, 700)[0] - 3) < .1 &&
         Math.abs(Planner.after(vient, 700)[0] - 3) < .1 &&
         Planner.earlier(vient, 700) == null &&
@@ -207,10 +207,10 @@ public class WatchTest {
     );
     /* simulated traffic: straight cruises, arrivals and departures that turn, take-offs from an airport 22 km away, small aircraft that circle */
     String[] nameText = {
-      "jour",
-      "jour, services limités seulement",
-      "nuit calme",
-      "nuit calme, services limités seulement",
+      "day",
+      "day, limited services only",
+      "quiet night",
+      "quiet night, limited services only",
     };
     double dayOf = 0,
       secours = 0;
@@ -288,7 +288,7 @@ public class WatchTest {
       if (q == 0) dayOf = h;
       System.out.printf(
         Locale.FRANCE,
-        "%s : %d passages, %.1f %% captés, %d faux, écart médian %.0f m, 9 sur 10 sous %.0f m, %.0f relevés par heure, %d retenus%n",
+        "%s: %d passages, %.1f %% caught, %d wrong, median error %.0f m, 9 out of 10 under %.0f m, %.0f readings per hour, %d kept%n",
         nameText[q],
         vrais,
         (100.0 * ok) / vrais,
@@ -308,7 +308,7 @@ public class WatchTest {
       new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossary.js")), "UTF-8")
     );
     ok(
-      "noms",
+      "names",
       m.size() > 2600 &&
         "Airbus A319".equals(m.get("A319")) &&
         "Boeing 737-800".equals(m.get("B738")) &&
@@ -326,7 +326,7 @@ public class WatchTest {
     );
     System.out.println(String.join(" | ", w));
     ok(
-      "nouveau",
+      "new",
       w[0].equals("Nouveau ! Airbus A319, Volotea") &&
         w[1].contains("Lyon vers Ajaccio. À 11") &&
         w[1].endsWith("m, 887 km/h.")
@@ -335,7 +335,7 @@ public class WatchTest {
       new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarity.js")), "UTF-8")
     );
     ok(
-      "rareté",
+      "rarity",
       ra.size() > 8000 &&
         ra.get("tA320") == 1 &&
         ra.get("tA388") == 2 &&
@@ -358,22 +358,24 @@ public class WatchTest {
         o = mt.get(v[1]);
       cs.append(Names.sure(v[1], v[0], k == null ? "" : k, o == null ? "" : o, n == null ? 0 : n) ? 1 : 0);
     }
-    ok("compagnie et modèle vont ensemble " + cs, cs.toString().equals("01001011101110"));
+    ok("airline and model go together " + cs, cs.toString().equals("01001011101110"));
     ok(
-      "modèle impossible à cette allure",
+      "model impossible at that speed",
       !Names.possible("P", 450, 11000) &&
         !Names.possible("H", 90, 11000) &&
+        !Names.possible("P1", 180, 12000) &&
+        Names.possible("P0", 60, 28000) &&
         Names.possible("P", 180, 5000) &&
         Names.possible("J", 480, 12000)
     );
     ok(
-      "passage au plus près",
+      "closest passage",
       Math.abs(Store.closestApproach(-5, 0.2, 400, 90) - 0.2) < 0.01 &&
         Store.closestApproach(5, 0, 400, 90) > 4.9 &&
         Math.abs(Store.closestApproach(0, -8, 300, 0)) < 0.01
     );
     ok(
-      "écart annoncé",
+      "announced distance",
       Watch.near(0.04).equals("Pile au-dessus de toi.") && Watch.near(0.846).equals("Passe 850 m à côté de toi.")
     );
     double[] q0 = { 0, -20, 450, 0, 11000, 0, 0, 0, 0, 1 },
@@ -381,15 +383,15 @@ public class WatchTest {
       q2 = Planner.speedAndTrack(null, 30, 0, 0, -1, -1),
       q3 = Planner.speedAndTrack(q0, 10, -10, 60000, 430, 200);
     ok(
-      "vitesse et cap déduits des positions",
+      "speed and heading worked out from the positions",
       Math.abs(q1[0] - 458.2) < 1 && Math.abs(q1[1] - 45) < .1 && q1[2] == 0 && Math.abs(q0[3] - 45) < .1 && q0[9] == 0
     );
     ok(
-      "cap inconnu : supposé vers l'observateur ; données du service gardées",
+      "unknown heading: assumed towards the observer; data of the service kept",
       q2[1] == 270 && q2[2] == 1 && q3[0] == 430 && q3[1] == 200
     );
     ok(
-      "annonce rare",
+      "rare announcement",
       Watch.words("Airbus A380", "Emirates", new boolean[] { true, true }, "", 9000, 900, "", 3)[0].equals(
         "Rare ! Nouveau : Airbus A380, Emirates"
       ) &&
@@ -398,13 +400,13 @@ public class WatchTest {
         )
     );
     ok(
-      "compagnie nouvelle : pas une nouveauté",
+      "new airline: not a new card",
       Watch.words("Airbus A319", "Volotea", new boolean[] { false, true }, "", 900, 300, "")[0].equals(
         "Airbus A319, Volotea"
       )
     );
     ok(
-      "déjà vu",
+      "already seen",
       Watch.words("Robin DR400", "", new boolean[] { false, false }, "", 900, 300, "F-GABC")[0].equals("Robin DR400")
     );
     boolean q = true;
@@ -413,15 +415,15 @@ public class WatchTest {
       Alerts.opened(22, 6, "1234567", 3, h) == (h >= 22 || h < 6) &&
       Alerts.opened(0, 24, "1234567", 3, h) &&
       !Alerts.opened(0, 24, "67", 3, h);
-    ok("horaires et jours", q);
+    ok("hours and days", q);
     String t = "LMHAG";
     ok(
-      "notif : nouveautés seules",
+      "alerts: new ones only",
       Alerts.wants(true, 0, 0, t, false, true, true, 1, 20, "L") == 2 &&
         Alerts.wants(true, 0, 0, t, false, true, false, 6, 0, "L") == 0
     );
     ok(
-      "notif : raretés, distance, catégories",
+      "alerts: rarity, distance, categories",
       Alerts.wants(true, 3, 0, t, false, true, false, 3, 20, "L") == 1 &&
         Alerts.wants(true, 0, 4, t, false, true, false, 1, 4.1, "L") == 0 &&
         Alerts.wants(true, 0, 4, t, false, true, false, 1, 3, "L") == 1 &&
@@ -429,13 +431,13 @@ public class WatchTest {
         Alerts.wants(true, 0, 0, "H", false, true, true, 1, 1, "MH") == 2
     );
     ok(
-      "notif : la nuit, seulement un légendaire si demandé",
+      "alerts: at night, only a legendary one if asked",
       Alerts.wants(true, 3, 7, t, false, false, true, 6, 0, "L") == 0 &&
         Alerts.wants(true, 3, 7, t, true, false, false, 5, 9, "L") == 2 &&
         Alerts.wants(true, 3, 7, t, true, false, true, 4, 0, "L") == 0
     );
     ok(
-      "notif : espace",
+      "alerts: space",
       Alerts.spaceObjects(1, true, false, 20) &&
         !Alerts.spaceObjects(1, false, true, 0) &&
         Alerts.spaceObjects(2, false, true, 20) &&
@@ -444,7 +446,7 @@ public class WatchTest {
         !Alerts.spaceObjects(0, true, true, 0)
     );
     ok(
-      "résumé du jour",
+      "summary of the day",
       Alerts.resume(42, 2, 4, "Airbus A380")[1].equals("2 nouveautés. Le plus rare : Airbus A380, épique.")
     );
     System.exit(bad > 0 ? 1 : 0);

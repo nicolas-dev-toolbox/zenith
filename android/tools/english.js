@@ -25,12 +25,20 @@ const FRENCH = new Set(
 );
 /* The same letters are also an English word, or a term of the subject. */
 for (const w of `catalogue juste service source unique zone trace phrase orbite place pose train disque journal court cadre detail modele barre fond charge note passe
-  profil porte avance signe serie motif tour haut bas voir vol propre une sur vert grand petit deux cote mot rang meme fait mise`.split(/\s+/))
-  if (!/^(modele|barre|orbite|disque|cadre|avance|signe|serie|profil|haut|bas|voir|vol|propre|une|sur|vert|grand|petit|deux|cote|mot|rang|meme|fait|mise|porte|passe|fond)$/.test(w))
+  profil porte avance signe serie motif tour haut bas voir vol propre une sur vert grand petit deux cote mot rang meme fait mise`.split(
+  /\s+/,
+))
+  if (
+    !/^(modele|barre|orbite|disque|cadre|avance|signe|serie|profil|haut|bas|voir|vol|propre|une|sur|vert|grand|petit|deux|cote|mot|rang|meme|fait|mise|porte|passe|fond)$/.test(
+      w,
+    )
+  )
     FRENCH.delete(w);
 
 /* Names stored on phones, published files, or accepted by the modelling tools. */
-const KEPT = new Set((fs.readFileSync(path.join(__dirname, 'english-kept.txt'), 'utf8').match(/^\w+/gm) || []).map((w) => w.toLowerCase()));
+const KEPT = new Set(
+  (fs.readFileSync(path.join(__dirname, 'english-kept.txt'), 'utf8').match(/^\w+/gm) || []).map((w) => w.toLowerCase()),
+);
 
 const SKIP =
   /(^|\/)(languages|paints|modeles|x3d|espace|vignettes|img|json)\/|three|gltf\.js|bgu\.js|\.min\.js|satellite|airlines\.js|rarity\.js|glossary\.js|photos\.js|types\.js|satcat\.js|credits\.py|changelog\.js|english\.js|english-kept|airline-names\.py/;
@@ -46,7 +54,7 @@ const wordsOf = (name) => name.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za
 function pieces(file, text) {
   if (/\.m?js$/.test(file)) {
     const out = [],
-      module = /plane|scenery|\.mjs$/.test(file);
+      module = /plane|scenery|app\/(main|hangar)\/|\.mjs$/.test(file);
     const options = {
       ecmaVersion: 2022,
       sourceType: module ? 'module' : 'script',
@@ -66,7 +74,8 @@ function pieces(file, text) {
 const found = new Map();
 for (const file of files) {
   const add = (line, word) => found.has(file + ' ' + word) || found.set(file + ' ' + word, line);
-  for (const w of wordsOf(path.basename(file).replace(/\.\w+$/, ''))) if (FRENCH.has(w.toLowerCase()) && !KEPT.has(w.toLowerCase())) add(0, w);
+  for (const w of wordsOf(path.basename(file).replace(/\.\w+$/, '')))
+    if (FRENCH.has(w.toLowerCase()) && !KEPT.has(w.toLowerCase())) add(0, w);
   if (/\.html$/.test(file)) continue;
   for (const [line, text] of pieces(file, fs.readFileSync(path.join(ROOT, file), 'utf8')))
     for (const id of text.match(/[A-Za-z_À-ÿ][\wÀ-ÿ]*/g) || [])

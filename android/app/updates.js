@@ -2,11 +2,11 @@
 var Updates = (function () {
   var API = 'https://api.github.com/repos/nicolas-dev-toolbox/zenith/releases/latest',
     PAGE = 'https://github.com/nicolas-dev-toolbox/zenith/releases/latest',
-    S = {},
+    status = {},
     inProgress = 0,
-    ko = 0;
+    failures = 0;
   try {
-    S = JSON.parse(localStorage.getItem('maj')) || {};
+    status = JSON.parse(localStorage.getItem('maj')) || {};
   } catch (e) {}
   function statusText() {
     try {
@@ -23,7 +23,7 @@ var Updates = (function () {
   /* Newer version than the installed one, or ''. */
   function isNew(e) {
     e = e || statusText();
-    return e && S.v && isHigher(S.v, e.v) ? S.v : '';
+    return e && status.v && isHigher(status.v, e.v) ? status.v : '';
   }
   /** Translated notes hidden in the release page by tools/changelog.js. */
   function releaseNotes(body) {
@@ -50,7 +50,8 @@ var Updates = (function () {
   }
   /** What the waiting version brings, then what this version and the previous ones brought. */
   function changes(waiting) {
-    var next = waiting && S.notes && S.notes.length ? noteList(PHR('In version {0}', waiting), S.notes) : '';
+    var next =
+      waiting && status.notes && status.notes.length ? noteList(PHR('In version {0}', waiting), status.notes) : '';
     return (
       next +
       CHANGELOG.map(function (entry) {
@@ -68,39 +69,39 @@ var Updates = (function () {
     return { v: m[1], sha: d ? d[1] : '', mo: a ? Math.round(a.size / 1048576) : 0, notes: releaseNotes(j.body) };
   }
   function isLoading() {
-    if (S.sha) N.updateDownload('v' + S.v, S.sha);
+    if (status.sha) N.updateDownload('v' + status.v, status.sha);
     else N.open(PAGE);
   }
   /* On opening, on return, then every 3 min while the app is open; at once when opening the settings. Never more than one request per 2 min (1 min in the settings), GitHub accepts 60 an hour. App closed: the background watch does it, every quarter of an hour. */
   function check(force, wait) {
     var e = statusText();
     if (!e || inProgress) return;
-    if (!force && Math.abs(Date.now() - (S.t || 0)) < (wait || 12e4)) return nextPart(e);
+    if (!force && Math.abs(Date.now() - (status.t || 0)) < (wait || 12e4)) return nextPart(e);
     inProgress = 1;
-    ko = 0;
+    failures = 0;
     if (force) window.__updated();
     ZENITH.get(API)
       .then(function (j) {
         var r = parse(j);
         r.t = Date.now();
-        r.describe = S.describe;
-        S = r;
+        r.describe = status.describe;
+        status = r;
         keep();
       })
       .catch(function () {
-        ko = 1;
+        failures = 1;
       })
       .then(function () {
         inProgress = 0;
         var e = statusText();
         nextPart(e);
-        if (force && !isNew(e)) ZENITH.toast(ko ? 'GitHub is not answering' : 'Zénith is up to date');
+        if (force && !isNew(e)) ZENITH.toast(failures ? 'GitHub is not answering' : 'Zénith is up to date');
         window.__updated();
       });
   }
   function keep() {
     try {
-      localStorage.setItem('maj', JSON.stringify(S));
+      localStorage.setItem('maj', JSON.stringify(status));
     } catch (e) {}
   }
   /* Badge on "Settings" while a version is waiting. */
@@ -132,9 +133,9 @@ var Updates = (function () {
     badge();
     var v = isNew(e);
     if (!v) return;
-    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.ready !== v && e.pct < 0 && S.sha) isLoading();
-    if (S.describe !== v) {
-      S.describe = v;
+    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.ready !== v && e.pct < 0 && status.sha) isLoading();
+    if (status.describe !== v) {
+      status.describe = v;
       keep();
       ZENITH.toast(PHR('Zénith {0} is available', v));
     }
@@ -144,47 +145,51 @@ var Updates = (function () {
       v = isNew(e);
     return v ? PHR('Version {0} is available', v) : e ? PHR('Version {0}', e.v) : '';
   }
-  function page(act, sw, right) {
-    var e = statusText(),
-      v = isNew(e);
-    /* The phone does not answer: the page of versions stays reachable. */ if (!e)
+  function page(act, switchRow, right) {
+    var now = statusText(),
+      version = isNew(now);
+    /* The phone does not answer: the page of versions stays reachable. */ if (!now)
       return '<div class="bx grl">' + act('mjo', 'Open the versions page', 'GitHub') + '</div>';
-    var o = '<p class="txt0">' + PHR('Installed version: {0}', e.v) + '</p><div class="bx grl">';
-    if (e.ios)
-      o += v
-        ? act('mjo', PHR('See version {0}', v), 'On iPhone, install it the same way as the first time')
-        : act('mjc', inProgress ? 'Checking…' : 'Check now', ko ? 'GitHub is not answering' : 'Zénith is up to date');
+    var html = '<p class="txt0">' + PHR('Installed version: {0}', now.v) + '</p><div class="bx grl">';
+    if (now.ios)
+      html += version
+        ? act('mjo', PHR('See version {0}', version), 'On iPhone, install it the same way as the first time')
+        : act(
+            'mjc',
+            inProgress ? 'Checking…' : 'Check now',
+            failures ? 'GitHub is not answering' : 'Zénith is up to date',
+          );
     else {
-      o +=
-        e.pct >= 0
-          ? '<div class="ln"><span><b>' + PHR('Downloading: {0}%', e.pct) + '</b></span></div>'
-          : v && e.ready === v
-            ? act('mjp', PHR('Install version {0}', v), 'Zénith closes for a few seconds, your cards stay')
-            : v
-              ? act('mjt', PHR('Download version {0}', v), S.mo ? PHR('{0} Mo', S.mo) : '')
+      html +=
+        now.pct >= 0
+          ? '<div class="ln"><span><b>' + PHR('Downloading: {0}%', now.pct) + '</b></span></div>'
+          : version && now.ready === version
+            ? act('mjp', PHR('Install version {0}', version), 'Zénith closes for a few seconds, your cards stay')
+            : version
+              ? act('mjt', PHR('Download version {0}', version), status.mo ? PHR('{0} Mo', status.mo) : '')
               : act(
                   'mjc',
                   inProgress ? 'Checking…' : 'Check now',
-                  ko ? 'GitHub is not answering' : 'Zénith is up to date',
+                  failures ? 'GitHub is not answering' : 'Zénith is up to date',
                 );
-      o +=
-        right(e.allowed, 'mjd', 'Installation by Zénith', 'Android asks only once', 'Allowed') +
-        sw('majNotif', 'Alert me', 'A notification when a version is available') +
-        sw('majAuto', 'Automatic update', 'Downloaded on Wi-Fi, installed when Zénith is closed');
+      html +=
+        right(now.allowed, 'mjd', 'Installation by Zénith', 'Android asks only once', 'Allowed') +
+        switchRow('majNotif', 'Alert me', 'A notification when a version is available') +
+        switchRow('majAuto', 'Automatic update', 'Downloaded on Wi-Fi, installed when Zénith is closed');
     }
     return (
-      o +
+      html +
       '</div>' +
-      (e.fault
+      (now.fault
         ? '<p class="txt0 al">' +
-          (e.fault === 'network'
+          (now.fault === 'network'
             ? 'The download failed. Try again with a better connection.'
-            : e.fault === 'file'
+            : now.fault === 'file'
               ? 'The file received was not the right one: it was deleted.'
               : 'Android refused the installation.') +
           '</p>'
         : '') +
-      changes(v)
+      changes(version)
     );
   }
   function bindClicks(on) {

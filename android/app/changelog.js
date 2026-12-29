@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.36',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'A weather balloon keeps its name above 10,700 m and gives its card: before, the highest ones stayed unidentified',
+        'The code is split into small files, one per subject: nothing else changes on screen',
+      ],
+      fr: [
+        'Un ballon-sonde garde son nom au-dessus de 10 700 m et donne sa carte : avant, les plus hauts restaient non identifiés',
+        'Le code est découpé en petits fichiers, un par sujet : rien d’autre ne change à l’écran',
+      ],
+      es: [
+        'Un globo sonda conserva su nombre por encima de 10 700 m y da su carta: antes, los más altos quedaban sin identificar',
+        'El código está dividido en archivos pequeños, uno por tema: nada más cambia en pantalla',
+      ],
+      de: [
+        'Ein Wetterballon behält über 10.700 m seinen Namen und gibt seine Karte: vorher blieben die höchsten unbekannt',
+        'Der Code ist in kleine Dateien aufgeteilt, eine pro Thema: sonst ändert sich auf dem Bildschirm nichts',
+      ],
+      it: [
+        'Un pallone sonda mantiene il suo nome sopra i 10.700 m e dà la sua carta: prima i più alti restavano non identificati',
+        'Il codice è diviso in piccoli file, uno per argomento: sullo schermo non cambia altro',
+      ],
+      pt: [
+        'Um balão meteorológico mantém o seu nome acima dos 10 700 m e dá a sua carta: antes, os mais altos ficavam por identificar',
+        'O código está dividido em ficheiros pequenos, um por tema: nada mais muda no ecrã',
+      ],
+      nl: [
+        'Een weerballon houdt zijn naam boven 10.700 m en geeft zijn kaart: voorheen bleven de hoogste onbekend',
+        'De code is opgedeeld in kleine bestanden, één per onderwerp: verder verandert er niets op het scherm',
+      ],
+    },
+  },
+  {
     version: '1.35',
     date: '2026-12-29',
     notes: {

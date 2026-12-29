@@ -224,7 +224,8 @@ fs.mkdirSync(W, { recursive: true });
       W,
     ]);
   }
-  const skyPage = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
+  const skyPage =
+    'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
   await place(
     '<style>.sc{' +
       skyPage +

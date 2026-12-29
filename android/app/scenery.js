@@ -1,8 +1,8 @@
 /* Scenery of the 3D views: sky, volumetric clouds, sea, land, cities, storm, and the Earth seen from orbit.
    Everything is computed by the graphics chip from the viewing direction, so the scenery turns with the camera. */
 import * as T from 'three';
-const VS = 'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}';
-const FS = `precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,skyAmount,nightAmount,lin,eclair,rainAmount,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
+const VERTEX_SHADER = 'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}';
+const FRAGMENT_SHADER = `precision highp float;varying vec2 v;uniform mat4 iP;uniform mat3 cR;uniform sampler2D N;uniform float t,cov,skyAmount,nightAmount,lin,eclair,rainAmount,esp,pas,brume;uniform vec3 S,Lu,zen,hor,hso,lit,omb,sol,ecP;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 /* stars: one per cell of the sphere, plus the Milky Way */
 vec3 stars(vec3 d){vec3 c=vec3(0.);vec3 a=abs(d);vec2 u;float f;if(a.x>a.y&&a.x>a.z){u=d.yz/d.x;f=1.+step(0.,d.x);}else if(a.y>a.z){u=d.xz/d.y;f=3.+step(0.,d.y);}else{u=d.xy/d.z;f=5.+step(0.,d.z);}
@@ -90,137 +90,137 @@ function tex() {
   );
 }
 /* Sky colours by height of the Sun: [height, zenith, horizon, horizon on the sun side, lit cloud, shaded cloud, sea]. */
-const CO = [
+const SKY_COLORS = [
     [-9, '#040817', '#13204a', '#1a2a5a', '#8c9dcc', '#0b1230', '#050a18'],
     [-4, '#14224f', '#4d4a86', '#ec7349', '#b48db4', '#28274f', '#0b1630'],
     [2, '#2c5aa0', '#d79a98', '#ff9f45', '#ffc58c', '#6c5a8a', '#1d3a5e'],
     [9, '#2f74c0', '#e2cfc4', '#ffd08a', '#ffe7c4', '#8b8fb8', '#1c4a74'],
     [24, '#1a5fb8', '#b9daf1', '#e4f1fa', '#ffffff', '#8fafd2', '#0f4a7c'],
   ],
-  AM = ['#5189cc', '#f2bccb', '#ffcdb0', '#ffeade', '#8d9cc9', '#2f5d86'],
-  GR = ['#74828f', '#bfc8ce', '#cfd6d9', '#e4e8ea', '#7f8d99', '#4c5c68'],
-  PL = ['#3a4653', '#7f8c96', '#8f9ba3', '#a5b0b8', '#3b4652', '#2c3843'],
-  OG = ['#151b28', '#46525f', '#566170', '#76828f', '#171e2a', '#141c26'];
+  DUSK_COLORS = ['#5189cc', '#f2bccb', '#ffcdb0', '#ffeade', '#8d9cc9', '#2f5d86'],
+  GREY_COLORS = ['#74828f', '#bfc8ce', '#cfd6d9', '#e4e8ea', '#7f8d99', '#4c5c68'],
+  RAIN_COLORS = ['#3a4653', '#7f8c96', '#8f9ba3', '#a5b0b8', '#3b4652', '#2c3843'],
+  STORM_COLORS = ['#151b28', '#46525f', '#566170', '#76828f', '#171e2a', '#141c26'];
 const C = (h) => {
   const n = parseInt(h.slice(1), 16);
   return new T.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
-function tints(L) {
-  const e = L.el,
-    n = CO.length;
+function tints(light) {
+  const e = light.el,
+    n = SKY_COLORS.length;
   let i = 0;
-  while (i < n - 2 && e > CO[i + 1][0]) i++;
-  const a = CO[i],
-    b = CO[i + 1],
+  while (i < n - 2 && e > SKY_COLORS[i + 1][0]) i++;
+  const a = SKY_COLORS[i],
+    b = SKY_COLORS[i + 1],
     k = Math.max(0, Math.min(1, (e - a[0]) / (b[0] - a[0])));
   let o = a.slice(1).map((c, j) => C(c).lerp(C(b[j + 1]), k));
   const towards = (P, f) => {
     o = o.map((c, j) => c.lerp(C(P[j]), f));
   };
   const day = Math.max(0, Math.min(1, (e + 7) / 11));
-  if (L.am && e > -3 && e < 14) towards(AM, 0.85);
-  const g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
+  if (light.am && e > -3 && e < 14) towards(DUSK_COLORS, 0.85);
+  const g = Math.max(0, Math.min(1, (light.cloud - 0.55) / 0.35));
   const f = 0.16 + 0.84 * day;
   const nu = (P) => P.map((h) => '#' + new T.Color(h).multiplyScalar(f * f).getHexString());
-  if (g) towards(nu(GR), g * 0.95);
-  if (L.orage) towards(nu(OG), 1);
-  else if (L.rain) towards(nu(PL), 1);
+  if (g) towards(nu(GREY_COLORS), g * 0.95);
+  if (light.orage) towards(nu(STORM_COLORS), 1);
+  else if (light.rain) towards(nu(RAIN_COLORS), 1);
   return o;
 }
-export async function decor(L, sun, space) {
+export async function decor(light, sun, space) {
   const N = await tex(),
-    c = tints(L),
-    night = space ? 0 : 1 - Math.max(0, Math.min(1, (L.el + 9) / 7)),
-    g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
-  const U = {
+    colors = tints(light),
+    night = space ? 0 : 1 - Math.max(0, Math.min(1, (light.el + 9) / 7)),
+    overcast = Math.max(0, Math.min(1, (light.cloud - 0.55) / 0.35));
+  const uniforms = {
     iP: { value: new T.Matrix4() },
     cR: { value: new T.Matrix3() },
     N: { value: N },
     t: { value: 40 + Math.random() * 400 },
     S: { value: sun.clone().normalize() },
     Lu: { value: new T.Vector3(-0.56, 0.115, -0.8).normalize() },
-    zen: { value: c[0] },
-    hor: { value: c[1] },
-    hso: { value: c[2] },
-    lit: { value: c[3] },
-    shade: { value: c[4] },
-    sol: { value: c[5] },
+    zen: { value: colors[0] },
+    hor: { value: colors[1] },
+    hso: { value: colors[2] },
+    lit: { value: colors[3] },
+    shade: { value: colors[4] },
+    sol: { value: colors[5] },
     cov: {
-      value: L.orage
+      value: light.orage
         ? 0.74
-        : L.rain
+        : light.rain
           ? 0.7
-          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * L.cloud + (L.am ? 0.16 : 0) - (night > 0.5 ? 0.05 : 0))),
+          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * light.cloud + (light.am ? 0.16 : 0) - (night > 0.5 ? 0.05 : 0))),
     },
-    skyAmount: { value: L.rain ? 1 : g },
+    skyAmount: { value: light.rain ? 1 : overcast },
     nightAmount: { value: night },
     lin: { value: 0 },
     lightning: { value: 0 },
     ecP: { value: new T.Vector3(1, 0.1, 0) },
-    rainAmount: { value: L.rain ? 1 : 0 },
-    esp: { value: space ? L.esp || 1 : 0 },
+    rainAmount: { value: light.rain ? 1 : 0 },
+    esp: { value: space ? light.esp || 1 : 0 },
     pas: { value: 22 },
-    brume: { value: L.rain ? 2.4 : L.am ? 1.9 : 1 + g * 0.5 },
+    brume: { value: light.rain ? 2.4 : light.am ? 1.9 : 1 + overcast * 0.5 },
   };
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const m = new T.Mesh(
+  const dome = new T.Mesh(
     geo,
     new T.ShaderMaterial({
-      uniforms: U,
-      vertexShader: VS,
-      fragmentShader: FS,
+      uniforms: uniforms,
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
       depthTest: false,
       depthWrite: false,
       toneMapped: false,
     }),
   );
-  m.frustumCulled = false;
-  m.renderOrder = -10;
-  m.onBeforeRender = (r, s, cam) => {
-    U.iP.value.copy(cam.projectionMatrixInverse);
-    U.cR.value.setFromMatrix4(cam.matrixWorld);
+  dome.frustumCulled = false;
+  dome.renderOrder = -10;
+  dome.onBeforeRender = (r, s, cam) => {
+    uniforms.iP.value.copy(cam.projectionMatrixInverse);
+    uniforms.cR.value.setFromMatrix4(cam.matrixWorld);
   };
   let pro = 1.5,
-    f = 0,
-    re = 0;
+    frames = 0,
+    renderedAt = 0;
   return {
-    m,
-    U,
+    m: dome,
+    U: uniforms,
     /* The aircraft reflects the scenery it flies through. */ reflets(r) {
       const s = new T.Scene();
-      s.add(m);
-      U.lin.value = 1;
+      s.add(dome);
+      uniforms.lin.value = 1;
       const p = new T.PMREMGenerator(r),
         q = p.fromScene(s, 0, 0.1, 10);
       p.dispose();
-      U.lin.value = 0;
-      s.remove(m);
+      uniforms.lin.value = 0;
+      s.remove(dome);
       return q;
     },
     progress(dt, fixed) {
-      if (!fixed) U.t.value += dt;
-      if (L.orage && !fixed) {
+      if (!fixed) uniforms.t.value += dt;
+      if (light.orage && !fixed) {
         pro -= dt;
         if (pro < 0) {
           pro = 2.6 + Math.random() * 5;
-          f = 1;
-          re = Math.random() < 0.6 ? 1 : 0;
+          frames = 1;
+          renderedAt = Math.random() < 0.6 ? 1 : 0;
           const a = Math.random() * 6.283;
-          U.ecP.value.set(Math.cos(a), 0.16, Math.sin(a));
+          uniforms.ecP.value.set(Math.cos(a), 0.16, Math.sin(a));
         }
-        f = Math.max(0, f - dt * 3.4);
-        if (re && f < 0.35) {
-          f = 0.85;
-          re = 0;
+        frames = Math.max(0, frames - dt * 3.4);
+        if (renderedAt && frames < 0.35) {
+          frames = 0.85;
+          renderedAt = 0;
         }
-        U.lightning.value = f * f;
+        uniforms.lightning.value = frames * frames;
       }
-      return U.lightning.value;
+      return uniforms.lightning.value;
     },
     fin() {
       geo.dispose();
-      m.material.dispose();
+      dome.material.dispose();
     },
   };
 }

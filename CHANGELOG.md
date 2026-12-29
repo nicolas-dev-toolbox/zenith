@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.36 (2026-12-30)
+
+- A weather balloon keeps its name above 10,700 m and gives its card: before, the highest ones stayed unidentified
+- The code is split into small files, one per subject: nothing else changes on screen
+
 ## 1.35 (2026-12-29)
 
 - The whole code is now in English and tidied up, so that anyone can take part
