@@ -359,3 +359,4 @@ body:not(.aim) #cal{display:none}
 .un1{text-align:center;padding:34px 12px}.un1 b{font-size:19px;line-height:25px}.un1 p{margin:6px auto 16px;color:var(--m);max-width:23em}.fin1{margin-top:28px}.qrb .wr{justify-content:center;margin-top:12px}.qrb .pil{background:#e8edf6;color:#0b1a3a}.qrb .pil.main{background:#0b1a3a;color:#fff}.pil.brg{margin:18px auto 0;padding:0 26px;min-height:50px;border-radius:25px}.pil.brg.on{background:#ffcf4d;color:#3a2500}.afb{display:flex;justify-content:center;gap:10px;padding-top:18px}.afb .pil{min-height:50px;border-radius:25px;padding:0 28px}
 
 /* signaler une image fausse : discret, en bas de la fiche */.btn.faux{background:none;color:inherit;opacity:.75;text-decoration:underline;padding:0;margin-top:22px;display:flex}.btn.faux[hidden]{display:none}
+.avis.maj{background:var(--i);color:var(--a);margin-bottom:10px}

@@ -1365,5 +1365,13 @@
  "Deltaplane": "Hang glider",
  "Parapente": "Paraglider",
  "Petit avion à hélice": "Small propeller plane",
- "Il vole sans donner son immatriculation.": "It flies without giving its registration."
+ "Il vole sans donner son immatriculation.": "It flies without giving its registration.",
+ "Zénith {0} est installée": "Zénith {0} is installed",
+ "Touche pour l'installer, tes cartes restent": "Tap to install, your cards stay",
+ "Touche pour l'ouvrir": "Tap to open",
+ "Réglages, une mise à jour attend": "Settings, an update is waiting",
+ "Prête, touche pour l'installer": "Ready, tap to install",
+ "Touche pour voir": "Tap to see",
+ "Une notification quand une version est disponible": "A notification when a version is available",
+ "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Downloaded on Wi-Fi, installed when Zénith is closed"
 }

@@ -7,6 +7,9 @@ public class Veille {
     static int rel(org.json.JSONArray a, org.json.JSONArray b, org.json.JSONArray c) throws Exception { return Watch.enVol(Watch.releve(43.3, 5.4, 111, new org.json.JSONArray[] {a, b, c})); }
     /** Une liste vide n'est jamais crue sur parole (nuit du 24/12). */
     static void sources() throws Exception {
+        String h = new String(new char[64]).replace('\0', 'a'); org.json.JSONObject rel = new org.json.JSONObject().put("tag_name", "v1.13").put("assets", new org.json.JSONArray().put(new org.json.JSONObject().put("name", "Zenith.ipa")).put(new org.json.JSONObject().put("name", "zenith.apk").put("digest", "sha256:" + h)));
+        ok("mise à jour lue", Maj.lis(rel) != null && Maj.lis(rel)[0].equals("1.13") && Maj.lis(rel)[1].equals(h) && Maj.lis(new org.json.JSONObject().put("tag_name", "v1.13")) == null && Maj.plus("1.13", "1.9") && Maj.plus("2.0", "1.99") && !Maj.plus("1.13", "1.13"));
+        ok("mise à jour annoncée une fois, rappelée 3 jours après, jamais la nuit", Maj.dire("1.13", "1.12", 0, 1000000000L, 10) && !Maj.dire("1.13", "1.13", 1000, 2000, 10) && Maj.dire("1.13", "1.13", 0, 4 * 86400000L, 10) && !Maj.dire("1.13", "", 0, 1000000000L, 3));
         ok("source vide : une autre prend le relais", rel(avions(0), avions(5), avions(4)) == 5);
         ok("la bonne source est gardée", rel(avions(0), avions(6), avions(9)) == 6 && Watch.src == 1);
         ok("source en panne puis vide : la troisième répond", rel(avions(3), null, avions(0)) == 3);

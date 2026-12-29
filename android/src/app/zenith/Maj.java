@@ -50,6 +50,52 @@ public class Maj extends BroadcastReceiver {
     static boolean wifi(Context c) { try { return !((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); } catch (Exception e) { return false; } }
     static String etat(Context c) { return "{\"v\":\"" + version(c) + "\",\"pret\":\"" + (pct < 0 ? prete(c) : "") + "\",\"droit\":" + droit(c) + ",\"wifi\":" + wifi(c) + ",\"pct\":" + pct + ",\"faute\":\"" + faute + "\"}"; }
 
+    static final String API = "https://api.github.com/repos/nicolas-dev-toolbox/zenith/releases/latest", CH = "maj";
+    private static volatile boolean occupe = false;
+    static boolean plus(String a, String b) { try { String[] x = a.split("\\."), y = b.split("\\."); int p = Integer.parseInt(x[0]) - Integer.parseInt(y[0]); return p > 0 || p == 0 && Integer.parseInt(x[1]) > Integer.parseInt(y[1]); } catch (Exception e) { return false; } }
+    /** Dernière version publiée : {numéro, empreinte}, ou null si le fichier Android n'y est pas encore. Même lecture que maj.js. */
+    static String[] lis(org.json.JSONObject j) {
+        String t = j.optString("tag_name", ""); if (!t.matches("v\\d{1,3}\\.\\d{1,3}") || j.optBoolean("draft") || j.optBoolean("prerelease")) return null;
+        org.json.JSONArray a = j.optJSONArray("assets"); for (int i = 0; a != null && i < a.length(); i++) { org.json.JSONObject x = a.optJSONObject(i); String d = x == null ? "" : x.optString("digest", ""); if (x != null && "zenith.apk".equals(x.optString("name")) && d.matches("sha256:[0-9a-f]{64}")) return new String[] {t.substring(1), d.substring(7)}; }
+        return null;
+    }
+    /** Une version n'est annoncée qu'une fois, puis rappelée tous les trois jours tant qu'elle n'est pas installée ; jamais la nuit. */
+    static boolean dire(String v, String deja, long quand, long now, int heure) { return heure >= 9 && heure < 21 && (!v.equals(deja) || now - quand > 3 * 86400000L); }
+
+    /** Appelée par la veille : toutes les 3 h, regarde s'il y a du nouveau, l'installe si c'est permis, sinon prévient. */
+    static void veille(final Context c, final org.json.JSONObject cfg) {
+        final android.content.SharedPreferences p = Store.p(c); final long now = System.currentTimeMillis();
+        if (occupe || Math.abs(now - p.getLong("majT", 0)) < 3 * 3600000L) return;
+        occupe = true; p.edit().putLong("majT", now).apply();
+        new Thread(new Runnable() { public void run() {
+            android.os.PowerManager.WakeLock w = ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(1, "zenith:maj");
+            try {
+                w.acquire(300000); String[] r = lis(new org.json.JSONObject(new String(Api.get(API), "UTF-8"))); if (r == null || !plus(r[0], version(c))) return;
+                boolean auto = cfg.optBoolean("majAuto", true);
+                if (auto && wifi(c) && !r[0].equals(prete(c))) telecharge(c, "v" + r[0], r[1]);
+                if (auto && Build.VERSION.SDK_INT >= 31 && droit(c) && !MainActivity.visible && r[0].equals(prete(c)) && !r[0].equals(p.getString("majEssai", ""))) { p.edit().putString("majEssai", r[0]).commit(); installe(c); Thread.sleep(45000); } // réussie, l'appli s'arrête ici
+                annonce(c, r[0]);
+            } catch (Exception e) { p.edit().putLong("majT", now - 9000000L).apply(); /* pas de réseau : nouvel essai dans 30 min */ }
+            finally { occupe = false; if (w.isHeld()) w.release(); }
+        } }).start();
+    }
+    private static void canal(Context c) {
+        try { Class<?> k = Class.forName("android.app.NotificationChannel"); Object n = c.getSystemService(Context.NOTIFICATION_SERVICE); n.getClass().getMethod("createNotificationChannel", k).invoke(n, k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, Lang.t("Mises à jour"), 3)); } catch (Exception e) { /* Android 7 et avant */ }
+    }
+    private static boolean permis(Context c) { return Store.cfg(c).optBoolean("majNotif", true) && !Notif.muet(c); }
+    static void annonce(Context c, String v) {
+        android.content.SharedPreferences p = Store.p(c); long now = System.currentTimeMillis(); if (MainActivity.visible || !permis(c) || !dire(v, p.getString("majDit", ""), p.getLong("majDitT", 0), now, java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))) return;
+        p.edit().putString("majDit", v).putLong("majDitT", now).apply(); canal(c); montre(c, CH, Lang.f("Zénith {0} est disponible", v), Lang.t("Touche pour l'installer, tes cartes restent"), "maj");
+    }
+    /** Après une mise à jour : l'annonce est retirée et remplacée, sans bruit, par le numéro installé. */
+    static void faite(Context c) {
+        android.app.NotificationManager n = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); n.cancel(8); if (!permis(c)) return;
+        Watch.channels(c); montre(c, Watch.CH_DI, Lang.f("Zénith {0} est installée", version(c)), Lang.t("Touche pour l'ouvrir"), "");
+    }
+    private static void montre(Context c, String ch, String t, String s, String cible) {
+        ((android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(8, Watch.builder(c, ch).setContentTitle(t).setContentText(s).setAutoCancel(true).setShowWhen(true).setContentIntent(Watch.open(c, cible, 98)).build());
+    }
+
     static HttpURLConnection ouvre(String u) throws Exception { try { HttpURLConnection h = Net.open(u, false); h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", Api.UA); h.getResponseCode(); return h; } catch (java.net.UnknownHostException e) { HttpURLConnection h = Net.open(u, true); h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", Api.UA); return h; } }
     /** tag « v1.08 », empreinte sha-256 en hexadécimal : tous deux donnés par l'API de GitHub. */
     static void telecharge(Context c, String tag, String sha) {
@@ -102,6 +148,7 @@ public class Maj extends BroadcastReceiver {
             Intent q = (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT); MainActivity m = ecran;
             if (q != null && MainActivity.visible && m != null) try { m.startActivity(q); } catch (Exception e) { faute = "refus"; }
             else try { c.getPackageManager().getPackageInstaller().abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0)); } catch (Exception e) { /* déjà fermée */ }
+            if (!MainActivity.visible) { String v = prete(c); if (v.length() > 0) { Lang.init(c); annonce(c, v); } }
         } else if (k != PackageInstaller.STATUS_SUCCESS && k != PackageInstaller.STATUS_FAILURE_ABORTED) { faute = "refus"; android.util.Log.w("Zenith", "installation : " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)); }
         dit();
     }

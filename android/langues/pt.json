@@ -1335,5 +1335,13 @@
  "Deltaplane": "Asa-delta",
  "Parapente": "Parapente",
  "Petit avion à hélice": "Pequeno avião a hélice",
- "Il vole sans donner son immatriculation.": "Voa sem indicar a sua matrícula."
+ "Il vole sans donner son immatriculation.": "Voa sem indicar a sua matrícula.",
+ "Zénith {0} est installée": "Zénith {0} está instalada",
+ "Touche pour l'installer, tes cartes restent": "Toca para instalar, as tuas cartas ficam",
+ "Touche pour l'ouvrir": "Toca para abrir",
+ "Réglages, une mise à jour attend": "Definições, há uma atualização",
+ "Prête, touche pour l'installer": "Pronta, toca para instalar",
+ "Touche pour voir": "Toca para ver",
+ "Une notification quand une version est disponible": "Uma notificação quando houver uma versão nova",
+ "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Transferida por Wi-Fi, instalada com a Zénith fechada"
 }
