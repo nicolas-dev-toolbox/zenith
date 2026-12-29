@@ -24,7 +24,7 @@ enum Models3D {
         while true {
             do {
                 let d = try await Api.oneOf(AppFiles.conf("modeles") + p, timeout: 40)
-                if SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() != s { throw Refusal("fichier abîmé") }
+                if SHA256.hash(data: d).map({ String(format: "%02x", $0) }).joined() != s { throw Refusal("damaged file") }
                 try d.write(to: folder.appendingPathComponent(s), options: .atomic); lockBox.withLock { doneFiles += 1 }; return
             } catch let e as Http where e.code < 500 { throw e } catch { if i >= 2 { throw error }; i += 1; try await Task.sleep(nanoseconds: 1_500_000_000 * UInt64(i)) }
         }
@@ -58,7 +58,7 @@ enum Models3D {
     // FlightGear models and liveries: in the app if they are there, otherwise downloaded once (pinned version) and kept.
     static let ATLAS = "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/"
     static func atlas(_ p: String) async throws -> Data {
-        guard paste("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)", p), !p.contains("..") else { throw Refusal("modèle") }
+        guard paste("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)", p), !p.contains("..") else { throw Refusal("model") }
         if let d = AppFiles.readValue("modeles/" + p) { return d }
         let D = Storage.base.appendingPathComponent("modeles"), f = D.appendingPathComponent(p.replacingOccurrences(of: "/", with: "_"))
         if let d = try? Data(contentsOf: f), !d.isEmpty { return d }

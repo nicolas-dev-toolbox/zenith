@@ -288,7 +288,7 @@ public class Updater extends BroadcastReceiver {
         if (
           !"https".equals(x.getProtocol()) ||
           !(x.getHost().equals("github.com") || x.getHost().endsWith(".githubusercontent.com"))
-        ) throw new Exception("source refusée");
+        ) throw new Exception("source refused");
         h = openTarget(u);
         int k = h.getResponseCode();
         if (k == 200) break;
@@ -339,7 +339,7 @@ public class Updater extends BroadcastReceiver {
       }
     } catch (Exception e) {
       if (fault.length() == 0) fault = "network";
-      android.util.Log.w("Zenith", "mise à jour : " + e.getMessage());
+      android.util.Log.w("Zenith", "update: " + e.getMessage());
     } finally {
       t.delete();
       pct = -1;
