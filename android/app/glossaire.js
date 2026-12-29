@@ -10,7 +10,7 @@ A129|Agusta|T129|H2T
 A139|Leonardo|AW139|H2T
 A140|Antonov|An-140|T2
 A148|Antonov|An-148|J2
-A149|Agusta|AW149|H2T
+A149|Leonardo|AW149|H2T
 A158|Antonov|An-158|J2
 A169|Leonardo|AW169|H2T
 A178|Antonov|An-178|J2
@@ -79,7 +79,7 @@ A700|Adam|A-700 AdamJet|J2
 A743|Antonov|An-74-300|J2
 A748|Hawker Siddeley|HS-748|T2
 A890|Aviatika|MAI-890|P1
-A9|North American Rockwell|A-9|P1
+A9|CallAir|A-9 Quail|P1
 A900|Aviatika|MAI-900 Acrobat|P1
 A910|Aviatika|MAI-910|P1
 AA1|Grumman American|AA-1|P1
@@ -105,7 +105,7 @@ AC68|Aero (US)|Commander 680E|P2
 AC6L|North American Rockwell|680FL|P2
 AC72|Aero (US)|Commander 720 Alti Cruiser|P2
 AC80|North American Rockwell|681 Hawk Commander|T2
-AC90|Gulfstream|690 Jetprop Commander|T2
+AC90|Rockwell|690 Turbo Commander|T2
 AC95|Gulfstream|695 Jetprop Commander|T2
 ACAM|Leza|Air Cam|P2
 ACAR|Auster|J-5B Autocar|P1
@@ -128,7 +128,7 @@ AG04|Gatard|AG-04 Pigeon|P1
 AG1|Halley|Apollo AG-1 Gyro|G1P
 AG10|CAIGA|AG-100|P1
 AG14|Anderson-Greenwood|14|P1
-AG60|CAIGA|AG-600 Kunlong|T4
+AG60|AVIC|AG-600 Kunlong|T4
 AGSH|Aero Gare|Sea Hawker|P1
 AI10|Ikar|Ai-10 Ikar|P1
 AIGT|Auster|J-5F Aiglet Trainer|P1
@@ -177,7 +177,7 @@ AP26|Aeroprakt|A-26 Twin Vista|P2
 AP28|Aeroprakt|A-28 Victor|P2
 AP32|Aeroprakt|A-32 Vixxen|P1
 AP36|Aeroprakt|A-36 Vulcan|P2
-APM2|Issoire|APM-21 Lion|P1
+APM2|Issoire|APM-20 Lionceau|P1
 APM3|Issoire|APM-30 Lion|P1
 APM4|Issoire|APM-40 Simba|P1
 APUP|Aeropup|Aeropup|P1
@@ -194,7 +194,7 @@ ARES|Rutan|151 Ares|J1
 ARV1|ARV|ARV-1 Super 2|P1
 ARVA|IAI|101 Arava|T2
 ARWF|Arrow (US)|F Sport|P1
-AS02|FFA|AS-202-18 Wren|P1
+AS02|FFA|AS-202 Bravo|P1
 AS14|Schleicher|ASK-14|P1
 AS16|Schleicher|ASK-16|P1
 AS20|Schleicher|ASW-20TOP|P1
@@ -209,7 +209,7 @@ AS2T|FFA|AS-202-32TP Turbine Bravo|T1
 AS30|Schleicher|ASH-30Mi|P1
 AS31|Schleicher|ASH-31Mi|P1
 AS32|Airbus Helicopters|Super Puma|H2T
-AS3B|Aérospatiale|AS532A2 Cougar Mk2|H2T
+AS3B|Airbus Helicopters|AS332 L2 Super Puma|H2T
 AS50|Airbus Helicopters|H125 Écureuil|H1T
 AS55|Airbus Helicopters|AS355 Écureuil 2|H2T
 AS65|Airbus Helicopters|AS365 Dauphin|H2T
@@ -250,7 +250,7 @@ AURA|SUNWARD|SA60 Aurora|P1
 AUS3|Taylorcraft (UK)|E|P1
 AUS4|Taylorcraft (UK)|G|P1
 AUS5|Auster|5|P1
-AUS6|Auster|K|P1
+AUS6|Auster|AOP.6|P1
 AUS7|Auster|Q|P1
 AUS9|Auster|B5|P1
 AV68|Alpla|AVO-68 Samburo|P1
@@ -303,7 +303,7 @@ B461|British Aerospace|BAe-146-100|J4
 B462|British Aerospace|BAe-146-200|J4
 B463|British Aerospace|BAe-146-300|J4
 B47G|Bell|47G|H1P
-B47J|Bell|HH-13|H1P
+B47J|Bell|47J Ranger|H1P
 B47T|Soloy|Bell 47|H1T
 B505|Bell|505 Jet Ranger X|H1T
 B52|Boeing|B-52 Stratofortress|J8
@@ -465,7 +465,7 @@ C119|Fairchild|R4Q Flying Boxcar|P2
 C120|Cessna|120|P1
 C123|Fairchild|C-123 Provider|P2
 C130|Lockheed|C-130 Hercules|T4
-C135|Boeing|NC-135|J4
+C135|Boeing|C-135|J4
 C140|Cessna|140|P1
 C14T|Cessna|414|T2
 C15|McDonnell Douglas|YC-15|J4
@@ -617,7 +617,7 @@ CH70|Zenith|CH-701|P1
 CH75|Zenith|CH-750|P1
 CH7A|Aeronca|7BCM|P1
 CH7B|Champion|7GCAA|P1
-CH80|Jordan Aerospace|CH-8000|P1
+CH80|Zenair|CH-801|P1
 CHAN|Cadcor|Chanute|P1
 CHCS|Alpaero|Choucas|P1
 CHIC|Podesva|Chico|P1
@@ -721,8 +721,8 @@ D201|D'Apuzzo|D-201 Sportwing|P1
 D21|Fokker|D-21 Replica|P1
 D228|Dornier|228|T2
 D25|New Standard|D-25|P1
-D250|Centre Est|DR-200|P1
-D253|Centre Est|DR-253 Regent|P1
+D250|Robin|DR-250 Capitaine|P1
+D253|Robin|DR-253 Régent|P1
 D28D|Dornier|128-2 Skyservant|P2
 D28T|Dornier|128-6 Turbo Skyservant|T2
 D31|Druine|D-31 Turbulent|P1
@@ -732,7 +732,7 @@ D4|Auster|D-4|P1
 D5|Beagle|D-5|P1
 D5TU|Druine|D-5 Turbi|P1
 D6|Auster|D-6|P1
-D6CR|Druine|D-60 Condor|P1
+D6CR|Druine|D-62 Condor|P1
 D7|Fokker|D-7 Replica|P1
 D8|Fokker|D-8 Replica|P1
 DA2|Davis|DA-2|P1
@@ -752,7 +752,7 @@ DC10|McDonnell Douglas|DC-10|J3
 DC2|Douglas|DC-2|P2
 DC3|Douglas|DC-3|P2
 DC3S|Douglas|R4D-8|P2
-DC3T|Professional Aviation|Jet Prop DC-3|T2
+DC3T|Basler|BT-67|T2
 DC4|Douglas|DC-4|P4
 DC6|Douglas|DC-6|P4
 DC7|Douglas|DC-7|P4
@@ -801,7 +801,7 @@ DHC3|De Havilland Canada|UC Otter|P1
 DHC4|De Havilland Canada|C-7 Caribou|P2
 DHC5|De Havilland Canada|C-8 Buffalo|T2
 DHC6|De Havilland Canada|DHC-6 Twin Otter|T2
-DHC7|De Havilland Canada|O-5 Dash 7|T4
+DHC7|De Havilland Canada|DHC-7 Dash 7|T4
 DIES|Pennec-Lucas|Dieselis|P1
 DIMO|Diamond|HK36|P1
 DISC|Schempp-Hirth|Discus|P1
@@ -816,7 +816,7 @@ DON|Unikomtranso|Don|P1
 DOVE|De Havilland|DH-104|P2
 DR1|Fokker|Dr-1 Replica|P1
 DR10|Centre Est|DR-1050 Sicile|P1
-DR22|Centre Est|DR-220 2+2|P1
+DR22|Robin|DR-221 Dauphin|P1
 DR30|Robin|DR300|P1
 DR40|Robin|DR400|P1
 DRAG|Crae|Dragon Fly|H1P
@@ -880,7 +880,7 @@ EA50|Eclipse|Eclipse|J2
 EAEA|Grosso|Easy Eagle|P1
 EAGL|Aviat|Eagle|P1
 EAGT|AmEagle|American Eaglet|P1
-EAGX|Eagle Aircraft|Eagle|P1
+EAGX|Eagle Aircraft|Eagle 150|P1
 EB29|Binder (2)|EB-29|P1
 EBOY|FMA|20 El Boyero|P1
 EC20|Airbus Helicopters|H120 Colibri|H1T
@@ -935,14 +935,14 @@ EV97|Evektor|EV-97|P1
 EVAN|Evangel|4500 Evangel|P2
 EVIC|AIR|Epic Victory|J1
 EVOP|Lancair|Evolution Piston|P1
-EVOT|EVOLUTION|EVOT-550 EVOLUTION|T1
+EVOT|Lancair|Evolution|T1
 EVSS|Evektor|SportStar|P1
 EX5T|AEA|Explorer 500T|T1
 EXEC|RotorWay|Exec|H1P
 EXEJ|Rotorway|JetExec|H1T
 EXNG|Extra|NG|P1
 EXPL|MD Helicopters|MD Explorer|H2T
-EXPR|Express|Express|P1
+EXPR|Wheeler|Express|P1
 EZFL|Aerocomp|E-Z Flyer|P1
 EZFT|Blue Yonder|Twin E-Z Flyer|P2
 EZHV|Blue Yonder|E-Z Harvard|P1
@@ -1018,7 +1018,7 @@ FEST|SC Aerostar|01 Festival|P1
 FFLY|Fairey|Firefly|P1
 FG01|Farigoux|FG-01 Origan|P1
 FGT|Midwest Aerosport|Formula GT|P1
-FH11|Rogerson Hiller|RH-1100|H1T
+FH11|Hiller|FH-1100|H1T
 FIBO|Starfire|Firebolt Convertible|P1
 FIKD|Fike|D|P1
 FIKE|Fike|E|P1
@@ -1064,14 +1064,14 @@ FW90|Flug Werk|Fw-190 Replica|P1
 FWSB|Fleetwings|F-4 Sea Bird|P1
 FX1|Innovaviation|FX-1|P1
 G1|G1 Aviation|G-1|P1
-G103|Grob|G-103C Twin 3SL|P1
+G103|Grob|G-103 Twin|P1
 G109|Grob|G-109|P1
 G115|Grob|G-115|P1
 G120|Grob|G-120|P1
 G12T|Grob|G-120TP|T1
 G140|Grob|G-140TP|T1
 G150|Gulfstream|G150|J2
-G159|Grumman|TC-4 Academe|T2
+G159|Grumman|G-159 Gulfstream I|T2
 G15T|Grob|G-115T Acro|P1
 G160|Grob|G-160 Ranger|T1
 G164|Grumman|G-164|P1
@@ -1093,7 +1093,7 @@ G46|Fiat|G-46|P1
 G4SG|Soko|G-4 Super Galeb|J1
 G59|Fiat|G-59|P1
 G64T|Schweizer|G-164|T1
-G70|Groppo|G-70|P1
+G70|Groppo|Trail|P1
 G73|Grumman|G-73 Mallard|P2
 G73T|Frakes|G-73T Turbo Mallard|T2
 G800|Grinvalds|G-801 Orion|P1
@@ -1133,7 +1133,7 @@ GLF3|Gulfstream|C-20A Gulfstream 3|J2
 GLF4|Gulfstream|G450|J2
 GLF5|Gulfstream|G550|J2
 GLF6|Gulfstream|G650|J2
-GLSP|New GlaStar|Sportsman 2+2|P1
+GLSP|Glasair|Sportsman 2+2|P1
 GLST|Glasair|GlaStar|P1
 GLTU|Stoddard-Hamilton|Turbine Glasair|T1
 GM17|Intracom|GM-17 Viper|T1
@@ -1168,7 +1168,7 @@ H207|HB-Flugtechnik|HB-207 Alfa|P1
 H21|Vertol|42 Work Horse|H1P
 H25A|Hawker Siddeley|HS-125-1|J2
 H25B|Hawker|800|J2
-H25C|British Aerospace|BAe-125-1000|J2
+H25C|Hawker|1000|J2
 H269|Schweizer|269|H1P
 H40|Hoffmann|H-40|P1
 H43A|Kaman|HOK|H1P
@@ -1285,11 +1285,11 @@ J3|Piper|J-3 Cub|P1
 J300|Alms|J-300 Joker|P1
 J328|Fairchild Dornier|328JET|J2
 J4|Piper|J-4 Cub Coupe|P1
-J400|Jihlavan|JA-400 Skyleader 400|P1
+J400|Jihlavan|Skyleader 400|P1
 J40E|Zall Jihlavan|JA-400 Skyleader 400 Electric|E1
 J4B2|Barnett|J4B2|G1P
 J5|Piper|J-5 Cub Cruiser|P1
-J600|Jihlavan|JA-600|P1
+J600|Jihlavan|Skyleader 600|P1
 J8A|Shenyang|J-8A|J2
 J8B|Shenyang|F-8T|J2
 JAB2|Jabiru|J230|P1
@@ -1336,7 +1336,7 @@ JT2|John F.Taylor (UK)|JT-2 Titch|P1
 JU52|CASA|352L|P3
 JUN1|Kaminskas|RK-1 Jungster 1|P1
 JUN2|Kaminskas|RK-2 Jungster 2|P1
-JUNR|Andreasson|BA-7|P1
+JUNR|Malmö|MFI-9 Junior|P1
 JUPI|Lammer Geyer|Jupiter|P1
 K100|Daher|Kodiak 100|T1
 K126|ICA|Ka-126|H1T
@@ -1380,7 +1380,7 @@ KITH|Bourdon|Kitty Hawk|P1
 KITI|Mitchell-Procter|Kittiwake|P1
 KIWI|TWI|Kiwi|P1
 KK60|Kari-Keen|60 Coupe|P1
-KL07|Bolkow|F-207|P1
+KL07|Bölkow|Bo 207|P1
 KL10|Flight Design-Vessel|KLA-100|P1
 KL25|Klemm|L-25|P1
 KL35|Klemm|Kl-35|P1
@@ -1401,7 +1401,7 @@ KRAG|Soko|P-2 Kraguj|P1
 KRAH|Rock|Krähe|P1
 KRIC|Flight Level Six-Zero|DK-1 Der Kricket|P1
 KSTK|Phoenix-Aviacor|M-12 Kasatik|P2
-KT1|Korea Aerospace|KA-1 Woong-Bee|T1
+KT1|Korea Aerospace|KT-1 Woongbi|T1
 KTOO|Amax|J-6 Karatoo|P1
 KZ2|SAI (Denmark)|KZ-2|P1
 KZ3|SAI (Denmark)|KZ-3|P1
@@ -1415,19 +1415,19 @@ L11|Luscombe|11A Sedan|P1
 L11E|Luscombe|11E|P1
 L12|Lockheed|JO Electra Junior|P2
 L13|Convair|L-13|P1
-L13M|Let|L-13 Blanik|P1
+L13M|Aerotechnik|L-13 Vivat|P1
 L13S|Aerotechnik|L-13S|P1
 L14|Lockheed|L-14|P2
 L15|Hongdu|L-15 Lieying|J2
 L159|Aero Vodochody (Czech)|L-159|J1
-L18|Lockheed|R5O Lodestar|P2
+L18|Lockheed|L-18 Lodestar|P2
 L181|Associated Air|Liberty 181|P1
 L188|Lockheed|L-188 Electra|T4
 L200|Let|L-200 Morava|P2
 L29|Aero Vodochody (Czech)|L-29 Delfin|J1
 L29A|Lockheed|L-1329 Jetstar|J4
 L29B|Lockheed|L-1329 Jetstar|J4
-L37|Lockheed|L-15 Harpoon|P2
+L37|Lockheed|PV-2 Harpoon|P2
 L380|Lederlin|380 Ladybug|P1
 L39|Aero Vodochody (Czech)|L-39 Albatros|J1
 L4|Chaika|L-4|P2
@@ -1465,7 +1465,7 @@ LEGD|Performance|Legend|P1
 LESP|Lancair|ES-P|P1
 LEVI|Tapanee|Levitation 4|P1
 LGEZ|Rutan|61 Long-EZ|P1
-LGND|AEROPILOT|L-600|P1
+LGND|Aeropilot|Legend 600|P1
 LH10|LH Aviation|LH-10 Ellipse|P1
 LIBE|Liberty Aeronautical|Bellaire|P1
 LION|Griffon|Lionheart|P1
@@ -1527,7 +1527,7 @@ M108|Lambert|M-108 Mission|P1
 M110|Aviat|110 Special|P1
 M15|Pzl-Mielec|M-15 Belphegor|J1
 M17|Myasishchev|M-17 Stratosfera|J1
-M18|AII|AVA-303|P1
+M18|Mooney|M-18 Mite|P1
 M18T|Melex|T-45 Turbine Dromader|T1
 M2|Kubicek|M-2 Scout|P1
 M200|Aero Commander|200 Commander 200|P1
@@ -1587,7 +1587,7 @@ MCUL|Kimball|McCullocoupe|P1
 MD11|McDonnell Douglas|MD-11|J3
 MD3|SME|MD-3|P1
 MD3R|Gryf|MD-3|P1
-MD52|McDonnell Douglas|AH-6J|H1T
+MD52|MD Helicopters|MD-520N|H1T
 MD60|Boeing|MD-600N|H1T
 MD81|Boeing|MD-81|J2
 MD82|McDonnell Douglas|MD-82|J2
@@ -1675,7 +1675,7 @@ MOTO|Humbert|Moto Du Ciel|P1
 MP02|Aero-Kros|MP-02 Czajka|P1
 MP20|Plan|MP-205 Busard|P1
 MR25|Murphy|SR-2500 Super Rebel|P1
-MR35|Murphy|SR-3500|P1
+MR35|Murphy|Moose|P1
 MR3T|Murphy|SR-3500 T-Moose|T1
 MRAI|Monnett|Monerai P|P1
 MRAM|James B.Harmon|1-2 Mister America|P1
@@ -1735,14 +1735,14 @@ NH90|NHIndustries|NH90|H2T
 NI28|Nieuport|28 Replica|P1
 NIBB|Aviamilano|F-14 Nibbio|P1
 NIMB|Schempp-Hirth|Nimbus|P1
-NIPR|Avions Fairey|T-66 Nipper|P1
+NIPR|Tipsy|Nipper|P1
 NM5|NAL|NM-5|P1
 NMCU|ENAER|ECH-02 Namcu|P1
 NNJA|Best Off|Nynja|P1
 NOMA|GAF|N-22|T2
 NORA|Nord|2501 Noratlas|P2
 NORS|Noorduyn|Norseman|P1
-NPOR|Redfern|Nieuport|P1
+NPOR|Nieuport|24 (réplique)|P1
 NST6|Custom Flight|North Star 6 Galaxie|P1
 NSTR|Custom Flight|North Star|P1
 NT10|NuWaco|T-10|P1
@@ -1915,7 +1915,7 @@ PRCE|Percival|P-57 Sea Prince|P2
 PREN|Percival|P-40 Prentice|P1
 PRET|GM&T|Pretty Flight|P1
 PREX|Private Explorer|Private Explorer|P1
-PRIM|Blackshape|Bk-100 Prime|P1
+PRIM|Blackshape|Prime|P1
 PRM1|Beechcraft|Premier I|J2
 PROC|Percival|P-28 Proctor|P1
 PROT|CSA|Parrot|P1
@@ -1929,7 +1929,7 @@ PT21|Pottier|P-210 Coati|P1
 PT22|Ryan|PT-22 Recruit|P1
 PT70|Pottier|P-170|P1
 PT80|Pottier|P-180|P1
-PTMS|Kimball|S-12|P1
+PTMS|Pitts|Model 12|P1
 PTRL|Nash|Petrel|P1
 PTS1|Aerotek (US)|Pitts S-1 Special|P1
 PTS2|Aerotek (US)|Pitts S-2 Special|P1
@@ -1983,7 +1983,7 @@ R66|Robinson|R66|H1T
 R721|Boeing|727-100RE Super 27|J3
 R722|Boeing|727-200RE Super 27|J3
 R90F|Ruschmeyer|R-90-230FG|P1
-R90R|Ruschmeyer|MF-85|P1
+R90R|Ruschmeyer|R90|P1
 R90T|Ruschmeyer|R-90-420AT|T1
 RA14|Maranda|BM-1|P1
 RA17|Maranda|BM-3|P1
@@ -2024,7 +2024,7 @@ RK5|Kalinauskas|RK-5|P1
 RLU1|RLU|RLU-1 Breezy|P1
 RMOU|Hillberg|EH1-01 Rotormouse|H1T
 RNGR|DAC|RangeR|P1
-RODS|Aircraft Spruce|DR-107 One Design|P1
+RODS|Rihn|DR-107 One Design|P1
 ROND|Ambrosini|F-4 Rondone|P1
 ROSE|Maupin|Windrose|P1
 RP1|Mitsubishi|RP-1|H2T
@@ -2073,7 +2073,7 @@ S200|SIPA|S-200 Minijet|J1
 S202|SGAU|S-202|P2
 S208|SIAI-Marchetti|S-208|P1
 S21|MacDonald|S-21|P1
-S211|PADC|S-211|J1
+S211|SIAI-Marchetti|S-211|J1
 S223|CASA|223 Flamingo|P1
 S22T|Cirrus|SR22T|P1
 S274|IRGC|Shahed 274|H1T
@@ -2149,7 +2149,7 @@ SASP|Supermarine Aircraft|Spitfire|P1
 SASY|ProTech|PT-2|P1
 SATA|Hispano|HA-200 Saeta|J2
 SAVA|Sadler|Vampire|P1
-SAVG|Alms|Callao|P1
+SAVG|ICP|Savannah|P1
 SB05|Saab|105|J2
 SB1|Sikorsky|S-100 Defiant|H2T
 SB20|Saab|2000|T2
@@ -2187,7 +2187,7 @@ SE5R|Replica Plans|SE-5A Replica|P1
 SEAT|Seawind|Turbine Seawind|T1
 SEAW|Seawind|Seawind|P1
 SERA|Servoplant|Aerocraft|P1
-SF2|HAPI|SF-2 Cygnet|P1
+SF2|Sisler|SF-2 Cygnet|P1
 SF23|Scheibe|SF-23 Sperling|P1
 SF24|Scheibe|SF-24 Motorspatz|P1
 SF25|Scheibe|SF-25|P1
@@ -2326,7 +2326,7 @@ STRA|Striplin|Sky Ranger|P1
 STRE|TL Ultralight|Stream|P1
 STRI|Sopwith|Triplane Replica|P1
 STRK|BAC|167 Strikemaster|J1
-STRM|SG Aviation|Storm|P1
+STRM|SG Aviation|Storm 300|P1
 STST|CFM|SA-2 Star Streak|P1
 SU17|Sukhoi|Su-17|J1
 SU24|Sukhoi|Su-24|J2
@@ -2522,7 +2522,7 @@ UT65|UTVA|65 Privrednik|P1
 UT66|UTVA|66|P1
 UT75|UTVA|75|P1
 UU12|Udet|U-12 Flamingo Replica|P1
-V1|Grumman|AO-1 Mohawk|T2
+V1|Grumman|OV-1 Mohawk|T2
 V10|North American|OV-10 Bronco|T2
 V22|Bell-Boeing|V-22 Osprey|V2T
 V221|MSW|Votec 221|P1
@@ -2563,7 +2563,7 @@ VM1|Vol Mediterrani|VM-1 Esqual|P1
 VNOM|De Havilland|DH-112 Venom|J1
 VNTE|Schempp-Hirth|Ventus 3F|E1
 VNTR|ICP|Ventura|P1
-VO10|Volaircraft|Volaire|P1
+VO10|Aero Commander|100|P1
 VOL2|Volante|Two|P1
 VP2|Evans|VP-2 Volksplane|P1
 VR20|EGV Costruzioni|VR-202|P1
@@ -2651,7 +2651,7 @@ XNON|Abs Aerolight|Xenon|G1P
 XNOS|Sonex|Xenos|P1
 Y11|Harbin|Y-11|P2
 Y112|Yakovlev|Yak-112|P1
-Y12|Harbin|Y-12C|T2
+Y12|Harbin|Y-12|T2
 Y12F|Harbin|Y-12F Aircar|T2
 Y130|Yakovlev|Yak-130|J2
 Y18T|Technoavia|SM-94|P1
@@ -2659,7 +2659,7 @@ Y20|Xian|Y-20 Kunpeng|J4
 YA1|Yeoman|YA-1 Cropmaster|P1
 YAK3|Yakovlev|Yak-3|P1
 YAK9|Yakovlev|Yak-9|P1
-YALE|North American|NJ Yale|P1
+YALE|North American|NA-64 Yale|P1
 YARR|Arrow (Canada)|Yarrow Arrow|P1
 YAST|SGAU|Yastreb|P1
 YC12|Chasle|YC-12 Tourbillon|P1
