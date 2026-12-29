@@ -59,7 +59,7 @@ function ko(x){return typeof x==='string'?'t':'s'}
 function ido(x){return typeof x==='string'?x:x.id}
 function ro(x){return Jeu.r(ko(x),ido(x),x.k)}
 function got(x){return Col.get(ko(x),ido(x))}
-function tous(c){return(c==='S'?[]:ALL).concat(c&&c!=='S'?[]:objs()).filter(function(x){return Jeu.cat(x,c)&&(typeof x!=='string'?!(tab==='todo'&&F.todo.nv):Col.has('t',x)||!Col.eu(x)&&(tab==='todo'&&F.todo.nv)===!!introuvable(x))})}
+function tous(c){return(c==='S'?[]:ALL).concat(c&&c!=='S'?[]:objs()).filter(function(x){return Jeu.cat(x,c)&&(typeof x!=='string'?!(tab==='todo'&&F.todo.nv):Col.has('t',x)||!Col.eu(x)&&!!(tab==='todo'&&F.todo.nv)===!!introuvable(x))})}
 function rowo(x){return typeof x==='string'?rType(x):rObj(x)}
 /* le contenu d'un onglet, pour une catégorie, avant tout filtre */
 function base(t,c){return t==='vus'?vus().filter(function(v){return!c||(v.sp?c==='S':Jeu.cat(v.type,c))}):tous(c).filter(function(x){return!!got(x)===(t==='col')})}
@@ -215,7 +215,7 @@ function fiche(o){if(o.sid?!Col.has('s',o.sid):o.lock||o.type&&!Col.has('t',o.ty
  if(FAM[t])modeleExact(o,t,my);title('hh',ttl);h.querySelectorAll('.chp').forEach(function(z){var b=z.querySelector('.on');if(b)z.scrollLeft=b.offsetLeft-z.offsetWidth/2+b.offsetWidth/2});
  var v=$('hv');v.style.background=mode==='3d'?bg(L,!!e):'#0c1a1f';if(mode!=='3d')v.className='ph';if(mode!=='3d'||e||L&&L.el<-2)v.dataset.fonce=1;FO=true;ZENITH.paint();$('hb').onclick=back;
  if(mode==='3d'){$('hm').textContent='Chargement du modèle…';window.Plane.live(v,d,file,e?espace():L,{space:!!e,decor:1,pit:e?.14:.045}).then(function(r){if(my!==tok)return;$('hm').textContent=r?'Fais tourner, pince pour zoomer':'';setTimeout(function(){if(my===tok&&$('hm'))$('hm').textContent=''},2600)}).catch(function(){if(my!==tok)return;o.mode='photo';o.horsLigne=1;o.sansPhoto=0;ZENITH.toast('Modèle 3D indisponible sans connexion');fiche(o)})}
- else{window.Plane&&window.Plane.stop();$('hm').textContent='Recherche d\u2019une photo…';var P=e?[function(){return ZENITH.wiki(e.w,'Photo')}]:photosFi(o,t,cie),pi=0;
+ else{window.Plane&&window.Plane.stop();$('hm').textContent='Recherche d\u2019une photo…';var P=e?[function(){return ZENITH.wiki(e.w,'Photo')}]:photosFi(o,t,cie),pi=0;/* couleurs absentes en 3D : seule la photo de cet appareil, ou de sa compagnie sur ce modèle, vaut mieux que le modèle blanc */if(nu&&!o.horsLigne)P=P.slice(0,P.length-5);
   /* une image qui ne charge pas compte comme absente : on passe à la suivante, et la silhouette en dernier recours, jamais un cadre vide */
   (function essai(){if(my!==tok)return;if(pi>=P.length){if(nu&&!o.horsLigne){o.sansPhoto=1;fiche(o);return}$('hm').textContent='Photo indisponible pour le moment';v.insertAdjacentHTML('afterbegin','<span class="fsil">'+sil(e?'*':t)+'</span>');return}
    P[pi++]().then(function(p){if(my!==tok)return;var i=new Image(),vu=false;i.alt=ttl;i.referrerPolicy='no-referrer';i.onload=function(){if(my!==tok||vu)return;vu=true;o.vue1=p.src;if($('hfx'))$('hfx').hidden=false;$('hm').textContent='';var b=document.createElement('button');b.className='hc';b.textContent=p.cr||'Photo';b.onclick=function(){if(p.link)N.open(p.link)};v.appendChild(b)};i.onerror=function(){if(p.alt&&i.src!==p.alt){i.src=p.alt;return}i.remove();essai()};i.src=p.src;v.insertBefore(i,v.firstChild)}).catch(essai)})()}
@@ -242,7 +242,7 @@ function faux(o,t,mode,u){var V=Col.all('v');if(mode==='3d')Live.refuse(t);else{
  Object.keys(Col.all('t')).forEach(function(k){var e=Col.get('t',k);if(k===t||e.im&&Refus.non(e.im))Col.photo(k,'')});PV={};if(o.plane)ZENITH.oublie(o.plane.id||o.vid);o.photo=null;o.mode='';o.vue1='';Col.save();ZENITH.toast(mode==='3d'?'Modèle retiré, voici une photo':'Photo retirée, je cherche la suivante');o.y=0;fiche(o)}
 /* photos d'une fiche, de la plus fidèle à la plus générale : la même que sur la carte (l'appareil croisé), puis la compagnie, puis le modèle. Livrée choisie à la main : jamais la photo d'une autre compagnie sans le dire */
 function photosFi(o,t,cie){var T=TYPES[t],g=GLO[t],c=cie&&anom(cie),id=o.plane&&o.plane.id,V=Col.all('v'),R=[],non=function(){return Promise.reject()},mm=c?'Même modèle, autre compagnie':'Photo';
- if(o.photo&&!o.photo.none&&!Refus.non(o.photo.src))R.push(function(){return Promise.resolve(o.photo)});
+ if(o.photo&&!o.photo.none&&(o.photo.ex||!o.type||!neutre(t,cie))&&!Refus.non(o.photo.src))R.push(function(){return Promise.resolve(o.photo)});
  var L=Object.keys(V).filter(function(i){return id?i===id:V[i].type===t&&(!o.livree||Col.al(V[i].call)===cie)}).sort(function(a,b){return(Col.al(V[b].call)===cie)-(Col.al(V[a].call)===cie)||!!V[b].pic-!!V[a].pic||V[b].l-V[a].l}).slice(0,3);
  L.forEach(function(i){R.push(function(){return V[i].pic?Promise.resolve({src:V[i].pic,cr:V[i].cr||'Planespotters',link:V[i].link}):spot(i)})});
  R.push(function(){return c&&T?ZENITH.commons(c,T[0],'',t):non()},function(){return ZENITH.phototype(t,mm)},function(){return ZENITH.wiki(T&&T[1],mm,t)},function(){return ZENITH.exact(t,mm)},function(){return ZENITH.wikiq(t,mm)},function(){return g?ZENITH.commons(g.f,g.n,mm,t):non()});return R}
