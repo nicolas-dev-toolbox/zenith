@@ -294,7 +294,8 @@ function put(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
 /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
 function mod3(t){return habille(model3d(t.type,t.call)||blanc(t.type),t.type,t.call)}
 function can3d(t){return!!(window.Plane&&t&&!t.rec&&mod3(t))}
-var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
+var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];/* la vignette publiée d'abord : prête tout de suite, même angle que le modèle vivant qui suit. Rien n'est dessiné pour rien */var vg=v!=='top'&&vigDe(t);if(vg)return vg;if(PAS+700>Date.now())return GOOD[k]||null;/* on fait défiler : rien de lourd */var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
+function vigDe(t){if(!t||t.rec||!t.type)return'';var a=Col.cie(t);return Hangar.vig(t.type,neutre(t.type,a)&&!MODELS[t.type].x?'BLC':MODELS[t.type]&&MODELS[t.type].x?'':a)}
 function satImg(s){var k=Col.kind(s);if(k==='tiangong'&&!Live.esp().some(function(e){return e.k===k}))k='';return k?'espace/'+k+'-'+(s.p&&s.p.lit?'soleil':'ombre')+'.webp':''}
 /* {src, d3, ph, both} : ce qu'il faut montrer pour cette cible */
 function visual(t,ph,v){var sp=t&&t.rec?satImg(t):'',c=!!sp||can3d(t),has=ph&&!ph.none,nx=c&&!t.rec&&has&&ph.ex&&neutre(t.type,Col.cie(t)),d=c&&!nx&&(cfg.img!=='photo'||!ph||ph.none),s=d?(sp||img3d(t,v)):null;if(d&&s==='')d=false;return{d3:d,src:d?s:has?ph.src:'',alt:!d&&has?ph.alt:'',ph:has?ph:null,both:c&&has&&!nx,none:!d&&ph&&ph.none}}
@@ -302,12 +303,12 @@ var SILH={};function silh(ty){var g=GLO[ty],c=FAM[ty]&&FAM[ty].i?FAM[ty].i:g?/[H
 function setPhoto(t,ph){var f=$('ph'),im=$('im'),V=visual(t,ph,cfg.theme==='livree'?'side':'q');if(V.none&&t&&!t.rec&&/affiche|livree|hublot/.test(cfg.theme)){/* ni 3D ni photo : la silhouette, plutôt qu'un paysage vide */V={d3:1,src:silh(t.type),none:false}}f.className=V.none||!t?'none':(V.d3?'d3':'photo')+(V.both?' has':'');put('cr',V.ph&&!V.d3?V.ph.cr:'');$('cr').dataset.link=V.ph&&V.ph.link||'';$('tog').setAttribute('aria-label',V.d3?'Voir la photo':'Voir en 3D');
  vif(t,V.d3&&!(cfg.img==='photo'&&!ph));/* photo choisie et pas encore là : l'image 3D fixe patiente */var u=V.src||'';if(im.dataset.u===u)return;im.dataset.u=u;im.className='';im.dataset.alt=V.alt||'';if(u)im.src=u;else im.removeAttribute('src')}
 /* écran Ciel : le modèle tourne pour de vrai. Les images fixes (carte, autres appareils) passent d'abord ; arrêté dès qu'une autre page s'ouvre */
-var VK='',VP=0,VT=0;
-function vif(t,d3){if(!window.Plane)return;var sp=t&&t.rec&&Hangar.fam(Col.kind(t)),q=d3&&t&&$('hg').hidden&&$('set').hidden&&$('po').hidden&&!document.body.classList.contains('aim')&&(t.rec?sp&&!sp.flat&&{def:{x:sp.k,rot:sp.rot},file:''}:mod3(t)),k=q?(t.id||'')+(q.def.x||q.def.m)+q.file:'';
+var VK='',VP=0,VT=0,PAS=0;
+function vif(t,d3){if(!window.Plane)return;/* on passe d'un appareil à l'autre : l'image suffit, le modèle vivant attend qu'on s'arrête */var pas=PAS+700-Date.now();if(pas>0){if(Plane.ciel()&&VK&&t&&VK.indexOf(t.id||'')!==0){VK='';Plane.stop()}if(!VK){clearTimeout(VT);VT=setTimeout(render,pas+20);return}}var sp=t&&t.rec&&Hangar.fam(Col.kind(t)),q=d3&&t&&big&&$('hg').hidden&&$('set').hidden&&$('po').hidden&&!document.body.classList.contains('aim')&&(t.rec?sp&&!sp.flat&&{def:{x:sp.k,rot:sp.rot},file:''}:mod3(t)),k=q?(t.id||'')+(q.def.x||q.def.m)+q.file:'';
  if(!q){VK='';if(Plane.ciel())Plane.stop();return}
  if(VK==='!'+k||VK===k&&(!VP||$('viv').firstChild))return;
  if(!Plane.libre()){clearTimeout(VT);VT=setTimeout(render,400);return}
- VK=k;VP=0;Plane.live($('viv'),q.def,q.file,sp?{el:t.p&&t.p.lit?40:8,az:50,cloud:0,rain:false}:lightFor(t),{eco:1,space:!!sp,pit:.1,zoom:1.25,tap:function(){$('im').onclick()}}).then(function(r){if(VK!==k)return;if(r)VP=1;else VK=''}).catch(function(){if(VK===k)VK='!'+k})}
+ VK=k;VP=0;Plane.live($('viv'),q.def,q.file,sp?{el:t.p&&t.p.lit?40:8,az:50,cloud:0,rain:false}:lightFor(t),{eco:1,space:!!sp,yaw:.77,pit:.1,zoom:1.25,tap:function(){$('im').onclick()}}).then(function(r){if(VK!==k)return;if(r)VP=1;else VK=''}).catch(function(){if(VK===k)VK='!'+k})}
 function flip(){cfg.img=cfg.img==='photo'?'3d':'photo';save(false);render()}
 $('tog').setAttribute('aria-label',"Passer de la 3D à la photo");$('tog').onclick=function(e){e.stopPropagation();flip()};
 window.__plane3d=function(){if(me)render()};
@@ -346,7 +347,7 @@ function dernier(){var z=lastSeen();if(z)window.Hangar.open(z.sp?{obj:z}:{vu:z.i
 $('im').onclick=$('card').onclick=function(){if(document.body.classList.contains('aim')||Date.now()-glisse<400)return;if(LINK)fiche();else dernier()};$('cr').onclick=function(e){e.stopPropagation();var l=this.dataset.link;if(l)N.open(l)};
 /* passer d'un avion à l'autre : flèches ou glissement sur les informations */
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches,sw0=null,glisse=0;
-function step(d){var L=items(),i=L.findIndex(function(p){return p.id===sel});if(L.length<2)return;choose(L[(i+d+L.length)%L.length].id);if(!still)$('card').animate([{transform:'translateX('+d*46+'px)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function step(d){var L=items(),i=L.findIndex(function(p){return p.id===sel}),n=L.length;if(n<2)return;PAS=Date.now();choose(L[(i+d+n)%n].id);/* les deux voisins sont prêts avant le prochain appui */[1,-1].forEach(function(k){var u=vigDe(L[(i+d+k+2*n)%n]);if(u)(new Image()).src=u});if(!still)$('card').animate([{transform:'translateX('+d*46+'px)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
 $('prev').onclick=function(){step(-1)};$('next').onclick=function(){step(1)};
 $('info').addEventListener('pointerdown',function(e){sw0={x:e.clientX,y:e.clientY}});$('info').addEventListener('pointerup',function(e){if(!sw0)return;var dx=e.clientX-sw0.x,dy=e.clientY-sw0.y;sw0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){glisse=Date.now();step(dx<0?1:-1)}});$('info').addEventListener('pointercancel',function(){sw0=null});
 function toggle(b){if(b!==big)morph(function(){big=b;render()})}
