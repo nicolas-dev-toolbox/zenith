@@ -31,7 +31,7 @@ function TN(n) {
 
 /* After restoring a copy: what the page kept itself, put back before everything else. */
 try {
-  var RP = window.N && N.repris && N.repris();
+  var RP = window.N && N.takeRestored && N.takeRestored();
   if (RP) {
     RP = JSON.parse(RP);
     Object.keys(RP).forEach(function (k) {

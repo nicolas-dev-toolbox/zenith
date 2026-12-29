@@ -20,7 +20,7 @@ if (process.argv[2] === '--ecart') {
     AL = vm.runInContext('ALIAS', w),
     cn = vm.runInContext('cieName', w),
     v = /function vraiVol\(c, r\) \{([\s\S]*?)\n  \}/.exec(fs.readFileSync(R + 'app/app.js', 'utf8'))[1],
-    vol = new Function('c', 'r', v);
+    flight = new Function('c', 'r', v);
   const mal = Object.keys(A).filter(
       (k) =>
         !/^[A-Z]{3}$/.test(k) ||
@@ -38,7 +38,7 @@ if (process.argv[2] === '--ecart') {
       ['TAR218', 'TS-IMU', 'TAR218'],
       ['FHURI', 'F-HURI', 'FHURI'],
       ['TUX12', '', 'TUX12'],
-    ].filter((x) => vol(x[0], x[1]) !== x[2]),
+    ].filter((x) => flight(x[0], x[1]) !== x[2]),
     col = ['TKJ', 'LVL', 'LAV'].filter((k) => AL[k]);
   console.log(Object.keys(A).length + ' compagnies vérifiées');
   if (mal.length || deux.length || cas.length || col.length) {

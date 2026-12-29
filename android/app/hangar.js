@@ -8,7 +8,7 @@ var Hangar = (function () {
     },
     st = [],
     tab = 'col',
-    catg = '',
+    category = '',
     q = '',
     lum = 'now',
     tok = 0;
@@ -145,8 +145,8 @@ var Hangar = (function () {
     'GAZL',
     'B407',
   ];
-  function nom(t) {
-    return nomType(t);
+  function name(t) {
+    return typeName(t);
   }
   function norm(s) {
     return String(s)
@@ -166,7 +166,7 @@ var Hangar = (function () {
       });
   }
   /* Liveries available in 3D for a type, and types available for an airline. */
-  function cies(t) {
+  function airlines(t) {
     var d = MODELS[t];
     if (!d || d.x) return [];
     var o = Object.keys(LIV[d.m] || {});
@@ -193,13 +193,13 @@ var Hangar = (function () {
       ' ',
     );
   /* Thumbnail of the type, otherwise the one of the type sharing the same model; empty = shown as a photo. */
-  function vig(t, a) {
+  function thumbnailFor(t, a) {
     if (!MODELS[t]) return '';
-    var sy = MODELS[t] && MODELS[t].x && styleDe(t);
-    if (sy && Live.vig(t + '_' + sy.k)) return 'vignettes/' + t + '_' + sy.k + '.webp';
-    if (Live.vig(a ? a + '-' + t : t)) return 'vignettes/' + (a ? a + '-' : '') + t + '.webp';
+    var sy = MODELS[t] && MODELS[t].x && styleOf(t);
+    if (sy && Live.hasThumbnail(t + '_' + sy.k)) return 'vignettes/' + t + '_' + sy.k + '.webp';
+    if (Live.hasThumbnail(a ? a + '-' + t : t)) return 'vignettes/' + (a ? a + '-' : '') + t + '.webp';
     if (a && (FLEET[a] || []).indexOf(t) >= 0) return 'vignettes/' + a + '-' + t + '.webp';
-    if (a && peint(t, a) !== a && !(MODELS[t] && MODELS[t].x)) return vig(t, peint(t, a));
+    if (a && paintOf(t, a) !== a && !(MODELS[t] && MODELS[t].x)) return thumbnailFor(t, paintOf(t, a));
     if (a && !(MODELS[t] && MODELS[t].x)) return '';
     if (VIG.indexOf(t) >= 0) return 'vignettes/' + t + '.webp';
     var d = MODELS[t],
@@ -246,7 +246,7 @@ var Hangar = (function () {
   function mdl(m) {
     return m ? '<i class="md m' + m + '" aria-label="Médaille ' + Jeu.MED[m].toLowerCase() + '"></i>' : '';
   }
-  function edi(k, id) {
+  function edition(k, id) {
     var L = Jeu.vers(k, id)
       .filter(function (v) {
         return typeof v.c === 'number' && v.c;
@@ -268,9 +268,9 @@ var Hangar = (function () {
     return (u ? ' ' + u : '') + (m ? ' evo' + m : '');
   }
   var EVO = ['', 'avion en relief', 'reflets', 'filet d\u2019or'];
-  function medDe(k, v) {
+  function medalOf(k, v) {
     var q = k === 'type' ? ['t', v] : k === 'obj' ? ['s', v.split('|')[0]] : 0;
-    return q && Col.has(q[0], q[1]) ? mdl(Jeu.med(q[0], q[1]).m) + (q[0] === 's' ? '' : edi(q[0], q[1])) : '';
+    return q && Col.has(q[0], q[1]) ? mdl(Jeu.med(q[0], q[1]).m) + (q[0] === 's' ? '' : edition(q[0], q[1])) : '';
   }
   function row(k, v, n, s, im, lk, sv, ph, li, z) {
     var kc = z && !li;
@@ -294,7 +294,7 @@ var Hangar = (function () {
           : im
             ? '<img alt="" loading="lazy" decoding="async" src="' + im + '">'
             : sv || '') +
-      (kc ? bdg(z) + medDe(k, v) : '') +
+      (kc ? bdg(z) + medalOf(k, v) : '') +
       '</span><span class="tx' +
       (n.length > 27 ? ' xl' : n.length > 19 ? ' lg' : '') +
       '"><b>' +
@@ -316,17 +316,17 @@ var Hangar = (function () {
     });
     return b ? b.pic : '';
   }
-  function fois(e, f) {
+  function times(e, f) {
     return (f ? 'croisée' : 'croisé') + (e.n > 1 ? ' ' + e.n + ' fois' : ' une fois');
   }
   /* Last airline seen with this type, for the thumbnail. */
   /* Airline seen with this type, even without a 3D livery. */
-  function vueAvec(t) {
+  function viewWith(t) {
     var P = Col.all('p'),
       b = '',
       l = 0;
     Object.keys(P).forEach(function (k) {
-      if (k.slice(4) === t && P[k].l > l && cieSure(t, k.slice(0, 3))) {
+      if (k.slice(4) === t && P[k].l > l && sureAirline(t, k.slice(0, 3))) {
         l = P[k].l;
         b = k.slice(0, 3);
       }
@@ -347,11 +347,11 @@ var Hangar = (function () {
       });
     return b;
   }
-  function jour(t) {
+  function day(t) {
     return new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   }
   /* Log: aircraft and space objects together, most recent first. */
-  function vus() {
+  function seenOnes() {
     var L = Col.all('v'),
       S = Col.all('s');
     return Object.keys(L)
@@ -403,7 +403,7 @@ var Hangar = (function () {
     ['7', '7 derniers jours'],
     ['30', '30 derniers jours'],
   ];
-  function nbf(f) {
+  function filterCount(f) {
     return f.r.length + (f.f ? 1 : 0) + (f.per ? 1 : 0) + (f.d3 ? 1 : 0) + (f.nv ? 1 : 0);
   }
   /* An aircraft is a code ("A320"), a space object is an object {id, n, k}: a single list, filtered by category. */
@@ -428,13 +428,13 @@ var Hangar = (function () {
   function got(x) {
     return Col.get(ko(x), ido(x));
   }
-  function tous(c) {
+  function every(c) {
     return (c === 'S' ? [] : ALL).concat(c && c !== 'S' ? [] : objs()).filter(function (x) {
       return (
         Jeu.cat(x, c) &&
         (typeof x !== 'string'
           ? !(tab === 'todo' && F.todo.nv)
-          : Col.has('t', x) || (!Col.eu(x) && !!(tab === 'todo' && F.todo.nv) === !!introuvable(x)))
+          : Col.has('t', x) || (!Col.eu(x) && !!(tab === 'todo' && F.todo.nv) === !!unfindable(x)))
       );
     });
   }
@@ -444,35 +444,35 @@ var Hangar = (function () {
   /* The content of a tab, for a category, before any filter. */
   function base(t, c) {
     return t === 'vus'
-      ? vus().filter(function (v) {
+      ? seenOnes().filter(function (v) {
           return !c || (v.sp ? c === 'S' : Jeu.cat(v.type, c));
         })
-      : tous(c).filter(function (x) {
+      : every(c).filter(function (x) {
           return !!got(x) === (t === 'col');
         });
   }
-  function niveau(x) {
-    return x && x.l ? rang(x) : ro(x);
+  function level(x) {
+    return x && x.l ? rank(x) : ro(x);
   }
   /* sauf = ignored setting, to count what each choice would give. */
-  function garde(f, sauf) {
+  function keep(f, except) {
     var J = new Date();
     J.setHours(0, 0, 0, 0);
     var min = f.per === '1' ? +J : f.per ? Date.now() - f.per * 864e5 : 0;
     return function (x) {
       var v = !!x.l;
       return (
-        (sauf === 'r' || !f.r.length || f.r.indexOf(v ? rang(x) : ro(x)) >= 0) &&
-        (sauf === 'per' || !min || !v || x.l >= min) &&
-        (sauf === 'f' || !f.f || (!v && !!GLO[x] && GLO[x].f === f.f)) &&
-        (sauf === 'd3' || !f.d3 || (typeof x === 'string' ? !!MODELS[x] : !v && !fam(x.k).flat))
+        (except === 'r' || !f.r.length || f.r.indexOf(v ? rank(x) : ro(x)) >= 0) &&
+        (except === 'per' || !min || !v || x.l >= min) &&
+        (except === 'f' || !f.f || (!v && !!GLO[x] && GLO[x].f === f.f)) &&
+        (except === 'd3' || !f.d3 || (typeof x === 'string' ? !!MODELS[x] : !v && !cardFamily(x.k).flat))
       );
     };
   }
-  function liste() {
+  function listOf() {
     var t = tab,
       f = F[t],
-      L = base(t, catg).filter(garde(f)),
+      L = base(t, category).filter(keep(f)),
       o = [];
     if (t === 'vus') {
       var d0 = new Date().toDateString(),
@@ -481,7 +481,7 @@ var Hangar = (function () {
       if (f.tri === 'anc') L.reverse();
       if (f.tri === 'rare')
         L.sort(function (a, b) {
-          return rang(b) - rang(a) || b.l - a.l;
+          return rank(b) - rank(a) || b.l - a.l;
         });
       if (f.tri === 'pres')
         L.sort(function (a, b) {
@@ -492,7 +492,7 @@ var Hangar = (function () {
           var j = new Date(v.l).toDateString();
           if (j !== jr) {
             jr = j;
-            o.push(j === d0 ? 'Aujourd\u2019hui' : j === d1 ? 'Hier' : jour(v.l));
+            o.push(j === d0 ? 'Aujourd\u2019hui' : j === d1 ? 'Hier' : day(v.l));
           }
         }
         o.push([rVu, v]);
@@ -500,7 +500,7 @@ var Hangar = (function () {
       return o;
     }
     var no = function (x) {
-        return typeof x === 'string' ? nom(x) : x.n;
+        return typeof x === 'string' ? name(x) : x.n;
       },
       w = function (x) {
         var c = RARE.t[x];
@@ -582,9 +582,9 @@ var Hangar = (function () {
           '<button data-g="' +
           c[0] +
           '" aria-pressed="' +
-          (catg === c[0]) +
+          (category === c[0]) +
           '" class="' +
-          (catg === c[0] ? 'on' : '') +
+          (category === c[0] ? 'on' : '') +
           (n ? '' : ' nul') +
           '"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="' +
           SIL[c[2]] +
@@ -598,7 +598,7 @@ var Hangar = (function () {
       '</div>'
     );
   }
-  function mot(n) {
+  function word(n) {
     return n > 1
       ? tab === 'vus'
         ? ' passages'
@@ -612,10 +612,10 @@ var Hangar = (function () {
           : ' carte';
   }
   /* One line: how many, in which order, which filters; each filter is removed with one tap. */
-  function barre(n) {
+  function bar(n) {
     var f = F[tab],
-      b = base(tab, catg).length,
-      k = nbf(f),
+      b = base(tab, category).length,
+      k = filterCount(f),
       A = [];
     f.r
       .slice()
@@ -637,9 +637,9 @@ var Hangar = (function () {
     return (
       '<p class="cb"><b>' +
       (k ? ZENITH.fr(n) + ' sur ' + ZENITH.fr(b) : ZENITH.fr(b)) +
-      mot(b) +
+      word(b) +
       '</b>' +
-      (tab === 'col' && !k ? ' sur ' + ZENITH.fr(tous(catg).length) + ' possibles' : '') +
+      (tab === 'col' && !k ? ' sur ' + ZENITH.fr(every(category).length) + ' possibles' : '') +
       '</p><div class="trf"><button id="htr"><svg viewBox="0 0 24 24"><path d="M8 5v14M4.500 15.500L8 19l3.500-3.500M16 19V5M12.500 8.500L16 5l3.500 3.500"/></svg><span>' +
       TRI[tab].find(function (c) {
         return c[0] === f.tri;
@@ -670,17 +670,17 @@ var Hangar = (function () {
         : '')
     );
   }
-  function feuille(quoi) {
+  function sheet(what) {
     var t = tab,
       f = F[t],
       o = document.createElement('div');
-    fermeF();
+    closeDialog();
     o.id = 'fs';
     /* Possible choices with their number, taking the other filters into account. */
-    function compte(k, fn) {
+    function tally(k, fn) {
       var m = {};
-      base(t, catg)
-        .filter(garde(f, k))
+      base(t, category)
+        .filter(keep(f, k))
         .forEach(function (x) {
           [].concat(fn(x)).forEach(function (c) {
             if (c) m[c] = (m[c] || 0) + 1;
@@ -688,7 +688,7 @@ var Hangar = (function () {
         });
       return m;
     }
-    function choix(k, v, n, c, on, z) {
+    function choice(k, v, n, c, on, z) {
       return (
         '<button data-fk="' +
         k +
@@ -708,13 +708,13 @@ var Hangar = (function () {
         '</button>'
       );
     }
-    function filtres() {
-      var R = compte('r', niveau),
+    function filters() {
+      var R = tally('r', level),
         h =
           '<h3>Rareté</h3><div class="wr">' +
           [1, 2, 3, 4, 5, 6]
             .map(function (z) {
-              return choix('r', z, Jeu.NIV[z].n, R[z] || 0, f.r.indexOf(z) >= 0, z);
+              return choice('r', z, Jeu.NIV[z].n, R[z] || 0, f.r.indexOf(z) >= 0, z);
             })
             .join('') +
           '</div>';
@@ -723,13 +723,13 @@ var Hangar = (function () {
           '<h3>Période</h3><div class="wr">' +
           PER.map(function (p) {
             var g = Object.assign({}, f, { per: p[0] });
-            return choix('per', p[0], p[1], base(t, catg).filter(garde(g)).length, f.per === p[0]);
+            return choice('per', p[0], p[1], base(t, category).filter(keep(g)).length, f.per === p[0]);
           }).join('') +
           '</div>';
         return h;
       }
-      if (catg !== 'S') {
-        var M = compte('f', function (x) {
+      if (category !== 'S') {
+        var M = tally('f', function (x) {
             return GLO[x] ? GLO[x].f : '';
           }),
           K = Object.keys(M).sort(function (a, b) {
@@ -757,22 +757,22 @@ var Hangar = (function () {
       return (
         h +
         '<h3>Image</h3><div class="wr">' +
-        choix(
+        choice(
           'd3',
           '1',
           'Avec modèle 3D',
-          base(t, catg).filter(garde(Object.assign({}, f, { d3: true }))).length,
+          base(t, category).filter(keep(Object.assign({}, f, { d3: true }))).length,
           f.d3,
         ) +
         '</div>' +
-        (t === 'todo' && catg !== 'S'
+        (t === 'todo' && category !== 'S'
           ? '<h3>Introuvables</h3><p class="nt">Ceux qui ne volent plus, ou qu\u2019aucun suivi n\u2019a repérés. Ils ne comptent pas dans ce qu\u2019il te reste à trouver.</p><div class="wr">' +
-            choix(
+            choice(
               'nv',
               '1',
               'Voir seulement ceux-là',
               ALL.filter(function (x) {
-                return introuvable(x) && !Col.has('t', x) && Jeu.cat(x, catg);
+                return unfindable(x) && !Col.has('t', x) && Jeu.cat(x, category);
               }).length,
               f.nv,
             ) +
@@ -780,11 +780,11 @@ var Hangar = (function () {
           : '')
       );
     }
-    function peint() {
+    function paintOf() {
       var y = o.firstChild ? o.querySelector('.fb').scrollTop : 0,
-        n = base(t, catg).filter(garde(f)).length;
+        n = base(t, category).filter(keep(f)).length;
       o.innerHTML =
-        quoi === 'tri'
+        what === 'tri'
           ? '<div class="fc" role="dialog" aria-label="Trier"><div class="fh"><b>Trier par</b></div><div class="fb tl">' +
             TRI[t]
               .map(function (c) {
@@ -803,9 +803,9 @@ var Hangar = (function () {
               .join('') +
             '</div></div>'
           : '<div class="fc" role="dialog" aria-label="Filtrer"><div class="fh"><b>Filtrer</b>' +
-            (nbf(f) ? '<button data-fz>Tout effacer</button>' : '') +
+            (filterCount(f) ? '<button data-fz>Tout effacer</button>' : '') +
             '</div><div class="fb">' +
-            filtres() +
+            filters() +
             '</div><button class="btn main" data-fok>' +
             (n ? 'Voir ' + (n > 1 ? 'les ' + ZENITH.fr(n) + ' résultats' : 'le résultat') : 'Aucun résultat') +
             '</button></div>';
@@ -816,19 +816,19 @@ var Hangar = (function () {
       var tr = e.target.closest('[data-tr]');
       if (tr) {
         f.tri = tr.dataset.tr;
-        fermeF();
-        maj();
+        closeDialog();
+        update();
         return;
       }
       if (e.target === o || e.target.closest('[data-fok]')) {
-        fermeF();
+        closeDialog();
         return;
       }
       if (e.target.closest('[data-fz]')) {
-        efface();
+        clearItem();
         f = F[t];
-        peint();
-        maj();
+        paintOf();
+        update();
         return;
       }
       var b = e.target.closest('[data-fk]');
@@ -843,20 +843,20 @@ var Hangar = (function () {
       } else if (k === 'd3') f.d3 = !f.d3;
       else if (k === 'nv') f.nv = !f.nv;
       else f[k] = f[k] === v ? '' : v;
-      peint();
-      maj();
+      paintOf();
+      update();
     };
     o.onchange = function (e) {
       if (e.target.dataset.fs) {
         f[e.target.dataset.fs] = e.target.value;
-        peint();
-        maj();
+        paintOf();
+        update();
       }
     };
-    peint();
+    paintOf();
     $('hg').appendChild(o);
   }
-  function efface() {
+  function clearItem() {
     F[tab] = Object.assign(F0(), { tri: F[tab].tri });
   }
   /* Card photo not found: the silhouette, never a broken image. */
@@ -876,13 +876,13 @@ var Hangar = (function () {
     },
     true,
   );
-  function fermeF() {
+  function closeDialog() {
     var o = $('fs');
     if (!o) return false;
     o.remove();
     return true;
   }
-  var maj = function () {};
+  var update = function () {};
   /* All the types in the world: the most common first, then by manufacturer. */
   var ALL = (function () {
     var a = CANON.filter(function (t) {
@@ -898,7 +898,7 @@ var Hangar = (function () {
           return !m[t];
         })
         .sort(function (x, y) {
-          return nom(x).localeCompare(nom(y), 'fr', { numeric: true });
+          return name(x).localeCompare(name(y), 'fr', { numeric: true });
         }),
     );
   })();
@@ -919,15 +919,15 @@ var Hangar = (function () {
         .sort(n),
     );
   })();
-  function pays(a) {
+  function country(a) {
     var c = RARE.a[a] && RARE.a[a].c;
     return (CIE[a] && CIE[a][1]) || (c && RARE.p[c]) || '';
   }
-  function anom(a) {
+  function fullTitle(a) {
     return CIE[a] ? CIE[a][0] : AIRLINES[a] || a;
   }
   /* Last pass of this type, and its airline if known: information about the aircraft, not something to collect. */
-  function vu1(t) {
+  function seenOnce(t) {
     var V = Col.all('v'),
       w = { type: t };
     Object.keys(V).forEach(function (i) {
@@ -935,26 +935,26 @@ var Hangar = (function () {
     });
     return w;
   }
-  function cieDe(w) {
-    var a = Col.cie(w);
-    return a ? anom(a) : '';
+  function airlineOf(w) {
+    var a = Col.airlineCode(w);
+    return a ? fullTitle(a) : '';
   }
   /* Same choice as the details: 3D if the type has its model or the livery seen, otherwise the photo of the aircraft that passed. */
   /* The right livery, otherwise a white aircraft, otherwise nothing (photo). */
   function vig3(t, a) {
     var d = MODELS[t];
-    return !d ? '' : d.x ? vig(t) : (a && vig(t, a)) || (blanc(t) ? vig(t, 'BLC') : '');
+    return !d ? '' : d.x ? thumbnailFor(t) : (a && thumbnailFor(t, a)) || (whiteModel(t) ? thumbnailFor(t, 'BLC') : '');
   }
   function rType(t) {
     var e = Col.get('t', t),
       l = e && last(t),
       px =
-        e && neutre(t, l)
+        e && neutral(t, l)
           ? pic(function (v) {
               return v.type === t;
             })
           : '',
-      im = px ? '' : !e || (MODELS[t] && MODELS[t].x) ? vig(t) : (l && vig(t, l)) || (blanc(t) ? vig(t, 'BLC') : ''),
+      im = px ? '' : !e || (MODELS[t] && MODELS[t].x) ? thumbnailFor(t) : (l && thumbnailFor(t, l)) || (whiteModel(t) ? thumbnailFor(t, 'BLC') : ''),
       /* A card always shows 3D when it exists: the "Photo" choice of the Sky screen does not apply to it. */ ph =
         px ||
         (e && !im
@@ -964,7 +964,7 @@ var Hangar = (function () {
             e.im ||
             ''
           : '');
-    return row('type', t, nom(t), e ? fois(e) : genre(t), im, !e, sil(t), ph, 0, Jeu.r('t', t));
+    return row('type', t, name(t), e ? times(e) : kindOf(t), im, !e, sil(t), ph, 0, Jeu.r('t', t));
   }
   /* Space: known objects, then everything CelesTrak lists as visible to the naked eye, then what was already seen. */
   function objs() {
@@ -988,7 +988,7 @@ var Hangar = (function () {
     });
     return L;
   }
-  function fam(k) {
+  function cardFamily(k) {
     return (
       Live.esp().find(function (e) {
         return e.k === k;
@@ -1003,7 +1003,7 @@ var Hangar = (function () {
   }
   function rObj(o) {
     var e = Col.get('s', o.id),
-      f = fam(o.k);
+      f = cardFamily(o.k);
     var rg = e && GEN(f) && Satcat.info(o.id),
       an = rg && rg.C[0] && rg.C[0][1] === 'lancement' ? 'lancé en ' + rg.C[0][0] + ', ' : '';
     /* Two objects of the same model: the launch year tells them apart. */ return row(
@@ -1011,8 +1011,8 @@ var Hangar = (function () {
       o.id + '|' + o.k,
       o.n.replace(/-/g, '-\u2060'),
       e
-        ? an + fois(e)
-        : fus(o.k) || /fus/i.test(f.n)
+        ? an + times(e)
+        : rocketFamily(o.k) || /fus/i.test(f.n)
           ? 'Étage de fusée en orbite'
           : o.k === 'satellite'
             ? 'Satellite'
@@ -1025,12 +1025,12 @@ var Hangar = (function () {
       Jeu.r('s', o.id, o.k),
     );
   }
-  function rang(v) {
+  function rank(v) {
     return v.sp ? Jeu.r('s', v.id, v.kind) : v.type ? Jeu.r('t', v.type) : 1;
   }
   function rVu(v) {
     if (v.sp) {
-      var f0 = fam(v.kind),
+      var f0 = cardFamily(v.kind),
         b0 = ESP.find(function (e) {
           return e.id === v.id;
         });
@@ -1041,14 +1041,14 @@ var Hangar = (function () {
         [
           f0.flat || /station/i.test(f0.n)
             ? 'Station spatiale'
-            : fus(v.kind)
+            : rocketFamily(v.kind)
               ? 'Étage de fusée'
               : v.kind === 'hubble'
                 ? 'Télescope spatial'
                 : 'Satellite',
-          jour(v.l) + ' à ' + new Date(v.l).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
+          day(v.l) + ' à ' + new Date(v.l).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
           v.n > 1 ? v.n + ' passages' : '',
-          v.d != null ? '' + ZENITH.cote(v.d) + '' : '',
+          v.d != null ? '' + ZENITH.sideText(v.d) + '' : '',
         ]
           .filter(Boolean)
           .join(', '),
@@ -1057,19 +1057,19 @@ var Hangar = (function () {
         sil('*'),
         '',
         1,
-        rang(v),
+        rank(v),
       );
     }
-    var a = Col.cie(v);
+    var a = Col.airlineCode(v);
     var im = vig3(v.type, a);
     return row(
       'vu',
       v.id,
-      v.type ? nom(v.type) : 'Type inconnu',
+      v.type ? name(v.type) : 'Type inconnu',
       [
-        a ? anom(a) : '',
-        jour(v.l) + ' à ' + new Date(v.l).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
-        v.d != null ? '' + ZENITH.cote(v.d) + '' : '',
+        a ? fullTitle(a) : '',
+        day(v.l) + ' à ' + new Date(v.l).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
+        v.d != null ? '' + ZENITH.sideText(v.d) + '' : '',
         v.n > 1 ? v.n + ' passages' : '',
       ]
         .filter(Boolean)
@@ -1079,11 +1079,11 @@ var Hangar = (function () {
       sil(v.type),
       im ? '' : v.pic,
       1,
-      rang(v),
+      rank(v),
     );
   }
   /* Lazy list: [function, argument] or a title; rendered in slices while scrolling. */
-  function part(L, k, f, id) {
+  function share(L, k, f, id) {
     var a = L.filter(function (x) {
         return Col.has(k, id(x));
       }).sort(function (x, y) {
@@ -1115,9 +1115,9 @@ var Hangar = (function () {
       if (L.length) o = o.concat([t + '<small>' + ZENITH.fr(L.length) + '</small>'], L);
     }
     if (all) {
-      p = part(
+      p = share(
         ALL.filter(function (t) {
-          return hit(nom(t) + ' ' + t + ' ' + (TYPES[t] || [''])[0] + ' ' + genre(t));
+          return hit(name(t) + ' ' + t + ' ' + (TYPES[t] || [''])[0] + ' ' + kindOf(t));
         }),
         't',
         rType,
@@ -1125,7 +1125,7 @@ var Hangar = (function () {
       );
       sec('Dans mes cartes', p.a);
       sec('À trouver', p.b);
-      p = part(
+      p = share(
         objs().filter(function (x) {
           return hit(
             x.n +
@@ -1153,11 +1153,11 @@ var Hangar = (function () {
       } else sec('Espace', p.a.concat(p.b));
       sec(
         'Passages',
-        vus()
+        seenOnes()
           .filter(function (v) {
             return v.sp
-              ? hit(v.name + ' ' + (fus(v.kind) ? 'fusee' : v.kind))
-              : hit(nom(v.type) + ' ' + v.type + ' ' + anom(Col.cie(v)) + ' ' + v.reg + ' ' + v.call);
+              ? hit(v.name + ' ' + (rocketFamily(v.kind) ? 'fusee' : v.kind))
+              : hit(name(v.type) + ' ' + v.type + ' ' + fullTitle(Col.airlineCode(v)) + ' ' + v.reg + ' ' + v.call);
           })
           .slice(0, 200)
           .map(function (v) {
@@ -1166,35 +1166,35 @@ var Hangar = (function () {
       );
       return o;
     }
-    return tab === 'defi' ? [] : liste();
+    return tab === 'defi' ? [] : listOf();
   }
   function prog(n) {
     if (q.trim()) return '';
-    if (tab === 'defi') return niv() + defis();
+    if (tab === 'defi') return levelName() + challenges();
     return (
       cats() +
-      barre(n) +
-      (tab === 'vus' && neufs().length
+      bar(n) +
+      (tab === 'vus' && brandNews().length
         ? '<button class="btn" id="habs" style="margin:12px 0 0">Revoir mes nouveautés (' +
-          neufs().length +
+          brandNews().length +
           ')</button>'
         : '')
     );
   }
   /* Empty list: say why, and offer what comes next. */
-  function rien() {
+  function emptyText() {
     var c = CATS.find(function (c) {
-        return c[0] === catg;
+        return c[0] === category;
       })[1].toLowerCase(),
-      b = base(tab, catg).length;
+      b = base(tab, category).length;
     if (b)
       return '<p class="vide">Rien ne correspond à ces filtres.</p><button class="btn" data-rx="*">Effacer les filtres</button>';
     if (tab === 'todo') return '<p class="vide">Tu as tout trouvé ici. Bravo !</p>';
     return (
       '<p class="vide">' +
       (tab === 'vus'
-        ? 'Aucun passage noté' + (catg ? ' dans « ' + c + ' »' : '') + ' pour l\u2019instant.'
-        : catg
+        ? 'Aucun passage noté' + (category ? ' dans « ' + c + ' »' : '') + ' pour l\u2019instant.'
+        : category
           ? 'Aucune carte dans « ' + c + ' » pour l\u2019instant.'
           : 'Pas encore de carte. La première arrive dès qu\u2019un appareil passe au-dessus de toi.') +
       '</p>' +
@@ -1202,7 +1202,7 @@ var Hangar = (function () {
     );
   }
   /* Challenges: weekly wanted notices, series to complete, milestones. */
-  function jauge(v, m) {
+  function gauge(v, m) {
     return '<span class="jg"><i style="width:' + Math.min(100, Math.round((v / m) * 100)) + '%"></i></span>';
   }
   function mini(x) {
@@ -1225,7 +1225,7 @@ var Hangar = (function () {
     );
   }
   /* Monthly series. */
-  function serieH() {
+  function seriesHeader() {
     var S = Jeu.serie(),
       G = Col.game();
     if (!S) return '';
@@ -1234,7 +1234,7 @@ var Hangar = (function () {
       }).length,
       d = new Date(),
       j = Math.ceil((new Date(d.getFullYear(), d.getMonth() + 1, 1) - d) / 864e5),
-      m = Jeu.moisN(S.m);
+      m = Jeu.monthNumber(S.m);
     return (
       '<h3>Série ' +
       (/^[ao]/.test(m) ? 'd\u2019' : 'de ') +
@@ -1243,9 +1243,9 @@ var Hangar = (function () {
       j +
       (j > 1 ? ' jours' : ' jour') +
       '</small></h3><p class="su">Croise ces appareils ' +
-      (new Date(S.t).getDate() > 1 ? 'à partir du ' + jour(S.t) : 'ce mois-ci') +
+      (new Date(S.t).getDate() > 1 ? 'à partir du ' + day(S.t) : 'ce mois-ci') +
       ' : leur carte gagne le cadre du mois, pour toujours.</p>' +
-      jauge(n, S.L.length) +
+      gauge(n, S.L.length) +
       '<p class="su">' +
       n +
       ' sur ' +
@@ -1258,9 +1258,9 @@ var Hangar = (function () {
           h = row(
             'type',
             t,
-            nom(t),
+            name(t),
             ok ? 'Gagné' : 'À croiser',
-            vig3(t, last(t)) || vig(t),
+            vig3(t, last(t)) || thumbnailFor(t),
             !e,
             sil(t),
             '',
@@ -1280,15 +1280,15 @@ var Hangar = (function () {
             .slice(-3)
             .reverse()
             .map(function (p) {
-              return 'Série de ' + Jeu.moisN(p.m) + ' : ' + p.n + ' sur ' + p.t;
+              return 'Série de ' + Jeu.monthNumber(p.m) + ' : ' + p.n + ' sur ' + p.t;
             })
             .join('. ') +
           '.</p>'
         : '')
     );
   }
-  function defis() {
-    var w = Jeu.avis(),
+  function challenges() {
+    var w = Jeu.notices(),
       j = Math.max(1, Math.ceil((w.s + 6048e5 - Date.now()) / 864e5)),
       G = Col.game();
     var B = [];
@@ -1302,7 +1302,7 @@ var Hangar = (function () {
     B.sort(function (a, b) {
       return b.z - a.z || b.l - a.l;
     });
-    var nv = Jeu.niveau(Jeu.points()),
+    var nv = Jeu.level(Jeu.points()),
       pr = Jeu.RANG.find(function (r) {
         return r[0] > nv.n;
       });
@@ -1319,9 +1319,9 @@ var Hangar = (function () {
             .join('') +
           '</div>'
         : '') +
-      serieH() +
+      seriesHeader() +
       '<h3>Missions du jour<small>+' +
-      Jeu.COFFRE +
+      Jeu.VAULT +
       ' points si tout est fait</small></h3>' +
       Jeu.missions()
         .map(function (m) {
@@ -1337,7 +1337,7 @@ var Hangar = (function () {
             ' sur ' +
             m.m +
             '</span></div>' +
-            jauge(m.v, m.m) +
+            gauge(m.v, m.m) +
             '<small>' +
             (m.ok ? 'Réussie, +' : '+') +
             Jeu.MPT +
@@ -1355,9 +1355,9 @@ var Hangar = (function () {
         return row(
           'type',
           i,
-          nom(i),
+          name(i),
           ok ? 'Trouvé, +' + Jeu.bonus(c) + ' points' : 'Prime de ' + Jeu.bonus(c) + ' points',
-          vig(i),
+          thumbnailFor(i),
           !ok,
           sil(i),
           '',
@@ -1390,7 +1390,7 @@ var Hangar = (function () {
             ' sur ' +
             n +
             '</span></div>' +
-            jauge(z.h, n) +
+            gauge(z.h, n) +
             '<div class="wr mi">' +
             s.L.map(function (i) {
               return (
@@ -1399,7 +1399,7 @@ var Hangar = (function () {
                 '" class="' +
                 (Col.has(s.k, i) ? 'on' : '') +
                 '">' +
-                E(court(i)) +
+                E(shorten(i)) +
                 '</button>'
               );
             }).join('') +
@@ -1410,36 +1410,36 @@ var Hangar = (function () {
         })
         .join('') +
       '<h3>Trophées</h3>' +
-      Jeu.DEFIS.map(function (d) {
+      Jeu.CHALLENGES.map(function (d) {
         var v = Jeu.val(d),
-          f = Jeu.fait(d),
+          f = Jeu.isDone(d),
           n = d.pal.length,
           m = d.pal[Math.min(f, n - 1)];
         return (
           '<div class="df tf' +
           (f === n ? ' ok' : '') +
           '">' +
-          tro(f) +
+          trophyRow(f) +
           '<div><div class="dt"><b>' +
           E(d.n) +
           '</b><span>' +
           (f ? Jeu.PAL[f - 1] : 'À gagner') +
           '</span></div>' +
-          jauge(v, m) +
+          gauge(v, m) +
           '<small>' +
           ZENITH.fr(v) +
           ' sur ' +
           ZENITH.fr(m) +
           ' ' +
           E(sg(d.d, m)) +
-          (f === n ? ', terminé' : ', ' + Jeu.PAL[f].toLowerCase() + ' : +' + Jeu.prix(d, f) + ' points') +
+          (f === n ? ', terminé' : ', ' + Jeu.PAL[f].toLowerCase() + ' : +' + Jeu.reward(d, f) + ' points') +
           '</small></div></div>'
         );
       }).join('')
     );
   }
-  function court(t) {
-    return (GLO[t] ? GLO[t].n : nom(t))
+  function shorten(t) {
+    return (GLO[t] ? GLO[t].n : name(t))
       .replace(/^(Citation|Falcon|Global|King Air) /, '$1 ')
       .replace(/ (Fighting Falcon|Super Hercules|Hercules|Skyhawk|Skylane|Cherokee)$/, '');
   }
@@ -1451,7 +1451,7 @@ var Hangar = (function () {
           return /^(pays|affaires)$/.test(m) ? m : b;
         });
   }
-  function tro(l) {
+  function trophyRow(l) {
     return (
       '<i class="tro p' +
       l +
@@ -1459,15 +1459,15 @@ var Hangar = (function () {
     );
   }
   /* mon niveau */
-  function niv() {
-    var n = Jeu.niveau(Jeu.points());
+  function levelName() {
+    var n = Jeu.level(Jeu.points());
     return (
       '<div id="hnb"><span class="nn">' +
       n.n +
       '</span><span class="nt1"><b>' +
-      n.rang +
+      n.rank +
       '</b>' +
-      jauge(n.a, n.b) +
+      gauge(n.a, n.b) +
       '<small>' +
       ZENITH.fr(n.p) +
       ' points, niveau ' +
@@ -1478,9 +1478,9 @@ var Hangar = (function () {
     );
   }
   /* Card of a profile (Friends): c = {k, id, z, n times, a airline, e versions, m medal, nm name, kd kind}. Drawn like mine, without reading my collection. */
-  function pnom(c) {
+  function shortTitle(c) {
     return c.k === 't'
-      ? nom(c.id)
+      ? name(c.id)
       : (
           ESP.find(function (e) {
             return e.id === c.id;
@@ -1489,19 +1489,19 @@ var Hangar = (function () {
           c.nm ||
           'Satellite';
   }
-  function silc(c) {
+  function silhouetteOf(c) {
     return sil(c.k === 's' ? '*' : c.id);
   }
   function pimg(c) {
     if (c.k === 's') {
-      var f = fam(c.kd);
+      var f = cardFamily(c.kd);
       return f.flat ? '' : 'espace/' + f.k + '-soleil.webp';
     }
     var m = MODELS[c.id];
-    return !m ? '' : m.x ? vig(c.id) : (c.a && vig(c.id, c.a)) || (blanc(c.id) ? vig(c.id, 'BLC') : '');
+    return !m ? '' : m.x ? thumbnailFor(c.id) : (c.a && thumbnailFor(c.id, c.a)) || (whiteModel(c.id) ? thumbnailFor(c.id, 'BLC') : '');
   }
-  function pcarte(c, sous) {
-    var n = pnom(c),
+  function cardPicture(c, below) {
+    var n = shortTitle(c),
       im = pimg(c),
       ed = Jeu.ED.filter(function (d) {
         return (c.e || 0) & d.b;
@@ -1532,11 +1532,11 @@ var Hangar = (function () {
       '"><b>' +
       E(n) +
       '</b>' +
-      (sous ? '<small>' + E(sous) + '</small>' : '') +
+      (below ? '<small>' + E(below) + '</small>' : '') +
       '</span></button>'
     );
   }
-  function brev() {
+  function shortName() {
     var F = Jeu.file(),
       n = F.length;
     return n
@@ -1566,11 +1566,11 @@ var Hangar = (function () {
     h.className = 'page';
     h.innerHTML =
       '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Niveau ' +
-      Jeu.niveau(Jeu.points()).n +
+      Jeu.level(Jeu.points()).n +
       '</button></div><div id="hnv"></div><p class="txt0" id="lvp" role="status" style="margin:0 0 12px"' +
-      (Live.phrase() ? '' : ' hidden') +
+      (Live.sentence() ? '' : ' hidden') +
       '>' +
-      E(Live.phrase()) +
+      E(Live.sentence()) +
       '</p><input id="hq" type="search" placeholder="Modèle, immatriculation, compagnie" aria-label="Rechercher dans le hangar" value="' +
       E(q) +
       '"><div class="opt" id="hs">' +
@@ -1598,7 +1598,7 @@ var Hangar = (function () {
         .forEach(function (b) {
           b.className = b.dataset.t === tab ? 'on' : '';
         });
-      $('hnv').innerHTML = brev();
+      $('hnv').innerHTML = shortName();
       L = rows();
       at = 0;
       var n = L.filter(function (x) {
@@ -1615,7 +1615,7 @@ var Hangar = (function () {
             ? '<p class="vide">Aucun résultat pour « ' +
               E(q) +
               ' ». Essaie un modèle (A320) ou une immatriculation.</p>'
-            : rien());
+            : emptyText());
       more(60);
       var k = $('hk');
       if (k) {
@@ -1636,7 +1636,7 @@ var Hangar = (function () {
       if ($('hr') && h.scrollTop + h.clientHeight > h.scrollHeight - 1200) more(60);
       if ($('hq')) list.y = h.scrollTop;
     };
-    maj = function () {
+    update = function () {
       up();
       h.scrollTop = 0;
     };
@@ -1656,7 +1656,7 @@ var Hangar = (function () {
         v = e.target.closest('[data-vt]');
       /* Changing category removes the previous filters: never an invisible or impossible filter. */
       if (g) {
-        catg = g.dataset.g;
+        category = g.dataset.g;
         ['col', 'todo', 'vus'].forEach(function (t) {
           F[t] = Object.assign(F0(), { tri: F[t].tri });
         });
@@ -1664,13 +1664,13 @@ var Hangar = (function () {
       } else if (x) {
         var f = F[tab],
           k = x.dataset.rx;
-        if (k === '*') efface();
+        if (k === '*') clearItem();
         else if (k === 'r') f.r.splice(f.r.indexOf(+x.dataset.rv), 1);
         else f[k] = k === 'd3' || k === 'nv' ? false : '';
         up();
       } else if (v) va(v.dataset.vt);
-      else if (e.target.closest('#htr')) feuille('tri');
-      else if (e.target.closest('#hft')) feuille('filtre');
+      else if (e.target.closest('#htr')) sheet('tri');
+      else if (e.target.closest('#hft')) sheet('filtre');
       else if (e.target.closest('#hvt')) push({ k: 'vit' });
       else if (e.target.closest('#habs')) push({ k: 'abs' });
     });
@@ -1708,7 +1708,7 @@ var Hangar = (function () {
       ['voie', 'Voie lactée'],
     ],
     lue = 'orbite';
-  function espace() {
+  function spaceItem() {
     return {
       orbite: { el: 40, az: 50, cloud: 0, rain: false, esp: 1 },
       lever: { el: 9, az: -122, cloud: 0, rain: false, esp: 2, sol: [-0.6, -0.205, -0.742] },
@@ -1738,13 +1738,13 @@ var Hangar = (function () {
     return e.k === 'fusee' || e.k === 'satellite' || !!e.g;
   }
   /* Registry figures, then those of the stage or satellite itself (never those of a sample model). */
-  function chif(e, rg) {
+  function figures(e, rg) {
     return (rg ? rg.A : []).concat(e.g ? e.spec : []);
   }
-  function fus(k) {
+  function rocketFamily(k) {
     return /^fus/.test(k || '');
   }
-  function dit(e) {
+  function explain(e) {
     return e.g ? e.s + '. Modèle 3D reconstitué d\u2019après ses caractéristiques connues.' : e.s + '.';
   }
   function spec(a) {
@@ -1774,7 +1774,7 @@ var Hangar = (function () {
   }
   function memo(k, id, kind) {
     var m = Jeu.med(k, id, kind),
-      d = ou1(k, id);
+      d = firstPlace(k, id);
     return (
       '<div class="mm">' +
       (d ? '<p class="nt">Débloqué le ' + E(d) + '.</p>' : '') +
@@ -1782,7 +1782,7 @@ var Hangar = (function () {
       (m.m
         ? mdl(m.m) + 'Médaille ' + (m.m === 3 ? 'd\u2019or' : m.m === 2 ? 'd\u2019argent' : 'de bronze') + '. '
         : '') +
-      (m.d != null ? 'Au plus près : ' + ZENITH.cote(m.d) + '. ' : '') +
+      (m.d != null ? 'Au plus près : ' + ZENITH.sideText(m.d) + '. ' : '') +
       (m.next
         ? PHR(
             m.next - m.n > 1 ? 'Encore {0} passages pour {1}' : 'Encore {0} passage pour {1}',
@@ -1798,7 +1798,7 @@ var Hangar = (function () {
         ? ''
         : '<div class="eds">' +
           Jeu.ED.map(function (d) {
-            var g = Jeu.eds(k, id).indexOf(d) >= 0;
+            var g = Jeu.editions(k, id).indexOf(d) >= 0;
             return (
               '<span class="' +
               (g ? 'on' : '') +
@@ -1829,7 +1829,7 @@ var Hangar = (function () {
     );
   }
   /* Not seen yet: greyed preview and nothing else. */
-  function clos(o) {
+  function closing(o) {
     tok++;
     window.Plane && window.Plane.stop();
     var h = $('hg'),
@@ -1846,7 +1846,7 @@ var Hangar = (function () {
         return x.id === o.sid;
       });
       if (so && so.rec && ZENITH.me()) mx = Jeu.maxEl(so, ZENITH.me().lat);
-      e = fam(o.esp);
+      e = cardFamily(o.esp);
       ttl = o.nm || e.n;
       im = e.flat ? '' : 'espace/' + e.k + '-soleil.webp';
       sv = sil('*');
@@ -1855,8 +1855,8 @@ var Hangar = (function () {
         return z.id === o.sid && z.t > Date.now();
       });
     } else {
-      ttl = nom(t);
-      im = (o.cie && vig(t, o.cie)) || vig(t);
+      ttl = name(t);
+      im = (o.cie && thumbnailFor(t, o.cie)) || thumbnailFor(t);
       sv = sil(t);
       what = 'Il se débloque';
     }
@@ -1869,8 +1869,8 @@ var Hangar = (function () {
       '</div><div class="ft"><h2><span class="big" id="hh"></span></h2><p class="su">Pas encore croisé</p>' +
       rl(o.sid ? 's' : 't', o.sid || t, o.esp) +
       '<p class="nt">' +
-      (!o.sid && introuvable(t)
-        ? introuvable(t) === 'fini'
+      (!o.sid && unfindable(t)
+        ? unfindable(t) === 'fini'
           ? 'Il ne vole plus : tous les exemplaires ont été retirés du service. Il ne compte pas dans ce qu\u2019il te reste à trouver.'
           : 'Aucun exemplaire repéré dans la base mondiale des avions : tu n\u2019as presque aucune chance de le croiser. Il ne compte pas dans ce qu\u2019il te reste à trouver.'
         : what +
@@ -1882,7 +1882,7 @@ var Hangar = (function () {
       (mx < 89
         ? '<p class="nt">Son orbite ne passe jamais au-dessus de ta position. Il faudra voyager plus près de l\u2019équateur.</p>'
         : '') +
-      (nx ? '<p class="nt"><b>Prochaine occasion ' + ZENITH.when(nx.t) + ', ' + ZENITH.cote(nx.d) + '.</b></p>' : '') +
+      (nx ? '<p class="nt"><b>Prochaine occasion ' + ZENITH.when(nx.t) + ', ' + ZENITH.sideText(nx.d) + '.</b></p>' : '') +
       '</div>';
     title('hh', ttl);
     $('hv').style.background = '#1b2226';
@@ -1890,7 +1890,7 @@ var Hangar = (function () {
     h.scrollTop = 0;
   }
   /* Family without a known model: what it is, what is known of the aircraft that passed, and what is not. */
-  function duType(o, t) {
+  function ofType(o, t) {
     var V = Col.all('v'),
       i =
         (o.plane && o.plane.id) ||
@@ -1905,9 +1905,9 @@ var Hangar = (function () {
       ? { id: i, reg: (o.plane && o.plane.reg) || (V[i] || {}).reg || '', desc: (o.plane && o.plane.desc) || '' }
       : null;
   }
-  function famille(o, t) {
+  function familyOf(o, t) {
     var f = FAM[t],
-      v = duType(o, t),
+      v = ofType(o, t),
       r = (v && v.reg) || '';
     return (
       '<p class="nt">' +
@@ -1921,45 +1921,45 @@ var Hangar = (function () {
           (r ? ' de ' + E(r) : '') +
           '.</p>'
         : '') +
-      (indicUlm(r)
+      (microlightSign(r)
         ? '<p class="nt">' + E(r) + ' est son indicatif radio : en France, ceux des ULM commencent par F-J.</p>'
         : '')
     );
   }
-  function modeleExact(o, t, my) {
-    var v = duType(o, t);
+  function exactModel(o, t, my) {
+    var v = ofType(o, t);
     if (!v || FAM[t].x) return;
-    function dit(n) {
+    function explain(n) {
       if (my === tok && $('fmo')) $('fmo').innerHTML = '<b>Modèle exact : ' + E(n) + '</b>';
     }
-    if (v.desc && !/^(ultra ?light|microlight|glider|balloon|ulac|glid|ball)/i.test(v.desc)) dit(v.desc);
+    if (v.desc && !/^(ultra ?light|microlight|glider|balloon|ulac|glid|ball)/i.test(v.desc)) explain(v.desc);
     else
       ZENITH.modele(v.id)
-        .then(dit)
+        .then(explain)
         .catch(function () {});
   }
-  function registre(o, my, vide) {
-    if (vide)
+  function registry(o, my, empty) {
+    if (empty)
       Satcat.un(o.sid, ZENITH.get)
         .then(function () {
-          if (my === tok) fiche(o);
+          if (my === tok) details(o);
         })
         .catch(function () {
           if (my === tok && $('rgo'))
             $('rgo').textContent = 'Le registre des objets spatiaux ne répond pas pour l\u2019instant.';
         });
     else if (!Satcat.info(o.sid).etage)
-      Satcat.operateur(o.sid, ZENITH.get)
+      Satcat.operatorOf(o.sid, ZENITH.get)
         .then(function (n) {
           if (n && my === tok && $('rgo')) $('rgo').textContent = 'Opérateur : ' + n + ' (SatNOGS DB).';
         })
         .catch(function () {});
   }
   /* Paints to choose from for an aircraft without an airline. */
-  function styles9(t, mode) {
+  function windowStyles(t, mode) {
     var L = t && mode === '3d' && Col.has('t', t) && MODELS[t] && MODELS[t].x && STYLES[t];
     if (!L || !L.length) return '';
-    var s = styleDe(t);
+    var s = styleOf(t);
     return (
       '<h3>Peinture</h3><div class="chp" id="hst">' +
       L.concat([{ k: '', n: 'D\u2019origine' }])
@@ -1978,15 +1978,15 @@ var Hangar = (function () {
       '</div>'
     );
   }
-  function fiche(o) {
-    if (o.sid ? !Col.has('s', o.sid) : o.lock || (o.type && !Col.has('t', o.type))) return clos(o);
+  function details(o) {
+    if (o.sid ? !Col.has('s', o.sid) : o.lock || (o.type && !Col.has('t', o.type))) return closing(o);
     tok++;
     var my = tok,
       h = $('hg'),
       t = o.type,
       d,
       file = '',
-      e = o.esp && fam(o.esp),
+      e = o.esp && cardFamily(o.esp),
       L,
       sp = '',
       links = '',
@@ -1995,22 +1995,22 @@ var Hangar = (function () {
       ch = '',
       ec = '',
       near = false,
-      cie = o.cie,
+      airline = o.cie,
       ex = o.plane;
     if (e) {
       if (!e.flat) d = { x: e.k, rot: e.rot };
       ttl = o.nm || e.n;
       var ce = Col.get('s', o.sid);
       var gx = o.sid && GEN(e);
-      sub = [!gx && o.nm && o.nm !== e.n ? e.s : '', ce ? fois(ce) : ''].filter(Boolean).join(', ') || e.s;
+      sub = [!gx && o.nm && o.nm !== e.n ? e.s : '', ce ? times(ce) : ''].filter(Boolean).join(', ') || e.s;
       if (gx) sub = sub.charAt(0).toUpperCase() + sub.slice(1);
       var rg = o.sid && GEN(e) ? Satcat.info(o.sid) : null;
       sp =
         o.sid && GEN(e)
           ? '<div id="rgs">' +
-            (rg || e.g ? spec(chif(e, rg)) : '') +
+            (rg || e.g ? spec(figures(e, rg)) : '') +
             '</div><p class="nt" id="rgo"></p><p class="nt">' +
-            E(dit(e)) +
+            E(explain(e)) +
             '</p>'
           : spec(e.spec);
       links =
@@ -2025,34 +2025,34 @@ var Hangar = (function () {
         '</button>';
       if (o.sid && GEN(e))
         setTimeout(function () {
-          registre(o, my, !rg);
+          registry(o, my, !rg);
         }, 0);
       var nx = ZENITH.passes().find(function (z) {
         return z.id === o.sid && z.t > Date.now();
       });
       if (nx) sub += '. Prochain passage ' + ZENITH.when(nx.t);
-      if (ce && ce.d != null) ec = 'Passé ' + ZENITH.cote(ce.d) + ' au plus près';
+      if (ce && ce.d != null) ec = 'Passé ' + ZENITH.sideText(ce.d) + ' au plus près';
     } else {
-      var L1 = cies(t),
+      var L1 = airlines(t),
         L0 = L1.filter(function (a) {
           return Col.has('p', a + '-' + t);
         });
-      if (cie === undefined) cie = o.cie = last(t) || L0[0] || vueAvec(t);
-      cie = cieSure(t, cie);
-      var m = habille(model3d(t, cie ? cie + '1' : '') || blanc(t), t),
-        bl = m && m.blanc;
+      if (airline === undefined) airline = o.cie = last(t) || L0[0] || viewWith(t);
+      airline = sureAirline(t, airline);
+      var m = dress(model3d(t, airline ? airline + '1' : '') || whiteModel(t), t),
+        bl = m && m.whiteModel;
       if (m) {
         d = m.def;
         file = m.file;
         near = m.near;
       }
-      ttl = nom(t);
-      sub = cie ? anom(cie) + (opere(t, cie) ? ', ' + PHR('vol assuré par {0}', anom(opere(t, cie))) : '') : '';
+      ttl = name(t);
+      sub = airline ? fullTitle(airline) + (operates(t, airline) ? ', ' + PHR('vol assuré par {0}', fullTitle(operates(t, airline))) : '') : '';
       var ct = Col.get('t', t);
-      sub = [sub, ex ? '' : fois(ct)].filter(Boolean).join(', ');
+      sub = [sub, ex ? '' : times(ct)].filter(Boolean).join(', ');
       if (ex) sub = [sub, ex.reg].filter(Boolean).join(', ');
       var vz = ex && Col.get('v', ex.id || o.vid);
-      if (vz && vz.d != null) ec = 'Passé ' + ZENITH.cote(vz.d);
+      if (vz && vz.d != null) ec = 'Passé ' + ZENITH.sideText(vz.d);
       var s = SPEC[t],
         real = MODELS[t] && MODELS[t].real,
         A = [];
@@ -2069,10 +2069,10 @@ var Hangar = (function () {
           [ZENITH.fr(real[0], 1) + ' m', 'longueur'],
           [ZENITH.fr(real[1], 1) + ' m', GLO[t] && GLO[t].c === 'H' ? 'rotor' : 'envergure'],
         );
-      if (!s && genre(t)) A.push([genre(t), 'motorisation']);
+      if (!s && kindOf(t)) A.push([kindOf(t), 'motorisation']);
       if (FAM[t]) A = FAM[t].s;
       sp = A.length ? spec(A) : '';
-      if (FAM[t]) sp = famille(o, t) + sp;
+      if (FAM[t]) sp = familyOf(o, t) + sp;
       if (L0.length > 1)
         ch =
           '<h3>Livrées croisées</h3><div class="chp">' +
@@ -2081,7 +2081,7 @@ var Hangar = (function () {
               '<button data-c="' +
               a +
               '" class="' +
-              (a === cie || peint(t, cie) === a ? 'on' : '') +
+              (a === airline || paintOf(t, airline) === a ? 'on' : '') +
               '">' +
               E(CIE[a][0]) +
               '</button>'
@@ -2102,7 +2102,7 @@ var Hangar = (function () {
             '</button>';
       }
       if (!ex && FAM[t]) {
-        var dv = duType(o, t);
+        var dv = ofType(o, t);
         if (FAM[t].x) {
           if (dv && dv.reg)
             links +=
@@ -2119,22 +2119,22 @@ var Hangar = (function () {
             E(dv.reg) +
             '</button>';
       }
-      if (cie && AIRLINES[cie])
-        links += '<button class="btn" data-ci="' + cie + '">Voir la compagnie ' + E(anom(cie)) + '</button>';
-      if (!TYPES[t]) links += '<button class="btn" data-w="' + E(nom(t)) + '">Chercher sur Wikipédia</button>';
+      if (airline && AIRLINES[airline])
+        links += '<button class="btn" data-ci="' + airline + '">Voir la compagnie ' + E(fullTitle(airline)) + '</button>';
+      if (!TYPES[t]) links += '<button class="btn" data-w="' + E(name(t)) + '">Chercher sur Wikipédia</button>';
       else links += '<button class="btn" data-w="' + E(TYPES[t][1]) + '">Lire l\u2019article Wikipédia</button>';
     }
     if (ex && !e && d && d.x) {
-      var cs = habille({ def: MODELS[t] }, t, ex.call);
+      var cs = dress({ def: MODELS[t] }, t, ex.call);
       if (cs) d = cs.def;
     }
     L = light(
       ex ? ex.track : 200,
     ); /* sw: the 3D / Photo switch only exists if the 3D is the right one. Without its colours in 3D: the photo alone, and the white model only if no photo is found. */
     var has = !!d,
-      nu = has && !e && !!t && neutre(t, cie),
+      nu = has && !e && !!t && neutral(t, airline),
       sw = has && !nu,
-      mode = nu ? (o.sansPhoto ? '3d' : 'photo') : o.mode || (has ? '3d' : 'photo');
+      mode = nu ? (o.withoutPhoto ? '3d' : 'photo') : o.mode || (has ? '3d' : 'photo');
     if (!has) mode = 'photo';
     h.className = 'page fi';
     h.innerHTML =
@@ -2156,10 +2156,10 @@ var Hangar = (function () {
           ? rl('s', o.sid, o.esp) + memo('s', o.sid, o.esp)
           : ''
         : (ec ? '<p class="su">' + E(ec) + '</p>' : '') +
-          (t ? rl('t', t) + styles9(t, mode) + sp + memo('t', t) : '')) +
+          (t ? rl('t', t) + windowStyles(t, mode) + sp + memo('t', t) : '')) +
       (bl && mode === '3d'
         ? '<p class="nt">' +
-          (cie ? 'Les couleurs de ' + E(anom(cie)) + ' n\u2019existent pas encore en 3D : ' : 'Compagnie inconnue : ') +
+          (airline ? 'Les couleurs de ' + E(fullTitle(airline)) + ' n\u2019existent pas encore en 3D : ' : 'Compagnie inconnue : ') +
           'modèle montré en blanc.</p>'
         : near
           ? '<p class="nt">Modèle 3D d\u2019un appareil proche. La photo montre le bon.</p>'
@@ -2167,7 +2167,7 @@ var Hangar = (function () {
             ? ''
             : ((nu && mode === 'photo') || !has) && !e
               ? '<p class="nt">Pas encore de 3D fidèle ' +
-                (cie ? 'aux couleurs de cette compagnie' : 'pour cet appareil') +
+                (airline ? 'aux couleurs de cette compagnie' : 'pour cet appareil') +
                 ' : voici une photo.</p>'
               : '') +
       (e || !t ? sp : '') +
@@ -2183,7 +2183,7 @@ var Hangar = (function () {
                 ((e ? lue : lum) === z[0] ? 'on' : '') +
                 '">' +
                 z[1] +
-                (z[0] === 'now' && ZENITH.meteo.ok ? ' (' + ZENITH.meteo.txt.toLowerCase() + ')' : '') +
+                (z[0] === 'now' && ZENITH.weather.ok ? ' (' + ZENITH.weather.txt.toLowerCase() + ')' : '') +
                 '</button>'
               );
             })
@@ -2201,9 +2201,9 @@ var Hangar = (function () {
       '</div>';
     if ($('hfx'))
       $('hfx').onclick = function () {
-        faux(o, t, mode, o.vue1);
+        wrong(o, t, mode, o.vue1);
       };
-    if (FAM[t]) modeleExact(o, t, my);
+    if (FAM[t]) exactModel(o, t, my);
     title('hh', ttl);
     h.querySelectorAll('.chp').forEach(function (z) {
       var b = z.querySelector('.on');
@@ -2212,36 +2212,36 @@ var Hangar = (function () {
     var v = $('hv');
     v.style.background = mode === '3d' ? bg(L, !!e) : '#0c1a1f';
     if (mode !== '3d') v.className = 'ph';
-    if (mode !== '3d' || e || (L && L.el < -2)) v.dataset.fonce = 1;
+    if (mode !== '3d' || e || (L && L.el < -2)) v.dataset.isDark = 1;
     FO = true;
     ZENITH.paint();
     $('hb').onclick = back;
     /* While searching: the picture of the model (white if the livery is missing, never another airline) or the silhouette, sharp at once, without a spinner; the text only comes if it lasts. Never an empty frame. */
     var gx3 = t && MODELS[t] && MODELS[t].x,
-      av = e ? '' : nu || bl ? vig(t, 'BLC') : vig(t, gx3 ? '' : cie),
+      av = e ? '' : nu || bl ? thumbnailFor(t, 'BLC') : thumbnailFor(t, gx3 ? '' : airline),
       at = document.createElement('div');
     at.className = 'hat';
     at.innerHTML = (av ? '<img alt="" src="' + av + '">' : '<span class="fsil">' + sil(e ? '*' : t) + '</span>') + '';
     v.insertBefore(at, v.firstChild);
     $('hm').setAttribute('role', 'status');
-    function dire(x) {
+    function say(x) {
       setTimeout(function () {
         if (my === tok && at.isConnected && !at.classList.contains('fin') && $('hm') && !$('hm').textContent)
           $('hm').textContent = x;
       }, 2500);
     }
-    function pret() {
+    function ready() {
       at.classList.add('fin');
       setTimeout(function () {
         at.remove();
       }, 470);
     }
     if (mode === '3d') {
-      dire('Chargement du modèle…');
-      window.Plane.live(v, d, file, e ? espace() : L, { space: !!e, decor: 1, pit: e ? 0.14 : 0.045 })
+      say('Chargement du modèle…');
+      window.Plane.live(v, d, file, e ? spaceItem() : L, { space: !!e, decor: 1, pit: e ? 0.14 : 0.045 })
         .then(function (r) {
           if (my !== tok) return;
-          pret();
+          ready();
           $('hm').textContent = r ? 'Fais tourner, pince pour zoomer' : '';
           setTimeout(function () {
             if (my === tok && $('hm')) $('hm').textContent = '';
@@ -2250,93 +2250,93 @@ var Hangar = (function () {
         .catch(function () {
           if (my !== tok) return;
           o.mode = 'photo';
-          o.horsLigne = 1;
-          o.sansPhoto = 0;
+          o.offline = 1;
+          o.withoutPhoto = 0;
           ZENITH.toast('Modèle 3D indisponible sans connexion');
-          fiche(o);
+          details(o);
         });
     } else {
       window.Plane && window.Plane.stop();
-      dire('Recherche d\u2019une photo…');
+      say('Recherche d\u2019une photo…');
       var P = e
           ? [
               function () {
                 return ZENITH.wiki(e.w, 'Photo');
               },
             ]
-          : photosFi(o, t, cie),
+          : freePhotos(o, t, airline),
         pi = 0;
       /* Colours missing in 3D: only the photo of this aircraft, or of its airline on this model, is better than the white model. */ if (
         nu &&
-        !o.horsLigne
+        !o.offline
       )
         P = P.slice(0, P.length - 5);
       /* An image that does not load counts as missing. After 3 s without an answer the next source starts too, but none is dropped: the search always goes to the end. After 6 s, a line says the search goes on. Everything failed: the 3D model, otherwise the silhouette and "Try again". */
-      var vu = false,
+      var seen = false,
         enc = 0,
-        mort = setTimeout(function () {
-          if (my !== tok || vu || !av) return;
+        dead = setTimeout(function () {
+          if (my !== tok || seen || !av) return;
           $('hm').textContent = 'Photo en cours de recherche, voici le modèle en attendant';
         }, 6000);
-      function rien() {
-        if (my !== tok || vu) return;
-        vu = true;
-        clearTimeout(mort);
-        if (has && !o.horsLigne) {
-          if (nu) o.sansPhoto = 1;
+      function emptyText() {
+        if (my !== tok || seen) return;
+        seen = true;
+        clearTimeout(dead);
+        if (has && !o.offline) {
+          if (nu) o.withoutPhoto = 1;
           else {
             o.mode = '3d';
             ZENITH.toast('Pas de photo pour le moment : voici le modèle 3D');
           }
-          fiche(o);
+          details(o);
           return;
         }
         at.classList.add('sans');
         $('hm').innerHTML = 'Photo indisponible pour le moment <button id="hre">Réessayer</button>';
         $('hre').onclick = function () {
-          o.horsLigne = 0;
-          o.sansPhoto = 0;
-          fiche(o);
+          o.offline = 0;
+          o.withoutPhoto = 0;
+          details(o);
         };
       }
-      (function essai() {
-        if (my !== tok || vu) return;
+      (function attempt() {
+        if (my !== tok || seen) return;
         if (pi >= P.length) {
-          if (!enc) rien();
+          if (!enc) emptyText();
           return;
         }
-        var parti = false,
-          mien = true,
-          tm = setTimeout(suite, 3000);
+        var gone = false,
+          own = true,
+          tm = setTimeout(nextPart, 3000);
         enc++;
-        function suite() {
-          if (parti) return;
-          parti = true;
+        function nextPart() {
+          if (gone) return;
+          gone = true;
           clearTimeout(tm);
-          essai();
+          attempt();
         }
         function rate() {
-          if (mien) {
-            mien = false;
+          if (own) {
+            own = false;
             enc--;
           }
-          if (parti) {
-            if (pi >= P.length && !enc) rien();
-          } else suite();
+          if (gone) {
+            if (pi >= P.length && !enc) emptyText();
+          } else nextPart();
         }
         P[pi++]()
           .then(function (p) {
-            if (my !== tok || vu) return;
+            if (my !== tok || seen) return;
             var i = new Image();
             i.alt = ttl;
             i.referrerPolicy = 'no-referrer';
             i.onload = function () {
-              if (my !== tok || vu) return;
-              vu = true;
-              clearTimeout(mort);
+              if (my !== tok || seen) return;
+              seen = true;
+              clearTimeout(dead);
               clearTimeout(tm);
               v.insertBefore(i, v.firstChild);
-              pret();
+              ready();
               o.vue1 = p.src;
               if ($('hfx')) $('hfx').hidden = false;
               $('hm').textContent = '';
@@ -2362,14 +2362,14 @@ var Hangar = (function () {
     }
     h.scrollTop = o.y || 0;
   }
-  function compagnie(a) {
+  function airlinePage(a) {
     tok++;
     window.Plane && window.Plane.stop();
-    var c = CIE[a] || [anom(a), pays(a), ''],
+    var c = CIE[a] || [fullTitle(a), country(a), ''],
       T = typesOf(a),
       h = $('hg'),
-      V = vus().filter(function (v) {
-        return Col.cie(v) === a;
+      V = seenOnes().filter(function (v) {
+        return Col.airlineCode(v) === a;
       }),
       L = LIVERY[a];
     h.className = 'page';
@@ -2391,7 +2391,7 @@ var Hangar = (function () {
         ? '<h3>Sa flotte en 3D</h3>' +
           T.map(function (t) {
             var e = Col.get('p', a + '-' + t);
-            return row('ct', a + '|' + t, nom(t), e ? fois(e) : 'Pas encore croisé', vig(t, a), !e, sil(t));
+            return row('ct', a + '|' + t, name(t), e ? times(e) : 'Pas encore croisé', thumbnailFor(t, a), !e, sil(t));
           }).join('')
         : '<p class="vide" style="grid-column:1/-1">Pas encore de livrée 3D pour cette compagnie. Ses avions s\u2019affichent en blanc.</p>') +
       (V.length ? '<h3>Ses passages</h3>' + V.slice(0, 40).map(rVu).join('') : '') +
@@ -2401,7 +2401,7 @@ var Hangar = (function () {
     h.scrollTop = 0;
   }
   /* On return: what passed since the last opening. */
-  function dur(m) {
+  function duration(m) {
     return m < 60
       ? m + '\u00a0min'
       : m < 1440
@@ -2410,9 +2410,9 @@ var Hangar = (function () {
   }
   function rAbs(e) {
     var h = new Date(e.t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
-      j = new Date(e.t).toDateString() !== new Date().toDateString() ? jour(e.t) + ', ' : '';
+      j = new Date(e.t).toDateString() !== new Date().toDateString() ? day(e.t) + ', ' : '';
     if (e.sp) {
-      var f = fam(e.kind);
+      var f = cardFamily(e.kind);
       return row(
         'obj',
         e.id + '|' + e.kind,
@@ -2422,7 +2422,7 @@ var Hangar = (function () {
           ', à ' +
           ZENITH.fr(e.alt / 1000) +
           ' km d\u2019altitude' +
-          (e.d != null ? ', ' + ZENITH.cote(e.d) + '' : ''),
+          (e.d != null ? ', ' + ZENITH.sideText(e.d) + '' : ''),
         f.flat ? '' : 'espace/' + f.k + '-soleil.webp',
         false,
         sil('*'),
@@ -2431,18 +2431,18 @@ var Hangar = (function () {
         Jeu.r('s', e.id, e.kind),
       );
     }
-    var a = Col.cie(e),
+    var a = Col.airlineCode(e),
       im = vig3(e.type, a),
       v = Col.get('v', e.id) || {};
     return row(
       'vu',
       e.id,
-      e.type ? nom(e.type) : 'Type inconnu',
+      e.type ? name(e.type) : 'Type inconnu',
       [
-        a ? anom(a) : '',
+        a ? fullTitle(a) : '',
         j + h,
         e.alt ? ZENITH.fr(Math.round(e.alt / 10) * 10) + ' m d\u2019altitude' : '',
-        e.d != null ? '' + ZENITH.cote(e.d) + '' : '',
+        e.d != null ? '' + ZENITH.sideText(e.d) + '' : '',
       ]
         .filter(Boolean)
         .join(', '),
@@ -2451,27 +2451,27 @@ var Hangar = (function () {
       sil(e.type),
       im ? '' : v.pic,
       1,
-      rang(e),
+      rank(e),
     );
   }
-  function neufs() {
+  function brandNews() {
     return ZENITH.abs().l.filter(function (e) {
       return e.nt;
     });
   }
-  function coupe() {
+  function cutBanner() {
     var g = ZENITH.abs().i.gap;
     return g >= 15
       ? '<div class="bx" style="margin-top:14px"><p class="txt">La veille a été coupée ' +
-          dur(g) +
+          duration(g) +
           ' : il peut manquer des passages. Mets la batterie sur «\u00a0Sans restriction\u00a0» pour Zénith.</p><button class="btn" id="habat">Régler la batterie</button></div>'
       : '';
   }
   /* News of the last absence and nothing else: passes already known are in the Log. */
-  function absence() {
+  function awayBanner() {
     tok++;
     window.Plane && window.Plane.stop();
-    var L = neufs(),
+    var L = brandNews(),
       h = $('hg');
     h.className = 'page';
     h.onscroll = null;
@@ -2482,8 +2482,8 @@ var Hangar = (function () {
       L.length +
       (L.length > 1 ? ' nouveautés' : ' nouveauté') +
       ' pendant ton absence</p>' +
-      coupe() +
-      brev() +
+      cutBanner() +
+      shortName() +
       '<div class="gr" style="margin-top:14px">' +
       L.map(rAbs).join('') +
       '</div><button class="btn main" id="hok" style="margin-top:22px">Voir le ciel maintenant</button>';
@@ -2497,7 +2497,7 @@ var Hangar = (function () {
       $('habat').onclick = function () {
         N.askBattery();
       };
-    h.scrollTop = absence.y || 0;
+    h.scrollTop = awayBanner.y || 0;
   }
   /* Reveal: one card to turn per discovery, from the most common to the rarest. */
   function visu(x) {
@@ -2517,7 +2517,7 @@ var Hangar = (function () {
     return d.querySelector('.nw').innerHTML.replace(/loading="lazy"/g, '');
   }
   /* "This is wrong": the picture disappears everywhere at once and the next one replaces it. */
-  function faux(o, t, mode, u) {
+  function wrong(o, t, mode, u) {
     var V = Col.all('v');
     if (mode === '3d') Live.refuse(t);
     else {
@@ -2527,7 +2527,7 @@ var Hangar = (function () {
           delete V[i].pic;
           delete V[i].cr;
           delete V[i].link;
-          ZENITH.oublie(i);
+          ZENITH.forget(i);
         }
       });
     }
@@ -2536,20 +2536,20 @@ var Hangar = (function () {
       if (k === t || (e.im && Refus.non(e.im))) Col.photo(k, '');
     });
     PV = {};
-    if (o.plane) ZENITH.oublie(o.plane.id || o.vid);
+    if (o.plane) ZENITH.forget(o.plane.id || o.vid);
     o.photo = null;
     o.mode = '';
     o.vue1 = '';
     Col.save();
     ZENITH.toast(mode === '3d' ? 'Modèle retiré, voici une photo' : 'Photo retirée, je cherche la suivante');
     o.y = 0;
-    fiche(o);
+    details(o);
   }
   /* Photos of the details, from the most faithful to the most general: the same as on the card (the aircraft that passed), then the airline, then the model. Livery chosen by hand: never the photo of another airline without saying so. */
-  function photosFi(o, t, cie) {
+  function freePhotos(o, t, airline) {
     var T = TYPES[t],
       g = GLO[t],
-      c = cie && anom(cie),
+      c = airline && fullTitle(airline),
       id = o.plane && o.plane.id,
       V = Col.all('v'),
       R = [],
@@ -2557,16 +2557,16 @@ var Hangar = (function () {
         return Promise.reject();
       },
       mm = c ? 'Même modèle, autre compagnie' : 'Photo';
-    if (o.photo && !o.photo.none && (o.photo.ex || !o.type || !neutre(t, cie)) && !Refus.non(o.photo.src))
+    if (o.photo && !o.photo.none && (o.photo.ex || !o.type || !neutral(t, airline)) && !Refus.non(o.photo.src))
       R.push(function () {
         return Promise.resolve(o.photo);
       });
     var L = Object.keys(V)
       .filter(function (i) {
-        return id ? i === id : V[i].type === t && (!o.livree || Col.cie(V[i]) === cie);
+        return id ? i === id : V[i].type === t && (!o.livree || Col.airlineCode(V[i]) === airline);
       })
       .sort(function (a, b) {
-        return (Col.cie(V[b]) === cie) - (Col.cie(V[a]) === cie) || !!V[b].pic - !!V[a].pic || V[b].l - V[a].l;
+        return (Col.airlineCode(V[b]) === airline) - (Col.airlineCode(V[a]) === airline) || !!V[b].pic - !!V[a].pic || V[b].l - V[a].l;
       })
       .slice(0, 3);
     L.forEach(function (i) {
@@ -2576,7 +2576,7 @@ var Hangar = (function () {
     });
     R.push(
       function () {
-        return c && T ? ZENITH.commons(c, T[0], '', t) : non();
+        return c && T ? ZENITH.commonsPhoto(c, T[0], '', t) : non();
       },
       function () {
         return ZENITH.phototype(t, mm);
@@ -2591,7 +2591,7 @@ var Hangar = (function () {
         return ZENITH.wikiq(t, mm);
       },
       function () {
-        return g ? ZENITH.commons(g.f, g.n, mm, t) : non();
+        return g ? ZENITH.commonsPhoto(g.f, g.n, mm, t) : non();
       },
     );
     return R;
@@ -2614,8 +2614,8 @@ var Hangar = (function () {
       : Promise.reject();
   }
   /* The photo found is kept: the small card shows the same as the large one. */
-  function photoDe(x) {
-    return photoDe0(x).then(function (p) {
+  function photoOf(x) {
+    return rawPhotoOf(x).then(function (p) {
       if (x.k === 't') Col.photo(x.id, p.src, p.cr);
       return p;
     });
@@ -2631,34 +2631,34 @@ var Hangar = (function () {
           L.forEach(function (e) {
             if (!e.isIntersecting) return;
             IO.unobserve(e.target);
-            var t = typeDe(e.target);
+            var t = typeOf(e.target);
             if (t && !PV[t]) {
               PV[t] = 1;
               PQ.push(t);
-              suitP();
+              nextPhoto();
             }
           });
         },
         { rootMargin: '300px' },
       );
-  function typeDe(b) {
+  function typeOf(b) {
     var c = b.dataset.ca;
     return c ? (c[0] === 't' ? c.slice(2) : '') : b.dataset.go === 'type' ? b.dataset.v : '';
   }
-  function sansImage() {
+  function withoutPicture() {
     if (IO && !$('hg').hidden && !$('hg').classList.contains('rv'))
       $('hg')
         .querySelectorAll('.kc:not(.lk0)')
         .forEach(function (b) {
-          var t = typeDe(b);
-          if (t && (b.querySelector('.nw>.sil') || nue(b, t))) IO.observe(b);
+          var t = typeOf(b);
+          if (t && (b.querySelector('.nw>.sil') || bare(b, t))) IO.observe(b);
         });
   }
   /* Card of an airliner without a livery: only the photo of the aircraft that passed can replace the neutral model. */
-  function nue(b, t) {
-    return b.querySelector('.nw>img') && Col.has('t', t) && neutre(t, last(t));
+  function bare(b, t) {
+    return b.querySelector('.nw>img') && Col.has('t', t) && neutral(t, last(t));
   }
-  function exacte(t) {
+  function exactType(t) {
     var V = Col.all('v'),
       L = Object.keys(V)
         .filter(function (i) {
@@ -2673,18 +2673,18 @@ var Hangar = (function () {
       return i ? spot(i).catch(un) : Promise.reject();
     })();
   }
-  function suitP() {
+  function nextPhoto() {
     if (pq || !PQ.length) return;
     pq = 1;
     var t = PQ.shift(),
-      fini = function () {
+      finished = function () {
         setTimeout(function () {
           pq = 0;
-          if (PQ.length) suitP();
+          if (PQ.length) nextPhoto();
           else Col.flush();
         }, 350);
       };
-    (MODELS[t] && neutre(t, last(t)) ? exacte(t) : photoDe({ k: 't', id: t }))
+    (MODELS[t] && neutral(t, last(t)) ? exactType(t) : photoOf({ k: 't', id: t }))
       .then(function (p) {
         var i = new Image();
         i.referrerPolicy = 'no-referrer';
@@ -2692,38 +2692,38 @@ var Hangar = (function () {
           $('hg')
             .querySelectorAll('.kc:not(.lk0)')
             .forEach(function (b) {
-              var s = typeDe(b) === t && (b.querySelector('.nw>.sil') || (nue(b, t) && b.querySelector('.nw>img')));
+              var s = typeOf(b) === t && (b.querySelector('.nw>.sil') || (bare(b, t) && b.querySelector('.nw>img')));
               if (s)
                 s.outerHTML =
                   '<span class="ph1"><img alt="" referrerpolicy="no-referrer" src="' + E(p.src) + '"></span>';
             });
-          fini();
+          finished();
         };
         i.onerror = function () {
           Col.photo(t, '');
-          fini();
+          finished();
         };
         i.src = p.src;
       })
-      .catch(fini);
+      .catch(finished);
   }
-  var sit = 0;
+  var site = 0;
   new MutationObserver(function () {
-    clearTimeout(sit);
-    sit = setTimeout(sansImage, 120);
+    clearTimeout(site);
+    site = setTimeout(withoutPicture, 120);
   }).observe($('hg'), { childList: true, subtree: true });
-  function photoDe0(x) {
-    var w = vu1(x.id),
+  function rawPhotoOf(x) {
+    var w = seenOnce(x.id),
       non = function () {
         return Promise.reject();
       };
     var T = TYPES[w.type],
       g = GLO[w.type],
-      c = cieDe(w);
+      c = airlineOf(w);
     if (w.pic) return Promise.resolve({ src: w.pic, cr: w.cr || 'Planespotters' });
     return spot(w.id)
       .catch(function () {
-        return c && T ? ZENITH.commons(c, T[0], '', w.type) : non();
+        return c && T ? ZENITH.commonsPhoto(c, T[0], '', w.type) : non();
       })
       .catch(function () {
         return ZENITH.phototype(w.type, 'Même modèle');
@@ -2738,41 +2738,41 @@ var Hangar = (function () {
         return ZENITH.wikiq(w.type, 'Même modèle');
       })
       .catch(function () {
-        return g ? ZENITH.commons(g.f, g.n, 'Même modèle', w.type) : non();
+        return g ? ZENITH.commonsPhoto(g.f, g.n, 'Même modèle', w.type) : non();
       });
   }
   /* The real 3D model of what just passed; nothing if its livery does not exist, the picture is kept then. */
   function mod(x) {
     if (x.k === 's') {
-      var f = fam((Col.get('s', x.id) || {}).kind);
+      var f = cardFamily((Col.get('s', x.id) || {}).kind);
       return f.flat ? null : { d: { x: f.k, rot: f.rot }, f: '', sp: 1 };
     }
     var t = x.id,
-      a = last(t) || vueAvec(t);
+      a = last(t) || viewWith(t);
     if (
-      neutre(t, a) &&
+      neutral(t, a) &&
       pic(function (v) {
         return v.type === t;
       })
     )
       return null;
-    var m = habille(model3d(t, a ? a + '1' : '') || blanc(t), t);
+    var m = dress(model3d(t, a ? a + '1' : '') || whiteModel(t), t);
     return m ? { d: m.def, f: m.file } : null;
   }
   /* The sentence that says why it is common or exceptional: only facts from the database. */
-  function fait(x) {
+  function done(x) {
     var q = x.k !== 's' && RARE[x.k][x.id];
     if (x.k === 't') {
       if (x.z === 6) return 'Aucun autre recensé en vol';
       /* The airline written is the one of the picture. */ var la =
           !(MODELS[x.id] && MODELS[x.id].x) && last(x.id),
-        qui = la && vig(x.id, la) ? anom(la) : cieDe(vu1(x.id));
-      if (qui) return 'Vu chez ' + qui;
+        who = la && thumbnailFor(x.id, la) ? fullTitle(la) : airlineOf(seenOnce(x.id));
+      if (who) return 'Vu chez ' + who;
       if (q && q.n && q.u !== 'M')
         return x.z > 2 && q.n < 1500
           ? 'Seulement ' + ZENITH.fr(q.n) + ' dans le monde'
           : ZENITH.fr(q.n) + ' recensés dans le monde';
-      return genre(x.id);
+      return kindOf(x.id);
     }
     return 'Croisé presque au-dessus de ta tête';
   }
@@ -2807,12 +2807,12 @@ var Hangar = (function () {
         if (h0 > 50) o.push([ZENITH.fr(Math.round(h0 / 10) * 10) + ' m', 'altitude croisée']);
       }
     } else {
-      var es = fam((Col.get('s', x.id) || {}).kind),
+      var es = cardFamily((Col.get('s', x.id) || {}).kind),
         rg = GEN(es) && Satcat.info(x.id);
       o = (rg && rg.C.length > 1 ? rg.C : GEN(es) ? [] : es.spec).slice(0, 4);
     }
     var ez = x.k !== 's' && Col.get(x.k, x.id);
-    if (ez && ez.d != null) o = o.slice(0, 3).concat([[ZENITH.metres(ez.d), 'à côté de toi']]);
+    if (ez && ez.d != null) o = o.slice(0, 3).concat([[ZENITH.metresText(ez.d), 'à côté de toi']]);
     return (
       '<span class="ss">' +
       o
@@ -2825,7 +2825,7 @@ var Hangar = (function () {
     );
   }
   /* The name always fits on one line: reduce the size rather than cut; as a last resort, the model without its manufacturer. */
-  function nomTient(b, sec) {
+  function nameFits(b, sec) {
     if (!b) return;
     b.style.whiteSpace = 'nowrap';
     var pc = getComputedStyle(b.parentNode),
@@ -2836,13 +2836,13 @@ var Hangar = (function () {
     }
     if (sec && b.textContent !== sec) {
       b.textContent = sec;
-      return nomTient(b);
+      return nameFits(b);
     }
     b.style.overflow = 'hidden';
     b.style.textOverflow = 'ellipsis';
   }
   /* Hints before a big card: from the vaguest to the most precise. */
-  function indices(x) {
+  function clues(x) {
     if (x.k === 's') return ['Il vient de l\u2019espace'];
     var g = GLO[x.id] || { f: '' },
       u = (RARE.t[x.id] || {}).u;
@@ -2854,7 +2854,7 @@ var Hangar = (function () {
         M: 'Un appareil militaire',
         H: 'Un hélicoptère',
       }[u] || 'Un appareil',
-      genre(x.id).replace(/^Hélicoptère, /, ''),
+      kindOf(x.id).replace(/^Hélicoptère, /, ''),
       g.f,
     ].filter(Boolean);
   }
@@ -2863,13 +2863,13 @@ var Hangar = (function () {
   function num(g) {
     return /^\d{1,4}$/.test(g || '') ? 'n°\u00a0' + g : g;
   }
-  function ou1(k, id) {
+  function firstPlace(k, id) {
     var e = Col.get(k, id);
     if (!e || !(e.f > 1e12)) return '';
     var o = e.o || {},
       d = new Date(e.f);
     return (
-      jour(e.f) +
+      day(e.f) +
       ' à ' +
       d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) +
       [o.c && ', vol ' + o.c, o.g && ', ' + num(o.g), o.h > 50 && ', à ' + ZENITH.fr(Math.round(o.h / 10) * 10) + ' m']
@@ -2879,7 +2879,7 @@ var Hangar = (function () {
   }
   function dn(x) {
     return x.k === 't'
-      ? nom(x.id)
+      ? name(x.id)
       : (
           ESP.find(function (e) {
             return e.id === x.id;
@@ -2891,7 +2891,7 @@ var Hangar = (function () {
     window.Plane && window.Plane.stop();
     var h = $('hg');
     if (!o.L) {
-      var A = (o.only || Jeu.file()).map(Jeu.carte).sort(function (a, b) {
+      var A = (o.only || Jeu.file()).map(Jeu.card).sort(function (a, b) {
         return a.z - b.z;
       });
       o.all = A;
@@ -2901,35 +2901,35 @@ var Hangar = (function () {
         return s + Jeu.pts(x);
       }, 0);
     }
-    if (!o.solo && !o.pq && o.L.length > 2) return paquet(o);
+    if (!o.solo && !o.pq && o.L.length > 2) return pack(o);
     var x = o.L[o.i],
       n = o.L.length,
       fx = FX[x ? x.z : 1],
       so = o.solo;
     if (!x) {
       /* Cards earned during the opening (satellites computed again, aircraft identified afterwards): added to the pack, never left in the Hangar. */
-      var tard = so
+      var late = so
         ? []
         : Jeu.file()
             .filter(function (q) {
               return !o.all.some(function (y) {
-                return Jeu.cle(y) === Jeu.cle(q);
+                return Jeu.keyOf(y) === Jeu.keyOf(q);
               });
             })
-            .map(Jeu.carte)
+            .map(Jeu.card)
             .sort(function (a, b) {
               return a.z - b.z;
             });
-      if (!tard.length) return fin(o);
-      o.all = o.all.concat(tard);
-      o.L = o.L.concat(tard);
+      if (!late.length) return finish(o);
+      o.all = o.all.concat(late);
+      o.L = o.L.concat(late);
       o.pq = 1;
-      tard.forEach(function (q) {
+      late.forEach(function (q) {
         o.x += Jeu.pts(q);
       });
-      if (o.saut) {
-        Jeu.vide(tard);
-        return fin(o);
+      if (o.jump) {
+        Jeu.empty(late);
+        return finish(o);
       }
       x = o.L[o.i];
       n = o.L.length;
@@ -2977,7 +2977,7 @@ var Hangar = (function () {
       '" role="button" tabindex="0" aria-label="Retourner la carte"><span class="rf rk"><em>Zénith</em><b>Touche pour révéler</b></span><span class="rf rt"><span class="nw">' +
       visu(x) +
       '</span><i class="ct">' +
-      Jeu.cote(x.k, x.id) +
+      Jeu.ratingOf(x.k, x.id) +
       '<small>rareté</small></i>' +
       bdg(x.z) +
       '<span class="rn' +
@@ -2985,19 +2985,19 @@ var Hangar = (function () {
       '"><b>' +
       E(dn(x)) +
       '</b><small>' +
-      E(x.ed ? vd : x.ev ? 'Croisé ' + Col.get(x.k, x.id).n + ' fois : ' + EVO[x.ev] : fait(x)) +
+      E(x.ed ? vd : x.ev ? 'Croisé ' + Col.get(x.k, x.id).n + ' fois : ' + EVO[x.ev] : done(x)) +
       '</small>' +
       stats(x) +
       '<em>' +
-      (so ? E(ou1(x.k, x.id).split(', ').slice(0, 2).join(', ')) : Jeu.pts(x) + ' points') +
+      (so ? E(firstPlace(x.k, x.id).split(', ').slice(0, 2).join(', ')) : Jeu.pts(x) + ' points') +
       '</em></span>' +
-      (x.k === 's' ? '' : edi(x.k, x.id, x.ed)) +
+      (x.k === 's' ? '' : edition(x.k, x.id, x.ed)) +
       (Jeu.med(x.k, x.id).m > 1 ? '<span class="iri"></span>' : '') +
       (so ? '<span class="ho z' + x.z + 'p"></span>' : '') +
       (x.z > 2 ? '<span class="orn"></span>' : '') +
       (x.z > 3 && !leg ? '<span class="fil"><i></i></span>' : '') +
       '</span></div>' +
-      lueurs(x.z, leg) +
+      glows(x.z, leg) +
       '</div>' +
       (so
         ? '<div class="acr"><button id="vdo">Au dos</button>' +
@@ -3010,12 +3010,12 @@ var Hangar = (function () {
       '>' +
       (so ? 'Fermer' : o.i + 1 < n ? 'Suivante' : 'Terminer') +
       '</button>';
-    rayons(h, x.z);
+    rays(h, x.z);
     if ($('rsh'))
       $('rsh').onclick = function () {
-        Amis.montrer(x.k, x.id);
+        Amis.reveal(x.k, x.id);
       };
-    nomTient(h.querySelector('.rn>b'), x.k === 't' ? (GLO[x.id] || {}).n || '' : '');
+    nameFits(h.querySelector('.rn>b'), x.k === 't' ? (GLO[x.id] || {}).n || '' : '');
     document.fonts
       .load('800 20px Anybody')
       .then(function () {
@@ -3023,12 +3023,12 @@ var Hangar = (function () {
         if (my !== tok || !nb) return;
         nb.textContent = dn(x);
         nb.style.overflow = nb.style.textOverflow = '';
-        nomTient(h.querySelector('.rn>b'), x.k === 't' ? (GLO[x.id] || {}).n || '' : '');
+        nameFits(h.querySelector('.rn>b'), x.k === 't' ? (GLO[x.id] || {}).n || '' : '');
       })
       .catch(function () {});
     var c = $('rc'),
       ou = 0,
-      parti = false,
+      gone = false,
       au = document.createElement('i');
     au.className = 'aur';
     au.style.cssText =
@@ -3042,22 +3042,22 @@ var Hangar = (function () {
       c.offsetHeight * 1.38298 +
       'px';
     c.parentNode.insertBefore(au, c);
-    function suite() {
+    function nextPart() {
       if (so) return back();
       o.i++;
       rev(o);
     }
     /* The card flies off to the side it is pushed to and uncovers the next one, laid on the pile. */
-    function envole(s) {
-      if (parti) return;
+    function flyAway(s) {
+      if (gone) return;
       au.classList.add('off');
-      if (so || CALME()) return suite();
-      parti = true;
+      if (so || CALM()) return nextPart();
+      gone = true;
       c.style.transition = 'translate .24s ease-in,rotate .24s ease-in';
       c.style.translate = s * 115 + 'vw 0';
       c.style.rotate = s * 16 + 'deg';
       setTimeout(function () {
-        if (my === tok) suite();
+        if (my === tok) nextPart();
       }, 200);
     }
     if (!so) {
@@ -3086,9 +3086,9 @@ var Hangar = (function () {
       c.addEventListener(
         'pointerdown',
         function (e) {
-          if (ou !== 2 || parti || g) return;
+          if (ou !== 2 || gone || g) return;
           e.stopPropagation();
-          glisse = false;
+          slide = false;
           g = { i: e.pointerId, x: e.clientX, t: performance.now(), d: 0, on: false };
         },
         true,
@@ -3100,7 +3100,7 @@ var Hangar = (function () {
           g.d = e.clientX - g.x;
           if (!g.on) {
             if (Math.abs(g.d) < 9) return;
-            g.on = glisse = true;
+            g.on = slide = true;
             try {
               c.setPointerCapture(g.i);
             } catch (x) {}
@@ -3113,49 +3113,49 @@ var Hangar = (function () {
         },
         true,
       );
-      var lache = function (e) {
+      var release = function (e) {
         if (!g || e.pointerId !== g.i) return;
         var h0 = g,
           v = h0.d / Math.max(1, performance.now() - h0.t);
         g = null;
-        repos = performance.now() + 340;
+        rest = performance.now() + 340;
         if (!h0.on) return;
         e.stopPropagation();
         if (
           e.type === 'pointerup' &&
           (Math.abs(h0.d) > c.offsetWidth * 0.26 || (Math.abs(v) > 0.45 && Math.abs(h0.d) > 24))
         )
-          return envole(h0.d < 0 ? -1 : 1);
+          return flyAway(h0.d < 0 ? -1 : 1);
         c.style.transition = 'translate .3s var(--e),rotate .3s var(--e)';
         c.style.translate = au.style.translate = '';
         c.style.rotate = au.style.rotate = '';
         setTimeout(function () {
-          if (!parti && !g) c.style.transition = '';
+          if (!gone && !g) c.style.transition = '';
         }, 320);
       };
-      c.addEventListener('pointerup', lache, true);
-      c.addEventListener('pointercancel', lache, true);
+      c.addEventListener('pointerup', release, true);
+      c.addEventListener('pointercancel', release, true);
     }
-    function face(rapide) {
+    function face(fast) {
       if (my !== tok) return;
       ou = 2;
       setTimeout(
         function () {
-          pret = 0;
+          ready = 0;
         },
-        rapide ? 350 : 950,
+        fast ? 350 : 950,
       );
       h.classList.remove('chg');
       h.classList.add('ouv');
       $('rn').disabled = false;
       c.setAttribute('aria-label', dn(x) + ', ' + Jeu.NIV[x.z].n);
-      if (!rapide) {
-        vib(fx.v);
-        eclats($('rp'), fx.p, x.z);
+      if (!fast) {
+        vibrate(fx.v);
+        sparkles($('rp'), fx.p, x.z);
       }
       /* Never a card without a picture: 3D, otherwise the photo of the aircraft that passed, otherwise a photo of the same airline, otherwise of the same model; always with its credit. */
       if (x.k !== 's' && !mod(x))
-        photoDe(x)
+        photoOf(x)
           .then(function (p) {
             if (my !== tok) return;
             var z = c.querySelector('.rt .nw'),
@@ -3191,24 +3191,24 @@ var Hangar = (function () {
           .catch(function () {});
 
       /* the first card of a pack waits for the end of the reveal */
-      if (mod(x)) liveCard.show('card', cardModel, CALME() ? false : rapide || o.i > 0 ? LiveView.CALM_MS : 1000);
+      if (mod(x)) liveCard.show('card', cardModel, CALM() ? false : fast || o.i > 0 ? LiveView.CALM_MS : 1000);
     }
-    var glisse = false;
+    var slide = false;
     var liveCard = LiveView.create({
       box: function () {
         return c.querySelector('.rt .nw');
       },
       isAlive: function () {
-        return my === tok && c.isConnected && !parti;
+        return my === tok && c.isConnected && !gone;
       },
       isReady: function () {
-        return !($('imm') || doigt || (!so && g) || document.hidden || c.classList.contains('dosv'));
+        return !($('imm') || finger || (!so && g) || document.hidden || c.classList.contains('dosv'));
       },
       onLive: function (live) {
         c.classList.toggle('d3', live);
       },
     });
-    c.rend = liveCard.lost;
+    c.renderInto = liveCard.lost;
     function cardModel() {
       var m = mod(x);
       return (
@@ -3220,18 +3220,18 @@ var Hangar = (function () {
         }
       );
     }
-    function touche() {
-      if (ou === 2 && !parti && !glisse && !c.classList.contains('dosv') && liveCard.startNow()) return;
+    function touched() {
+      if (ou === 2 && !gone && !slide && !c.classList.contains('dosv') && liveCard.startNow()) return;
       if (ou) return;
       ou = 1;
-      Jeu.vide([x].concat(so ? [] : o.all.slice(0, -o.L.length)));
-      var ms = CALME() ? 0 : lot ? Math.min(fx.ms, 900) : fx.ms;
+      Jeu.empty([x].concat(so ? [] : o.all.slice(0, -o.L.length)));
+      var ms = CALM() ? 0 : lot ? Math.min(fx.ms, 900) : fx.ms;
       if (!ms) return face();
       h.classList.add('chg');
       h.style.setProperty('--ms', ms + 'ms');
-      vib(fx.c);
+      vibrate(fx.c);
       if (x.z > 3) {
-        var I = indices(x).slice(0, x.z - 1);
+        var I = clues(x).slice(0, x.z - 1);
         I.forEach(function (s, i) {
           setTimeout(
             function () {
@@ -3248,16 +3248,16 @@ var Hangar = (function () {
       }
       setTimeout(face, ms);
     }
-    c.onclick = touche;
+    c.onclick = touched;
     c.onkeydown = function (e) {
-      if (e.key === 'Enter' || e.key === ' ') touche();
+      if (e.key === 'Enter' || e.key === ' ') touched();
     };
     /* The card follows the finger or the tilt of the phone, and its texture slides the opposite way. */
     var ho = h.querySelector('.ho'),
-      doigt = false,
+      finger = false,
       BASE = 180,
       nwr = Jeu.med(x.k, x.id).m ? c.querySelector('.rt .nw') : null;
-    function penche(px, py) {
+    function tilt(px, py) {
       c.style.transform = 'rotateX(' + (-py * 16).toFixed(2) + 'deg) rotateY(' + (BASE + px * 22).toFixed(2) + 'deg)';
       if (ho) {
         ho.style.setProperty('--hx', (-px * 46).toFixed(1) + 'px');
@@ -3269,19 +3269,19 @@ var Hangar = (function () {
       h.classList.add('gy');
     }
     c.onpointermove = function (e) {
-      if (ou !== 2 || parti || (c.classList.contains('d3') && e.target.closest('canvas'))) return;
+      if (ou !== 2 || gone || (c.classList.contains('d3') && e.target.closest('canvas'))) return;
       if (!so && g) return;
-      doigt = true;
+      finger = true;
       var b = c.getBoundingClientRect();
-      penche((e.clientX - b.left) / b.width - 0.5, (e.clientY - b.top) / b.height - 0.5);
+      tilt((e.clientX - b.left) / b.width - 0.5, (e.clientY - b.top) / b.height - 0.5);
     };
     c.onpointerup =
       c.onpointercancel =
       c.onpointerleave =
         function () {
-          doigt = false;
+          finger = false;
           lx = ly = 0;
-          repos = performance.now() + 300;
+          rest = performance.now() + 300;
           c.style.transition = '';
           c.style.transform = '';
           if (nwr) nwr.style.transform = '';
@@ -3293,8 +3293,8 @@ var Hangar = (function () {
       o2 = 0,
       lx = 0,
       ly = 0,
-      repos = 0,
-      pret = 1e15;
+      rest = 0,
+      ready = 1e15;
     function incline() {
       if (my !== tok || !c.isConnected) {
         if (GYR === my)
@@ -3305,7 +3305,7 @@ var Hangar = (function () {
       }
       requestAnimationFrame(incline);
       var now = performance.now();
-      if (ou !== 2 || doigt || parti || $('imm') || now < pret || now < repos || (!so && g)) return;
+      if (ou !== 2 || finger || gone || $('imm') || now < ready || now < rest || (!so && g)) return;
       var r = N.rot();
       if (!r) return;
       r = r.split(',').map(Number);
@@ -3331,9 +3331,9 @@ var Hangar = (function () {
       lx = nx;
       ly = ny;
       c.style.transition = 'none';
-      penche(lx, ly);
+      tilt(lx, ly);
     }
-    if (!CALME() && N.rot && N.sensors) {
+    if (!CALM() && N.rot && N.sensors) {
       GYR = my;
       try {
         N.sensors(true);
@@ -3342,36 +3342,36 @@ var Hangar = (function () {
     }
     /* On the back: the memory of the pass. Version: goes through those earned. Enter: step into the scenery. */
     if (so) {
-      var dos = false,
+      var showsBack = false,
         cv = Jeu.cur(x.k, x.id).c,
         rk = c.querySelector('.rk');
       $('vdo').onclick = function () {
         if (ou !== 2) return;
-        dos = !dos;
-        if (dos && !rk.classList.contains('sv')) {
+        showsBack = !showsBack;
+        if (showsBack && !rk.classList.contains('sv')) {
           rk.classList.add('sv');
           rk.innerHTML = souvenir(x);
         }
         lx = ly = 0;
-        repos = performance.now() + 620;
+        rest = performance.now() + 620;
         c.style.transition = '';
         c.style.transform = '';
         h.classList.remove('gy');
-        BASE = dos ? 360 : 180;
-        c.classList.toggle('dosv', dos);
-        $('vdo').textContent = dos ? 'Devant' : 'Au dos';
+        BASE = showsBack ? 360 : 180;
+        c.classList.toggle('dosv', showsBack);
+        $('vdo').textContent = showsBack ? 'Devant' : 'Au dos';
       };
       if ($('vve')) {
-        var dit1 = function () {
+        var describeOnce = function () {
           $('vve').textContent = (
             VL.find(function (v) {
               return v.c === cv;
             }) || VL[0]
           ).n;
         };
-        dit1();
+        describeOnce();
         $('vve').onclick = function () {
-          if (dos) $('vdo').onclick();
+          if (showsBack) $('vdo').onclick();
           cv =
             VL[
               (VL.findIndex(function (v) {
@@ -3380,30 +3380,30 @@ var Hangar = (function () {
                 1) %
                 VL.length
             ].c;
-          Jeu.choisit(x.k, x.id, cv);
+          Jeu.chosen(x.k, x.id, cv);
           c.className = c.className.replace(/ ?(cv-\S+|evo\d)/g, '') + look(x.k, x.id);
           var ie = c.querySelector('.rt>.ed');
           if (ie) ie.remove();
-          c.querySelector('.rt').insertAdjacentHTML('beforeend', x.k === 's' ? '' : edi(x.k, x.id));
-          dit1();
-          vib('0,10');
+          c.querySelector('.rt').insertAdjacentHTML('beforeend', x.k === 's' ? '' : edition(x.k, x.id));
+          describeOnce();
+          vibrate('0,10');
         };
       }
       if ($('v3d'))
         $('v3d').onclick = function () {
-          if (dos) $('vdo').onclick();
-          if (plg) entre(x, mod(x) || m0, c, $('v3d'), cv);
+          if (showsBack) $('vdo').onclick();
+          if (plg) enter(x, mod(x) || m0, c, $('v3d'), cv);
           else liveCard.startNow();
         };
     }
     $('rn').onclick = function () {
-      envole(-1);
+      flyAway(-1);
     };
     if ($('rs'))
       $('rs').onclick = function () {
         if (so) return back();
-        Jeu.vide(o.all);
-        o.saut = 1;
+        Jeu.empty(o.all);
+        o.jump = 1;
         o.i = n;
         rev(o);
       };
@@ -3411,7 +3411,7 @@ var Hangar = (function () {
     /* In a pack only the first one is turned: the next ones arrive face up, with the effect of their level. */
     else if (o.i > 0) {
       h.classList.add('dj');
-      Jeu.vide([x]);
+      Jeu.empty([x]);
       face();
     }
     h.scrollTop = 0;
@@ -3449,18 +3449,18 @@ var Hangar = (function () {
       T = '';
     if (x.k === 't') {
       Object.keys(Col.all('p')).forEach(function (q) {
-        if (q.slice(4) === x.id) A[anom(q.slice(0, 3))] = 1;
+        if (q.slice(4) === x.id) A[fullTitle(q.slice(0, 3))] = 1;
       });
     }
     if (e.f > 1e12)
       L.push([
         'Première rencontre',
-        jour(e.f) + ' à ' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
+        day(e.f) + ' à ' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
       ]);
     if (o.c || o.g) L.push(['Appareil', [o.c && 'vol ' + o.c, num(o.g)].filter(Boolean).join(', ')]);
     if (e.mt) L.push(['Ce jour-là', WMO(e.mt[0]) + ', ' + e.mt[1] + '\u00a0°C']);
     if (o.h > 50) L.push(['Altitude', ZENITH.fr(Math.round(o.h / 10) * 10) + ' m']);
-    if (e.d != null) L.push(['Au plus près', ZENITH.cote(e.d)]);
+    if (e.d != null) L.push(['Au plus près', ZENITH.sideText(e.d)]);
     L.push(['Passages', ZENITH.fr(e.n)]);
     if (n > 1 && n < e.n) L.push(['Appareils différents', ZENITH.fr(n)]);
     var a = Object.keys(A);
@@ -3489,7 +3489,7 @@ var Hangar = (function () {
         ') scale(.13) translate(-50 -50)" d="' +
         SIL.J +
         '"/></svg><small>Passage du ' +
-        jour(e.tr.t) +
+        day(e.tr.t) +
         '</small>';
     } else
       T = '<small>' + (x.k === 's' ? '' : 'La trajectoire s\u2019ajoutera ici au prochain passage suivi.') + '</small>';
@@ -3506,7 +3506,7 @@ var Hangar = (function () {
     );
   }
   /* Enter the card: the scenery loads while the card is still displayed, then we dive into it. */
-  function entre(x, m, c, b, cv) {
+  function enter(x, m, c, b, cv) {
     if ($('imm') || b.disabled) return;
     var my = tok,
       h = $('hg'),
@@ -3516,7 +3516,7 @@ var Hangar = (function () {
       dec = m.sp
         ? lue
         : { 1: 'nuit', 32: 'nuit', 8: 'soir', 16: 'orage', 2: 'matin', 4: 'jour', 64: 'gris' }[cv] || lum,
-      cie = t && (last(t) || vueAvec(t)),
+      airline = t && (last(t) || viewWith(t)),
       change = 0;
     b.disabled = true;
     b.textContent = 'Chargement\u2026';
@@ -3530,12 +3530,12 @@ var Hangar = (function () {
     h.appendChild(d);
     var v = d.firstChild;
     /* Paints of an aircraft without an airline, or liveries seen of an airliner: the same choices as in the details. */
-    function choix() {
+    function choice() {
       var P = (t && MODELS[t] && MODELS[t].x && STYLES[t]) || [],
-        S = P.length && styleDe(t),
+        S = P.length && styleOf(t),
         A =
           t && !P.length
-            ? cies(t).filter(function (a) {
+            ? airlines(t).filter(function (a) {
                 return Col.has('p', a + '-' + t);
               })
             : [],
@@ -3577,9 +3577,9 @@ var Hangar = (function () {
           'Livrée',
           'ima',
           A.map(function (a) {
-            return [a, anom(a)];
+            return [a, fullTitle(a)];
           }),
-          peint(t, cie),
+          paintOf(t, airline),
         ) +
         g('Décor', 'iml', m.sp ? LUE : LUM, dec);
       d.querySelectorAll('.chp').forEach(function (z) {
@@ -3587,41 +3587,41 @@ var Hangar = (function () {
         if (o) z.scrollLeft = o.offsetLeft - z.offsetWidth / 2 + o.offsetWidth / 2;
       });
     }
-    function pose(un) {
+    function place(un) {
       var a1 = lum,
         a2 = lue,
         L;
       if (m.sp) lue = dec;
       else lum = dec;
-      L = m.sp ? espace() : light(200);
+      L = m.sp ? spaceItem() : light(200);
       if (un) {
         lum = a1;
         lue = a2;
       }
-      var vu = un ? null : window.Plane.fige();
-      if (vu) {
+      var seen = un ? null : window.Plane.frozen();
+      if (seen) {
         v.querySelectorAll('.imf').forEach(function (i) {
           i.remove();
         });
-        v.appendChild(vu);
-      } else if (!un) vu = v.querySelector('.imf');
+        v.appendChild(seen);
+      } else if (!un) seen = v.querySelector('.imf');
       v.style.background = bg(L, !!m.sp);
       return window.Plane.live(
         v,
         m.d,
         m.f,
         L,
-        Object.assign({ space: !!m.sp, decor: 1, pit: m.sp ? 0.14 : 0.045 }, un ? { entre: 1 } : pose.vue || {}),
+        Object.assign({ space: !!m.sp, decor: 1, pit: m.sp ? 0.14 : 0.045 }, un ? { enter: 1 } : place.vue || {}),
       ).then(function (r) {
-        if (r && vu) {
-          v.appendChild(vu);
+        if (r && seen) {
+          v.appendChild(seen);
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {
-              vu.classList.add('fin1');
+              seen.classList.add('fin1');
             });
           });
           setTimeout(function () {
-            vu.remove();
+            seen.remove();
           }, 500);
         }
         return r;
@@ -3636,7 +3636,7 @@ var Hangar = (function () {
       e.stopPropagation();
       var z = e.target.closest('button');
       if (!z) return;
-      if (z.classList.contains('ic')) return sort();
+      if (z.classList.contains('ic')) return leave();
       var q = z.dataset,
         n = m;
       if (q.iml != null) {
@@ -3649,22 +3649,22 @@ var Hangar = (function () {
         n = mod(x);
         change = 1;
       } else if (q.ima) {
-        cie = q.ima;
-        n = habille(model3d(t, cie + '1'), t);
+        airline = q.ima;
+        n = dress(model3d(t, airline + '1'), t);
         n = n && { d: n.def, f: n.file };
       } else return;
       if (n) m = n;
-      vib('0,10');
+      vibrate('0,10');
       var s = window.Plane.state();
-      pose.vue = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
+      place.vue = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
       var g = [].map.call(d.querySelectorAll('.chp'), function (w) {
         return w.scrollLeft;
       });
-      choix();
+      choice();
       d.querySelectorAll('.chp').forEach(function (w, i) {
         w.scrollLeft = g[i] || 0;
       });
-      pose().catch(function () {
+      place().catch(function () {
         if (my === tok && d.isConnected) ZENITH.toast('Modèle 3D indisponible sans connexion');
       });
     };
@@ -3674,14 +3674,14 @@ var Hangar = (function () {
       var z = c.querySelector('.rt .nw');
       if (z) z.innerHTML = visu(x);
     };
-    choix();
-    pose(1)
+    choice();
+    place(1)
       .then(function (r) {
         if (my !== tok || !d.isConnected) return;
         if (!r) return rate();
         b.disabled = false;
         b.textContent = t0;
-        vib('0,30,40,60');
+        vibrate('0,30,40,60');
         c.classList.add('plo');
         requestAnimationFrame(function () {
           d.classList.add('on');
@@ -3693,7 +3693,7 @@ var Hangar = (function () {
         ZENITH.toast('Modèle 3D indisponible sans connexion');
       });
   }
-  function sort() {
+  function leave() {
     var d = $('imm');
     if (!d) return false;
     window.Plane && window.Plane.stop();
@@ -3706,7 +3706,7 @@ var Hangar = (function () {
     if (d.quitte) d.quitte();
     if (c) {
       c.classList.remove('plo');
-      if (c.rend) c.rend();
+      if (c.renderInto) c.renderInto();
     }
     d.id = '';
     d.classList.remove('on');
@@ -3716,7 +3716,7 @@ var Hangar = (function () {
     }, 320);
     return true;
   }
-  function paquet(o) {
+  function pack(o) {
     var h = $('hg'),
       n = o.all.length,
       z = o.L[o.L.length - 1].z,
@@ -3729,7 +3729,7 @@ var Hangar = (function () {
       '</p><button id="rs">Plus tard</button></div><div class="rm"><canvas class="ry"></canvas><canvas id="rp"></canvas><button id="pq" aria-label="Ouvrir le paquet"><span class="pa"></span><span class="pa pc"></span><span class="pb"><b class="big">Zénith</b><small>' +
       n +
       ' cartes</small></span></button><p class="pi">Déchire le haut avec ton doigt</p></div>';
-    rayons(h, z);
+    rays(h, z);
     Carte.prepare(
       o.L.map(function (x) {
         var c = /cv-\S+/.exec(look(x.k, x.id, x.ed));
@@ -3750,13 +3750,13 @@ var Hangar = (function () {
       if (o.pq || $('pq').dataset.non) return;
       o.pq = 1;
       h.classList.add('ouv');
-      vib('0,20,60,30,40,60');
-      eclats($('rp'), 30 + z * 12, z);
+      vibrate('0,20,60,30,40,60');
+      sparkles($('rp'), 30 + z * 12, z);
       setTimeout(
         function () {
           if (my === tok) rev(o);
         },
-        CALME() ? 0 : 480,
+        CALM() ? 0 : 480,
       );
     };
     h.scrollTop = 0;
@@ -3767,7 +3767,7 @@ var Hangar = (function () {
       pa = p.querySelector('.pa'),
       pc = p.querySelector('.pc');
     p.style.touchAction = 'none';
-    function pose(f, g) {
+    function place(f, g) {
       var a = (f * 100).toFixed(1) + '%';
       p.style.setProperty('--df', a);
       p.style.setProperty('--rf', ((1 - f) * 100).toFixed(1) + '%');
@@ -3795,32 +3795,32 @@ var Hangar = (function () {
         } catch (x) {}
       }
       var f = (D.f = Math.max(0, Math.min(1, (D.g ? -dx : dx) / (p.offsetWidth * 0.78))));
-      pose(f, D.g);
+      place(f, D.g);
       var k = Math.floor(f * 9);
       if (k > cr) {
         cr = k;
-        vib('0,' + (6 + k));
+        vibrate('0,' + (6 + k));
       }
       if (f >= 1) {
         D = null;
         $('pq').onclick();
       }
     });
-    function lachp(e) {
+    function releasePack(e) {
       if (!D || e.pointerId !== D.id) return;
       var d = D;
       D = null;
       if (!d.on) return;
       if (d.f > 0.55 && e.type === 'pointerup') return $('pq').onclick();
-      pose(0);
+      place(0);
       p.style.animation = '';
       p.dataset.non = '1';
       setTimeout(function () {
         delete p.dataset.non;
       }, 60);
     }
-    p.addEventListener('pointerup', lachp);
-    p.addEventListener('pointercancel', lachp);
+    p.addEventListener('pointerup', releasePack);
+    p.addEventListener('pointercancel', releasePack);
   }
   /* Staging per level: ms of waiting, sparks, vibration while waiting (c) then at the reveal (v). */
   var FX = [
@@ -3833,7 +3833,7 @@ var Hangar = (function () {
     { ms: 3900, p: 240, v: '0,120,40,120,40,120,40,600', c: '0,20,240,25,210,30,180,40,150,50,110,60,80,80,50,100' },
   ];
   /* Rays drawn only once, then simply rotated. */
-  function rayons(h, z) {
+  function rays(h, z) {
     var c = h.querySelector('.ry');
     if (!c) return;
     var N0 = 560,
@@ -3867,7 +3867,7 @@ var Hangar = (function () {
     }
   }
   /* One second of frames measured after the reveal: under 40 per second, the next cards use the light version. */
-  function mesureF(tk) {
+  function measureFlight(tk) {
     var n = 0,
       t0 = 0;
     requestAnimationFrame(function f(t) {
@@ -3882,11 +3882,11 @@ var Hangar = (function () {
         } catch (e) {}
     });
   }
-  function lueurs(z, leg) {
+  function glows(z, leg) {
     var o = '',
       i,
       n = leg ? 0 : [0, 0, 0, 0, 6, 8, 10][z],
-      T = TEINTE[z];
+      T = TINT[z];
     for (i = 0; i < Math.min(leg ? 1 : 3, [0, 0, 0, 1, 2, 3, 3][z]); i++) o += '<i class="ond o' + (i + 1) + '"></i>';
     if (n) {
       o += '<span class="brs" aria-hidden="true">';
@@ -3907,17 +3907,17 @@ var Hangar = (function () {
     }
     return o;
   }
-  function CALME() {
+  function CALM() {
     return matchMedia('(prefers-reduced-motion:reduce)').matches;
   }
-  function vib(p) {
+  function vibrate(p) {
     if (!p) return;
     try {
       if (N.vibe) N.vibe(p);
       else if (N.buzz) N.buzz();
     } catch (e) {}
   }
-  var TEINTE = [
+  var TINT = [
     [],
     ['#c9d2da'],
     ['#7fe0a8', '#1c7446', '#fff'],
@@ -3926,15 +3926,15 @@ var Hangar = (function () {
     ['#ffe08a', '#f5b521', '#fff3cf', '#ff9d2e'],
     ['#ff6b9a', '#ffd75e', '#6be4ff', '#a07bff', '#7dffb0', '#fff'],
   ];
-  function eclats(cv, n, z) {
-    if (!n || CALME()) return;
+  function sparkles(cv, n, z) {
+    if (!n || CALM()) return;
     var d = Math.min(2, devicePixelRatio || 1),
       W = cv.clientWidth,
       H = cv.clientHeight,
       x = cv.getContext('2d'),
       P = [],
       t0 = performance.now(),
-      T = TEINTE[z],
+      T = TINT[z],
       my = tok;
     cv.width = W * d;
     cv.height = H * d;
@@ -3983,18 +3983,18 @@ var Hangar = (function () {
       else x.clearRect(0, 0, W, H);
     })(t0);
   }
-  function fin(o) {
+  function finish(o) {
     var h = $('hg'),
       p = Jeu.points(),
-      a = Jeu.niveau(p - o.x),
-      b = Jeu.niveau(p),
+      a = Jeu.level(p - o.x),
+      b = Jeu.level(p),
       R = o.all.slice().reverse();
     var Q = Jeu.tropha();
     h.className = 'page';
     h.innerHTML =
       '<canvas id="rp" class="pl"></canvas><div class="hd"><h2><span class="big" id="hh"></span></h2></div>' +
       (b.n > a.n
-        ? '<p class="su">Tu passes au niveau ' + b.n + (b.rang !== a.rang ? ' : te voilà ' + E(b.rang) : '') + '.</p>'
+        ? '<p class="su">Tu passes au niveau ' + b.n + (b.rank !== a.rank ? ' : te voilà ' + E(b.rank) : '') + '.</p>'
         : '<p class="su">' +
           (function () {
             var d = R.length;
@@ -4006,9 +4006,9 @@ var Hangar = (function () {
             );
           })() +
           '</p>') +
-      (o.away ? coupe() : '') +
+      (o.away ? cutBanner() : '') +
       '<div id="hnv">' +
-      niv() +
+      levelName() +
       '</div>' +
       (Q.length
         ? '<h3>' +
@@ -4017,7 +4017,7 @@ var Hangar = (function () {
           Q.map(function (q) {
             var d =
                 q.d &&
-                Jeu.DEFIS.find(function (z) {
+                Jeu.CHALLENGES.find(function (z) {
                   return z.id === q.d;
                 }),
               z =
@@ -4027,7 +4027,7 @@ var Hangar = (function () {
                 });
             return (
               '<div class="tr0">' +
-              tro(d ? q.l : 6) +
+              trophyRow(d ? q.l : 6) +
               '<span><b>' +
               E(d ? d.n : z.n) +
               '</b><small>' +
@@ -4038,7 +4038,7 @@ var Hangar = (function () {
                   ' ' +
                   sg(d.d, d.pal[q.l - 1]) +
                   ', +' +
-                  Jeu.prix(d, q.l - 1) +
+                  Jeu.reward(d, q.l - 1) +
                   ' points'
                 : 'Série complète, +' + z.x + ' points') +
               '</small></span></div>'
@@ -4071,8 +4071,8 @@ var Hangar = (function () {
         N.askBattery();
       };
     if (b.n > a.n) {
-      vib(FX[4].v);
-      eclats($('rp'), 90, 5);
+      vibrate(FX[4].v);
+      sparkles($('rp'), 90, 5);
     }
     $('rn').onclick = back;
     $('hnb').onclick = function () {
@@ -4084,7 +4084,7 @@ var Hangar = (function () {
     h.scrollTop = 0;
   }
   /* Showcase: one featured card, large and in 3D, and eight others; cards of your choice, in the order you want. */
-  function vitr() {
+  function showcasePage() {
     var G = Col.game(),
       a = G.vt || [],
       o = [];
@@ -4093,14 +4093,14 @@ var Hangar = (function () {
       o.push(c && Col.has(c[0], c[1]) ? a[i] : null);
     }
     /* Nothing chosen: the nine finest. */ if (!o.some(Boolean))
-      miennes()
+      ownWindow()
         .slice(0, 9)
         .forEach(function (x, i) {
           o[i] = x.k + '|' + x.id;
         });
     return o;
   }
-  function miennes() {
+  function ownWindow() {
     var B = [];
     ['t', 's'].forEach(function (k) {
       var L = Col.all(k);
@@ -4114,20 +4114,20 @@ var Hangar = (function () {
   }
   var PAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></svg>';
   /* Empty place: the shape of a card, engraved in the background. */
-  var VIDE9 =
+  var EMPTY_GRID =
     '<svg class="vvi" viewBox="0 0 300 470" aria-hidden="true"><path d="M8 46L150 8l142 38v378l-142 38L8 424z"/><path d="M150 205v60M120 235h60"/></svg>';
   var CORB =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500"/></svg>';
-  function vitrine() {
+  function showcase() {
     tok++;
     var my = tok;
     window.Plane && window.Plane.stop();
     var h = $('hg'),
-      A = vitr(),
+      A = showcasePage(),
       n = A.filter(Boolean).length,
-      haut = A[0] && A[0].split('|');
+      top = A[0] && A[0].split('|');
     h.className = 'page';
-    h.classList.add('vpg', 'z' + (haut ? Jeu.r(haut[0], haut[1]) : 1));
+    h.classList.add('vpg', 'z' + (top ? Jeu.r(top[0], top[1]) : 1));
     h.onscroll = null;
     h.innerHTML =
       '<div class="hd"><button class="ic" id="hb" aria-label="Retour">' +
@@ -4142,11 +4142,11 @@ var Hangar = (function () {
           i +
           '">' +
           (c
-            ? mini(Jeu.carte({ k: q[0], id: q[1] }))
+            ? mini(Jeu.card({ k: q[0], id: q[1] }))
             : '<button class="vvb" aria-label="Choisir une carte pour la place ' +
               (i + 1) +
               '">' +
-              VIDE9 +
+              EMPTY_GRID +
               '</button>') +
           '</div>'
         );
@@ -4160,30 +4160,30 @@ var Hangar = (function () {
       '<b>Retirer</b></div>';
     ZENITH.big1($('hh'), 'Ma vitrine', Object.assign({ cut: 112 }, ZENITH.FIT[ZENITH.cfg.theme], { px: 26, top: 28 }));
     h.scrollTop = 0;
-    function garde9() {
+    function saveShowcase() {
       Col.game().vt = A;
       Col.save();
-      clearTimeout(garde9.t);
-      garde9.t = setTimeout(function () {
-        Amis.envoie();
+      clearTimeout(saveShowcase.t);
+      saveShowcase.t = setTimeout(function () {
+        Amis.publishProfile();
       }, 3000);
     }
     $('hb').onclick = back;
     if ($('vsh'))
       $('vsh').onclick = function () {
-        Amis.montrerV();
+        Amis.revealWindow();
       };
     var g = h.querySelector('.vgr'),
       S9 = [].slice.call(g.querySelectorAll('.vpl')),
       po = h.querySelector('.vpo'),
       D = null,
-      saute = false;
+      skip = false;
     /* The featured card really turns, as soon as the screen is calm. */
     function unE() {
       var c = A[0] && S9[0].querySelector('.kc');
-      if (!c || !window.Plane || CALME()) return;
+      if (!c || !window.Plane || CALM()) return;
       var q = A[0].split('|'),
-        m = mod(Jeu.carte({ k: q[0], id: q[1] })),
+        m = mod(Jeu.card({ k: q[0], id: q[1] })),
         z = c.querySelector('.nw');
       if (!m || !z) return;
       window.Plane.live(
@@ -4194,7 +4194,7 @@ var Hangar = (function () {
         { space: !!m.sp, eco: 1, pit: 0.1, zoom: 1.2 },
       ).catch(function () {});
     }
-    function fige() {
+    function frozen() {
       window.Plane && window.Plane.stop();
     }
     setTimeout(function () {
@@ -4202,28 +4202,28 @@ var Hangar = (function () {
     }, 450);
     g.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (saute) {
-        saute = false;
+      if (skip) {
+        skip = false;
         return;
       }
       var p = e.target.closest('.vpl');
       if (!p) return;
       var i = +p.dataset.i;
       if (!A[i]) return push({ k: 'vch', i: i });
-      menu9(p, i);
+      cellMenu(p, i);
     });
     /* A tapped card: three actions, below it. */
-    function menu9(p, i) {
+    function cellMenu(p, i) {
       var v = h.querySelector('.vme');
       if (v) v.remove();
       S9.forEach(function (x) {
         x.classList.remove('vsl');
       });
-      if (menu9.i === i && v) {
-        menu9.i = -1;
+      if (cellMenu.i === i && v) {
+        cellMenu.i = -1;
         return;
       }
-      menu9.i = i;
+      cellMenu.i = i;
       p.classList.add('vsl');
       var m = document.createElement('div');
       m.className = 'vme';
@@ -4237,18 +4237,18 @@ var Hangar = (function () {
         e.stopPropagation();
         var b = e.target.closest('button');
         if (!b) return;
-        menu9.i = -1;
+        cellMenu.i = -1;
         var q = A[i].split('|');
-        if (b.dataset.v9 === 'voir') push({ k: 'rev', solo: 1, L: [Jeu.carte({ k: q[0], id: q[1] })], i: 0 });
+        if (b.dataset.v9 === 'voir') push({ k: 'rev', solo: 1, L: [Jeu.card({ k: q[0], id: q[1] })], i: 0 });
         else if (b.dataset.v9 === 'chg') push({ k: 'vch', i: i });
         else {
           A[i] = null;
-          garde9();
-          vitrine();
+          saveShowcase();
+          showcase();
         }
       };
     }
-    menu9.i = -1;
+    cellMenu.i = -1;
     /* Moving: with a finger, press and hold (otherwise the screen scrolls); the target card slides to the freed place, so the result shows before letting go. */
     g.addEventListener('dragstart', function (e) {
       e.preventDefault();
@@ -4256,17 +4256,17 @@ var Hangar = (function () {
     g.addEventListener('contextmenu', function (e) {
       e.preventDefault();
     });
-    function centre(p) {
+    function center(p) {
       return { x: p.offsetLeft + p.offsetWidth / 2, y: p.offsetTop + p.offsetHeight / 2, w: p.offsetWidth };
     }
-    function vers(p, q) {
-      var a = centre(p),
-        b = centre(q);
+    function towards(p, q) {
+      var a = center(p),
+        b = center(q);
       return 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(' + b.w / a.w + ')';
     }
     g.addEventListener('pointerdown', function (e) {
       var p = e.target.closest('.vpl');
-      saute = false;
+      skip = false;
       if (!p || !A[p.dataset.i] || D || e.target.closest('.vme')) return;
       D = {
         p: p,
@@ -4280,15 +4280,15 @@ var Hangar = (function () {
         id: e.pointerId,
         on: false,
       };
-      if (e.pointerType !== 'mouse') D.t = setTimeout(prend9, 190);
+      if (e.pointerType !== 'mouse') D.t = setTimeout(takeCard, 190);
     });
-    function prend9() {
+    function takeCard() {
       if (!D || D.on) return;
       D.on = true;
-      if (D.i === 0) fige();
+      if (D.i === 0) frozen();
       var me = h.querySelector('.vme');
       if (me) me.remove();
-      menu9.i = -1;
+      cellMenu.i = -1;
       S9.forEach(function (x) {
         x.classList.remove('vsl');
       });
@@ -4298,9 +4298,9 @@ var Hangar = (function () {
       try {
         g.setPointerCapture(D.id);
       } catch (x) {}
-      vib('0,18');
+      vibrate('0,18');
       /* Taken from the top of the poster, the large card shrinks under the finger. */
-      var a = centre(D.p),
+      var a = center(D.p),
         w = S9[8].offsetWidth,
         r = g.getBoundingClientRect();
       D.e = D.i === 0 ? (w * 1.12) / a.w : 1.1;
@@ -4310,10 +4310,10 @@ var Hangar = (function () {
       setTimeout(function () {
         if (D && D.on) D.k.style.transition = 'none';
       }, 170);
-      suit9();
-      defile9();
+      followDrag();
+      scrollWindow();
     }
-    function suit9() {
+    function followDrag() {
       if (!D || !D.on) return;
       D.k.style.transform =
         'translate(' +
@@ -4325,18 +4325,18 @@ var Hangar = (function () {
         ')';
       var b = po.getBoundingClientRect(),
         bin = D.cy > b.top - 14 && D.cx > b.left - 20 && D.cx < b.right + 20,
-        c = bin ? null : sous();
+        c = bin ? null : below();
       po.classList.toggle('vise', bin);
       D.bin = bin;
       if (c === D.c) return;
       if (D.c && D.c.firstElementChild) D.c.firstElementChild.style.transform = '';
       D.c = c;
       if (c) {
-        vib('0,8');
-        c.firstElementChild.style.transform = vers(c, D.p);
+        vibrate('0,8');
+        c.firstElementChild.style.transform = towards(c, D.p);
       }
     }
-    function sous() {
+    function below() {
       var r = g.getBoundingClientRect(),
         x = D.cx - r.left,
         y = D.cy - r.top,
@@ -4352,15 +4352,15 @@ var Hangar = (function () {
       });
       return R === D.p ? null : R;
     }
-    function defile9() {
+    function scrollWindow() {
       if (!D || !D.on) return;
       var r = h.getBoundingClientRect(),
         v = D.cy < r.top + 90 ? -(r.top + 90 - D.cy) / 9 : D.cy > r.bottom - 70 ? (D.cy - r.bottom + 70) / 9 : 0;
       if (v && !D.bin) {
         h.scrollTop += Math.max(-9, Math.min(9, v));
-        suit9();
+        followDrag();
       }
-      requestAnimationFrame(defile9);
+      requestAnimationFrame(scrollWindow);
     }
     g.addEventListener('pointermove', function (e) {
       if (!D || e.pointerId !== D.id) return;
@@ -4368,14 +4368,14 @@ var Hangar = (function () {
       D.cy = e.clientY;
       if (!D.on) {
         if (Math.hypot(D.cx - D.x, D.cy - D.y) < 9) return;
-        if (e.pointerType === 'mouse') prend9();
+        if (e.pointerType === 'mouse') takeCard();
         else {
           clearTimeout(D.t);
           D = null;
         }
         return;
       }
-      suit9();
+      followDrag();
     });
     g.addEventListener(
       'touchmove',
@@ -4384,40 +4384,40 @@ var Hangar = (function () {
       },
       { passive: false },
     );
-    function lache9(e) {
+    function releaseCell(e) {
       if (!D || e.pointerId !== D.id) return;
       var d = D;
       clearTimeout(d.t);
       D = null;
       if (!d.on) return;
-      saute = true;
+      skip = true;
       setTimeout(function () {
-        saute = false;
+        skip = false;
       }, 60);
       po.classList.remove('on', 'vise');
       var ok = e.type === 'pointerup',
         c = ok && d.c,
-        ote = ok && d.bin;
+        removed = ok && d.bin;
       d.k.style.transition = 'transform .24s var(--e),opacity .2s';
-      if (ote) {
+      if (removed) {
         d.k.style.opacity = 0;
         A[d.i] = null;
       } else if (c) {
-        d.k.style.transform = vers(d.p, c);
+        d.k.style.transform = towards(d.p, c);
         var j = +c.dataset.i,
           t = A[j];
         A[j] = A[d.i];
         A[d.i] = t;
       } else d.k.style.transform = '';
-      if (ote || c) {
-        garde9();
-        vib('0,14');
+      if (removed || c) {
+        saveShowcase();
+        vibrate('0,14');
       }
       /* Once the animation is over the cards really swap places, without redrawing the screen. */
       setTimeout(
         function () {
           if (my !== tok) return;
-          if (ote) return vitrine();
+          if (removed) return showcase();
           g.classList.remove('vbo');
           d.p.classList.remove('vdr');
           if (c) {
@@ -4439,14 +4439,14 @@ var Hangar = (function () {
         ok ? 250 : 0,
       );
     }
-    g.addEventListener('pointerup', lache9);
-    g.addEventListener('pointercancel', lache9);
+    g.addEventListener('pointerup', releaseCell);
+    g.addEventListener('pointercancel', releaseCell);
   }
-  function choix9(s) {
+  function pickDialog(s) {
     tok++;
     var h = $('hg'),
-      A = vitr(),
-      L = miennes().filter(function (x) {
+      A = showcasePage(),
+      L = ownWindow().filter(function (x) {
         return A.indexOf(x.k + '|' + x.id) < 0;
       }),
       at = 0;
@@ -4459,7 +4459,7 @@ var Hangar = (function () {
       '</p><div class="gr" id="vli"></div>';
     title('hh', 'Choisis une carte');
     $('hb').onclick = back;
-    function plus() {
+    function more() {
       $('vli').insertAdjacentHTML(
         'beforeend',
         L.slice(at, at + 30)
@@ -4468,9 +4468,9 @@ var Hangar = (function () {
       );
       at += 30;
     }
-    plus();
+    more();
     h.onscroll = function () {
-      if ($('vli') && at < L.length && h.scrollTop + h.clientHeight > h.scrollHeight - 900) plus();
+      if ($('vli') && at < L.length && h.scrollTop + h.clientHeight > h.scrollHeight - 900) more();
     };
     h.scrollTop = 0;
     $('vli').addEventListener('click', function (e) {
@@ -4480,28 +4480,28 @@ var Hangar = (function () {
       A[s.i] = b.dataset.ca;
       Col.game().vt = A;
       Col.save();
-      vib('0,14');
+      vibrate('0,14');
       setTimeout(function () {
-        Amis.envoie();
+        Amis.publishProfile();
       }, 3000);
       back();
     });
   }
   function show() {
-    fermeF();
+    closeDialog();
     setTimeout(ZENITH.paint, 0);
     var s = st[st.length - 1];
     if (!s) return list();
-    if (s.k === 'abs') absence();
-    else if (s.k === 'vit') vitrine();
-    else if (s.k === 'vch') choix9(s);
+    if (s.k === 'abs') awayBanner();
+    else if (s.k === 'vit') showcase();
+    else if (s.k === 'vch') pickDialog(s);
     else if (s.k === 'rev') rev(s);
-    else if (s.k === 'cie') compagnie(s.a);
-    else fiche(s);
+    else if (s.k === 'cie') airlinePage(s.a);
+    else details(s);
   }
   function push(o) {
     var h = $('hg');
-    if (st.length && st[st.length - 1].k === 'abs') absence.y = h.scrollTop;
+    if (st.length && st[st.length - 1].k === 'abs') awayBanner.y = h.scrollTop;
     if (!st.length) list.y = h.scrollTop;
     else st[st.length - 1].y = 0;
     st.push(o);
@@ -4509,7 +4509,7 @@ var Hangar = (function () {
   }
   function back() {
     if ($('hg').hidden) return false;
-    if (fermeF() || sort()) return true;
+    if (closeDialog() || leave()) return true;
     if (!st.length) {
       close();
       return true;
@@ -4530,7 +4530,7 @@ var Hangar = (function () {
     $('hg').hidden = true;
     $('hg').innerHTML = '';
     ZENITH.paint();
-    setTimeout(ZENITH.montre, 250);
+    setTimeout(ZENITH.present, 250);
   }
   function open(o) {
     if (o.tab) tab = o.tab;
@@ -4538,11 +4538,11 @@ var Hangar = (function () {
     $('hg').hidden = false;
     ZENITH.paint();
     st = [];
-    absence.y = 0;
+    awayBanner.y = 0;
     if (o.abs) {
       ZENITH.absSeen();
       push({ k: 'rev', away: 1, direct: 1 });
-    } else if (o.carte) push({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Jeu.carte({ k: o.carte[0], id: o.carte[1] })] });
+    } else if (o.card) push({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Jeu.card({ k: o.card[0], id: o.card[1] })] });
     else if (o.rev) push({ k: 'rev', direct: 1, only: o.only });
     else if (o.sat) {
       push({ esp: Col.kind(o.sat), sid: o.sat.id, nm: o.sat.name === 'ISS' ? '' : o.sat.name, direct: 1 });
@@ -4553,7 +4553,7 @@ var Hangar = (function () {
       if (ab) st.push({ k: 'rev', away: 1, direct: 1 });
       push({
         type: w.type,
-        cie: Col.cie(w),
+        cie: Col.airlineCode(w),
         plane: { id: o.vu, call: w.call, reg: w.reg, track: 200 },
         photo: w.pic ? { src: w.pic, cr: w.cr || '', link: w.link || '' } : null,
         direct: ab ? 0 : 1,
@@ -4562,7 +4562,7 @@ var Hangar = (function () {
     else if (o.cie) push({ k: 'cie', a: o.cie, direct: 1 });
     else if (o.plane) {
       var p = o.plane,
-        a = Col.cie(p);
+        a = Col.airlineCode(p);
       push({
         type: p.type,
         cie: a,
@@ -4598,7 +4598,7 @@ var Hangar = (function () {
       var v = Col.get('v', d.v);
       push({
         type: v.type,
-        cie: Col.cie(v),
+        cie: Col.airlineCode(v),
         plane: { id: d.v, call: v.call, reg: v.reg, track: 200 },
         photo: v.pic ? { src: v.pic, cr: v.cr || '', link: v.link || '' } : null,
       });
@@ -4612,7 +4612,7 @@ var Hangar = (function () {
       s.photo = null;
       s.livree = 1;
       s.y = $('hg').scrollTop;
-      fiche(s);
+      details(s);
     } else if (d.l && s) {
       if (
         LUE.some(function (z) {
@@ -4622,18 +4622,18 @@ var Hangar = (function () {
         lue = d.l;
       else lum = d.l;
       s.y = $('hg').scrollTop;
-      fiche(s);
+      details(s);
     } else if (d.st != null && s && s.type) {
       var G = Col.game();
       (G.st = G.st || {})[s.type] = d.st;
       Col.save();
-      vib('0,10');
+      vibrate('0,10');
       s.y = $('hg').scrollTop;
-      fiche(s);
+      details(s);
     } else if (d.m && s) {
       s.mode = d.m;
       s.y = $('hg').scrollTop;
-      fiche(s);
+      details(s);
     }
   });
   /* Back to top as soon as the page is scrolled. */
@@ -4644,15 +4644,15 @@ var Hangar = (function () {
   }
   /* Dark picture under the clock and battery: they turn white, then get their colour back when scrolling down. */
   var FO = false;
-  function fonce() {
+  function isDark() {
     var h = $('hg'),
       v = $('hv');
-    return !h.hidden && !!v && !!v.dataset.fonce && h.scrollTop < v.offsetHeight - 40;
+    return !h.hidden && !!v && !!v.dataset.isDark && h.scrollTop < v.offsetHeight - 40;
   }
   $('hg').addEventListener(
     'scroll',
     function () {
-      var f = fonce();
+      var f = isDark();
       if (f !== FO) {
         FO = f;
         ZENITH.paint();
@@ -4670,26 +4670,26 @@ var Hangar = (function () {
     });
   };
   return {
-    vig: vig,
-    fonce: fonce,
-    fam: fam,
+    thumbnailFor: thumbnailFor,
+    isDark: isDark,
+    cardFamily: cardFamily,
     vit: function () {
       return !!st[0] && st[0].k === 'vit';
     },
-    vide: VIDE9,
+    empty: EMPTY_GRID,
     SIL: SIL,
-    pcarte: pcarte,
-    pnom: pnom,
+    cardPicture: cardPicture,
+    shortTitle: shortTitle,
     pimg: pimg,
-    silc: silc,
-    vitr: vitr,
-    miennes: miennes,
+    silhouetteOf: silhouetteOf,
+    showcasePage: showcasePage,
+    ownWindow: ownWindow,
     last: last,
     refresh: function () {
       var s = st[st.length - 1];
       if (!$('hg').hidden && s && s.k === 'abs') {
-        absence.y = $('hg').scrollTop;
-        absence();
+        awayBanner.y = $('hg').scrollTop;
+        awayBanner();
       } else if (
         !$('hg').hidden &&
         !st.length &&
@@ -4708,8 +4708,8 @@ var Hangar = (function () {
     all: ALL,
     airlines: ACI,
     objs: objs,
-    nom: nom,
-    cies: cies,
+    nom: name,
+    cies: airlines,
     typesOf: typesOf,
     ESP: ESP,
   };

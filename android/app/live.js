@@ -5,7 +5,7 @@ var Live = (function () {
     at = 0,
     busy = false,
     state = '',
-    vig = {},
+    thumbnail = {},
     esp = [];
   function apply(j) {
     var c;
@@ -51,13 +51,13 @@ var Live = (function () {
     });
     STYLES = c.styles || {};
     esp = c.esp || [];
-    vig = {};
+    thumbnail = {};
     Object.keys(c.files).forEach(function (f) {
       var m = /^vignettes\/(.+)\.webp$/.exec(f);
-      if (m) vig[m[1]] = 1;
+      if (m) thumbnail[m[1]] = 1;
     });
     cat = c;
-    Refus.trie(c.files);
+    Refus.byRarity(c.files);
     return true;
   }
   /* What a catalogue brings compared with the previous one, in words. */
@@ -65,7 +65,7 @@ var Live = (function () {
     var o = [];
     a = a || {};
     Object.keys(b.types || {}).forEach(function (t) {
-      if (!(a.types || {})[t]) o.push(nomType(t));
+      if (!(a.types || {})[t]) o.push(typeName(t));
     });
     Object.keys(b.liv || {}).forEach(function (m) {
       Object.keys(b.liv[m]).forEach(function (c) {
@@ -88,7 +88,7 @@ var Live = (function () {
             return z.k === s.k;
           });
         }).length;
-      if (m) o.push(nomType(t) + ' (peinture)');
+      if (m) o.push(typeName(t) + ' (peinture)');
     });
     return o;
   }
@@ -114,9 +114,9 @@ var Live = (function () {
               d.slice(0, 3).join(', ') +
               (d.length > 3 ? '\u2026' : ''),
           );
-        Col.refam(Satcat.brut);
+        Col.regroup(Satcat.rawText);
         ZENITH.redraw();
-        ZENITH.rattrape();
+        ZENITH.catchUp();
       }
     }
     var h = document.getElementById('lvp');
@@ -127,18 +127,18 @@ var Live = (function () {
   };
   /* Progress: say what is coming and how much is left, instead of several minutes of silence. */
   var P = null,
-    dit = 0,
+    describe = 0,
     n = 0,
     re = 0;
-  function avance() {
+  function progress() {
     if (!busy) return;
     try {
-      P = JSON.parse(N.avanceModels());
+      P = JSON.parse(N.modelsProgress());
     } catch (e) {
       return;
     }
-    if (P[1] > 5 && Date.now() - dit > 6e5) {
-      dit = Date.now();
+    if (P[1] > 5 && Date.now() - describe > 6e5) {
+      describe = Date.now();
       ZENITH.toast(
         'Nouveaux modèles 3D en route : ' + P[1] + ' fichiers, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' Mo',
       );
@@ -148,18 +148,18 @@ var Live = (function () {
     var h = document.getElementById('lvp');
     if (h) {
       h.hidden = !P[1];
-      if (P[1]) h.textContent = phrase();
+      if (P[1]) h.textContent = sentence();
     }
-    setTimeout(avance, 700);
+    setTimeout(progress, 700);
   }
-  function phrase() {
+  function sentence() {
     return P && P[1] ? 'Nouveaux modèles 3D : ' + P[0] + ' sur ' + P[1] + ' reçus. Garde l\u2019appli ouverte.' : '';
   }
   function check(force) {
     if (!N.syncModels || busy || (!force && Date.now() - at < 18e5)) return;
     busy = true;
     N.syncModels();
-    if (N.avanceModels) setTimeout(avance, 1200);
+    if (N.modelsProgress) setTimeout(progress, 1200);
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   }
@@ -180,7 +180,7 @@ var Live = (function () {
           '. '
         : '';
     return busy
-      ? phrase() || 'Vérification en cours\u2026'
+      ? sentence() || 'Vérification en cours\u2026'
       : b +
           (state === 'http-404'
             ? 'Le catalogue en ligne n\u2019est pas disponible. Les modèles déjà reçus restent.'
@@ -191,13 +191,13 @@ var Live = (function () {
                 : '');
   }
   try {
-    if (!N.getModels || !apply(N.getModels() || '')) Refus.trie({});
+    if (!N.getModels || !apply(N.getModels() || '')) Refus.byRarity({});
   } catch (e) {}
   return {
     refuse: function (t) {
       Refus.modele(t, cat && cat.files);
     },
-    phrase: phrase,
+    sentence: sentence,
     hist: function () {
       return cat && cat.hist;
     },
@@ -208,13 +208,13 @@ var Live = (function () {
     a: function (f) {
       return !!(cat && cat.files[f]);
     },
-    vig: function (k) {
-      return !!vig[k];
+    hasThumbnail: function (k) {
+      return !!thumbnail[k];
     },
     esp: function () {
       return esp;
     },
-    objet: function (raw) {
+    object: function (raw) {
       return (
         esp.find(function (e) {
           return String(raw || '').indexOf(e.re) === 0;

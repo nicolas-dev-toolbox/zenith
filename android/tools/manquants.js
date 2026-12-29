@@ -3,20 +3,20 @@ const fs = require('fs'),
   vm = require('vm'),
   path = require('path'),
   D = path.join(__dirname, '..'),
-  lis = (f) => fs.readFileSync(path.join(D, f), 'utf8'),
+  parse = (f) => fs.readFileSync(path.join(D, f), 'utf8'),
   x = { window: {}, Date, console };
 vm.createContext(x);
 vm.runInContext(
-  lis('app/glossaire.js') +
+  parse('app/glossaire.js') +
     '\n' +
-    lis('app/rarete.js') +
+    parse('app/rarete.js') +
     '\n' +
-    lis('app/models.js') +
+    parse('app/models.js') +
     ';this.G=typeof GLO!=="undefined"?GLO:{};this.R=RARE;this.M=MODELS',
   x,
 );
-const C = JSON.parse(lis('modeles/catalogue.json')),
-  S = JSON.parse(lis('sources.json')),
+const C = JSON.parse(parse('modeles/catalogue.json')),
+  S = JSON.parse(parse('sources.json')),
   V = {};
 Object.entries(S.depots).forEach(([d, o]) =>
   String(o.cle || '')

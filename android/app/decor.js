@@ -70,11 +70,11 @@ void main(){vec4 q=iP*vec4(v,1.,1.);vec3 d=normalize(cR*(q.xyz/q.w));vec3 c;
   if(eclair>.01&&d.y>-.05&&d.y<.30){float az=atan(d.z,d.x)-atan(ecP.z,ecP.x);float z=(texture2D(N,vec2(d.y*1.7+ecP.x,ecP.z)).g-.5)*.16+(texture2D(N,vec2(d.y*7.,ecP.z+.3)).g-.5)*.045;float w=abs(az-z);c+=vec3(.86,.86,1.)*eclair*(smoothstep(.0045,.0,w)*2.2+exp(-w*38.)*.40)*smoothstep(-.05,-.01,d.y)*smoothstep(.30,.16,d.y);}
   if(d.y<-.010)c=bas(d,c);c=mix(c,soleil(d),pluie*.22);}
  c+=(h2(gl_FragCoord.xy+.5)-.5)/255.;c=clamp(c,0.,4.);if(lin>.5)c=pow(c,vec3(2.2));gl_FragColor=vec4(c,1.);}`;
-let bruit = null;
+let noise = null;
 function tex() {
   return (
-    bruit ||
-    (bruit = new T.TextureLoader()
+    noise ||
+    (noise = new T.TextureLoader()
       .loadAsync('bruit.webp')
       .then((t) => {
         t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -84,7 +84,7 @@ function tex() {
         return t;
       })
       .catch((e) => {
-        bruit = null;
+        noise = null;
         throw e;
       }))
   );
@@ -105,7 +105,7 @@ const C = (h) => {
   const n = parseInt(h.slice(1), 16);
   return new T.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
-function teintes(L) {
+function tints(L) {
   const e = L.el,
     n = CO.length;
   let i = 0;
@@ -114,23 +114,23 @@ function teintes(L) {
     b = CO[i + 1],
     k = Math.max(0, Math.min(1, (e - a[0]) / (b[0] - a[0])));
   let o = a.slice(1).map((c, j) => C(c).lerp(C(b[j + 1]), k));
-  const vers = (P, f) => {
+  const towards = (P, f) => {
     o = o.map((c, j) => c.lerp(C(P[j]), f));
   };
   const day = Math.max(0, Math.min(1, (e + 7) / 11));
-  if (L.am && e > -3 && e < 14) vers(AM, 0.85);
+  if (L.am && e > -3 && e < 14) towards(AM, 0.85);
   const g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
   const f = 0.16 + 0.84 * day;
   const nu = (P) => P.map((h) => '#' + new T.Color(h).multiplyScalar(f * f).getHexString());
-  if (g) vers(nu(GR), g * 0.95);
-  if (L.orage) vers(nu(OG), 1);
-  else if (L.rain) vers(nu(PL), 1);
+  if (g) towards(nu(GR), g * 0.95);
+  if (L.orage) towards(nu(OG), 1);
+  else if (L.rain) towards(nu(PL), 1);
   return o;
 }
 export async function decor(L, sun, space) {
   const N = await tex(),
-    c = teintes(L),
-    nuit = space ? 0 : 1 - Math.max(0, Math.min(1, (L.el + 9) / 7)),
+    c = tints(L),
+    night = space ? 0 : 1 - Math.max(0, Math.min(1, (L.el + 9) / 7)),
     g = Math.max(0, Math.min(1, (L.cloud - 0.55) / 0.35));
   const U = {
     iP: { value: new T.Matrix4() },
@@ -143,19 +143,19 @@ export async function decor(L, sun, space) {
     hor: { value: c[1] },
     hso: { value: c[2] },
     lit: { value: c[3] },
-    omb: { value: c[4] },
+    shade: { value: c[4] },
     sol: { value: c[5] },
     cov: {
       value: L.orage
         ? 0.74
         : L.rain
           ? 0.7
-          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * L.cloud + (L.am ? 0.16 : 0) - (nuit > 0.5 ? 0.05 : 0))),
+          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * L.cloud + (L.am ? 0.16 : 0) - (night > 0.5 ? 0.05 : 0))),
     },
     ciel: { value: L.rain ? 1 : g },
-    nuit: { value: nuit },
+    nuit: { value: night },
     lin: { value: 0 },
-    eclair: { value: 0 },
+    lightning: { value: 0 },
     ecP: { value: new T.Vector3(1, 0.1, 0) },
     pluie: { value: L.rain ? 1 : 0 },
     esp: { value: space ? L.esp || 1 : 0 },
@@ -198,9 +198,9 @@ export async function decor(L, sun, space) {
       s.remove(m);
       return q;
     },
-    avance(dt, fixe) {
-      if (!fixe) U.t.value += dt;
-      if (L.orage && !fixe) {
+    progress(dt, fixed) {
+      if (!fixed) U.t.value += dt;
+      if (L.orage && !fixed) {
         pro -= dt;
         if (pro < 0) {
           pro = 2.6 + Math.random() * 5;
@@ -214,9 +214,9 @@ export async function decor(L, sun, space) {
           f = 0.85;
           re = 0;
         }
-        U.eclair.value = f * f;
+        U.lightning.value = f * f;
       }
-      return U.eclair.value;
+      return U.lightning.value;
     },
     fin() {
       geo.dispose();

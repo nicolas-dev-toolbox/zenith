@@ -50,17 +50,17 @@
     c.onlyNew = false;
     c.gap = n.gap;
   }
-  function ouvert(n, t) {
+  function opened(n, t) {
     var d = new Date(t),
       h = d.getHours(),
       j = ((d.getDay() + 6) % 7) + 1;
     return n.jours.indexOf(j) >= 0 && (n.de < n.a ? h >= n.de && h < n.a : h >= n.de || h < n.a);
   }
   /* 0: no; 1: yes, within the minimum time; 2: always (new, legendary). */
-  function veut(n, t, nu, rare, km, cats) {
+  function wants(n, t, nu, rare, km, cats) {
     if (!n.on) return 0;
     if (n.fort && rare >= 5) return 2;
-    if (!ouvert(n, t)) return 0;
+    if (!opened(n, t)) return 0;
     if (
       n.cat.length < 5 &&
       !cats.split('').some(function (c) {
@@ -72,21 +72,21 @@
     if ((n.rare && rare >= n.rare) || (n.prox && km <= n.prox)) return rare >= 5 ? 2 : 1;
     return 0;
   }
-  function espace(n, nu, iss, km) {
+  function spaceItem(n, nu, iss, km) {
     return n.on && ((n.esp >= 1 && nu) || (n.esp >= 2 && iss) || (n.esp === 3 && km <= 7));
   }
   /* Replays the real last 24 hours with these settings. */
-  function rejoue(n) {
+  function replay(n) {
     var now = Date.now(),
       J = now - 864e5,
       V = Col.all('v'),
       T = Col.all('t'),
       S = Col.all('s'),
       L = [],
-      vu = {},
+      seen = {},
       k = 0,
-      der = 0,
-      fait = 0;
+      latest = 0,
+      done = 0;
     Object.keys(V).forEach(function (i) {
       if (V[i].l > J && V[i].type) L.push(V[i]);
     });
@@ -95,9 +95,9 @@
     });
     L.forEach(function (v) {
       var e = T[v.type],
-        nu = !!e && e.f > J && !vu[v.type];
-      vu[v.type] = 1;
-      var r = veut(
+        nu = !!e && e.f > J && !seen[v.type];
+      seen[v.type] = 1;
+      var r = wants(
         n,
         v.l,
         nu,
@@ -107,14 +107,14 @@
           return Jeu.cat(v.type, c[0]) ? c[0] : '';
         }).join(''),
       );
-      if (!r || (r === 1 && v.l - der < n.gap * 6e4)) return;
+      if (!r || (r === 1 && v.l - latest < n.gap * 6e4)) return;
       if (n.max && k >= n.max && Jeu.r('t', v.type) < 5) return;
-      der = v.l;
+      latest = v.l;
       k++;
     });
     Object.keys(S).forEach(function (i) {
       var e = S[i];
-      if (e.l > J && ouvert(n, e.l) && espace(n, e.f > J, i === 'sat:25544', e.d == null ? 99 : e.d)) k++;
+      if (e.l > J && opened(n, e.l) && spaceItem(n, e.f > J, i === 'sat:25544', e.d == null ? 99 : e.d)) k++;
     });
     return { k: k, sur: L.length };
   }
@@ -168,7 +168,7 @@
       );
     });
   }
-  function dit(n) {
+  function describe(n) {
     var q = [];
     if (n.neuf) q.push('un appareil jamais croisé');
     if (n.rare)
@@ -203,7 +203,7 @@
   function resume() {
     var n = get(ZENITH.cfg),
       i = pre(),
-      mu = N.muet ? N.muet() : 0;
+      mu = N.mutedUntil ? N.mutedUntil() : 0;
     return !n.on
       ? 'Coupées'
       : mu > Date.now()
@@ -213,11 +213,11 @@
   }
   function page() {
     var n = get(ZENITH.cfg),
-      mu = N.muet ? N.muet() : 0,
+      mu = N.mutedUntil ? N.mutedUntil() : 0,
       o = '<div class="bx grl">' + sw('on', 'Me prévenir', 'Même quand l\u2019appli est fermée') + '</div>';
     if (!n.on) return o;
     var i = pre(),
-      r = rejoue(n);
+      r = replay(n);
     if (mu > Date.now())
       o +=
         '<div class="bx grl"><button class="ln" id="nrep"><span><b>En pause jusqu\u2019à minuit</b></span><em>Reprendre</em></button></div>';
@@ -236,10 +236,10 @@
           '</small></span></button>'
         );
       }).join('') +
-      '<button class="ln" data-pg="perso"><i class="rd' +
+      '<button class="ln" data-pg="custom"><i class="rd' +
       (i < 0 ? ' on' : '') +
       '"></i><span><b>Personnaliser</b><small>' +
-      (i < 0 ? dit(n) : 'Raretés, distance, heures, son') +
+      (i < 0 ? describe(n) : 'Raretés, distance, heures, son') +
       '</small></span><svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>';
     return (
       o +
@@ -255,7 +255,7 @@
     );
   }
   /* One line, one question, one answer on the right. */
-  function liste(k, t, d, A) {
+  function list(k, t, d, A) {
     return (
       '<label class="ln"><span><b>' +
       t +
@@ -272,29 +272,29 @@
       '</select></label>'
     );
   }
-  function heures(a, b) {
+  function hours(a, b) {
     var o = [];
     for (var h = a; h <= b; h++) o.push([h, hr(h)]);
     return o;
   }
-  function perso() {
+  function custom() {
     get(ZENITH.cfg);
     return (
       '<h3>Quoi</h3><div class="bx grl">' +
       sw('neuf', 'Nouveautés', 'Un appareil jamais croisé') +
-      liste('rare', 'Raretés', 'Même déjà croisées', [
+      list('rare', 'Raretés', 'Même déjà croisées', [
         [0, 'Non'],
         [3, 'Rares et plus'],
         [4, 'Épiques et plus'],
         [5, 'Légendaires'],
       ]) +
-      liste('prox', 'Près de moi', 'Tout ce qui passe à moins de', [
+      list('prox', 'Près de moi', 'Tout ce qui passe à moins de', [
         [0, 'Non'],
         [2, '2 km'],
         [4, '4 km'],
         [7, '7 km'],
       ]) +
-      liste('esp', 'Espace', '5 minutes avant le passage', [
+      list('esp', 'Espace', '5 minutes avant le passage', [
         [0, 'Non'],
         [1, 'Nouveaux'],
         [2, 'Nouveaux et ISS'],
@@ -304,8 +304,8 @@
       '<h3>Quels appareils</h3>' +
       multi('cat', CAT) +
       '<h3>Quand</h3><div class="bx grl">' +
-      liste('de', 'À partir de', '', heures(0, 23)) +
-      liste('a', 'Jusqu\u2019à', '', heures(1, 24)) +
+      list('de', 'À partir de', '', hours(0, 23)) +
+      list('a', 'Jusqu\u2019à', '', hours(1, 24)) +
       sw('fort', 'Légendaires à toute heure', 'Même hors de ces horaires') +
       '</div>' +
       multi(
@@ -315,13 +315,13 @@
         }),
       ) +
       '<h3>Combien</h3><div class="bx grl">' +
-      liste('gap', 'Temps entre deux annonces', 'Sauf nouveautés', [
+      list('gap', 'Temps entre deux annonces', 'Sauf nouveautés', [
         [0, 'Aucun'],
         [15, '15 min'],
         [60, '1 h'],
         [180, '3 h'],
       ]) +
-      liste('max', 'Maximum par jour', '', [
+      list('max', 'Maximum par jour', '', [
         [0, 'Sans limite'],
         [3, '3'],
         [10, '10'],
@@ -329,16 +329,16 @@
       ]) +
       '</div>' +
       '<h3>Comment</h3><div class="bx grl">' +
-      liste('style', 'Alerte', '', [
+      list('style', 'Alerte', '', [
         [0, 'Sonore'],
         [1, 'Discrète'],
       ]) +
-      liste('bilan', 'Résumé du jour', '', [[0, 'Jamais']].concat(heures(1, 23))) +
+      list('bilan', 'Résumé du jour', '', [[0, 'Jamais']].concat(hours(1, 23))) +
       '</div>'
     );
   }
   /* Returns true if the click was for us. */
-  function clic(e) {
+  function handleClick(e) {
     var n = ZENITH.cfg.n,
       b = e.target.closest('[data-nb],[data-nk],[data-nm],[data-np],#ntest,#nrep');
     if (!b) return 0;
@@ -348,7 +348,7 @@
       return 1;
     }
     if (b.id === 'nrep') {
-      N.demute();
+      N.unmute();
       return 2;
     }
     if (d.nb) n[d.nb] = !n[d.nb];
@@ -363,7 +363,7 @@
     sync(ZENITH.cfg);
     return 4;
   }
-  function choix(e) {
+  function choice(e) {
     var k = e.target.dataset.ns;
     if (!k) return false;
     ZENITH.cfg.n[k] = +e.target.value;
@@ -373,14 +373,14 @@
   window.Notif = {
     get: get,
     sync: sync,
-    veut: veut,
-    ouvert: ouvert,
-    espace: espace,
-    rejoue: rejoue,
+    wants: wants,
+    opened: opened,
+    espace: spaceItem,
+    replay: replay,
     resume: resume,
     page: page,
-    perso: perso,
-    clic: clic,
-    choix: choix,
+    custom: custom,
+    handleClick: handleClick,
+    choice: choice,
   };
 })();

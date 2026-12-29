@@ -35,7 +35,7 @@ fs.mkdirSync(W, { recursive: true });
   await p.waitForTimeout(1200);
   const css =
     '<style>body>*{display:none!important}body>.sc{display:flex!important}.sc{position:fixed;inset:0;z-index:99;color:#fff;font-family:Mona,sans-serif}.kc{flex:none}.kc *{animation:none!important}</style>';
-  const pose = async (h, w, H, n) => {
+  const place = async (h, w, H, n) => {
     await p.setViewportSize({ width: w, height: H });
     await p.evaluate(
       ([c, h]) => {
@@ -60,7 +60,7 @@ fs.mkdirSync(W, { recursive: true });
   };
   const C = await p.evaluate(() => {
     const c = (k, id, a, o) =>
-        Hangar.pcarte(Object.assign({ k, id, a, z: Jeu.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
+        Hangar.cardPicture(Object.assign({ k, id, a, z: Jeu.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
       out = {},
       L = [1, 2, 3, 4, 5, 6].map((z) =>
         Object.keys(GLO).filter(
@@ -125,9 +125,9 @@ fs.mkdirSync(W, { recursive: true });
     s3: 'th3',
     s4: 'th4',
     s5: 'th5',
-    amis: 'ui-p-accueil',
+    friends: 'ui-p-accueil',
     cmp: 'ui-p-cmp',
-    vitrine: 'ui-p-moi',
+    showcase: 'ui-p-moi',
     image: 'ui-p-image',
   }))
     sh.execFileSync('python3', [
@@ -193,7 +193,7 @@ fs.mkdirSync(W, { recursive: true });
         });
       }),
     );
-    const vue = async (o, l, n) => {
+    const view = async (o, l, n) => {
       await q.evaluate((o) => Hangar.open(o), o);
       await q.waitForTimeout(900);
       await q.evaluate((l) => document.querySelector('#hu [data-l=' + l + ']').click(), l);
@@ -215,7 +215,7 @@ fs.mkdirSync(W, { recursive: true });
       [pl('EC35', ''), 'matin', 'f5'],
       [pl('A20N', 'EZY12AB'), 'jour', 'f6'],
     ])
-      await vue(o, l, n);
+      await view(o, l, n);
     await q.close();
     sh.execFileSync('python3', [
       '-c',
@@ -225,7 +225,7 @@ fs.mkdirSync(W, { recursive: true });
     ]);
   }
   const ciel = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
-  await pose(
+  await place(
     '<style>.sc{' +
       ciel +
       ';flex-direction:column;align-items:center}.sc h1{margin:44px 0 0;font:800 76px/1 Anybody;letter-spacing:-.01em}.sc p{font-size:25px;margin:14px 0 0;color:#e4defb;max-width:none}.ev{position:relative;width:1240px;height:400px;margin-top:20px}.ev .kc{position:absolute;width:212px;left:calc(50% - 106px);top:44px;transform-origin:50% 620px}' +
@@ -239,7 +239,7 @@ fs.mkdirSync(W, { recursive: true });
     560,
     'banner.jpg',
   );
-  await pose(
+  await place(
     '<style>.sc{background:#0a1330;gap:26px;align-items:center;justify-content:center}.sc .kc{width:180px}</style>' +
       six.join(''),
     1280,
@@ -247,7 +247,7 @@ fs.mkdirSync(W, { recursive: true });
     'cards.jpg',
   );
   const tel = (L, n, bg, w) =>
-    pose(
+    place(
       '<style>.sc{background:' +
         bg +
         ';gap:26px;align-items:center;justify-content:center}.sc img{width:' +

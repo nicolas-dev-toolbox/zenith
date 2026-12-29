@@ -67,11 +67,11 @@ var Scene = (function () {
       '#20313b',
     ],
   };
-  function pal(S) {
+  function palette(S) {
     return S.esp ? 'espace' : S.el < -5 ? 'nuit' : S.cloud > 0.75 ? 'gris' : S.el < 9 ? 'or' : 'jour';
   }
   /* A space object has no place over the cliffs: black sky, stars and the Earth below. */
-  function orbite() {
+  function orbit() {
     var o = '',
       i,
       h = 7;
@@ -96,8 +96,8 @@ var Scene = (function () {
     );
   }
   function svg(S) {
-    if (S.esp) return orbite();
-    var k = pal(S),
+    if (S.esp) return orbit();
+    var k = palette(S),
       c = P[k],
       y = k === 'nuit' ? 242 : k === 'gris' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1),
       x = 278,
@@ -181,9 +181,9 @@ var Scene = (function () {
     );
   }
   return {
-    pal: pal,
+    pal: palette,
     base: function (S) {
-      return P[pal(S)][10];
+      return P[palette(S)][10];
     },
     P: P,
     url: function (S) {

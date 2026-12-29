@@ -19,7 +19,7 @@ function dico(code) {
   const a = new Intl.DisplayNames(['fr'], { type: 'region' }),
     b = new Intl.DisplayNames([code], { type: 'region' }),
     A = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
-    pays = {};
+    country = {};
   for (const x of A)
     for (const y of A) {
       let f;
@@ -30,11 +30,11 @@ function dico(code) {
       }
       if (f && f !== x + y) {
         m.set(norm(f), b.of(x + y));
-        pays[f] = b.of(x + y);
+        country[f] = b.of(x + y);
       }
     }
   for (const k in d) m.set(norm(k), d[k]);
-  return { m, reg, d, pays };
+  return { m, reg, d, pays: country };
 }
 const lettres = /[A-Za-zÀ-ÿœŒ]{2}/;
 /* visible parts of a piece of code: outside tags, plus the attributes read aloud */
@@ -111,7 +111,7 @@ function script(code, src, fic, D, manq) {
 const FR =
   /[à-ÿœ]|\b(le|la|les|de|du|des|un|une|et|ou|dans|sur|pour|par|avec|ton|ta|tes|est|sont|plus|passe|croisé)\b/i;
 /* a lone lowercase word is often an internal code: reported only if it is in languages/mots.txt */
-const mots = new Set(
+const words = new Set(
     fs
       .readFileSync(R + '/langues/mots.txt', 'utf8')
       .split(/\s+/)
@@ -128,7 +128,7 @@ function suspect(s) {
   const t = s.trim();
   if (/url\(|^,?\.[a-z]+( |$)/.test(t)) return false;
   if (ign.has(norm(t)) || ign.has(norm(s))) return false;
-  if (/^[a-z0-9_$.#:-]+$/.test(t)) return mots.has(t);
+  if (/^[a-z0-9_$.#:-]+$/.test(t)) return words.has(t);
   if (/^[\w-]+([ .#>[\]=:*()"'-]+[\w-]*)*$/.test(t) && /[=>#[\]{}"]|^\.|\bpx\b|\d(px|deg|em)/.test(t)) return false;
   return (
     /[À-ÿœ’«]/.test(t) ||
@@ -138,17 +138,17 @@ function suspect(s) {
     /[a-z]{2,}[ ,:]$/.test(s)
   );
 }
-function manque(code) {
+function missing(code) {
   const D = dico(code);
   D.code = code;
   const o = [],
-    vu = new Set();
+    seen = new Set();
   for (const f of fs.readdirSync(R + '/app').filter((f) => /\.(js|html)$/.test(f) && !HORS.test(f))) {
     const s = fs.readFileSync(R + '/app/' + f, 'utf8'),
       m = (x) => {
         const k = norm(x.trim());
-        if (!vu.has(k) && suspect(x)) {
-          vu.add(k);
+        if (!seen.has(k) && suspect(x)) {
+          seen.add(k);
           o.push([f, x]);
         }
       };
@@ -163,8 +163,8 @@ function manque(code) {
     fs.readFileSync(R + '/src/app/zenith/' + f, 'utf8').replace(
       /(?:Lang\.[tf]|dit)\("((?:[^"\\]|\\.)*)"\)/g,
       (x, v) => {
-        if (!D.m.has(norm(JSON.parse('"' + v + '"'))) && !vu.has(v)) {
-          vu.add(v);
+        if (!D.m.has(norm(JSON.parse('"' + v + '"'))) && !seen.has(v)) {
+          seen.add(v);
           o.push([f, v]);
         }
         return x;
@@ -172,11 +172,11 @@ function manque(code) {
     );
   return o;
 }
-module.exports = { L, manque, dico, script };
+module.exports = { L, missing, dico, script };
 if (require.main === module) {
   const a = process.argv.slice(2);
   if (a[0] === '--manque') {
-    const o = (a[1] ? [a[1]] : L).flatMap((c) => manque(c).map((x) => [c + ' ' + x[0], x[1]]));
+    const o = (a[1] ? [a[1]] : L).flatMap((c) => missing(c).map((x) => [c + ' ' + x[0], x[1]]));
     o.forEach((x) => console.log(x[0] + '\t' + JSON.stringify(x[1])));
     console.error(o.length + ' texte(s) sans traduction');
     process.exit(o.length ? 1 : 0);

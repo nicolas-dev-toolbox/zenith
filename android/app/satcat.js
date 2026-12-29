@@ -103,7 +103,7 @@ var Satcat = (function () {
     [/^VEGA/, 'Vega'],
     [/^PEGASUS/, 'Pegasus'],
   ];
-  function fusee(n) {
+  function rocket(n) {
     for (var i = 0; i < F.length; i++) {
       var m = F[i][0].exec(n || '');
       if (m) return { n: F[i][1].replace('$1', m[1] || '') };
@@ -111,7 +111,7 @@ var Satcat = (function () {
     return null;
   }
   /* A registry line → [name, country, launch day, site, period, perigee, apogee, state, kind] */
-  function court(j) {
+  function shorten(j) {
     var o = {};
     (Array.isArray(j) ? j : []).forEach(function (r) {
       if (r && r.NORAD_CAT_ID)
@@ -138,7 +138,7 @@ var Satcat = (function () {
       T = {};
     }
   }
-  function charge(getJ) {
+  function loading(getJ) {
     lire();
     var t = 0;
     try {
@@ -147,7 +147,7 @@ var Satcat = (function () {
     if (Date.now() - t < 30 * 864e5 && Object.keys(T).length) return Promise.resolve();
     return getJ('https://celestrak.org/satcat/records.php?GROUP=visual&FORMAT=JSON')
       .then(function (j) {
-        var o = court(j);
+        var o = shorten(j);
         if (Object.keys(o).length < 1) return;
         Object.assign(T, o);
         try {
@@ -165,7 +165,7 @@ var Satcat = (function () {
     var k = num(id);
     if (T[k]) return Promise.resolve(T[k]);
     return getJ('https://celestrak.org/satcat/records.php?CATNR=' + k + '&FORMAT=JSON').then(function (j) {
-      var o = court(j);
+      var o = shorten(j);
       if (!o[k]) throw 0;
       T[k] = o[k];
       try {
@@ -186,8 +186,8 @@ var Satcat = (function () {
     now = now || Date.now();
     var d = Date.parse(r[2]),
       an = d ? (now - d) / 31557600000 : 0,
-      f = /R\/B/.test(r[0] + r[8]) ? fusee(r[0]) : null,
-      pays = P[r[1]] || '',
+      f = /R\/B/.test(r[0] + r[8]) ? rocket(r[0]) : null,
+      country = P[r[1]] || '',
       lieu = L[r[3]] || '';
     var h =
         r[5] && r[6]
@@ -196,8 +196,8 @@ var Satcat = (function () {
             : fr(Math.round(r[5] / 10) * 10) + ' à ' + fr(Math.round(r[6] / 10) * 10) + ' km'
           : '',
       tours = r[4] && an > 0.05 ? (an * 525960) / r[4] : 0,
-      etage = /R\/B/.test(r[0] + r[8]),
-      etat = etage
+      stage = /R\/B/.test(r[0] + r[8]),
+      statusText = stage
         ? ''
         : {
             '+': 'En service',
@@ -215,7 +215,7 @@ var Satcat = (function () {
         'lancement',
       ]);
     if (lieu) A.push([lieu, 'lieu de lancement']);
-    if (pays) A.push([pays, 'pays ou organisation']);
+    if (country) A.push([country, 'pays ou organisation']);
     if (an >= 1) A.push([Math.floor(an) + (an >= 2 ? ' ans' : ' an'), 'en orbite']);
     if (h) A.push([h, 'altitude']);
     /* A low object came down over the years: its number of orbits would be overestimated, so it is not given. */ if (
@@ -226,20 +226,20 @@ var Satcat = (function () {
         fr(tours >= 1e4 ? Math.round(tours / 1e3) * 1e3 : Math.round(tours / 100) * 100),
         'tours de la Terre, environ',
       ]);
-    if (etat) A.push([etat, 'état']);
+    if (statusText) A.push([statusText, 'état']);
     var C = [];
     if (d) C.push([String(new Date(d).getUTCFullYear()), 'lancement']);
     if (f && f.n.length < 12) C.push([f.n, 'fusée']);
-    else if (pays && pays.length < 12) C.push([pays, 'pays']);
+    else if (country && country.length < 12) C.push([country, 'pays']);
     if (an >= 1) C.push([Math.floor(an) + (an >= 2 ? ' ans' : ' an'), 'en orbite']);
     if (r[5]) C.push([fr(Math.round((r[5] + r[6]) / 20) * 10) + ' km', 'altitude']);
     return {
       A: A,
       C: C,
       f: f,
-      etage: etage,
-      phrase: d
-        ? (etage ? (f ? 'Fusée ' + f.n + ', lancée' : 'Lancé') : 'Lancé') +
+      etage: stage,
+      sentence: d
+        ? (stage ? (f ? 'Fusée ' + f.n + ', lancée' : 'Lancé') : 'Lancé') +
           ' en ' +
           new Date(d).getUTCFullYear() +
           (lieu ? ', depuis ' + lieu.replace(/^Une /, 'une ').replace(/,.*/, '') : '') +
@@ -248,7 +248,7 @@ var Satcat = (function () {
     };
   }
   /* Operator, if SatNOGS DB knows it (CC BY-SA 4.0). */
-  function operateur(id, getJ) {
+  function operator(id, getJ) {
     var k = 'sn:' + num(id),
       c = null;
     try {
@@ -265,10 +265,10 @@ var Satcat = (function () {
     });
   }
   /* Exact registry name: it gives the family, so the right 3D model. */
-  function brut(id) {
+  function rawText(id) {
     lire();
     var r = T[num(id)];
     return r ? r[0] : '';
   }
-  return { brut: brut, charge: charge, un: un, info: info, operateur: operateur, court: court, fusee: fusee };
+  return { rawText: rawText, loading: loading, un: un, info: info, operatorOf: operator, shorten: shorten, fusee: rocket };
 })();

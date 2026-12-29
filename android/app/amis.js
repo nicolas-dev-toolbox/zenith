@@ -16,13 +16,13 @@ var Amis = (function () {
     D = { p: {}, r: {}, vu: 0 },
     st = [],
     enc = 0,
-    dep = 0,
+    startedAt = 0,
     err = '';
   /* S = secrets (keys, links), encrypted by the phone; D = what was received, readable offline. */
-  function charge() {
+  function loading() {
     var j = '';
     try {
-      j = N.coffre ? N.coffre() : localStorage.getItem('potes') || '';
+      j = N.vault ? N.vault() : localStorage.getItem('potes') || '';
     } catch (x) {}
     try {
       if (j) S = JSON.parse(j);
@@ -32,36 +32,36 @@ var Amis = (function () {
       D = Object.assign(D, JSON.parse(localStorage.getItem('potes_d') || '{}'));
     } catch (x) {}
   }
-  function garde() {
+  function keep() {
     var j = JSON.stringify(S);
-    if (!(N.coffre && N.setCoffre(j)))
+    if (!(N.vault && N.setVault(j)))
       try {
         localStorage.setItem('potes', j);
       } catch (x) {}
   }
-  function gardeD() {
+  function saveRequests() {
     try {
       localStorage.setItem('potes_d', JSON.stringify(D));
     } catch (x) {}
   }
-  function jour(t) {
+  function day(t) {
     return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / J);
   }
-  function dit(j) {
+  function describe(j) {
     return new Date(j * J + J / 2).toLocaleDateString(LOC, { day: 'numeric', month: 'long', timeZone: 'UTC' });
   }
-  function quand(j) {
-    var d = jour(Date.now()) - j;
-    return d <= 0 ? 'aujourd\u2019hui' : d === 1 ? 'hier' : dit(j);
+  function whenText(j) {
+    var d = day(Date.now()) - j;
+    return d <= 0 ? 'aujourd\u2019hui' : d === 1 ? 'hier' : describe(j);
   }
-  function maCle() {
+  function myKey() {
     return Nobl.pub(S.sk);
   }
-  function monLien(c) {
+  function myLink(c) {
     return (
       SITE +
       '#p/' +
-      Relais.b64(Nobl.un(maCle() + hexK(S.K))) +
+      Relais.b64(Nobl.un(myKey() + hexK(S.K))) +
       '/' +
       encodeURIComponent(S.n) +
       (c ? '/' + encodeURIComponent(c) : '')
@@ -70,7 +70,7 @@ var Amis = (function () {
   function hexK(K) {
     return Nobl.hex(Relais.de64(K));
   }
-  function litLien(t) {
+  function readLink(t) {
     var m = /(?:#|zenith:\/\/)p\/([\w-]{64})\/([^\/\s?#]*)/.exec(t || '');
     if (!m) return null;
     var h = Nobl.hex(Relais.de64(m[1])),
@@ -78,65 +78,65 @@ var Amis = (function () {
     try {
       n = decodeURIComponent(m[2]);
     } catch (x) {}
-    return { p: h.slice(0, 64), K: Relais.b64(Nobl.un(h.slice(64))), n: propreN(n) };
+    return { p: h.slice(0, 64), K: Relais.b64(Nobl.un(h.slice(64))), n: cleanName(n) };
   }
-  function propreN(n) {
+  function cleanName(n) {
     return String(n || '')
       .replace(/[\u0000-\u001f<>\u200b-\u200f\u202a-\u202e]/g, '')
       .trim()
       .slice(0, 20);
   }
   /* ── mon profil ── */
-  function profil() {
-    var o = { v: 1, n: S.n, pt: Jeu.points(), t: {}, s: {}, vt: Hangar.vitr().filter(Boolean), x: {} },
+  function profile() {
+    var o = { v: 1, n: S.n, pt: Jeu.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
       T = Col.all('t'),
       P = Col.all('s');
     Object.keys(T).forEach(function (i) {
       var c = T[i];
-      o.t[i] = [c.n, jour(c.f), Hangar.last(i) || '', c.e || 0];
+      o.t[i] = [c.n, day(c.f), Hangar.last(i) || '', c.e || 0];
     });
     Object.keys(P).forEach(function (i) {
       var c = P[i];
-      o.s[i] = [c.n, jour(c.f), c.name || '', c.kind || ''];
+      o.s[i] = [c.n, day(c.f), c.name || '', c.kind || ''];
     });
     /* What a browser needs to draw the showcase and the latest cards, without the app. */
-    var L = liste(o),
-      V = o.vt.length ? o.vt : L.slice().sort(rare).slice(0, 9).map(cle);
+    var L = list(o),
+      V = o.vt.length ? o.vt : L.slice().sort(rare).slice(0, 9).map(key);
     if (!o.vt.length) o.vt = V;
     if (
       S.av &&
       L.some(function (c) {
-        return cle(c) === S.av;
+        return key(c) === S.av;
       })
     )
       o.av = S.av;
-    V.concat(o.av || [], L.slice().sort(recent).slice(0, 12).map(cle)).forEach(function (k) {
+    V.concat(o.av || [], L.slice().sort(mergeRecent).slice(0, 12).map(key)).forEach(function (k) {
       if (o.x[k]) return;
       var c = L.filter(function (c) {
-        return cle(c) === k;
+        return key(c) === k;
       })[0];
-      if (c) o.x[k] = [Hangar.pnom(c), Hangar.pimg(c), c.z];
+      if (c) o.x[k] = [Hangar.shortTitle(c), Hangar.pimg(c), c.z];
     });
     return o;
   }
-  function cle(c) {
+  function key(c) {
     return c.k + '|' + c.id;
   }
   function rare(a, b) {
     return b.z - a.z || b.n - a.n;
   }
-  function recent(a, b) {
+  function mergeRecent(a, b) {
     return b.j - a.j || b.z - a.z;
   }
   /* Cards of a profile, ready to show. */
-  function liste(o) {
+  function list(o) {
     var R = [];
     if (!o) return R;
     Object.keys(o.t || {}).forEach(function (i) {
       var c = o.t[i];
       if (GLO[i] && Array.isArray(c))
         R.push(
-          fini({
+          finished({
             k: 't',
             id: i,
             n: +c[0] || 1,
@@ -151,7 +151,7 @@ var Amis = (function () {
       var c = o.s[i];
       if (/^sat:\d{1,6}$/.test(i) && Array.isArray(c))
         R.push(
-          fini({
+          finished({
             k: 's',
             id: i,
             n: +c[0] || 1,
@@ -164,63 +164,63 @@ var Amis = (function () {
     });
     return R;
   }
-  function fini(c) {
+  function finished(c) {
     c.m = Jeu.medN(c.z, c.n);
     return c;
   }
-  function moi() {
-    return { moi: 1, p: '', n: S.n || 'Moi', d: profil() };
+  function self() {
+    return { isMe: 1, p: '', n: S.n || 'Moi', d: profile() };
   }
-  function amis() {
+  function friends() {
     return S.L.map(function (a) {
       return { p: a.p, n: (D.p[a.p] || {}).n || a.n || 'Ami', d: D.p[a.p], K: a.K };
     });
   }
-  function semaine(L) {
-    var j = jour(Date.now()) - 6;
+  function week(L) {
+    var j = day(Date.now()) - 6;
     return L.filter(function (c) {
       return c.j >= j;
     });
   }
-  function ptsDe(L) {
+  function pointsOf(L) {
     return L.reduce(function (s, c) {
       return s + Jeu.NIV[c.z].x;
     }, 0);
   }
   /* Exchanges */
-  function envoie(force) {
-    if (!S.n || dep) return Promise.resolve();
-    var o = profil(),
+  function publishProfile(force) {
+    if (!S.n || startedAt) return Promise.resolve();
+    var o = profile(),
       h = Nobl.hash(JSON.stringify(o));
     if (!force && S.h === h && Date.now() - (S.t || 0) < 5 * J) return Promise.resolve();
-    dep = 1;
-    return Relais.chiffre(S.K, o)
+    startedAt = 1;
+    return Relais.encryptText(S.K, o)
       .then(function (c) {
-        return Relais.depose(Relais.signe(S.sk, [['d', 'zenith']], c));
+        return Relais.publish(Relais.signEvent(S.sk, [['d', 'zenith']], c));
       })
       .then(function (n) {
-        dep = 0;
+        startedAt = 0;
         err = n ? '' : 'envoi';
         if (n) {
           S.h = h;
           S.t = Date.now();
-          garde();
+          keep();
         }
-        ici();
+        here();
       })
       .catch(function () {
-        dep = 0;
+        startedAt = 0;
         err = 'envoi';
       });
   }
   /* A word to a friend, encrypted with their key: my link (so they can follow me) and my congratulations. */
-  function mot(a) {
+  function word(a) {
     if (!S.n) return Promise.resolve();
     var B = (S.b && S.b[a.p]) || {};
-    return Relais.chiffre(a.K, { v: 1, n: S.n, l: Relais.b64(Nobl.un(maCle() + hexK(S.K))), b: B })
+    return Relais.encryptText(a.K, { v: 1, n: S.n, l: Relais.b64(Nobl.un(myKey() + hexK(S.K))), b: B })
       .then(function (c) {
-        return Relais.depose(
-          Relais.signe(
+        return Relais.publish(
+          Relais.signEvent(
             S.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
@@ -232,20 +232,20 @@ var Amis = (function () {
       })
       .catch(function () {});
   }
-  function relis() {
+  function readAgain() {
     if (enc || (!S.n && !S.L.length)) return Promise.resolve();
     enc = 1;
-    ici();
+    here();
     var F = [];
     if (S.L.length)
       F.push({
-        kinds: [Relais.GENRE],
+        kinds: [Relais.EVENT_KIND],
         authors: S.L.map(function (a) {
           return a.p;
         }),
         '#d': ['zenith'],
       });
-    if (S.n) F.push({ kinds: [Relais.GENRE], '#p': [maCle()], limit: 200 });
+    if (S.n) F.push({ kinds: [Relais.EVENT_KIND], '#p': [myKey()], limit: 200 });
     return Relais.lit(F)
       .then(function (R) {
         err = R.n ? '' : 'lecture';
@@ -254,25 +254,25 @@ var Amis = (function () {
             var a = S.L.filter(function (q) {
                 return q.p === v.pubkey;
               })[0],
-              d = Relais.nom(v);
+              d = Relais.userName(v);
             if (d === 'zenith' && a) {
               if (D.p[a.p] && D.p[a.p].at >= v.created_at) return;
-              return Relais.dechiffre(a.K, v.content)
+              return Relais.decryptText(a.K, v.content)
                 .then(function (o) {
                   if (o && o.v === 1) {
-                    o.n = propreN(o.n) || a.n;
+                    o.n = cleanName(o.n) || a.n;
                     o.at = v.created_at;
                     D.p[a.p] = o;
                   }
                 })
                 .catch(function () {});
             }
-            if (S.n && d === 'zenith-' + maCle().slice(0, 32) && (S.non || []).indexOf(v.pubkey) < 0) {
+            if (S.n && d === 'zenith-' + myKey().slice(0, 32) && (S.non || []).indexOf(v.pubkey) < 0) {
               if (D.r[v.pubkey] && D.r[v.pubkey].at >= v.created_at) return;
-              return Relais.dechiffre(S.K, v.content)
+              return Relais.decryptText(S.K, v.content)
                 .then(function (o) {
                   if (!o || o.v !== 1 || !/^[\w-]{64}$/.test(o.l || '')) return;
-                  var q = litLien('#p/' + o.l + '/x');
+                  var q = readLink('#p/' + o.l + '/x');
                   if (q.p !== v.pubkey) return;
                   var B = {};
                   Object.keys(o.b || {})
@@ -280,13 +280,13 @@ var Amis = (function () {
                     .forEach(function (k) {
                       if (/^[ts]\|[\w:]{2,12}$/.test(k)) B[k] = +o.b[k] || 1;
                     });
-                  D.r[v.pubkey] = { n: propreN(o.n) || 'Ami', K: q.K, b: B, at: v.created_at };
+                  D.r[v.pubkey] = { n: cleanName(o.n) || 'Ami', K: q.K, b: B, at: v.created_at };
                   var su = S.L.filter(function (z) {
                     return z.p === v.pubkey;
                   })[0];
                   if (su && su.K !== q.K) {
                     su.K = q.K;
-                    garde();
+                    keep();
                   }
                 })
                 .catch(function () {});
@@ -297,36 +297,36 @@ var Amis = (function () {
       .then(function () {
         enc = 0;
         D.lu = Date.now();
-        gardeD();
+        saveRequests();
         badge();
-        ici();
+        here();
       })
       .catch(function () {
         enc = 0;
         err = 'lecture';
-        ici();
+        here();
       });
   }
   var tm;
-  function tourne() {
+  function turning() {
     clearTimeout(tm);
     if (!S.n && !S.L.length) return;
-    envoie();
-    relis();
+    publishProfile();
+    readAgain();
   }
   /* What is new */
-  function fil() {
+  function feed() {
     var R = [];
-    amis().forEach(function (a) {
-      liste(a.d).forEach(function (c) {
+    friends().forEach(function (a) {
+      list(a.d).forEach(function (c) {
         R.push({ a: a, c: c });
       });
     });
     return R.sort(function (x, y) {
-      return recent(x.c, y.c);
+      return mergeRecent(x.c, y.c);
     });
   }
-  function demandes() {
+  function requests() {
     return Object.keys(D.r)
       .filter(function (p) {
         return !S.L.some(function (a) {
@@ -337,7 +337,7 @@ var Amis = (function () {
         return Object.assign({ p: p }, D.r[p]);
       });
   }
-  function bravosDe(k) {
+  function cheersFrom(k) {
     return Object.keys(D.r)
       .filter(function (p) {
         return D.r[p].b[k];
@@ -346,7 +346,7 @@ var Amis = (function () {
         return D.r[p].n;
       });
   }
-  function bravosT() {
+  function cheersAt() {
     var R = [];
     Object.keys(D.r).forEach(function (p) {
       Object.keys(D.r[p].b).forEach(function (k) {
@@ -357,21 +357,21 @@ var Amis = (function () {
       return b.t - a.t;
     });
   }
-  function neufs() {
+  function brandNews() {
     var v = D.vuj || 0;
     return (
-      fil().filter(function (x) {
+      feed().filter(function (x) {
         return x.c.j > v;
       }).length +
-      demandes().length +
-      bravosT().filter(function (b) {
+      requests().length +
+      cheersAt().filter(function (b) {
         return b.t > (D.vub || 0);
       }).length
     );
   }
   function badge() {
     var b = $('amis'),
-      n = $('po').hidden ? neufs() : 0;
+      n = $('po').hidden ? brandNews() : 0;
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
   }
@@ -398,7 +398,7 @@ var Amis = (function () {
       '"/></svg></button>'
     );
   }
-  function tete(t, r, d) {
+  function faceOf(t, r, d) {
     return (
       '<div class="hd">' +
       (r ? '<button class="ic" id="pb" aria-label="Retour">' + RET + '</button>' : '') +
@@ -409,9 +409,9 @@ var Amis = (function () {
       '</div>'
     );
   }
-  function pose(t, r, h, d) {
+  function place(t, r, h, d) {
     var p = $('po');
-    p.innerHTML = tete(t, r, d) + '<div class="rg sp0">' + h + '</div>';
+    p.innerHTML = faceOf(t, r, d) + '<div class="rg sp0">' + h + '</div>';
     var F0 = ZENITH.FIT[ZENITH.cfg.theme];
     ZENITH.big1(
       $('ph1'),
@@ -425,7 +425,7 @@ var Amis = (function () {
     if ($('pb')) $('pb').onclick = back;
     photos();
   }
-  function ecu(c, n) {
+  function crest(c, n) {
     return (
       '<span class="ecu z' +
       (c ? c.z : 1) +
@@ -435,23 +435,23 @@ var Amis = (function () {
       (c
         ? Hangar.pimg(c)
           ? '<img alt="" loading="lazy" decoding="async" src="' + Hangar.pimg(c) + '">'
-          : Hangar.silc(c)
+          : Hangar.silhouetteOf(c)
         : '<b>' + e((n || '?').charAt(0).toUpperCase()) + '</b>') +
       '</span>'
     );
   }
-  function phare(d) {
-    var L = liste(d),
+  function beacon(d) {
+    var L = list(d),
       v = (d && d.vt) || [],
       w =
         d &&
         L.filter(function (c) {
-          return cle(c) === d.av;
+          return key(c) === d.av;
         })[0],
       c =
         w ||
         L.filter(function (c) {
-          return cle(c) === v[0];
+          return key(c) === v[0];
         })[0] ||
         L.sort(rare).filter(function (c) {
           return Hangar.pimg(c);
@@ -459,25 +459,25 @@ var Amis = (function () {
         L[0];
     return c || null;
   }
-  function mini(c, sous, cls) {
-    return Hangar.pcarte(c, sous, cls);
+  function mini(c, below, cls) {
+    return Hangar.cardPicture(c, below, cls);
   }
-  function pil(a, t, m) {
+  function pillChoice(a, t, m) {
     return '<button class="pil' + (m ? ' main' : '') + '" data-act="' + a + '">' + t + '</button>';
   }
-  function rangee(a, i, max) {
-    var L = liste(a.d),
-      w = semaine(L),
-      p = ptsDe(w);
+  function chipRow(a, i, max) {
+    var L = list(a.d),
+      w = week(L),
+      p = pointsOf(w);
     return (
       '<button class="ln qpl" data-ami="' +
       a.p +
       '">' +
       (i == null ? '' : '<em class="v qrk' + (i < 3 ? ' r' + (i + 1) : '') + '">' + (i + 1) + '</em>') +
-      ecu(phare(a.d), a.n) +
+      crest(beacon(a.d), a.n) +
       '<span><b>' +
       e(a.n) +
-      (a.moi ? ' <i class="toi">toi</i>' : '') +
+      (a.isMe ? ' <i class="toi">toi</i>' : '') +
       '</b><small>' +
       (a.d
         ? w.length
@@ -490,13 +490,13 @@ var Amis = (function () {
     );
   }
   /* My showcase, on the home page: the first three cards, fanned out. */
-  function vitA() {
-    var L = liste(profil()),
-      V = Hangar.vitr().map(function (k) {
+  function friendWindow() {
+    var L = list(profile()),
+      V = Hangar.showcasePage().map(function (k) {
         return (
           k &&
           L.filter(function (c) {
-            return cle(c) === k;
+            return key(c) === k;
           })[0]
         );
       }),
@@ -505,7 +505,7 @@ var Amis = (function () {
     return (
       '<div class="vac" role="button" tabindex="0" data-act="chg" aria-label="Ma vitrine"><span class="vev">' +
       T.map(function (c) {
-        return '<span class="vpl">' + (c ? mini(c) : Hangar.vide) + '</span>';
+        return '<span class="vpl">' + (c ? mini(c) : Hangar.empty) + '</span>';
       }).join('') +
       '</span><span class="vtx"><b>Ma vitrine</b>' +
       CHV +
@@ -515,22 +515,22 @@ var Amis = (function () {
   function accueil() {
     var p = $('po');
     if (!S.n && !S.L.length) return debut();
-    var A = amis(),
-      M = S.n ? [moi()] : [],
+    var A = friends(),
+      M = S.n ? [self()] : [],
       T = M.concat(A)
         .map(function (a) {
-          return { a: a, s: ptsDe(semaine(liste(a.d))) };
+          return { a: a, s: pointsOf(week(list(a.d))) };
         })
         .sort(function (x, y) {
           return y.s - x.s;
         }),
-      dm = demandes(),
-      bv = bravosT(),
-      F = fil().slice(0, 40),
+      dm = requests(),
+      bv = cheersAt(),
+      F = feed().slice(0, 40),
       U = {};
     M.concat(A).forEach(function (a) {
-      liste(a.d).forEach(function (c) {
-        U[cle(c)] = 1;
+      list(a.d).forEach(function (c) {
+        U[key(c)] = 1;
       });
     });
     var un = Object.keys(U).length;
@@ -557,34 +557,34 @@ var Amis = (function () {
           );
         })
         .join('') +
-      vitA() +
+      friendWindow() +
       (A.length
         ? '<h3>Cette semaine</h3><div class="bx grl">' +
           T.map(function (t, i) {
-            return rangee(t.a, i);
+            return chipRow(t.a, i);
           }).join('') +
           '</div><p class="nt">' +
           PHR('Ensemble, vous avez {0} cartes.', fr(un)) +
           '</p>'
-        : (S.n ? '<div class="bx grl">' + rangee(M[0]) + '</div>' : '') +
+        : (S.n ? '<div class="bx grl">' + chipRow(M[0]) + '</div>' : '') +
           '<div class="un1"><b>Ajoute ton premier ami</b><p>Envoie-lui ton lien, ou montre-lui ton code. Vos découvertes arriveront ensuite toutes seules.</p>' +
-          pil('lien', 'Ajouter', 1) +
+          pillChoice('lien', 'Ajouter', 1) +
           '</div>') +
       (bv.length
         ? '<h3>Bravos reçus</h3><div class="bx grl">' +
           bv
             .slice(0, 5)
             .map(function (b) {
-              var c = maCarte(b.k);
+              var c = myCard(b.k);
               return c
                 ? '<button class="ln" data-mienne="' +
                     e(b.k) +
                     '">' +
-                    ecu(c) +
+                    crest(c) +
                     '<span><b>' +
                     PHR('{0} te dit bravo', e(b.n)) +
                     '</b><small>' +
-                    e(Hangar.pnom(c)) +
+                    e(Hangar.shortTitle(c)) +
                     '</small></span></button>'
                 : '';
             })
@@ -592,7 +592,7 @@ var Amis = (function () {
           '</div>'
         : '') +
       (F.length
-        ? '<h3>Le fil</h3>' + parJour(F)
+        ? '<h3>Le fil</h3>' + perDay(F)
         : A.length
           ? '<p class="nt">Rien pour l\u2019instant. Les découvertes de tes amis arriveront ici.</p>'
           : '') +
@@ -601,20 +601,20 @@ var Amis = (function () {
         : err
           ? '<p class="nt" role="status">Relais injoignables pour l\u2019instant. Nouvel essai à la prochaine ouverture.</p>'
           : '');
-    pose('Amis', 0, h, S.n ? ib('plus', 'lien', 'Ajouter un ami') : '');
+    place('Amis', 0, h, S.n ? ib('plus', 'lien', 'Ajouter un ami') : '');
     D.vuj = F.length ? Math.max(D.vuj || 0, F[0].c.j) : D.vuj;
     D.vub = Date.now();
-    gardeD();
+    saveRequests();
     badge();
   }
-  function maCarte(k) {
+  function myCard(k) {
     return S.n
-      ? liste(profil()).filter(function (c) {
-          return cle(c) === k;
+      ? list(profile()).filter(function (c) {
+          return key(c) === k;
         })[0]
       : null;
   }
-  function parJour(F) {
+  function perDay(F) {
     return (
       '<div class="qfil">' +
       F.map(function (x) {
@@ -622,22 +622,22 @@ var Amis = (function () {
           '<div class="qfi" data-cp="' +
           x.a.p +
           '" data-ck="' +
-          e(cle(x.c)) +
+          e(key(x.c)) +
           '">' +
           mini(x.c) +
           '<span class="ft1"><span><b>' +
           e(x.a.n) +
           '</b><small>' +
-          quand(x.c.j) +
+          whenText(x.c.j) +
           '</small></span>' +
-          bouton(x.a.p, cle(x.c)) +
+          button(x.a.p, key(x.c)) +
           '</span></div>'
         );
       }).join('') +
       '</div>'
     );
   }
-  function bouton(p, k) {
+  function button(p, k) {
     var d = S.b && S.b[p] && S.b[p][k];
     return S.n
       ? '<button class="qbra' +
@@ -654,31 +654,31 @@ var Amis = (function () {
       : '';
   }
   function debut() {
-    pose(
+    place(
       'Amis',
       S.L.length ? 1 : 0,
-      vitA() +
+      friendWindow() +
         '<p class="txt0"><b>Montre ce que tu captes, regarde ce que trouvent tes amis.</b></p><div class="lig"><input class="cle" id="pn" maxlength="20" autocomplete="off" placeholder="Ton pseudo" aria-label="Ton pseudo"><button class="pil main" id="pc">' +
         (S.n ? 'Enregistrer' : 'Créer') +
         '</button></div><p class="txt0">Tes amis voient ton pseudo, tes cartes, le jour où tu les as eues et ta vitrine. Jamais ta position, ni l\u2019heure ou la distance d\u2019un passage. Pas de compte : le profil est chiffré et passe par des relais publics gratuits.</p>',
     );
     $('pc').onclick = function () {
-      var n = propreN($('pn').value);
+      var n = cleanName($('pn').value);
       if (n.length < 2) {
         ZENITH.toast('Deux lettres au moins');
         return;
       }
       if (!S.sk) {
-        S.sk = Nobl.hex(Relais.hasard(32));
-        S.K = Relais.b64(Relais.hasard(16));
+        S.sk = Nobl.hex(Relais.randomBytes(32));
+        S.K = Relais.b64(Relais.randomBytes(16));
       }
       S.n = n;
       S.h = '';
-      garde();
+      keep();
       st = [];
       accueil();
-      envoie(true).then(function () {
-        S.L.forEach(mot);
+      publishProfile(true).then(function () {
+        S.L.forEach(word);
       });
     };
   }
@@ -703,13 +703,13 @@ var Amis = (function () {
       '" fill="#0b1a3a"/></svg>'
     );
   }
-  function lienP(t) {
-    pose(
+  function profileLink(t) {
+    place(
       'Ajouter un ami',
       1,
       (S.n
         ? '<div class="qrb">' +
-          qr(monLien()) +
+          qr(myLink()) +
           '<b>' +
           e(S.n) +
           '</b><div class="wr"><button class="pil main" id="pe">Envoyer mon lien</button><button class="pil" id="pk">Copier</button></div></div>'
@@ -722,27 +722,27 @@ var Amis = (function () {
           : ''),
     );
     $('pa').onclick = function () {
-      ajoute(litLien($('pl0').value));
+      append(readLink($('pl0').value));
     };
     if (!S.n) return;
     $('pe').onclick = function () {
-      partage(PHR('Regarde ce que j\u2019ai capté dans le ciel : {0}', monLien()));
+      sharing(PHR('Regarde ce que j\u2019ai capté dans le ciel : {0}', myLink()));
     };
     $('pk').onclick = function () {
-      if (N.copie) N.copie(monLien());
+      if (N.copyText) N.copyText(myLink());
       ZENITH.toast('Lien copié');
     };
   }
-  function partage(t) {
-    if (N.partage) N.partage(t);
+  function sharing(t) {
+    if (N.shareText) N.shareText(t);
     else if (navigator.share) navigator.share({ text: t }).catch(function () {});
   }
-  function ajoute(q) {
+  function append(q) {
     if (!q) {
       ZENITH.toast('Ce lien n\u2019est pas un profil Zénith');
       return;
     }
-    if (S.sk && q.p === maCle()) {
+    if (S.sk && q.p === myKey()) {
       ZENITH.toast('C\u2019est ton propre lien');
       return;
     }
@@ -756,28 +756,28 @@ var Amis = (function () {
     S.non = (S.non || []).filter(function (p) {
       return p !== q.p;
     });
-    garde();
+    keep();
     st = [{ k: 'ami', p: a.p }];
-    montre();
-    relis();
-    mot(a);
+    show();
+    readAgain();
+    word(a);
   }
   var VUE = 'vit';
-  function amiP(s) {
+  function friendPage(s) {
     var a = s.p
-      ? amis().filter(function (x) {
+      ? friends().filter(function (x) {
           return x.p === s.p;
         })[0]
-      : moi();
+      : self();
     if (!a) {
       st = [];
       return accueil();
     }
-    var L = liste(a.d),
-      n = Jeu.niveau((a.d && +a.d.pt) || 0),
-      me = a.moi;
+    var L = list(a.d),
+      n = Jeu.level((a.d && +a.d.pt) || 0),
+      me = a.isMe;
     if (!a.d)
-      return pose(
+      return place(
         a.n,
         1,
         '<p class="txt0">' +
@@ -791,7 +791,7 @@ var Amis = (function () {
     var vt = (a.d.vt || [])
         .map(function (k) {
           return L.filter(function (c) {
-            return cle(c) === k;
+            return key(c) === k;
           })[0];
         })
         .filter(Boolean),
@@ -799,12 +799,12 @@ var Amis = (function () {
       h =
         '<div class="pfl">' +
         (me ? '<button class="pfb" data-act="avc" aria-label="Choisir mon image de profil">' : '') +
-        ecu(phare(a.d), a.n) +
+        crest(beacon(a.d), a.n) +
         (me
           ? '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button>'
           : '') +
         '<span class="nt1"><b>' +
-        PHR('{0}, niveau {1}', e(n.rang), n.n) +
+        PHR('{0}, niveau {1}', e(n.rank), n.n) +
         '</b><small>' +
         PHR('{0} cartes, {1} points', fr(L.length), fr(+a.d.pt || 0)) +
         '</small></span></div>';
@@ -826,7 +826,7 @@ var Amis = (function () {
         '<div class="vgr">' +
         vt
           .map(function (c) {
-            return '<div class="vpl">' + carteB(a, c) + '</div>';
+            return '<div class="vpl">' + cardCompare(a, c) + '</div>';
           })
           .join('') +
         '</div>' +
@@ -834,10 +834,10 @@ var Amis = (function () {
           ? ''
           : '<h3>Dernières découvertes</h3><div class="gr g3">' +
             L.slice()
-              .sort(recent)
+              .sort(mergeRecent)
               .slice(0, 6)
               .map(function (c) {
-                return carteB(a, c, quand(c.j));
+                return cardCompare(a, c, whenText(c.j));
               })
               .join('') +
             '</div>');
@@ -847,15 +847,15 @@ var Amis = (function () {
         L.sort(rare)
           .slice(0, 120)
           .map(function (c) {
-            return carteB(a, c);
+            return cardCompare(a, c);
           })
           .join('') +
         '</div>';
     else h += compare(a, L);
     if (!me) h += '<div class="wr fin1"><button data-ote="' + a.p + '">Ne plus suivre</button></div>';
-    pose(a.n, 1, h, me ? ib('mont', 'mvit', 'Montrer ma vitrine') + ib('reg', 'reg', 'Réglages du profil') : '');
+    place(a.n, 1, h, me ? ib('mont', 'mvit', 'Montrer ma vitrine') + ib('reg', 'reg', 'Réglages du profil') : '');
   }
-  function regP() {
+  function pickPicture() {
     function l(a, t, s) {
       return (
         '<button class="ln" data-act="' +
@@ -869,12 +869,12 @@ var Amis = (function () {
         '</button>'
       );
     }
-    pose(
+    place(
       'Profil',
       1,
       '<div class="bx grl">' +
         l('avc', 'Image de profil', 'Une de tes cartes') +
-        l('chg', 'Mes cartes en vitrine', PHR('{0} cartes', Hangar.vitr().filter(Boolean).length)) +
+        l('chg', 'Mes cartes en vitrine', PHR('{0} cartes', Hangar.showcasePage().filter(Boolean).length)) +
         l('nom', 'Pseudo', e(S.n)) +
         l('nlien', 'Changer de lien', 'L\u2019ancien ne marchera plus') +
         l('fin', 'Supprimer mon profil') +
@@ -883,9 +883,9 @@ var Amis = (function () {
   }
   /* Profile picture: an unlocked aircraft, in 3D. */
   function avatarP() {
-    var L = liste(profil()).sort(rare),
-      k = cle(phare(profil()) || {});
-    pose(
+    var L = list(profile()).sort(rare),
+      k = key(beacon(profile()) || {});
+    place(
       'Image de profil',
       1,
       L.length
@@ -893,13 +893,13 @@ var Amis = (function () {
             L.map(function (c) {
               return (
                 '<button data-av="' +
-                e(cle(c)) +
+                e(key(c)) +
                 '" aria-pressed="' +
-                (cle(c) === k) +
+                (key(c) === k) +
                 '">' +
-                ecu(c) +
+                crest(c) +
                 '<small>' +
-                e(Hangar.pnom(c)) +
+                e(Hangar.shortTitle(c)) +
                 '</small></button>'
               );
             }).join('') +
@@ -907,37 +907,37 @@ var Amis = (function () {
         : '<p class="nt">Tes cartes arriveront ici dès la première.</p>',
     );
   }
-  function carteB(a, c, s) {
-    return '<div class="qfi" data-cp="' + a.p + '" data-ck="' + e(cle(c)) + '">' + mini(c, s) + '</div>';
+  function cardCompare(a, c, s) {
+    return '<div class="qfi" data-cp="' + a.p + '" data-ck="' + e(key(c)) + '">' + mini(c, s) + '</div>';
   }
   /* The duel: by rarity, then what one has and the other does not, then who got it first. */
   function compare(a, L) {
-    var M = liste(profil()),
+    var M = list(profile()),
       A = {},
       B = {};
     M.forEach(function (c) {
-      A[cle(c)] = c;
+      A[key(c)] = c;
     });
     L.forEach(function (c) {
-      B[cle(c)] = c;
+      B[key(c)] = c;
     });
     var lui = L.filter(function (c) {
-        return !A[cle(c)];
+        return !A[key(c)];
       }).sort(rare),
-      seul = M.filter(function (c) {
-        return !B[cle(c)];
+      alone = M.filter(function (c) {
+        return !B[key(c)];
       }).sort(rare),
       com = M.filter(function (c) {
-        return B[cle(c)];
+        return B[key(c)];
       }),
       p1 = 0,
       p2 = 0;
     com.forEach(function (c) {
-      var d = B[cle(c)];
+      var d = B[key(c)];
       if (c.j < d.j) p1++;
       else if (d.j < c.j) p2++;
     });
-    function barre(t, x, y, z) {
+    function bar(t, x, y, z) {
       var m = Math.max(1, x + y);
       return (
         '<div class="du1 z' +
@@ -961,26 +961,26 @@ var Amis = (function () {
     }
     var h =
       '<div class="qduo"><span>' +
-      ecu(phare(profil()), S.n || 'Moi') +
+      crest(beacon(profile()), S.n || 'Moi') +
       '<b>' +
       (S.n ? e(S.n) : 'Moi') +
       '</b></span><span>' +
-      ecu(phare(a.d), a.n) +
+      crest(beacon(a.d), a.n) +
       '<b>' +
       e(a.n) +
       '</b></span></div>' +
-      barre('Cartes', M.length, L.length) +
-      barre('Points', Jeu.points(), +a.d.pt || 0);
+      bar('Cartes', M.length, L.length) +
+      bar('Points', Jeu.points(), +a.d.pt || 0);
     for (var z = 6; z > 1; z--) {
       var f = function (c) {
           return c.z === z;
         },
         x = M.filter(f).length,
         y = L.filter(f).length;
-      if (x + y) h += barre(Jeu.NIV[z].n, x, y, z);
+      if (x + y) h += bar(Jeu.NIV[z].n, x, y, z);
     }
-    h += barre('Eues en premier', p1, p2);
-    function bloc(t, Q, q) {
+    h += bar('Eues en premier', p1, p2);
+    function block(t, Q, q) {
       return (
         '<h3>' +
         t +
@@ -991,60 +991,60 @@ var Amis = (function () {
           ? '<div class="gr g3">' +
             Q.slice(0, 12)
               .map(function (c) {
-                return carteB(q, c);
+                return cardCompare(q, c);
               })
               .join('') +
             '</div>'
           : '<p class="nt">Aucune.</p>')
       );
     }
-    return h + bloc(PHR('{0} l\u2019a, pas toi', e(a.n)), lui, a) + bloc('Toi seul l\u2019as', seul, { p: '' });
+    return h + block(PHR('{0} l\u2019a, pas toi', e(a.n)), lui, a) + block('Toi seul l\u2019as', alone, { p: '' });
   }
   /* A friend's card, full size. */
-  function carteP(s) {
+  function cardPage(s) {
     var a = s.p
-        ? amis().filter(function (x) {
+        ? friends().filter(function (x) {
             return x.p === s.p;
           })[0]
-        : moi(),
+        : self(),
       c =
         a &&
-        liste(a.d).filter(function (c) {
-          return cle(c) === s.c;
+        list(a.d).filter(function (c) {
+          return key(c) === s.c;
         })[0];
     if (!c) {
       st.pop();
-      return montre();
+      return show();
     }
     var m = S.n || 1 ? Col.get(c.k, c.id) : null,
-      mj = m ? jour(m.f) : 0,
-      bv = a.moi ? bravosDe(s.c) : [];
-    pose(
-      Hangar.pnom(c),
+      mj = m ? day(m.f) : 0,
+      bv = a.isMe ? cheersFrom(s.c) : [];
+    place(
+      Hangar.shortTitle(c),
       1,
       '<div class="gde">' +
         mini(c) +
         '</div><div class="bx grl"><div class="ln"><span><b>' +
-        (a.moi ? 'Eue' : PHR('Eue par {0}', e(a.n))) +
+        (a.isMe ? 'Eue' : PHR('Eue par {0}', e(a.n))) +
         '</b><small>' +
-        quand(c.j) +
+        whenText(c.j) +
         '</small></span></div><div class="ln"><span><b>Croisée</b><small>' +
         PHR(c.n > 1 ? '{0} fois' : 'une fois', fr(c.n)) +
         '</small></span></div>' +
-        (a.moi
+        (a.isMe
           ? ''
           : '<div class="ln"><span><b>Toi</b><small>' +
             (m
               ? mj < c.j
-                ? PHR('Tu l\u2019as eue avant, {0}', quand(mj))
+                ? PHR('Tu l\u2019as eue avant, {0}', whenText(mj))
                 : mj === c.j
                   ? 'Eue le même jour'
-                  : PHR('Tu l\u2019as eue après, {0}', quand(mj))
+                  : PHR('Tu l\u2019as eue après, {0}', whenText(mj))
               : 'Pas encore dans ta collection') +
             '</small></span></div>') +
         (bv.length ? '<div class="ln"><span><b>Bravos</b><small>' + e(bv.join(', ')) + '</small></span></div>' : '') +
         '</div>' +
-        (a.moi
+        (a.isMe
           ? ''
           : S.n
             ? '<button class="pil main brg' +
@@ -1059,7 +1059,7 @@ var Amis = (function () {
               (S.b && S.b[a.p] && S.b[a.p][s.c] ? 'Bravo envoyé' : 'Bravo') +
               '</span></button>'
             : ''),
-      a.moi
+      a.isMe
         ? '<button class="ic aic" data-montre="' +
             e(s.c) +
             '" aria-label="Montrer cette carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
@@ -1069,7 +1069,7 @@ var Amis = (function () {
     );
   }
   /* Picture to send */
-  function affiche(c, L) {
+  function showCard(c, L) {
     var h = $('af'),
       z = c ? c.z : L[0] ? L[0].z : 3,
       n = Carte.N[z];
@@ -1096,7 +1096,7 @@ var Amis = (function () {
           : 'Ma vitrine') +
       '</b><small>' +
       (c
-        ? e(dit(c.j) + ' ' + new Date(c.j * J).getUTCFullYear())
+        ? e(describe(c.j) + ' ' + new Date(c.j * J).getUTCFullYear())
         : PHR(
             '{0} cartes, {1} points',
             fr(Object.keys(Col.all('t')).length + Object.keys(Col.all('s')).length),
@@ -1104,44 +1104,44 @@ var Amis = (function () {
           )) +
       '</small></div></div><div class="afb"><button class="pil" id="ax">Fermer</button><button class="pil main" id="ae">Envoyer</button></div>';
     photos(h);
-    $('ax').onclick = ferme;
+    $('ax').onclick = closePage;
     $('ae').onclick = function () {
       var b = h.querySelector('.afc').getBoundingClientRect(),
         r = window.devicePixelRatio || 1,
-        t = S.n ? PHR('Regarde ce que j\u2019ai capté dans le ciel : {0}', monLien(c ? cle(c) : '')) : '';
-      if (N.partageImage)
-        N.partageImage(
+        t = S.n ? PHR('Regarde ce que j\u2019ai capté dans le ciel : {0}', myLink(c ? key(c) : '')) : '';
+      if (N.shareImage)
+        N.shareImage(
           Math.round(b.left * r),
           Math.round(b.top * r),
           Math.round(b.width * r),
           Math.round(b.height * r),
           t,
         );
-      else partage(t);
+      else sharing(t);
     };
-    if (S.n) envoie();
+    if (S.n) publishProfile();
   }
-  function ferme() {
+  function closePage() {
     if ($('af').hidden) return false;
     $('af').hidden = true;
     $('af').innerHTML = '';
     return true;
   }
-  function montrer(k, id) {
-    var c = liste(profil()).filter(function (c) {
+  function reveal(k, id) {
+    var c = list(profile()).filter(function (c) {
       return c.k === k && c.id === id;
     })[0];
-    if (c) affiche(c);
+    if (c) showCard(c);
   }
-  function montrerV() {
-    var o = profil(),
-      L = liste(o);
-    affiche(
+  function revealWindow() {
+    var o = profile(),
+      L = list(o);
+    showCard(
       null,
       o.vt
         .map(function (k) {
           return L.filter(function (c) {
-            return cle(c) === k;
+            return key(c) === k;
           })[0];
         })
         .filter(Boolean),
@@ -1177,62 +1177,62 @@ var Amis = (function () {
     });
   }
   /* ── navigation ── */
-  function montre() {
+  function show() {
     var s = st[st.length - 1],
       p = $('po');
     p.hidden = false;
     if (!s) accueil();
-    else if (s.k === 'ami') amiP(s);
-    else if (s.k === 'carte') carteP(s);
-    else if (s.k === 'lien') lienP();
+    else if (s.k === 'ami') friendPage(s);
+    else if (s.k === 'carte') cardPage(s);
+    else if (s.k === 'lien') profileLink();
     else if (s.k === 'avc') avatarP();
-    else if (s.k === 'reg') regP();
+    else if (s.k === 'reg') pickPicture();
     else if (s.k === 'debut') debut();
     ZENITH.paint();
   }
-  function ici() {
+  function here() {
     var a = document.activeElement;
     if ($('po').hidden || (a && a.tagName === 'INPUT')) return;
     var y = $('po').scrollTop,
       k = (st[st.length - 1] || {}).k;
     if (k && k !== 'ami') return;
-    montre();
+    show();
     $('po').scrollTop = y;
   }
   function va(s) {
     s.y = $('po').scrollTop;
     st.push(s);
-    montre();
+    show();
     $('po').scrollTop = 0;
   }
   function back() {
-    if (ferme()) return true;
+    if (closePage()) return true;
     if ($('po').hidden) return false;
     var s = st.pop();
     if (!s) {
       close();
       return true;
     }
-    montre();
+    show();
     $('po').scrollTop = s.y || 0;
     return true;
   }
   function open() {
     st = [];
-    montre();
+    show();
     $('po').scrollTop = 0;
-    if (Date.now() - (D.lu || 0) > 6e4) tourne();
+    if (Date.now() - (D.lu || 0) > 6e4) turning();
   }
   function close() {
-    ferme();
+    closePage();
     $('po').hidden = true;
     $('po').innerHTML = '';
     ZENITH.paint();
     badge();
-    setTimeout(ZENITH.montre, 250);
+    setTimeout(ZENITH.present, 250);
   }
-  function lien(t) {
-    ajoute(litLien(t));
+  function linkTo(t) {
+    append(readLink(t));
   }
   $('po').addEventListener('click', function (v) {
     var b = v.target.closest('button,.qfi,.vac');
@@ -1247,7 +1247,7 @@ var Amis = (function () {
       var B = (S.b[a.p] = S.b[a.p] || {});
       if (B[d.bk]) delete B[d.bk];
       else B[d.bk] = Date.now();
-      garde();
+      keep();
       b.classList.toggle('on', !!B[d.bk]);
       b.setAttribute('aria-pressed', !!B[d.bk]);
       if (b.classList.contains('brg')) b.querySelector('span').textContent = B[d.bk] ? 'Bravo envoyé' : 'Bravo';
@@ -1255,7 +1255,7 @@ var Amis = (function () {
       clearTimeout(a.x);
       a.x = setTimeout(function () {
         delete a.x;
-        mot(a);
+        word(a);
       }, 1500);
       return;
     }
@@ -1268,29 +1268,29 @@ var Amis = (function () {
     else if (d.av) {
       S.av = d.av;
       S.h = '';
-      garde();
+      keep();
       if (N.vibe) N.vibe('0,14');
       back();
-      envoie(true);
-    } else if (d.act === 'mvit') montrerV();
+      publishProfile(true);
+    } else if (d.act === 'mvit') revealWindow();
     else if (d.act === 'chg') {
       close();
       Hangar.open({ vit: 1 });
     } else if (d.act === 'nlien') {
-      if (!sur(b, 'Touche encore : l\u2019ancien lien ne marchera plus')) return;
+      if (!onClick(b, 'Touche encore : l\u2019ancien lien ne marchera plus')) return;
       var K0 = S.K;
-      S.K = Relais.b64(Relais.hasard(16));
+      S.K = Relais.b64(Relais.randomBytes(16));
       S.h = '';
-      garde();
-      envoie(true);
-      S.L.forEach(mot);
+      keep();
+      publishProfile(true);
+      S.L.forEach(word);
       ZENITH.toast('Nouveau lien prêt. Ceux que tu suis le reçoivent tout seuls.');
     } else if (d.act === 'fin') {
-      if (!sur(b, 'Touche encore pour supprimer')) return;
-      Relais.depose(Relais.signe(S.sk, [['d', 'zenith']], '')).catch(function () {});
+      if (!onClick(b, 'Touche encore pour supprimer')) return;
+      Relais.publish(Relais.signEvent(S.sk, [['d', 'zenith']], '')).catch(function () {});
       S.L.forEach(function (a) {
-        Relais.depose(
-          Relais.signe(
+        Relais.publish(
+          Relais.signEvent(
             S.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
@@ -1301,43 +1301,43 @@ var Amis = (function () {
         ).catch(function () {});
       });
       S = { L: S.L };
-      garde();
+      keep();
       st = [];
-      montre();
+      show();
       ZENITH.toast('Profil supprimé');
     } else if (d.oui) {
       var q = D.r[d.oui];
-      ajoute({ p: d.oui, K: q.K, n: q.n });
+      append({ p: d.oui, K: q.K, n: q.n });
     } else if (d.non) {
       S.non = (S.non || []).concat(d.non);
       delete D.r[d.non];
-      garde();
-      gardeD();
-      montre();
-    } else if (d.ote) {
-      if (!sur(b, 'Touche encore pour ne plus suivre')) return;
+      keep();
+      saveRequests();
+      show();
+    } else if (d.removed) {
+      if (!onClick(b, 'Touche encore pour ne plus suivre')) return;
       S.L = S.L.filter(function (a) {
-        return a.p !== d.ote;
+        return a.p !== d.removed;
       });
-      delete D.p[d.ote];
-      garde();
-      gardeD();
+      delete D.p[d.removed];
+      keep();
+      saveRequests();
       st = [];
-      montre();
+      show();
     } else if (d.vue) {
       VUE = d.vue;
-      montre();
-    } else if (d.montre) {
-      var k = d.montre.split('|');
-      montrer(k[0], k[1]);
-    } else if (d.mienne) va({ k: 'carte', p: '', c: d.mienne });
+      show();
+    } else if (d.present) {
+      var k = d.present.split('|');
+      reveal(k[0], k[1]);
+    } else if (d.mine) va({ k: 'carte', p: '', c: d.mine });
     else if (d.ami !== undefined) va({ k: 'ami', p: d.ami });
     else {
       var f = b.closest('.qfi');
       if (f) va({ k: 'carte', p: f.dataset.cp, c: f.dataset.ck });
     }
   });
-  function sur(b, t) {
+  function onClick(b, t) {
     if (b.dataset.sur) return true;
     b.dataset.sur = 1;
     var x = b.innerHTML,
@@ -1351,28 +1351,28 @@ var Amis = (function () {
     }, 4000);
     return false;
   }
-  charge();
+  loading();
   badge();
-  setTimeout(tourne, 6000);
+  setTimeout(turning, 6000);
   setInterval(function () {
-    if (!document.hidden && S.n) envoie();
+    if (!document.hidden && S.n) publishProfile();
   }, 6e4);
   /* Tab open: the friends' cards arrive by themselves. */ setInterval(function () {
     var a = document.activeElement;
     if (!document.hidden && !$('po').hidden && !(a && a.tagName === 'INPUT') && Date.now() - (D.lu || 0) > 55e3)
-      relis();
+      readAgain();
   }, 2e4);
   return {
     open: open,
     close: close,
     back: back,
-    lien: lien,
-    montrer: montrer,
-    montrerV: montrerV,
-    profil: profil,
-    liste: liste,
-    relis: relis,
-    envoie: envoie,
+    linkTo: linkTo,
+    reveal: reveal,
+    revealWindow: revealWindow,
+    profil: profile,
+    list: list,
+    readAgain: readAgain,
+    publishProfile: publishProfile,
     etat: function () {
       return { S: S, D: D, err: err };
     },

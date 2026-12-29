@@ -57,24 +57,24 @@ var Jeu = (function () {
   /* Medal of each item, by number of passes; the rarer it is, the fewer it takes. */
   var MED = ['', 'Bronze', 'Argent', 'Or'],
     MX = [0, 1, 3, 8];
-  function seuils(z) {
+  function thresholds(z) {
     return z < 2 ? [5, 25, 100] : z < 3 ? [4, 15, 50] : z < 4 ? [3, 8, 25] : [2, 5, 12];
   }
-  function med(k, id, kind) {
+  function medal(k, id, kind) {
     var e = Col.get(k, id),
       z = r(k, id, kind),
-      S = seuils(z),
+      S = thresholds(z),
       n = e ? e.n : 0,
       m = S.filter(function (s) {
         return n >= s;
       }).length;
     return { m: m, n: n, d: e ? e.d : null, next: S[m] || 0, z: z };
   }
-  function medPts() {
+  function medalPoints() {
     var t = 0;
     ['t', 's'].forEach(function (k) {
       Object.keys(Col.all(k)).forEach(function (i) {
-        var m = med(k, i);
+        var m = medal(k, i);
         for (var j = 1; j <= m.m; j++) t += Math.round((NIV[m.z].x * MX[j]) / 4);
       });
     });
@@ -106,11 +106,11 @@ var Jeu = (function () {
       'novembre',
       'décembre',
     ];
-  function moisN(m) {
+  function monthNumber(m) {
     return MOIS[+m.slice(5) - 1];
   }
-  function vers(k, id) {
-    var L = eds(k, id)
+  function towards(k, id) {
+    var L = editions(k, id)
         .slice()
         .sort(function (a, b) {
           return RV.indexOf(a.b) - RV.indexOf(b.b);
@@ -122,12 +122,12 @@ var Jeu = (function () {
     return S.slice()
       .reverse()
       .map(function (m) {
-        return { c: m, n: 'Série de ' + moisN(m), d: 'gagnée dans la série de ' + moisN(m) + ' ' + m.slice(0, 4) };
+        return { c: m, n: 'Série de ' + monthNumber(m), d: 'gagnée dans la série de ' + monthNumber(m) + ' ' + m.slice(0, 4) };
       })
       .concat(L, [{ c: 0, n: 'Classique', d: '' }]);
   }
   function cur(k, id) {
-    var L = vers(k, id),
+    var L = towards(k, id),
       c = (g().vc || {})[k + id];
     return (
       L.find(function (v) {
@@ -135,16 +135,16 @@ var Jeu = (function () {
       }) || L[L.length - 1]
     );
   }
-  function choisit(k, id, c) {
+  function chosen(k, id, c) {
     var G = g();
     (G.vc = G.vc || {})[k + id] = c;
     Col.save();
   }
   /* A card to reveal: always a new card. Evolutions and versions of an owned card are told in one line, never put back in a pack. */
-  function cle(x) {
+  function keyOf(x) {
     return x.k + x.id + (x.ev ? '|e' + x.ev : '') + (x.ed ? '|v' + x.ed : '');
   }
-  function carte(x) {
+  function card(x) {
     return { k: x.k, id: x.id, ev: x.ev, ed: x.ed, z: r(x.k, x.id) };
   }
   function pts(x) {
@@ -159,7 +159,7 @@ var Jeu = (function () {
     return b;
   }
   /* Owned cards that gained a medal or a version since last time. On the very first run, what exists is noted without announcing anything. */
-  function evol() {
+  function evolution() {
     var G = g(),
       nu = !G.ev,
       n = 0,
@@ -174,16 +174,16 @@ var Jeu = (function () {
     ['t', 's'].forEach(function (k) {
       Object.keys(Col.all(k)).forEach(function (i) {
         var c = k + i,
-          m = med(k, i).m,
+          m = medal(k, i).m,
           b = k === 't' ? Col.get(k, i).e || 0 : 0,
           a = G.ev[c] || 0,
           v = G.eb[c] || 0;
         if (m <= a && (b | v) === v) return;
-        var neuve = Q.some(function (y) {
-          return cle(y) === c;
+        var isNew = Q.some(function (y) {
+          return keyOf(y) === c;
         });
-        if (!nu && !neuve) {
-          M.push(k === 't' ? nomType(i) : Col.get(k, i).name);
+        if (!nu && !isNew) {
+          M.push(k === 't' ? typeName(i) : Col.get(k, i).name);
         }
         G.ev[c] = Math.max(m, a);
         G.eb[c] = v | b;
@@ -193,7 +193,7 @@ var Jeu = (function () {
     return { n: n, M: M };
   }
   /* What the sky was really doing during a pass: Sun and Moon computed, weather recorded (Open-Meteo, hour by hour). Only if we know the user was there. o = position, T = {hour: [weather code, temperature]}. */
-  function ciels(o, T, H) {
+  function skies(o, T, H) {
     var G = g(),
       now = Date.now(),
       V = Col.all('v'),
@@ -214,8 +214,8 @@ var Jeu = (function () {
         b = 0;
       if (s > -4 && s < 5 && Sky.sunPos(o, t + 6e5).alt < s) b |= 8;
       if (s < -6) {
-        var l = Sky.lune(o, t);
-        if (l.ecart > 168 && l.alt > 5) b |= 32;
+        var l = Sky.moonPhase(o, t);
+        if (l.gapTo > 168 && l.alt > 5) b |= 32;
       }
       var w = (T || {})[Math.floor(t / 36e5)];
       if (w) {
@@ -243,7 +243,7 @@ var Jeu = (function () {
     return n;
   }
   /* Monthly series: eight aircraft drawn from what really passes here; seen during the month, they earn its frame forever. */
-  function serie() {
+  function series() {
     var G = g(),
       d = new Date(Date.now()),
       m = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -294,11 +294,11 @@ var Jeu = (function () {
     return G.sm;
   }
   var PSM = 600;
-  function serieV() {
+  function seriesView() {
     var G = g(),
-      S = serie(),
+      S = series(),
       n = 0;
-    serieV.M = [];
+    seriesView.M = [];
     if (!S) return 0;
     S.L.forEach(function (t) {
       var e = Col.get('t', t);
@@ -308,7 +308,7 @@ var Jeu = (function () {
       var A = (G.se = G.se || {});
       (A[t] = A[t] || []).push(S.m);
       G.mp = (G.mp || 0) + MPT;
-      serieV.M.push(nomType(t));
+      seriesView.M.push(typeName(t));
     });
     if (
       n &&
@@ -323,18 +323,18 @@ var Jeu = (function () {
     }
     return n;
   }
-  function eds(k, id) {
+  function editions(k, id) {
     var e = Col.get(k, id),
       b = (e && e.e) || 0;
     return ED.filter(function (d) {
       return b & d.b;
     });
   }
-  function edPts() {
+  function editionPoints() {
     var t = 0;
     ['t'].forEach(function (k) {
       Object.keys(Col.all(k)).forEach(function (i) {
-        eds(k, i).forEach(function (d) {
+        editions(k, i).forEach(function (d) {
           t += Math.round((NIV[r(k, i)].x * d.x) / 4);
         });
       });
@@ -344,7 +344,7 @@ var Jeu = (function () {
   /* Score from 40 to 99: the level gives the range, the number of aircraft or routes places it inside. */
   var TR = [0, [40, 54], [55, 67], [68, 78], [79, 87], [88, 94], [95, 99]],
     RG = {};
-  function cote(k, id, kind) {
+  function ratingOf(k, id, kind) {
     var z = r(k, id, kind),
       T = TR[z];
     if (k === 's') return id === 'sat:25544' ? T[1] : Math.round((T[0] + T[1]) / 2);
@@ -366,9 +366,9 @@ var Jeu = (function () {
     return Math.round(T[0] + (T[1] - T[0]) * (RG[k][id] || 0));
   }
   /* Daily missions: three small ones, drawn each morning, plus a chest if all three are done. */
-  function duJour() {
+  function ofToday() {
     var V = Col.all('v'),
-      m = jour1();
+      m = lastDay();
     return Object.keys(V)
       .filter(function (i) {
         return V[i].l >= m;
@@ -377,7 +377,7 @@ var Jeu = (function () {
         return V[i];
       });
   }
-  function jour1() {
+  function lastDay() {
     var d = new Date();
     d.setHours(0, 0, 0, 0);
     return +d;
@@ -390,7 +390,7 @@ var Jeu = (function () {
     });
     return Object.keys(o).length;
   }
-  function deU(u) {
+  function fromU(u) {
     return function (L) {
       return L.filter(function (v) {
         return RARE.t[v.type] && RARE.t[v.type].u === u;
@@ -426,9 +426,9 @@ var Jeu = (function () {
         });
       },
     },
-    { id: 'h1', n: 'Croiser un hélicoptère', m: 1, v: deU('H') },
-    { id: 'g1', n: 'Croiser un avion léger', m: 1, v: deU('G') },
-    { id: 'a1', n: 'Croiser un avion d\u2019affaires', m: 1, v: deU('A') },
+    { id: 'h1', n: 'Croiser un hélicoptère', m: 1, v: fromU('H') },
+    { id: 'g1', n: 'Croiser un avion léger', m: 1, v: fromU('G') },
+    { id: 'a1', n: 'Croiser un avion d\u2019affaires', m: 1, v: fromU('A') },
     {
       id: 'f3',
       n: 'Croiser 3 constructeurs différents',
@@ -472,7 +472,7 @@ var Jeu = (function () {
   ];
   function missions() {
     var G = g(),
-      j = jour1();
+      j = lastDay();
     if (
       !G.mj ||
       G.mj.j !== j ||
@@ -494,7 +494,7 @@ var Jeu = (function () {
       G.mj = { j: j, L: o, f: {}, v: {} };
       Col.save();
     }
-    var D = duJour();
+    var D = ofToday();
     return G.mj.L.map(function (id) {
       var m = MIS.find(function (z) {
           return z.id === id;
@@ -505,17 +505,17 @@ var Jeu = (function () {
     });
   }
   var MPT = 40,
-    COFFRE = 100;
+    VAULT = 100;
   var PAL = ['Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Maître'];
   /* Airlines are no longer collected: the points they had earned are counted once and for all, the level does not drop. */
-  function avant() {
+  function before() {
     var G = g();
     if (G.an == null) {
       var t = 0,
         A = Col.all('a');
       Object.keys(A).forEach(function (i) {
         var z = RARE.a[i] ? RARE.a[i].r : 4,
-          S = seuils(z),
+          S = thresholds(z),
           e = A[i];
         t += NIV[z].x;
         S.forEach(function (q, j) {
@@ -538,10 +538,10 @@ var Jeu = (function () {
   }
   function points() {
     var b = base(),
-      t = b.x + b.n + (g().wb || 0) + medPts() + edPts() + (g().mp || 0) + avant();
-    DEFIS.forEach(function (d) {
-      t += d.pal.slice(0, fait(d)).reduce(function (s, p, i) {
-        return s + prix(d, i);
+      t = b.x + b.n + (g().wb || 0) + medalPoints() + editionPoints() + (g().mp || 0) + before();
+    CHALLENGES.forEach(function (d) {
+      t += d.pal.slice(0, isDone(d)).reduce(function (s, p, i) {
+        return s + reward(d, i);
       }, 0);
     });
     SETS.forEach(function (s) {
@@ -550,19 +550,19 @@ var Jeu = (function () {
     return t;
   }
   /* Calibrated by simulation (node test/ui.js sim): level 3 on the first day, 11 in a week, 19 in a month, 41 in a year. */
-  function seuil(n) {
+  function threshold(n) {
     return Math.round((160 * Math.pow(n - 1, 1.8)) / 10) * 10;
   }
-  function niveau(p) {
+  function level(p) {
     var n = 1;
-    while (seuil(n + 1) <= p) n++;
+    while (threshold(n + 1) <= p) n++;
     var R = RANG[0][1];
     RANG.forEach(function (z) {
       if (n >= z[0]) R = z[1];
     });
-    return { n: n, rang: R, p: p, a: p - seuil(n), b: seuil(n + 1) - seuil(n) };
+    return { n: n, rank: R, p: p, a: p - threshold(n), b: threshold(n + 1) - threshold(n) };
   }
-  function cnt(k, f) {
+  function count(k, f) {
     return Object.keys(Col.all(k)).filter(
       f ||
         function () {
@@ -570,11 +570,11 @@ var Jeu = (function () {
         },
     ).length;
   }
-  function plus(z) {
+  function addPoints(z) {
     return ['t', 's'].reduce(function (s, k) {
       return (
         s +
-        cnt(k, function (i) {
+        count(k, function (i) {
           return r(k, i) >= z;
         })
       );
@@ -588,7 +588,7 @@ var Jeu = (function () {
     return c === 'H' ? u === 'H' || (!!GLO[x] && GLO[x].c === 'H') : u === c;
   }
   function use(u) {
-    return cnt('t', function (t) {
+    return count('t', function (t) {
       return cat(t, u);
     });
   }
@@ -600,14 +600,14 @@ var Jeu = (function () {
     });
     return n;
   }
-  var DEFIS = [
+  var CHALLENGES = [
     {
       id: 'types',
       n: 'Tour du hangar',
       d: 'appareils différents',
       pal: [5, 10, 25, 50, 100, 200],
       v: function () {
-        return cnt('t');
+        return count('t');
       },
     },
     {
@@ -654,7 +654,7 @@ var Jeu = (function () {
       d: 'découvertes rares ou mieux',
       pal: [1, 5, 15, 40, 100],
       v: function () {
-        return plus(3);
+        return addPoints(3);
       },
     },
     {
@@ -663,7 +663,7 @@ var Jeu = (function () {
       d: 'découvertes épiques ou mieux',
       pal: [1, 3, 10, 30],
       v: function () {
-        return plus(4);
+        return addPoints(4);
       },
     },
     {
@@ -672,7 +672,7 @@ var Jeu = (function () {
       d: 'découvertes légendaires ou mieux',
       pal: [1, 3, 10],
       v: function () {
-        return plus(5);
+        return addPoints(5);
       },
     },
     {
@@ -681,7 +681,7 @@ var Jeu = (function () {
       d: 'objets spatiaux différents',
       pal: [1, 5, 15, 40],
       v: function () {
-        return cnt('s');
+        return count('s');
       },
     },
     {
@@ -727,7 +727,7 @@ var Jeu = (function () {
       d: 'quadriréacteurs différents',
       pal: [1, 3, 5],
       v: function () {
-        return cnt('t', function (t) {
+        return count('t', function (t) {
           return GLO[t] && GLO[t].c === 'J' && GLO[t].m[0] === '4';
         });
       },
@@ -743,7 +743,7 @@ var Jeu = (function () {
         ['t', 's'].forEach(function (k) {
           var L = Col.all(k);
           Object.keys(L).forEach(function (i) {
-            if (L[i].f > 1e12) o[Math.round(jour0(L[i].f) / 864e5)] = 1;
+            if (L[i].f > 1e12) o[Math.round(firstDay(L[i].f) / 864e5)] = 1;
           });
         });
         Object.keys(o).forEach(function (d) {
@@ -765,7 +765,7 @@ var Jeu = (function () {
         var n = 0;
         ['t', 's'].forEach(function (k) {
           Object.keys(Col.all(k)).forEach(function (i) {
-            if (med(k, i).m === 3) n++;
+            if (medal(k, i).m === 3) n++;
           });
         });
         return n;
@@ -780,7 +780,7 @@ var Jeu = (function () {
         return ['t'].reduce(function (s, k) {
           return (
             s +
-            cnt(k, function (i) {
+            count(k, function (i) {
               return (Col.get(k, i).e || 0) & 4;
             })
           );
@@ -861,13 +861,13 @@ var Jeu = (function () {
     if (v > (m[d.id] || 0)) m[d.id] = v;
     return m[d.id] || 0;
   }
-  function fait(d) {
+  function isDone(d) {
     var v = val(d);
     return d.pal.filter(function (p) {
       return v >= p;
     }).length;
   }
-  function prix(d, i) {
+  function reward(d, i) {
     return [40, 80, 150, 300, 600, 1000][i];
   }
   /* What is flying right now around the real position (reading area, wider than the circle): only used to offer reachable targets. */
@@ -885,23 +885,23 @@ var Jeu = (function () {
     if (n) Col.save();
   }
   /* Wanted notices: three targets a week, from the most common to the rarest, renewed on Monday. */
-  function lundi(t) {
+  function monday(t) {
     var d = new Date(t);
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return +d;
   }
-  function avis() {
+  function notices() {
     var G = g(),
-      s = lundi(Date.now());
+      s = monday(Date.now());
     if (
       !G.w ||
       G.w.s !== s ||
       G.w.L.some(function (c) {
-        return c[0] !== 't' || (!c[2] && introuvable(c[1]));
+        return c[0] !== 't' || (!c[2] && unfindable(c[1]));
       })
     ) {
-      var pris = [],
+      var taken = [],
         seed = (s / 864e5) | 0;
       function un(k, z, n) {
         var pr = g().pr || {};
@@ -910,8 +910,8 @@ var Jeu = (function () {
               return (
                 RARE[k][i].r === z &&
                 !Col.has(k, i) &&
-                !(k === 't' && (Col.eu(i) || introuvable(i))) &&
-                pris.indexOf(i) < 0
+                !(k === 't' && (Col.eu(i) || unfindable(i))) &&
+                taken.indexOf(i) < 0
               );
             }),
             L2 = L.filter(function (i) {
@@ -924,7 +924,7 @@ var Jeu = (function () {
           if (L.length) {
             seed = (seed * 9301 + 49297) % 233280;
             var i = L[Math.floor((seed / 233280) * L.length)];
-            pris.push(i);
+            taken.push(i);
             return [k, i, 0];
           }
         }
@@ -939,13 +939,13 @@ var Jeu = (function () {
     return 2 * NIV[r(c[0], c[1])].x + 40;
   }
   /* Call after each addition: ticks the targets and series; returns what was just achieved, in words. */
-  function jour0(t) {
+  function firstDay(t) {
     var d = new Date(t);
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   }
-  function bilan() {
+  function summary() {
     var G = g(),
-      w = avis(),
+      w = notices(),
       o = [],
       ch = 0;
     w.L.forEach(function (c) {
@@ -970,9 +970,9 @@ var Jeu = (function () {
     });
     if (nf === 3 && !G.mj.c) {
       G.mj.c = 1;
-      G.mp += COFFRE;
+      G.mp += VAULT;
       ch = 1;
-      o.unshift('Les trois missions du jour sont faites, +' + COFFRE + ' points');
+      o.unshift('Les trois missions du jour sont faites, +' + VAULT + ' points');
     }
     G.set = G.set || {};
     SETS.forEach(function (s) {
@@ -990,8 +990,8 @@ var Jeu = (function () {
       }
     });
     G.pf = G.pf || {};
-    DEFIS.forEach(function (d) {
-      var f = fait(d);
+    CHALLENGES.forEach(function (d) {
+      var f = isDone(d);
       if (f > (G.pf[d.id] || 0)) {
         G.pf[d.id] = f;
         if (G.vu) {
@@ -1005,15 +1005,15 @@ var Jeu = (function () {
       G.vu = 1;
       ch = 1;
     }
-    var sv = serieV(),
-      ev = evol();
+    var sv = seriesView(),
+      ev = evolution();
     if (sv || ev.n) ch = 1;
-    ev.M = serieV.M.concat(ev.M).filter(function (x, i, L) {
+    ev.M = seriesView.M.concat(ev.M).filter(function (x, i, L) {
       return L.indexOf(x) === i;
     });
     if (ev.M.length)
       o.push(ev.M.length > 1 ? PHR('{0} cartes améliorées', ev.M.length) : PHR('Carte améliorée : {0}', ev.M[0]));
-    if (sv < 0) o.unshift('Série de ' + moisN(G.sm.m) + ' terminée, +' + PSM + ' points');
+    if (sv < 0) o.unshift('Série de ' + monthNumber(G.sm.m) + ' terminée, +' + PSM + ' points');
     if (ch) Col.save();
     return o;
   }
@@ -1023,17 +1023,17 @@ var Jeu = (function () {
       return x.k !== 'a' && !x.ev && !x.ed && Col.has(x.k, x.id);
     });
   }
-  function vide(L) {
+  function empty(L) {
     var G = g();
     G.q = (G.q || []).filter(function (x) {
       return !L.some(function (y) {
-        return cle(y) === cle(x);
+        return keyOf(y) === keyOf(x);
       });
     });
-    clearTimeout(vide.t);
-    vide.t = setTimeout(function () {
+    clearTimeout(empty.t);
+    empty.t = setTimeout(function () {
       Col.save();
-      if (window.ZENITH && ZENITH.pastille) ZENITH.pastille();
+      if (window.ZENITH && ZENITH.badgeDot) ZENITH.badgeDot();
     }, 400);
   }
   /* Highest elevation of a satellite seen from here: some never climb enough. */
@@ -1050,7 +1050,7 @@ var Jeu = (function () {
     var G = g(),
       q = (G.qd || []).filter(function (x) {
         return x.d
-          ? DEFIS.some(function (d) {
+          ? CHALLENGES.some(function (d) {
               return d.id === x.d;
             })
           : SETS.some(function (z) {
@@ -1062,50 +1062,50 @@ var Jeu = (function () {
   }
   return {
     medN: function (z, n) {
-      return seuils(z).filter(function (s) {
+      return thresholds(z).filter(function (s) {
         return n >= s;
       }).length;
     },
-    vers: vers,
+    vers: towards,
     cur: cur,
-    choisit: choisit,
-    cle: cle,
-    carte: carte,
+    chosen: chosen,
+    keyOf: keyOf,
+    card: card,
     pts: pts,
-    ciels: ciels,
-    serie: serie,
-    moisN: moisN,
+    skies: skies,
+    serie: series,
+    monthNumber: monthNumber,
     PSM: PSM,
     cat: cat,
     zone: zone,
     NIV: NIV,
     ED: ED,
-    eds: eds,
-    cote: cote,
+    editions: editions,
+    ratingOf: ratingOf,
     missions: missions,
     MPT: MPT,
-    COFFRE: COFFRE,
+    VAULT: VAULT,
     MED: MED,
     PAL: PAL,
-    med: med,
+    med: medal,
     tropha: tropha,
-    seuil: seuil,
+    threshold: threshold,
     USE: USE,
     RANG: RANG,
-    DEFIS: DEFIS,
+    CHALLENGES: CHALLENGES,
     SETS: SETS,
     r: r,
     points: points,
-    niveau: niveau,
+    level: level,
     val: val,
-    fait: fait,
-    prix: prix,
-    avis: avis,
+    isDone: isDone,
+    reward: reward,
+    notices: notices,
     bonus: bonus,
-    bilan: bilan,
+    bilan: summary,
     file: file,
-    vide: vide,
+    empty: empty,
     maxEl: maxEl,
-    lundi: lundi,
+    monday: monday,
   };
 })();

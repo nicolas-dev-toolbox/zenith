@@ -51,13 +51,13 @@ const { chromium } = require('playwright'),
   await p.waitForFunction('window.Plane');
   await p.evaluate((c) => Live.apply(c), C);
   const ecrit = (f, u) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')),
-    fin = async () => {
+    finish = async () => {
       await b.close();
       sv.close();
     };
   /* dressing: as in the app, with the requested style */
   await p.evaluate(() => {
-    window.hab = (t, k) => {
+    window.dressed = (t, k) => {
       const d = MODELS[t],
         s = (STYLES[t] || []).find((s) => s.k === k) || {};
       return Object.assign({}, d, { st: t + '_' + k, sl: s.l || 0, sb: s.b || 0 });
@@ -126,7 +126,7 @@ const { chromium } = require('playwright'),
       u.l,
       "m de l'axe (ligne jaune), réglable par « l »",
     );
-    return fin();
+    return finish();
   }
   if (mode === 'pose') {
     const [t, k, f] = A;
@@ -166,7 +166,7 @@ const { chromium } = require('playwright'),
     );
     ecrit(D + '/vignettes/' + t + '_' + k + '.webp', v);
     console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' Ko');
-    return fin();
+    return finish();
   }
   if (mode === 'planche') {
     const [o, ...S] = A,
@@ -218,7 +218,7 @@ const { chromium } = require('playwright'),
         [S, +process.env.ZOOM || 1],
       );
     ecrit(o, u);
-    return fin();
+    return finish();
   }
   throw Error('gabarit, pose ou planche');
 })().catch((e) => {

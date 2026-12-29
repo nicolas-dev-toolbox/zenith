@@ -225,13 +225,13 @@ Object.keys(FAM).forEach(function (k) {
   FAMW[f.q.join(' ')] = f.ex;
 });
 /* French microlight callsign: F-J followed by 3 letters (the registration itself starts with the number of the department). */
-function indicUlm(r) {
+function microlightSign(r) {
   return /^F-?J[A-Z]{3}$/.test(r || '');
 }
 
 /* Not to be found: retired from service everywhere, or missing from a world database of 650,000 real aircraft. They are not offered as something to find; if they pass anyway, the card is given like any other.
    Checked retirements: Beluga A300-600ST (last flight on 29 January 2026), An-225 (destroyed in 2022), KC-135E, A-3 and BAC One-Eleven. */
 var FINI = { A3ST: 1, A225: 1, K35E: 1, A3: 1, BA11: 1 };
-function introuvable(t) {
+function unfindable(t) {
   return FINI[t] ? 'fini' : typeof t === 'string' && GLO[t] && !FAM[t] && RARE.t[t] && !RARE.t[t].n ? 'jamais' : '';
 }

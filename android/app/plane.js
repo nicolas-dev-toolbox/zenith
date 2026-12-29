@@ -118,7 +118,7 @@ function paint(m, K) {
     alphaTest: old.alphaTest,
   });
   p.name = old.name;
-  if (old.userData.bouche) bouche(p, old.onBeforeCompile);
+  if (old.userData.plugHole) plugHole(p, old.onBeforeCompile);
   m.material = p;
   return old;
 }
@@ -160,7 +160,7 @@ function val(a) {
   if (a.max != null) v = Math.min(a.max, v);
   return v;
 }
-function pose(o) {
+function place(o) {
   o.traverse((n) => {
     const A = n.userData && n.userData.an;
     if (!A) return;
@@ -195,11 +195,11 @@ function plug(o, p) {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(W);
       const X = v.x,
-        fus = Math.abs(v.z) < 2.15;
-      if (X > x2 && fus) v.x += f;
-      else if (X > x1 && fus) v.x += (f * (X - x1)) / (x2 - x1);
+        fuselage = Math.abs(v.z) < 2.15;
+      if (X > x2 && fuselage) v.x += f;
+      else if (X > x1 && fuselage) v.x += (f * (X - x1)) / (x2 - x1);
       else if (X < x3) v.x -= b;
-      else if (X < x4 && fus) v.x -= (b * (x4 - X)) / (x4 - x3);
+      else if (X < x4 && fuselage) v.x -= (b * (x4 - X)) / (x4 - x3);
       v.applyMatrix4(I);
       P.setXYZ(i, v.x, v.y, v.z);
     }
@@ -217,7 +217,7 @@ const VAR = {
   b772: { e: [9.9, -2.82, 1.9, -3, 4.4], k: 0.92, dx: -0.15, dy: 0.06 },
   b77l: { a: [28.4, 1.95, 1.7] },
 };
-function variante(o, n) {
+function variant(o, n) {
   const V = VAR[n];
   o.updateMatrixWorld(true);
   let zm = 0;
@@ -333,22 +333,22 @@ function free(o) {
   });
 }
 /* You never see through an aircraft: every window becomes opaque dark glass. Only spinning propeller and rotor discs, round and flat, stay transparent. */
-function verre(h) {
+function glass(h) {
   h.fragmentShader = h.fragmentShader.replace(
     '#include <alphatest_fragment>',
     'diffuseColor.rgb=mix(vec3(.003,.005,.008),diffuseColor.rgb,smoothstep(.35,.9,diffuseColor.a));diffuseColor.a=1.;',
   );
 }
 /* Hull without glass (ATR 72, C182): the inside seen through the opening is black, as behind a window. */
-function creux(h) {
+function hollow(h) {
   h.fragmentShader = h.fragmentShader.replace(
     '#include <alphatest_fragment>',
     '#include <alphatest_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.003,.005,.008);',
   );
 }
-function verreCreux(h) {
-  creux(h);
-  verre({
+function hollowGlass(h) {
+  hollow(h);
+  glass({
     get fragmentShader() {
       return h.fragmentShader;
     },
@@ -357,13 +357,13 @@ function verreCreux(h) {
     },
   });
 }
-function bouche(k, f) {
-  k.userData.bouche = 1;
+function plugHole(k, f) {
+  k.userData.plugHole = 1;
   k.onBeforeCompile = f;
   k.customProgramCacheKey = () => f.name;
 }
 /* 737 and 747-8: empty cockpit, the sky showed from one window to the other. A dark partition in the middle, fitted to the exact profile of the nose (vertical rays), stops the view without sticking out. */
-function fond(o, box) {
+function backdrop(o, box) {
   const M = [],
     r = new T.Raycaster(),
     p = [],
@@ -377,15 +377,15 @@ function fond(o, box) {
       if (b.max.x > box.max.x - 3 && b.max.z - b.min.z > 1) M.push(m);
     }
   });
-  const tir = (x, y, d) => {
+  const shoot = (x, y, d) => {
     r.set(new T.Vector3(x, y, 0.02), new T.Vector3(0, d, 0));
     const h = r.intersectObjects(M, false)[0];
     return h ? h.point.y : null;
   };
   for (let d = 1.2; d < 7.4; d += 0.3) {
     const x = box.max.x - d,
-      b = tir(x, box.max.y + 1, -1),
-      a = tir(x, box.min.y - 1, 1);
+      b = shoot(x, box.max.y + 1, -1),
+      a = shoot(x, box.min.y - 1, 1);
     if (a == null || b == null || b - a < 0.6) continue;
     p.push(x, a + 0.15, 0, x, b - 0.12, 0);
   }
@@ -399,19 +399,19 @@ function fond(o, box) {
   f.name = 'fond';
   o.add(f);
 }
-function vitres(o, vide) {
+function panes(o, empty) {
   o.updateMatrixWorld(true);
   o.traverse((m) => {
     if (!m.isMesh) return;
     const k = m.material;
     if (!k.transparent && k.opacity >= 1) {
-      if (vide && k.map) bouche(k, creux);
+      if (empty && k.map) plugHole(k, hollow);
       return;
     }
     const q = new T.Box3().setFromObject(m).getSize(new T.Vector3()),
       D = [q.x, q.y, q.z].sort((a, b) => a - b);
     if (/prop|disc|blur|rotor|halo/i.test(m.name + k.name) || (D[2] > 0.8 && D[0] < D[2] * 0.12 && D[1] > D[2] * 0.8)) {
-      m.userData.disque = 1;
+      m.userData.disc = 1;
       k.depthWrite = false;
       return;
     }
@@ -429,7 +429,7 @@ function vitres(o, vide) {
     if (k.map && k.opacity > 0.95) {
       k.transparent = false;
       k.depthWrite = true;
-      bouche(k, vide ? verreCreux : verre);
+      plugHole(k, empty ? hollowGlass : glass);
       return;
     }
     m.material = new T.MeshPhysicalMaterial({
@@ -446,7 +446,7 @@ function vitres(o, vide) {
 let cur = null;
 const RES = [],
   NRES = (navigator.deviceMemory || 4) >= 4 ? 3 : 1; // The last models stay in memory: going back to the previous one does not read it again.
-function repris(k) {
+function takenBack(k) {
   const i = RES.findIndex((q) => q.k === k);
   if (i < 0) {
     while (RES.length >= NRES) free(RES.shift().o);
@@ -456,14 +456,14 @@ function repris(k) {
   RES.push(RES.splice(i, 1)[0]);
   return (cur = RES[RES.length - 1]);
 }
-function retenu(q) {
+function held(q) {
   RES.push(q);
   return (cur = q);
 }
 async function model(def) {
   if (def.x) return light3(def);
   const k = def.m + (def.p || '') + (def.v || '');
-  if (repris(k)) return cur;
+  if (takenBack(k)) return cur;
   const o = (await GL.loadAsync(BASE + def.m + '/model.glb')).scene;
   const g = o.getObjectByName('gear');
   if (g) {
@@ -488,10 +488,10 @@ async function model(def) {
       if (b.min.x > 12.5 && b.max.x < 17.5) m.visible = false;
     });
   }
-  pose(o);
+  place(o);
   if (def.p) plug(o, def.p);
-  if (def.v) variante(o, def.v);
-  vitres(o, def.m === 'at72');
+  if (def.v) variant(o, def.v);
+  panes(o, def.m === 'at72');
   o.traverse((m) => {
     if (m.isMesh && !m.material.map) {
       const c = m.material.color;
@@ -534,17 +534,17 @@ async function model(def) {
     for (let n = m.parent; n; n = n.parent) v = v && n.visible;
     if (m.isMesh && v) box.union(new T.Box3().setFromObject(m));
   });
-  if (/^b73[6-9]|b748/.test(def.m)) fond(o, box);
-  return retenu({ k, o, box });
+  if (/^b73[6-9]|b748/.test(def.m)) backdrop(o, box);
+  return held({ k, o, box });
 }
 /* Space station: no aircraft varnish or windows. Fabric, matt paint and solar cells that do not reflect like a mirror; the holes of the images (beams, grids) stay holes. */
 function station(o) {
-  const vu = new Set();
+  const seen = new Set();
   o.traverse((m) => {
     if (!m.isMesh) return;
     const k = m.material;
-    if (vu.has(k)) return;
-    vu.add(k);
+    if (seen.has(k)) return;
+    seen.add(k);
     k.name = 'e:' + k.name;
     k.metalness *= 0.38;
     k.roughness = 1;
@@ -567,14 +567,14 @@ function station(o) {
 /* Helicopters and light aircraft: nose towards +z, to be turned. */
 async function light3(def) {
   const k = 'x' + def.x;
-  if (repris(k)) return cur;
+  if (takenBack(k)) return cur;
   const g = (await GL.loadAsync('x3d/' + def.x + '.glb')).scene;
   if (def.rot) g.rotation.set(...def.rot);
   else g.rotation.y = Math.PI / 2;
   const o = new T.Group();
   o.add(g);
   if (def.x === 'iss') station(o);
-  else vitres(o, def.x === 'c182');
+  else panes(o, def.x === 'c182');
   o.traverse((m) => {
     if (m.isMesh) {
       m.castShadow = m.receiveShadow = true;
@@ -582,7 +582,7 @@ async function light3(def) {
     }
   });
   const box = new T.Box3().setFromObject(o);
-  return retenu({ k, o, box, small: 1 });
+  return held({ k, o, box, small: 1 });
 }
 const V = {
   q: [1080, 600, [0.8, 0.13, 0.82], 24, 0.545],
@@ -595,7 +595,7 @@ const RC = String.fromCharCode(10),
   PEI = 'varying vec3 vPei;' + RC,
   PEF = 'uniform sampler2D pT;uniform vec3 pA,pB;uniform float pL,pR;' + RC;
 const NUE = /^e:(fond|echap|metal|chrome|pneu|pale|bout|verre2)|verre|disc|prop|silhouette/;
-async function habit(def, M, old) {
+async function dressing(def, M, old) {
   let t;
   try {
     t = await TL.loadAsync('x3d/' + def.st + '.webp');
@@ -615,10 +615,10 @@ async function habit(def, M, old) {
       pR: { value: def.sb || 0.55 },
       pL: { value: def.sl || Math.min(z.z * 0.5, z.x * 0.052) },
     },
-    vu = new Set(old.map((q) => q[0]));
+    seen = new Set(old.map((q) => q[0]));
   M.o.traverse((m) => {
-    if (!m.isMesh || m.userData.disque || NUE.test(m.material.name) || m.material.transparent) return;
-    if (!vu.has(m)) {
+    if (!m.isMesh || m.userData.disc || NUE.test(m.material.name) || m.material.transparent) return;
+    if (!seen.has(m)) {
       const o = m.material,
         k = o.clone();
       k.onBeforeCompile = o.onBeforeCompile;
@@ -680,7 +680,7 @@ async function build(def, file, L, opt) {
       if (lv) m.material.map = tex;
     }
   });
-  const hab = def.st && (await habit(def, M, old));
+  const dressed = def.st && (await dressing(def, M, old));
   const s = new T.Scene(),
     c = M.box.getCenter(new T.Vector3()),
     z = M.box.getSize(new T.Vector3()),
@@ -739,9 +739,9 @@ async function build(def, file, L, opt) {
       tip = { r: new T.Vector3(0, -9, 0), l: new T.Vector3(0, -9, 0), t: new T.Vector3(9e9, 0, 0) },
       u = new T.Vector3();
     M.o.traverse((m) => {
-      let vis = m.visible;
-      for (let n = m.parent; n; n = n.parent) vis = vis && n.visible;
-      if (!m.isMesh || !vis) return;
+      let visibleOnes = m.visible;
+      for (let n = m.parent; n; n = n.parent) visibleOnes = visibleOnes && n.visible;
+      if (!m.isMesh || !visibleOnes) return;
       const P = m.geometry.attributes.position,
         st = Math.max(1, (P.count / 900) | 0);
       for (let i = 0; i < P.count; i += st) {
@@ -790,7 +790,7 @@ async function build(def, file, L, opt) {
         q[0].material = q[1];
       });
       if (tex) tex.dispose();
-      if (hab) hab.dispose();
+      if (dressed) dressed.dispose();
       lamps.forEach((q) => q.material.dispose());
       rt0.dispose();
       if (d.shadow.map) d.shadow.map.dispose();
@@ -799,7 +799,7 @@ async function build(def, file, L, opt) {
     },
   };
 }
-async function draw(v, def, file, L, tour) {
+async function draw(v, def, file, L, turnAround) {
   const B0 = await build(def, file, L),
     { s, M, c, z, R } = B0,
     D = V[v],
@@ -807,7 +807,7 @@ async function draw(v, def, file, L, tour) {
     h = D[1];
   const cam = new T.PerspectiveCamera(D[3], w / h, 1, 2000),
     dir = new T.Vector3(...D[2]).normalize();
-  if (tour) dir.applyAxisAngle(new T.Vector3(0, 1, 0), tour);
+  if (turnAround) dir.applyAxisAngle(new T.Vector3(0, 1, 0), turnAround);
   if (v === 'top') cam.up.set(1, 0, 0);
   cam.position.copy(c).addScaledVector(dir, R * 3);
   cam.lookAt(c);
@@ -959,7 +959,7 @@ function rainy(R, c) {
 }
 /* Shreds of cloud rushing close to the aircraft. */
 let pf = null;
-function volutes(R, c, K, L) {
+function swirls(R, c, K, L) {
   if (!pf) {
     const k = document.createElement('canvas');
     k.width = 256;
@@ -1052,12 +1052,12 @@ async function live(box, def, file, L, opt) {
     B0.s.add(me.rain);
   }
   if (B0.dc && !opt.space) {
-    me.vol = volutes(B0.R, B0.c, B0, L);
+    me.vol = swirls(B0.R, B0.c, B0, L);
     B0.s.add(me.vol);
   }
-  const fixe = !me.auto,
+  const fixed = !me.auto,
     sun0 = B0.d.intensity;
-  let lent = 0,
+  let slow = 0,
     nb = 0,
     pr = 2;
   let W = 0,
@@ -1097,7 +1097,7 @@ async function live(box, def, file, L, opt) {
   el.onpointerup = el.onpointercancel = (e) => {
     delete P[e.pointerId];
     D = dist();
-    /* Released: the rotation starts again by itself, gently. */ if (!fixe && !at().length) {
+    /* Released: the rotation starts again by itself, gently. */ if (!fixed && !at().length) {
       clearTimeout(me.rep);
       me.rep = setTimeout(() => {
         me.auto = true;
@@ -1150,7 +1150,7 @@ async function live(box, def, file, L, opt) {
       cam.updateProjectionMatrix();
       me.dirty = true;
     }
-    if (opt.entre) {
+    if (opt.enter) {
       me.en = Math.min(1, (me.en || 0) + dt / 2.8);
       const q = 1 - Math.pow(1 - me.en, 3);
       me.zoom = 0.32 + q * 0.83;
@@ -1159,7 +1159,7 @@ async function live(box, def, file, L, opt) {
       me.dirty = true;
       if (me.en >= 1 || !me.auto) {
         me.zoom = Math.max(0.6, me.zoom);
-        opt.entre = 0;
+        opt.enter = 0;
       }
     } else if (me.auto) {
       me.el = Math.min(1, (me.el ?? 1) + dt / 1.2);
@@ -1174,22 +1174,22 @@ async function live(box, def, file, L, opt) {
       return;
     }
     if (B0.dc) {
-      const fl = B0.dc.avance(dt, fixe);
-      if (!fixe) me.dirty = true;
+      const fl = B0.dc.progress(dt, fixed);
+      if (!fixed) me.dirty = true;
       B0.d.intensity = sun0 + fl * 3;
       /* If the phone struggles, lower the sharpness rather than the smoothness. */
       if (nb > 12 && nb < 4000) {
-        lent = lent * 0.95 + (now - me.av > 25 ? 0.05 : 0);
-        if (lent > 0.55 && pr > 1) {
+        slow = slow * 0.95 + (now - me.av > 25 ? 0.05 : 0);
+        if (slow > 0.55 && pr > 1) {
           pr = pr > 1.5 ? 1.5 : pr > 1.2 ? 1.2 : 1;
           B0.dc.U.pas.value = Math.max(12, B0.dc.U.pas.value - 4);
-          lent = 0;
+          slow = 0;
           W = 0;
         }
       }
       me.av = now;
     }
-    if (me.vol && !fixe) {
+    if (me.vol && !fixed) {
       const u = me.vol.userData;
       me.vol.children.forEach((k) => {
         k.position.x -= dt * u.R * k.userData.v;
@@ -1201,7 +1201,7 @@ async function live(box, def, file, L, opt) {
         k.material.opacity = k.userData.o * Math.max(0, 1 - e * e);
       });
     }
-    if (me.rain && !fixe) {
+    if (me.rain && !fixed) {
       const a = me.rain.geometry.attributes.position,
         q = a.array,
         u = me.rain.userData,
@@ -1266,7 +1266,7 @@ window.Plane = {
   stop,
   /** Element the live view is drawn in, if any. */
   box: () => LV && LV.box,
-  /* Still of the current view: it covers the loading of the next one. */ fige() {
+  /* Still of the current view: it covers the loading of the next one. */ frozen() {
     const e = r.domElement;
     if (!LV || !LV.B || !e.parentNode || !e.width) return null;
     const c = document.createElement('canvas');
@@ -1283,7 +1283,7 @@ window.Plane = {
   ciel() {
     return !!(LV && LV.eco);
   },
-  libre() {
+  free() {
     return !busy && !wait.length && (!LV || LV.eco);
   },
   modele: model,
@@ -1325,7 +1325,7 @@ window.Plane = {
     }
     return null;
   },
-  vue: (v, def, L, tour) => draw(v, def, '', L, tour),
+  vue: (v, def, L, turnAround) => draw(v, def, '', L, turnAround),
   async test(v, def, file, L) {
     const u = await draw(v, def, file, L),
       s = cur.box.getSize(new T.Vector3());

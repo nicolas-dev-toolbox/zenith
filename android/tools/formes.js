@@ -50,7 +50,7 @@ const { chromium } = require('playwright'),
         mats = {};
       M.o.updateMatrixWorld(true);
       M.o.traverse((m) => {
-        if (!m.isMesh || m.userData.disque) return;
+        if (!m.isMesh || m.userData.disc) return;
         let v = true;
         for (let n = m; n; n = n.parent) v = v && n.visible;
         if (!v) return;

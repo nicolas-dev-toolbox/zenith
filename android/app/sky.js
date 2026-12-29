@@ -108,7 +108,7 @@ var Sky = (function () {
     return [x, y * Math.cos(e) - z * Math.sin(e), y * Math.sin(e) + z * Math.cos(e)];
   }
   /* Height of the Moon and distance to the Sun: 180° = full. */
-  function lune(o, date) {
+  function moonPhase(o, date) {
     var s = moon(date),
       u = sun(date),
       t = satellite.gstime(new Date(date)) + o.lon * R,
@@ -116,7 +116,7 @@ var Sky = (function () {
       X = Math.cos(t) * s[0] + Math.sin(t) * s[1];
     return {
       alt: Math.asin(Math.cos(la) * X + Math.sin(la) * s[2]) / R,
-      ecart: Math.acos(Math.max(-1, Math.min(1, s[0] * u[0] + s[1] * u[1] + s[2] * u[2]))) / R,
+      gapTo: Math.acos(Math.max(-1, Math.min(1, s[0] * u[0] + s[1] * u[1] + s[2] * u[2]))) / R,
     };
   }
   function bearing(a, b, c, d) {
@@ -135,8 +135,8 @@ var Sky = (function () {
       near = Math.min(a, b),
       det = a + b - dd;
     if (dd < 40) return null;
-    var lim = near < 90 ? Math.min(110, 2 * near + 15) : 30 + dd * 0.03;
-    if (det > lim) return null;
+    var limit = near < 90 ? Math.min(110, 2 * near + 15) : 30 + dd * 0.03;
+    if (det > limit) return null;
     var h = turn(p.track, bearing(p.lat, p.lon, r.d.lat, r.d.lon));
     if (p.gs > 120) {
       if (near > 110 && h > 34) return null;
@@ -147,7 +147,7 @@ var Sky = (function () {
     if (b > 250 && a > 60 && p.alt < 2200 && dd > 400) return null; /* trop bas en pleine route */
     if (b < 70 && a > 150 && p.vs > 6) return null;
     if (a < 80 && b > 200 && p.vs < -6) return null;
-    return det / lim + (h / 90) * (near > 60 ? 1 : 0.3);
+    return det / limit + (h / 90) * (near > 60 ? 1 : 0.3);
   }
   function lit(r, s) {
     var d = r.x * s[0] + r.y * s[1] + r.z * s[2];
@@ -238,7 +238,7 @@ var Sky = (function () {
     return out;
   }
   /* Overflights: moments when the ground point under the object passes within R0 km. One reading a minute, then narrowed to a tenth of a second. No light, time or weather involved. */
-  function survols(s, o, a, b, R0) {
+  function overflights(s, o, a, b, R0) {
     var out = [],
       st = 6e4;
     function f(t) {
@@ -300,7 +300,7 @@ var Sky = (function () {
     return o;
   }
   /* Smooth line from one point to another on the globe: leaves on heading ca and/or arrives on heading cb (null = shortest path). Never a kink at the aircraft. */
-  function lien(a, b, c, d, ca, cb, n) {
+  function linkTo(a, b, c, d, ca, cb, n) {
     var w = km(a, b, c, d) / RE;
     if (w < 2e-4)
       return [
@@ -393,7 +393,7 @@ var Sky = (function () {
     return D8[Math.round(norm(a) / 45) % 8];
   }
   return {
-    lune: lune,
+    moonPhase: moonPhase,
     nice: nice,
     sunPos: sunPos,
     fits: fits,
@@ -405,7 +405,7 @@ var Sky = (function () {
     unx: unx,
     uny: uny,
     arc: arc,
-    lien: lien,
+    linkTo: linkTo,
     look: look,
     move: move,
     km: km,
@@ -417,7 +417,7 @@ var Sky = (function () {
     parse: parse,
     sat: sat,
     passes: passes,
-    survols: survols,
+    overflights: overflights,
     dir: dir,
     norm: norm,
     en: en,

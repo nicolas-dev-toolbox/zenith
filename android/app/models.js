@@ -290,7 +290,7 @@ var ALIAS = {
   LNE: 'LAN',
 };
 /* Flights sold and numbered by one airline, operated by another with its own aircraft and colours: the type is enough to know. Ryanair has no Airbus of its own, SWISS no Embraer, Iberia no CRJ or ATR. */
-function opere(t, a) {
+function operates(t, a) {
   return a === 'RYR' && /^A(19N|20N|21N|318|319|320|321)$/.test(t)
     ? 'LDA'
     : a === 'SWR' && /^E(170|190|195|290|295)$/.test(t)
@@ -299,8 +299,8 @@ function opere(t, a) {
         ? 'ANE'
         : '';
 }
-function peint(t, a) {
-  a = opere(t, a) || a;
+function paintOf(t, a) {
+  a = operates(t, a) || a;
   return ALIAS[a] || a;
 }
 /* 737-800 whose livery only exists on the 737-700 model: same fuselage, stretched. */
@@ -312,7 +312,7 @@ function model3d(type, call) {
   if (!d) return null;
   if (d.x) return { def: d, file: '', near: !!d.near };
   var L = LIV[d.m] || {},
-    k = peint(type, a);
+    k = paintOf(type, a);
   if (!L[k] && k === 'TOM') k = 'TUI';
   if (!L[k] && k === 'TUI') k = 'TOM';
   if (!L[k] && k === 'KLC') k = 'KLM';
@@ -327,18 +327,18 @@ function model3d(type, call) {
   return { def: d, file: (d.m === 'a320' ? '../../a20n/liv/' : '') + k + '-' + L[k] + '.webp' };
 }
 /* Airline livery missing in 3D: the right aircraft, all white and unmarked, never the colours of another airline. null = not received yet. */
-var BLANC = { a333: { m: 'a332', p: [2.45, 2.45, 8, 20, -18, -6] }, a320: { f: '../../a20n/liv/', s: 'a20n' } };
-function blanc(t) {
+var WHITE_OF = { a333: { m: 'a332', p: [2.45, 2.45, 8, 20, -18, -6] }, a320: { f: '../../a20n/liv/', s: 'a20n' } };
+function whiteModel(t) {
   var d = MODELS[t];
   if (!d || d.x) return null;
-  var b = BLANC[d.m] || {},
+  var b = WHITE_OF[d.m] || {},
     m = b.m || d.m;
   if (!Live.a('modeles/' + (b.s || m) + '/liv/BLC-1.webp')) return null;
-  return { def: b.m ? { m: m, p: b.p, real: d.real, v: d.v } : d, file: (b.f || '') + 'BLC-1.webp', blanc: 1 };
+  return { def: b.m ? { m: m, p: b.p, real: d.real, v: d.v } : d, file: (b.f || '') + 'BLC-1.webp', whiteModel: 1 };
 }
 /* Styles: several paints for an aircraft without an airline (private, rescue, police, fire, military…). Catalogue "styles": {type:[{k,n,en,d,c}]}, d = the default one, c = callsigns that always wear it. Images x3d/<type>_<k>.webp and vignettes/<type>_<k>.webp. The choice is kept in the collection (G.st), '' = the model as it is. */
 var STYLES = {};
-function styleDe(t, call) {
+function styleOf(t, call) {
   var L = STYLES[t];
   if (!L) return null;
   var c;
@@ -364,30 +364,30 @@ function styleDe(t, call) {
 }
 /* Airliner shown without the colours of its airline (a = its code): the real photo of the aircraft then goes before the neutral model. */
 /* Same 3D hull as the previous version (different wing tips, engines or propellers): the photo of the aircraft goes first. */
-var PROCHE = { AT72: 1 };
+var NEARBY = { AT72: 1 };
 /* Do an airline and a model go together? A large airline (600 known routes or more) only flies airliners; a smaller one can have helicopters, business jets and small feeders, never a flying-club aircraft. Otherwise the type or callsign received is wrong: the airline is neither written nor counted. Same rule in the Java and Swift code. */
-var GRANDES = /^(MAY|LDA|CLH|EWE|FBU)$/,
-  MIXTES = /^(LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\w*|KAL [A-Z]\w*)$/,
-  DESSERTE = /^(BN2P|TRIS|C402|C404|P212|PA31)$/;
-function cieSure(t, a) {
+var MAJOR = /^(MAY|LDA|CLH|EWE|FBU)$/,
+  MIXED = /^(LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\w*|KAL [A-Z]\w*)$/,
+  SERVED = /^(BN2P|TRIS|C402|C404|P212|PA31)$/;
+function sureAirline(t, a) {
   var g = GLO[t],
     u = RARE.t[t] && RARE.t[t].u,
     n = RARE.a[a] ? RARE.a[a].n || 0 : 0;
   if (!a || !t) return a || '';
   if (FAM[t] && FAM[t].x) return '';
-  if (MIXTES.test(a + ' ' + t)) return a;
-  if (n >= 600 || GRANDES.test(a)) return u && u !== 'L' ? '' : a;
-  return n >= 100 && g && g.c === 'P' && !DESSERTE.test(t) ? '' : a;
+  if (MIXED.test(a + ' ' + t)) return a;
+  if (n >= 600 || MAJOR.test(a)) return u && u !== 'L' ? '' : a;
+  return n >= 100 && g && g.c === 'P' && !SERVED.test(t) ? '' : a;
 }
 /* A piston aircraft flies neither at 740 km/h nor at 10,700 m, a helicopter neither at 430 km/h nor at 7,600 m: the type received is wrong, its card is not given. kt = knots, m = metres. */
 function typePossible(t, kt, m) {
   var g = GLO[t];
   return !g || (g.c === 'P' ? !(kt > 400 || m > 10700) : g.c === 'H' ? !(kt > 230 || m > 7600) : true);
 }
-function neutre(t, a) {
+function neutral(t, a) {
   var d = MODELS[t];
   if (!d) return false;
-  if (PROCHE[t] && !d.x) return true;
+  if (NEARBY[t] && !d.x) return true;
   if (!d.x) return !model3d(t, (a || '') + '1');
   var s = SPEC[t],
     L = STYLES[t] || [];
@@ -400,8 +400,8 @@ function neutre(t, a) {
     })
   );
 }
-function habille(q, t, call) {
-  var s = q && q.def && q.def.x && styleDe(t, call);
+function dress(q, t, call) {
+  var s = q && q.def && q.def.x && styleOf(t, call);
   return s
     ? Object.assign({}, q, {
         def: Object.assign({}, q.def, { st: t + '_' + s.k, sl: s.l || 0, sb: s.b || 0 }),

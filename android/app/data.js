@@ -85,13 +85,13 @@ var CIE = (function () {
     });
   return o;
 })();
-function cieName(call) {
+function airlineName(call) {
   var a = (call || '').slice(0, 3);
   if (!/^[A-Z]{3}\d/.test(call || '')) return '';
   return CIE[a] ? CIE[a][0] : AIRLINES[a] || '';
 }
 /* Cities: local names. */
-var VILLES = (function () {
+var CITIES = (function () {
   var o = {};
   "Warsaw|Varsovie;London|Londres;Venice|Venise;Milan|Milan;Rome|Rome;Florence|Florence;Naples|Naples;Turin|Turin;Genoa|Gênes;Bologna|Bologne;Pisa|Pise;Palermo|Palerme;Catania|Catane;Cologne|Cologne;Munich|Munich;Frankfurt|Francfort;Frankfurt am Main|Francfort;Hamburg|Hambourg;Hanover|Hanovre;Nuremberg|Nuremberg;Düsseldorf|Düsseldorf;Dusseldorf|Düsseldorf;Berlin|Berlin;Dresden|Dresde;Leipzig|Leipzig;Vienna|Vienne;Salzburg|Salzbourg;Geneva|Genève;Basel|Bâle;Basel/Mulhouse|Bâle-Mulhouse;Bâle/Mulhouse|Bâle-Mulhouse;Bern|Berne;Zurich|Zurich;Zürich|Zurich;Brussels|Bruxelles;Antwerp|Anvers;Copenhagen|Copenhague;Gothenburg|Göteborg;Lisbon|Lisbonne;Barcelona|Barcelone;Seville|Séville;Sevilla|Séville;Valencia|Valence (Espagne);Alicante|Alicante;Malaga|Malaga;Málaga|Malaga;Palma De Mallorca|Palma de Majorque;Palma de Mallorca|Palma de Majorque;Palma|Palma de Majorque;Menorca|Minorque;Tenerife|Tenerife;Prague|Prague;Budapest|Budapest;Bucharest|Bucarest;Belgrade|Belgrade;Sofia|Sofia;Athens|Athènes;Thessaloniki|Thessalonique;Heraklion|Héraklion;Corfu|Corfou;Rhodes|Rhodes;Dubrovnik|Dubrovnik;Krakow|Cracovie;Kraków|Cracovie;Gdansk|Gdansk;Gdańsk|Gdansk;Katowice|Katowice;Moscow|Moscou;Saint Petersburg|Saint-Pétersbourg;Vilnius|Vilnius;Kiev|Kiev;Edinburgh|Édimbourg;Dublin|Dublin;Dublin |Dublin;Algiers|Alger;Tunis|Tunis;Marrakech|Marrakech;Marrakesh|Marrakech;Fes|Fès;Fez|Fès;Tangier|Tanger;Oujda|Oujda;Casablanca|Casablanca;Cairo|Le Caire;Tel Aviv|Tel-Aviv;Tel-aviv|Tel-Aviv;Beirut|Beyrouth;Amman|Amman;Istanbul|Istanbul;Izmir|Izmir;Antalya|Antalya;Dubai|Dubaï;Abu Dhabi|Abou Dabi;Doha|Doha;Jeddah|Djeddah;Riyadh|Riyad;Kuwait City|Koweït;New York|New York;New York City|New York;Philadelphia|Philadelphie;Montreal|Montréal;Montréal|Montréal;Quebec|Québec;Mexico City|Mexico;Havana|La Havane;Sao Paulo|São Paulo;Singapore|Singapour;Beijing|Pékin;Shanghai|Shanghai;Hong Kong|Hong Kong;Seoul|Séoul;Tokyo|Tokyo;Bangkok|Bangkok;Delhi|Delhi;New Delhi|New Delhi;Mumbai|Bombay;Nice|Nice;Marseille|Marseille;Paris|Paris;Paris (Roissy-en-France, Val-d'Oise)|Paris;Lyon|Lyon;Ajaccio|Ajaccio;Olbia (SS)|Olbia;Cagliari|Cagliari;Ibiza (Eivissa)|Ibiza;Malta|Malte;Luqa|Malte;Valletta|Malte;Larnaca|Larnaca;Reykjavik|Reykjavik"
     .split(';')
@@ -101,7 +101,7 @@ var VILLES = (function () {
     });
   return o;
 })();
-function sansAcc(s) {
+function withoutAccents(s) {
   return s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -113,7 +113,7 @@ function sansAcc(s) {
 /* Texts badly encoded by the databases they come from ("KrakÃ³w", "AT&amp;T"): repaired on arrival. Same rule in the native code. */
 var W52 =
   '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
-function propre(s) {
+function clean(s) {
   if (typeof s !== 'string' || !/[\u00c2-\u00f4&]/.test(s)) return s;
   for (var k = 0; k < 2; k++) {
     var v = s.replace(/([\u00c2-\u00df])([^\x00-\x7f])|([\u00e0-\u00ef])([^\x00-\x7f]{2})/g, function (m) {
@@ -165,14 +165,14 @@ var ACC = (function () {
     });
   return o;
 })();
-function ville(n, code) {
-  n = propre(String(n || ''))
+function city(n, code) {
+  n = clean(String(n || ''))
     .replace(/[\u00a0\s]+/g, ' ')
     .trim();
-  if (ACC[code] && (!n || /[\ufffd?]/.test(n) || sansAcc(ACC[code]) === sansAcc(n))) n = ACC[code];
-  if (LG === 'fr' && VILLES[n]) return VILLES[n];
+  if (ACC[code] && (!n || /[\ufffd?]/.test(n) || withoutAccents(ACC[code]) === withoutAccents(n))) n = ACC[code];
+  if (LG === 'fr' && CITIES[n]) return CITIES[n];
   var s = n.replace(/\s*[\(\/,].*$/, '').trim();
-  return (LG === 'fr' && VILLES[s]) || s || n;
+  return (LG === 'fr' && CITIES[s]) || s || n;
 }
 
 /* Types really flown (or recently) per airline: the Hangar does not offer an aircraft it does not have. */

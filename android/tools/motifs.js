@@ -11,7 +11,7 @@ const M = vm.runInContext('Media', w),
   T = vm.runInContext('Object.keys(GLO)', w);
 fs.writeFileSync(
   path.join(D, 'motifs.txt'),
-  T.map((t) => [t, M.expr(t), M.marques(t).join(' ')])
+  T.map((t) => [t, M.expr(t), M.marks(t).join(' ')])
     .filter((e) => e[1])
     .map((e) => e.join('\t'))
     .join('\n') + '\n',

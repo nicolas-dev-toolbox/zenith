@@ -244,12 +244,12 @@ var Credits = (function () {
     );
   }
   var CHV = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  function vie() {
+  function life() {
     return CO.map(function (c) {
       return '<h3>' + c[0] + '</h3><p class="txt0">' + c[1] + '</p>';
     }).join('');
   }
-  function clic(ev, va) {
+  function handleClick(ev, va) {
     var b = ev.target.closest('[data-cr],[data-lic]');
     if (!b) return false;
     if (b.dataset.cr) {
@@ -268,5 +268,5 @@ var Credits = (function () {
       });
     return true;
   }
-  return { page: page, vie: vie, clic: clic };
+  return { page: page, life: life, handleClick: handleClick };
 })();

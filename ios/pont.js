@@ -3,7 +3,7 @@
   var P = window.prompt.bind(window),
     M = window.webkit.messageHandlers.zenith,
     N = { ios: true };
-  'getCfg setCfg getModels services hasFi setFi avanceModels getCol setCol veille takeGap takeCaught tracks connus takeTarget lastPos inset decl focal coffre setCoffre repris langTel health muet demute majEtat'
+  'getCfg setCfg getModels services hasFi setFi modelsProgress getCol setCol watchStats takeGap takeCaught tracks knownTypes takeTarget lastPos inset declination focal vault setVault takeRestored phoneLanguage health mutedUntil unmute updateState'
     .split(' ')
     .forEach(function (k) {
       N[k] = function () {
@@ -11,7 +11,7 @@
         return r == null ? '' : JSON.parse(r);
       };
     });
-  'get leve syncModels follow bars askAlways details askCamera vibe buzz copie partage partageImage sauve ouvreCopie open askNotif appSettings testNotif'
+  'get retryServices syncModels follow bars askAlways details askCamera vibe buzz copyText shareText shareImage saveBackup openBackup open askNotif appSettings testNotif'
     .split(' ')
     .forEach(function (k) {
       N[k] = function () {

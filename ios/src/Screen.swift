@@ -67,27 +67,27 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         case "services": return Quota.stateList()
         case "hasFi": return !Api.secretKey().isEmpty
         case "setFi": let b = Vault.store("fiKey", s0); Quota.retryServices(); return b
-        case "avanceModels": return Models3D.progress()
+        case "modelsProgress": return Models3D.progress()
         case "getCol": return Storage.s("col")
         case "setCol": Storage.store("col", s0); return true
-        case "veille": return Storage.s("actif", "{}")
+        case "watchStats": return Storage.s("actif", "{}")
         case "takeGap": return Int(RunLog.takeGapMinutes(nowMs()) / 60000)
         case "takeCaught": return RunLog.takePasses()
         case "tracks": return RunLog.traces()
-        case "connus": return RunLog.knownTypes()
+        case "knownTypes": return RunLog.knownTypes()
         case "takeTarget": let t = Screen.targetOf; Screen.targetOf = ""; return t
         case "lastPos": return Place.textOf(Place.pos(), 0)
         case "inset": return Double(view.window?.safeAreaInsets.top ?? view.safeAreaInsets.top) * Double(UIScreen.main.scale)
-        case "decl": return 0.0 // The north given is already true north.
+        case "declination": return 0.0 // The north given is already true north.
         case "focal": if let c = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) { let v = Double(c.activeFormat.videoFieldOfView); if v > 0 { return 1 / (2 * tan(v * .pi / 360)) } }; return 0
-        case "coffre": return Vault.readValue("potes")
-        case "setCoffre": return Vault.store("potes", s0)
-        case "repris": let r = takeRestored; takeRestored = ""; return r
-        case "majEtat": return json(["v": txt(Bundle.main.infoDictionary?["CFBundleShortVersionString"]), "ios": true])
-        case "langTel": return Lang.phoneOnly()
+        case "vault": return Vault.readValue("potes")
+        case "setVault": return Vault.store("potes", s0)
+        case "takeRestored": let r = takeRestored; takeRestored = ""; return r
+        case "updateState": return json(["v": txt(Bundle.main.infoDictionary?["CFBundleShortVersionString"]), "ios": true])
+        case "phoneLanguage": return Lang.phoneOnly()
         case "health": return json(["notif": Notices.permis, "battery": true, "always": Place.hereNow.always])
-        case "muet": return Double(Storage.l("muet"))
-        case "demute": Storage.erase("muet"); return true
+        case "mutedUntil": return Double(Storage.l("muet"))
+        case "unmute": Storage.erase("muet"); return true
         default: return NSNull()
         }
     }
@@ -99,7 +99,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         case "get":
             guard a.count > 1, let id = nb(a[0]).map({ Int($0) }) else { return }; let u = txt(a[1])
             Task.detached { var c = 0, t = ""; do { t = String(decoding: try await Api.get(u), as: UTF8.self); c = 200 } catch let e as Http { c = e.code } catch { t = "\(error.localizedDescription)" }; if c != 200 { Walkthrough.note("réseau", "\(c) \(u.prefix(90)) \(t.prefix(80))") }; let code = c, x = t; await MainActor.run { self.js("window.__cb(\(id),\(code)," + json(x) + ")") } }
-        case "leve": Quota.retryServices()
+        case "retryServices": Quota.retryServices()
         case "syncModels": Task.detached { let r = await Models3D.sync(); Walkthrough.note("modèles", r); await MainActor.run { self.js("window.__models&&window.__models('" + r + "')") } }
         case "follow": Place.hereNow.watchPlace()
         case "bars": palette(s0, a.count > 2 && AlertRules.trueOne(a[2]))
@@ -110,13 +110,13 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         case "sensors": direction.onListen(AlertRules.trueOne(a.first))
         case "vibe": patternOf(s0)
         case "buzz": UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        case "copie": UIPasteboard.general.string = s0
-        case "partage": shareText([s0])
-        case "partageImage": if a.count > 4 { image(a) }
-        case "sauve":
+        case "copyText": UIPasteboard.general.string = s0
+        case "shareText": shareText([s0])
+        case "shareImage": if a.count > 4 { image(a) }
+        case "saveBackup":
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; let u = FileManager.default.temporaryDirectory.appendingPathComponent("Zenith-" + f.string(from: Date()) + ".json")
             do { try Backup.createKey(s0).write(to: u); socket = u; let p = UIDocumentPickerViewController(forExporting: [u], asCopy: true); p.delegate = self; present(p, animated: true) } catch { saysAloud("Copie non enregistrée") }
-        case "ouvreCopie": socket = nil; let p = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .text, .data], asCopy: true); p.delegate = self; present(p, animated: true)
+        case "openBackup": socket = nil; let p = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .text, .data], asCopy: true); p.delegate = self; present(p, animated: true)
         case "open": if let u = URL(string: s0), u.scheme == "https" { UIApplication.shared.open(u) }
         case "testNotif": Notices.send(id: "exemple", titleOf: Lang.t("Exemple : Nouveau ! Airbus A380"), texte: Lang.t("Tu verras ici sa photo, son trajet et à quelle distance de toi il passe."))
         default: break

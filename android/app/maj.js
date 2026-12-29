@@ -3,27 +3,27 @@ var Maj = (function () {
   var API = 'https://api.github.com/repos/nicolas-dev-toolbox/zenith/releases/latest',
     PAGE = 'https://github.com/nicolas-dev-toolbox/zenith/releases/latest',
     S = {},
-    cours = 0,
+    inProgress = 0,
     ko = 0;
   try {
     S = JSON.parse(localStorage.getItem('maj')) || {};
   } catch (e) {}
-  function etat() {
+  function statusText() {
     try {
-      return N.majEtat ? JSON.parse(N.majEtat()) : null;
+      return N.updateState ? JSON.parse(N.updateState()) : null;
     } catch (e) {
       return null;
     }
   }
-  function plus(a, b) {
+  function isHigher(a, b) {
     a = String(a).split('.');
     b = String(b).split('.');
     return (+a[0] - +b[0] || (+a[1] || 0) - (+b[1] || 0)) > 0;
   }
   /* Newer version than the installed one, or ''. */
-  function neuve(e) {
-    e = e || etat();
-    return e && S.v && plus(S.v, e.v) ? S.v : '';
+  function isNew(e) {
+    e = e || statusText();
+    return e && S.v && isHigher(S.v, e.v) ? S.v : '';
   }
   /** Translated notes hidden in the release page by tools/changelog.js. */
   function releaseNotes(body) {
@@ -58,7 +58,7 @@ var Maj = (function () {
       }).join('')
     );
   }
-  function lis(j) {
+  function parse(j) {
     var m = /^v(\d{1,3}\.\d{1,3})$/.exec(j.tag_name || ''),
       a = (j.assets || []).find(function (x) {
         return x.name === 'zenith.apk';
@@ -67,38 +67,38 @@ var Maj = (function () {
     if (!m || j.draft || j.prerelease) throw 0;
     return { v: m[1], sha: d ? d[1] : '', mo: a ? Math.round(a.size / 1048576) : 0, notes: releaseNotes(j.body) };
   }
-  function charge() {
-    if (S.sha) N.majCharge('v' + S.v, S.sha);
+  function isLoading() {
+    if (S.sha) N.updateDownload('v' + S.v, S.sha);
     else N.open(PAGE);
   }
   /* On opening, on return, then every 3 min while the app is open; at once when opening the settings. Never more than one request per 2 min (1 min in the settings), GitHub accepts 60 an hour. App closed: the background watch does it, every quarter of an hour. */
-  function check(force, delai) {
-    var e = etat();
-    if (!e || cours) return;
-    if (!force && Math.abs(Date.now() - (S.t || 0)) < (delai || 12e4)) return suite(e);
-    cours = 1;
+  function check(force, wait) {
+    var e = statusText();
+    if (!e || inProgress) return;
+    if (!force && Math.abs(Date.now() - (S.t || 0)) < (wait || 12e4)) return nextPart(e);
+    inProgress = 1;
     ko = 0;
     if (force) window.__maj();
     ZENITH.get(API)
       .then(function (j) {
-        var r = lis(j);
+        var r = parse(j);
         r.t = Date.now();
-        r.dit = S.dit;
+        r.describe = S.describe;
         S = r;
-        garde();
+        keep();
       })
       .catch(function () {
         ko = 1;
       })
       .then(function () {
-        cours = 0;
-        var e = etat();
-        suite(e);
-        if (force && !neuve(e)) ZENITH.toast(ko ? 'GitHub ne répond pas' : 'Zénith est à jour');
+        inProgress = 0;
+        var e = statusText();
+        nextPart(e);
+        if (force && !isNew(e)) ZENITH.toast(ko ? 'GitHub ne répond pas' : 'Zénith est à jour');
         window.__maj();
       });
   }
-  function garde() {
+  function keep() {
     try {
       localStorage.setItem('maj', JSON.stringify(S));
     } catch (e) {}
@@ -106,18 +106,18 @@ var Maj = (function () {
   /* Badge on "Settings" while a version is waiting. */
   function badge() {
     var b = document.getElementById('gear'),
-      v = neuve();
+      v = isNew();
     if (!b) return;
     if (v) b.dataset.n = '1';
     else delete b.dataset.n;
     b.setAttribute('aria-label', v ? 'Réglages, une mise à jour attend' : 'Réglages');
   }
   /* At the top of the settings. */
-  function avis(ico, chv) {
-    var e = etat(),
-      v = neuve(e);
+  function icon(ico, chevron) {
+    var e = statusText(),
+      v = isNew(e);
     return v
-      ? '<button class="avis maj" data-pg="maj">' +
+      ? '<button class="avis maj" data-pg="updates">' +
           ico +
           '<span><b>' +
           PHR('Zénith {0} est disponible', v) +
@@ -128,29 +128,29 @@ var Maj = (function () {
               ? 'Prête, touche pour l\u2019installer'
               : 'Touche pour voir') +
           '</small></span>' +
-          chv +
+          chevron +
           '</button>'
       : '';
   }
-  function suite(e) {
+  function nextPart(e) {
     badge();
-    var v = neuve(e);
+    var v = isNew(e);
     if (!v) return;
-    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.pret !== v && e.pct < 0 && S.sha) charge();
-    if (S.dit !== v) {
-      S.dit = v;
-      garde();
+    if (!e.ios && ZENITH.cfg.majAuto && e.wifi && e.pret !== v && e.pct < 0 && S.sha) isLoading();
+    if (S.describe !== v) {
+      S.describe = v;
+      keep();
       ZENITH.toast(PHR('Zénith {0} est disponible', v));
     }
   }
   function resume() {
-    var e = etat(),
-      v = neuve(e);
+    var e = statusText(),
+      v = isNew(e);
     return v ? PHR('La version {0} est disponible', v) : e ? PHR('Version {0}', e.v) : '';
   }
-  function page(act, sw, droit) {
-    var e = etat(),
-      v = neuve(e);
+  function page(act, sw, right) {
+    var e = statusText(),
+      v = isNew(e);
     /* The phone does not answer: the page of versions stays reachable. */ if (!e)
       return '<div class="bx grl">' + act('mjo', 'Ouvrir la page des versions', 'GitHub') + '</div>';
     var o = '<p class="txt0">' + PHR('Version installée : {0}', e.v) + '</p><div class="bx grl">';
@@ -159,7 +159,7 @@ var Maj = (function () {
         ? act('mjo', PHR('Voir la version {0}', v), 'Sur iPhone, elle s\u2019installe comme la première fois')
         : act(
             'mjc',
-            cours ? 'Vérification…' : 'Vérifier maintenant',
+            inProgress ? 'Vérification…' : 'Vérifier maintenant',
             ko ? 'GitHub ne répond pas' : 'Zénith est à jour',
           );
     else {
@@ -172,22 +172,22 @@ var Maj = (function () {
               ? act('mjt', PHR('Télécharger la version {0}', v), S.mo ? PHR('{0} Mo', S.mo) : '')
               : act(
                   'mjc',
-                  cours ? 'Vérification…' : 'Vérifier maintenant',
+                  inProgress ? 'Vérification…' : 'Vérifier maintenant',
                   ko ? 'GitHub ne répond pas' : 'Zénith est à jour',
                 );
       o +=
-        droit(e.droit, 'mjd', 'Installation par Zénith', 'Android le demande une seule fois', 'Autorisée') +
+        right(e.droit, 'mjd', 'Installation par Zénith', 'Android le demande une seule fois', 'Autorisée') +
         sw('majNotif', 'Me prévenir', 'Une notification quand une version est disponible') +
         sw('majAuto', 'Mise à jour automatique', 'Téléchargée en Wi-Fi, installée quand Zénith est fermée');
     }
     return (
       o +
       '</div>' +
-      (e.faute
+      (e.fault
         ? '<p class="txt0 al">' +
-          (e.faute === 'reseau'
+          (e.fault === 'reseau'
             ? 'Le téléchargement a échoué. Réessaie avec une meilleure connexion.'
-            : e.faute === 'fichier'
+            : e.fault === 'fichier'
               ? 'Le fichier reçu n\u2019était pas le bon : il a été effacé.'
               : 'Android a refusé l\u2019installation.') +
           '</p>'
@@ -195,33 +195,33 @@ var Maj = (function () {
       changes(v)
     );
   }
-  function clics(on) {
+  function bindClicks(on) {
     on('mjo', function () {
       N.open(PAGE);
     });
     on('mjc', function () {
       check(true);
     });
-    on('mjt', charge);
+    on('mjt', isLoading);
     on('mjp', function () {
-      var e = etat();
-      if (e.droit) N.majPose();
-      else N.majDroit();
+      var e = statusText();
+      if (e.droit) N.updateInstall();
+      else N.updatePermission();
     });
     on('mjd', function () {
-      N.majDroit();
+      N.updatePermission();
     });
   }
   return {
     badge: badge,
-    avis: avis,
+    notices: icon,
     check: check,
-    neuve: neuve,
+    isNew: isNew,
     resume: resume,
     page: page,
-    clics: clics,
-    etat: etat,
-    lis: lis,
-    plus: plus,
+    clicks: bindClicks,
+    etat: statusText,
+    parse: parse,
+    plus: isHigher,
   };
 })();
