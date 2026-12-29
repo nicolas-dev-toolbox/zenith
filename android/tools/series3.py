@@ -9,7 +9,7 @@ import numpy as np
 import aircraft as V
 from aircraft import A, window, windows, door, rr, NO, BL
 from light_aircraft import wing2, VT, cessna, cabin
-from legers2 import square, bi, J as J2, high, low
+from light_aircraft2 import square, bi, J as J2, high, low
 from aircraft import canopy
 import helicopters as H
 
@@ -19,7 +19,22 @@ J = {}
 
 # ── gros porteurs ──
 def body(
-    g, L, D, za, zr, speed, hub, por, high=1.05, qu=0.70, nose=-0.17, nzr=1.0, fin=0.62, raised=0.10, ex=2.05, extra=None
+    g,
+    L,
+    D,
+    za,
+    zr,
+    speed,
+    hub,
+    por,
+    high=1.05,
+    qu=0.70,
+    nose=-0.17,
+    nzr=1.0,
+    fin=0.62,
+    raised=0.10,
+    ex=2.05,
+    extra=None,
 ):
     """fuselage: L without the fin that sticks out; nose: height of the tip (in D); nzr: sharpness of the nose (1 = round, .6 = pointed); fin, raised: heights of the tail"""
     R = D / 2

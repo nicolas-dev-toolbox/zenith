@@ -270,5 +270,13 @@ var Satcat = (function () {
     var r = T[num(id)];
     return r ? r[0] : '';
   }
-  return { rawText: rawText, loading: loading, un: un, info: info, operatorOf: operator, shorten: shorten, fusee: rocket };
+  return {
+    rawText: rawText,
+    loading: loading,
+    un: un,
+    info: info,
+    operatorOf: operator,
+    shorten: shorten,
+    fusee: rocket,
+  };
 })();

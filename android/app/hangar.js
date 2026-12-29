@@ -240,14 +240,14 @@ var Hangar = (function () {
   }
   /* A card: lk = not seen yet, so greyed out; img = thumbnail, ph = real photo. */
   function bdg(z) {
-    return '<i class="rb r' + z + '">' + Jeu.NIV[z].n + '</i>';
+    return '<i class="rb r' + z + '">' + Game.NIV[z].n + '</i>';
   }
   /* Small cards: no figure without an explanation; the rarity score is only on the large card, with its label. */
   function mdl(m) {
-    return m ? '<i class="md m' + m + '" aria-label="Medal: ' + Jeu.MED[m].toLowerCase() + '"></i>' : '';
+    return m ? '<i class="md m' + m + '" aria-label="Medal: ' + Game.MED[m].toLowerCase() + '"></i>' : '';
   }
   function edition(k, id) {
-    var L = Jeu.vers(k, id)
+    var L = Game.vers(k, id)
       .filter(function (v) {
         return typeof v.c === 'number' && v.c;
       })
@@ -263,14 +263,14 @@ var Hangar = (function () {
   /* Look of a card: displayed (or imposed) version and evolution (1 relief, 2 shine, 3 gold). */
   function look(k, id, c) {
     if (!Col.has(k, id)) return '';
-    var m = Jeu.med(k, id).m,
-      u = Carte.cls(Jeu.r(k, id), c == null ? Jeu.cur(k, id).c : c, m === 3);
+    var m = Game.med(k, id).m,
+      u = Card.cls(Game.r(k, id), c == null ? Game.cur(k, id).c : c, m === 3);
     return (u ? ' ' + u : '') + (m ? ' evo' + m : '');
   }
   var EVO = ['', 'aircraft in relief', 'reflections', 'gold trim'];
   function medalOf(k, v) {
     var q = k === 'type' ? ['t', v] : k === 'obj' ? ['s', v.split('|')[0]] : 0;
-    return q && Col.has(q[0], q[1]) ? mdl(Jeu.med(q[0], q[1]).m) + (q[0] === 's' ? '' : edition(q[0], q[1])) : '';
+    return q && Col.has(q[0], q[1]) ? mdl(Game.med(q[0], q[1]).m) + (q[0] === 's' ? '' : edition(q[0], q[1])) : '';
   }
   function row(k, v, n, s, im, lk, sv, ph, li, z) {
     var kc = z && !li;
@@ -423,7 +423,7 @@ var Hangar = (function () {
     return typeof x === 'string' ? x : x.id;
   }
   function ro(x) {
-    return Jeu.r(ko(x), ido(x), x.k);
+    return Game.r(ko(x), ido(x), x.k);
   }
   function got(x) {
     return Col.get(ko(x), ido(x));
@@ -431,7 +431,7 @@ var Hangar = (function () {
   function every(c) {
     return (c === 'S' ? [] : ALL).concat(c && c !== 'S' ? [] : objs()).filter(function (x) {
       return (
-        Jeu.cat(x, c) &&
+        Game.cat(x, c) &&
         (typeof x !== 'string'
           ? !(tab === 'todo' && F.todo.nv)
           : Col.has('t', x) || (!Col.eu(x) && !!(tab === 'todo' && F.todo.nv) === !!unfindable(x)))
@@ -445,7 +445,7 @@ var Hangar = (function () {
   function base(t, c) {
     return t === 'vus'
       ? seenOnes().filter(function (v) {
-          return !c || (v.sp ? c === 'S' : Jeu.cat(v.type, c));
+          return !c || (v.sp ? c === 'S' : Game.cat(v.type, c));
         })
       : every(c).filter(function (x) {
           return !!got(x) === (t === 'col');
@@ -538,7 +538,7 @@ var Hangar = (function () {
         if (z(x) !== c0) {
           c0 = z(x);
           o.push(
-            Jeu.NIV[c0].n +
+            Game.NIV[c0].n +
               '<small>' +
               ZENITH.fr(
                 L.filter(function (y) {
@@ -621,7 +621,7 @@ var Hangar = (function () {
       .slice()
       .sort()
       .forEach(function (z) {
-        A.push(['r', z, Jeu.NIV[z].n]);
+        A.push(['r', z, Game.NIV[z].n]);
       });
     if (f.f) A.push(['f', '', f.f]);
     if (f.per)
@@ -714,7 +714,7 @@ var Hangar = (function () {
           '<h3>Rarity</h3><div class="wr">' +
           [1, 2, 3, 4, 5, 6]
             .map(function (z) {
-              return choice('r', z, Jeu.NIV[z].n, R[z] || 0, f.r.indexOf(z) >= 0, z);
+              return choice('r', z, Game.NIV[z].n, R[z] || 0, f.r.indexOf(z) >= 0, z);
             })
             .join('') +
           '</div>';
@@ -772,7 +772,7 @@ var Hangar = (function () {
               '1',
               'Show only these',
               ALL.filter(function (x) {
-                return unfindable(x) && !Col.has('t', x) && Jeu.cat(x, category);
+                return unfindable(x) && !Col.has('t', x) && Game.cat(x, category);
               }).length,
               f.nv,
             ) +
@@ -954,7 +954,11 @@ var Hangar = (function () {
               return v.type === t;
             })
           : '',
-      im = px ? '' : !e || (MODELS[t] && MODELS[t].x) ? thumbnailFor(t) : (l && thumbnailFor(t, l)) || (whiteModel(t) ? thumbnailFor(t, 'BLC') : ''),
+      im = px
+        ? ''
+        : !e || (MODELS[t] && MODELS[t].x)
+          ? thumbnailFor(t)
+          : (l && thumbnailFor(t, l)) || (whiteModel(t) ? thumbnailFor(t, 'BLC') : ''),
       /* A card always shows 3D when it exists: the "Photo" choice of the Sky screen does not apply to it. */ ph =
         px ||
         (e && !im
@@ -964,7 +968,7 @@ var Hangar = (function () {
             e.im ||
             ''
           : '');
-    return row('type', t, name(t), e ? times(e) : kindOf(t), im, !e, sil(t), ph, 0, Jeu.r('t', t));
+    return row('type', t, name(t), e ? times(e) : kindOf(t), im, !e, sil(t), ph, 0, Game.r('t', t));
   }
   /* Space: known objects, then everything CelesTrak lists as visible to the naked eye, then what was already seen. */
   function objs() {
@@ -1022,11 +1026,11 @@ var Hangar = (function () {
       sil('*'),
       '',
       0,
-      Jeu.r('s', o.id, o.k),
+      Game.r('s', o.id, o.k),
     );
   }
   function rank(v) {
-    return v.sp ? Jeu.r('s', v.id, v.kind) : v.type ? Jeu.r('t', v.type) : 1;
+    return v.sp ? Game.r('s', v.id, v.kind) : v.type ? Game.r('t', v.type) : 1;
   }
   function rVu(v) {
     if (v.sp) {
@@ -1188,10 +1192,10 @@ var Hangar = (function () {
       })[1].toLowerCase(),
       b = base(tab, category).length;
     if (b)
-      return '<p class="vide">Nothing matches these filters.</p><button class="btn" data-rx="*">Clear the filters</button>';
-    if (tab === 'todo') return '<p class="vide">You have found everything here. Well done!</p>';
+      return '<p class="none-yet">Nothing matches these filters.</p><button class="btn" data-rx="*">Clear the filters</button>';
+    if (tab === 'todo') return '<p class="none-yet">You have found everything here. Well done!</p>';
     return (
-      '<p class="vide">' +
+      '<p class="none-yet">' +
       (tab === 'vus'
         ? 'No pass recorded' + (category ? ' in “' + c + '”' : '') + ' for now.'
         : category
@@ -1226,7 +1230,7 @@ var Hangar = (function () {
   }
   /* Monthly series. */
   function seriesHeader() {
-    var S = Jeu.serie(),
+    var S = Game.serie(),
       G = Col.game();
     if (!S) return '';
     var n = S.L.filter(function (t) {
@@ -1234,7 +1238,7 @@ var Hangar = (function () {
       }).length,
       d = new Date(),
       j = Math.ceil((new Date(d.getFullYear(), d.getMonth() + 1, 1) - d) / 864e5),
-      m = Jeu.monthNumber(S.m);
+      m = Game.monthNumber(S.m);
     return (
       '<h3>Series: ¦by name' +
       (/^[ao]/.test(m) ? '¦of, before a vowel' : '¦of') +
@@ -1250,7 +1254,7 @@ var Hangar = (function () {
       n +
       ' of ¦out of' +
       S.L.length +
-      (S.ok ? ', series complete' : ', +' + Jeu.PSM + ' points if you get them all') +
+      (S.ok ? ', series complete' : ', +' + Game.PSM + ' points if you get them all') +
       '</p><div class="gr">' +
       S.L.map(function (t) {
         var ok = !!S.f[t],
@@ -1265,12 +1269,12 @@ var Hangar = (function () {
             sil(t),
             '',
             0,
-            Jeu.r('t', t),
+            Game.r('t', t),
           );
         return ok
           ? h
               .replace(/ cv-\S+/, '')
-              .replace('class="hr kc', 'class="hr kc ' + Carte.cls(Jeu.r('t', t), S.m, Jeu.med('t', t).m === 3))
+              .replace('class="hr kc', 'class="hr kc ' + Card.cls(Game.r('t', t), S.m, Game.med('t', t).m === 3))
           : h.replace('class="hr kc', 'class="hr kc att');
       }).join('') +
       '</div>' +
@@ -1280,7 +1284,7 @@ var Hangar = (function () {
             .slice(-3)
             .reverse()
             .map(function (p) {
-              return 'Series: ¦by month' + Jeu.monthNumber(p.m) + ': ' + p.n + ' of ¦out of' + p.t;
+              return 'Series: ¦by month' + Game.monthNumber(p.m) + ': ' + p.n + ' of ¦out of' + p.t;
             })
             .join('. ') +
           '.</p>'
@@ -1288,22 +1292,22 @@ var Hangar = (function () {
     );
   }
   function challenges() {
-    var w = Jeu.notices(),
+    var w = Game.notices(),
       j = Math.max(1, Math.ceil((w.s + 6048e5 - Date.now()) / 864e5)),
       G = Col.game();
     var B = [];
     ['t', 's'].forEach(function (k) {
       var L = Col.all(k);
       Object.keys(L).forEach(function (i) {
-        var z = Jeu.r(k, i);
+        var z = Game.r(k, i);
         if (z > 2) B.push({ k: k, id: i, z: z, l: L[i].f });
       });
     });
     B.sort(function (a, b) {
       return b.z - a.z || b.l - a.l;
     });
-    var nv = Jeu.level(Jeu.points()),
-      pr = Jeu.RANG.find(function (r) {
+    var nv = Game.level(Game.points()),
+      pr = Game.RANG.find(function (r) {
         return r[0] > nv.n;
       });
     return (
@@ -1321,9 +1325,9 @@ var Hangar = (function () {
         : '') +
       seriesHeader() +
       '<h3>Today’s missions<small>+' +
-      Jeu.VAULT +
+      Game.VAULT +
       ' points if all are done</small></h3>' +
-      Jeu.missions()
+      Game.missions()
         .map(function (m) {
           return (
             '<div class="df tf' +
@@ -1340,7 +1344,7 @@ var Hangar = (function () {
             gauge(m.v, m.m) +
             '<small>' +
             (m.ok ? 'Done, +' : '+') +
-            Jeu.MPT +
+            Game.MPT +
             ' points</small></div></div>'
           );
         })
@@ -1356,17 +1360,17 @@ var Hangar = (function () {
           'type',
           i,
           name(i),
-          ok ? 'Found, +' + Jeu.bonus(c) + ' points' : 'Bounty: ' + Jeu.bonus(c) + ' points',
+          ok ? 'Found, +' + Game.bonus(c) + ' points' : 'Bounty: ' + Game.bonus(c) + ' points',
           thumbnailFor(i),
           !ok,
           sil(i),
           '',
           1,
-          Jeu.r('t', i),
+          Game.r('t', i),
         );
       }).join('') +
       '</div><h3>Series to complete</h3>' +
-      Jeu.SETS.map(function (s) {
+      Game.SETS.map(function (s) {
         return {
           s: s,
           h: s.L.filter(function (i) {
@@ -1410,9 +1414,9 @@ var Hangar = (function () {
         })
         .join('') +
       '<h3>Trophies</h3>' +
-      Jeu.CHALLENGES.map(function (d) {
-        var v = Jeu.val(d),
-          f = Jeu.isDone(d),
+      Game.CHALLENGES.map(function (d) {
+        var v = Game.val(d),
+          f = Game.isDone(d),
           n = d.pal.length,
           m = d.pal[Math.min(f, n - 1)];
         return (
@@ -1423,7 +1427,7 @@ var Hangar = (function () {
           '<div><div class="dt"><b>' +
           E(d.n) +
           '</b><span>' +
-          (f ? Jeu.PAL[f - 1] : 'To earn') +
+          (f ? Game.PAL[f - 1] : 'To earn') +
           '</span></div>' +
           gauge(v, m) +
           '<small>' +
@@ -1432,7 +1436,7 @@ var Hangar = (function () {
           ZENITH.fr(m) +
           ' ' +
           E(sg(d.d, m)) +
-          (f === n ? ', complete' : ', ' + Jeu.PAL[f].toLowerCase() + ': +' + Jeu.reward(d, f) + ' points') +
+          (f === n ? ', complete' : ', ' + Game.PAL[f].toLowerCase() + ': +' + Game.reward(d, f) + ' points') +
           '</small></div></div>'
         );
       }).join('')
@@ -1460,7 +1464,7 @@ var Hangar = (function () {
   }
   /* mon niveau */
   function levelName() {
-    var n = Jeu.level(Jeu.points());
+    var n = Game.level(Game.points());
     return (
       '<div id="hnb"><span class="nn">' +
       n.n +
@@ -1498,15 +1502,19 @@ var Hangar = (function () {
       return f.flat ? '' : 'espace/' + f.k + '-soleil.webp';
     }
     var m = MODELS[c.id];
-    return !m ? '' : m.x ? thumbnailFor(c.id) : (c.a && thumbnailFor(c.id, c.a)) || (whiteModel(c.id) ? thumbnailFor(c.id, 'BLC') : '');
+    return !m
+      ? ''
+      : m.x
+        ? thumbnailFor(c.id)
+        : (c.a && thumbnailFor(c.id, c.a)) || (whiteModel(c.id) ? thumbnailFor(c.id, 'BLC') : '');
   }
   function cardPicture(c, below) {
     var n = shortTitle(c),
       im = pimg(c),
-      ed = Jeu.ED.filter(function (d) {
+      ed = Game.ED.filter(function (d) {
         return (c.e || 0) & d.b;
       }).slice(0, 3),
-      u = c.m === 3 ? ' ' + Carte.cls(c.z, 0, true) : '';
+      u = c.m === 3 ? ' ' + Card.cls(c.z, 0, true) : '';
     return (
       '<button class="hr kc z' +
       c.z +
@@ -1537,14 +1545,14 @@ var Hangar = (function () {
     );
   }
   function shortName() {
-    var F = Jeu.file(),
+    var F = Game.file(),
       n = F.length;
     return n
       ? '<button id="hr0" class="bdc z' +
           Math.max.apply(
             null,
             F.map(function (x) {
-              return Jeu.r(x.k, x.id);
+              return Game.r(x.k, x.id);
             }),
           ) +
           '"><span class="hp" aria-hidden="true">' +
@@ -1566,7 +1574,7 @@ var Hangar = (function () {
     h.className = 'page';
     h.innerHTML =
       '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
-      Jeu.level(Jeu.points()).n +
+      Game.level(Game.points()).n +
       '</button></div><div id="hnv"></div><p class="txt0" id="lvp" role="status" style="margin:0 0 12px"' +
       (Live.sentence() ? '' : ' hidden') +
       '>' +
@@ -1612,9 +1620,7 @@ var Hangar = (function () {
         (n || (tab === 'defi' && !ch)
           ? ''
           : ch
-            ? '<p class="vide">No results for “' +
-              E(q) +
-              '”. Try a model (A320) or a registration.</p>'
+            ? '<p class="none-yet">No results for “' + E(q) + '”. Try a model (A320) or a registration.</p>'
             : emptyText());
       more(60);
       var k = $('hk');
@@ -1760,7 +1766,7 @@ var Hangar = (function () {
   }
   /* Rarity in words: level, points, what is known of the number. */
   function rl(k, id, kind) {
-    var z = Jeu.r(k, id, kind),
+    var z = Game.r(k, id, kind),
       q = k !== 's' && RARE[k][id],
       t = '';
     if (k === 't' && q)
@@ -1770,10 +1776,10 @@ var Hangar = (function () {
           : q.n && q.u !== 'M'
             ? ZENITH.fr(q.n) + (q.n > 1 ? ' aircraft on record¦many' : ' aircraft on record¦one') + ' worldwide'
             : '';
-    return '<p class="rl">' + bdg(z) + '<span>' + Jeu.NIV[z].x + ' points' + (t ? '. ' + t : '') + '</span></p>';
+    return '<p class="rl">' + bdg(z) + '<span>' + Game.NIV[z].x + ' points' + (t ? '. ' + t : '') + '</span></p>';
   }
   function memo(k, id, kind) {
-    var m = Jeu.med(k, id, kind),
+    var m = Game.med(k, id, kind),
       d = firstPlace(k, id);
     return (
       '<div class="mm">' +
@@ -1797,8 +1803,8 @@ var Hangar = (function () {
       (k === 's'
         ? ''
         : '<div class="eds">' +
-          Jeu.ED.map(function (d) {
-            var g = Jeu.editions(k, id).indexOf(d) >= 0;
+          Game.ED.map(function (d) {
+            var g = Game.editions(k, id).indexOf(d) >= 0;
             return (
               '<span class="' +
               (g ? 'on' : '') +
@@ -1823,8 +1829,8 @@ var Hangar = (function () {
       '"><span class="nw">' +
       visu({ k: k, id: id }) +
       '</span></i></span><span><b>Show my card</b><small>' +
-      Jeu.NIV[m.z].n +
-      (m.m ? ', ' + Jeu.MED[m.m].toLowerCase() : '') +
+      Game.NIV[m.z].n +
+      (m.m ? ', ' + Game.MED[m.m].toLowerCase() : '') +
       '</small></span></button></div>'
     );
   }
@@ -1845,7 +1851,7 @@ var Hangar = (function () {
       var so = ZENITH.sats().find(function (x) {
         return x.id === o.sid;
       });
-      if (so && so.rec && ZENITH.me()) mx = Jeu.maxEl(so, ZENITH.me().lat);
+      if (so && so.rec && ZENITH.me()) mx = Game.maxEl(so, ZENITH.me().lat);
       e = cardFamily(o.esp);
       ttl = o.nm || e.n;
       im = e.flat ? '' : 'espace/' + e.k + '-soleil.webp';
@@ -1860,7 +1866,7 @@ var Hangar = (function () {
       sv = sil(t);
       what = 'It unlocks';
     }
-    h.className = 'page fi clos';
+    h.className = 'page fi closed';
     h.innerHTML =
       '<div id="hv"><button class="ic" id="hb" aria-label="Back¦go back">' +
       B +
@@ -1873,11 +1879,7 @@ var Hangar = (function () {
         ? unfindable(t) === 'fini'
           ? 'It no longer flies: every one has been retired. It is left out of what you still have to find.'
           : 'None has been picked up in the worldwide aircraft database: you have almost no chance of coming across it. It is left out of what you still have to find.'
-        : what +
-          ' when it passes within ' +
-          ZENITH.cfg.radius +
-          ' km' +
-          (o.sid ? ', day or night.' : '.')) +
+        : what + ' when it passes within ' + ZENITH.cfg.radius + ' km' + (o.sid ? ', day or night.' : '.')) +
       '</p>' +
       (mx < 89
         ? '<p class="nt">Its orbit never passes above your position. You would have to travel closer to the equator.</p>'
@@ -1945,8 +1947,7 @@ var Hangar = (function () {
           if (my === tok) details(o);
         })
         .catch(function () {
-          if (my === tok && $('rgo'))
-            $('rgo').textContent = 'The space object registry is not answering for now.';
+          if (my === tok && $('rgo')) $('rgo').textContent = 'The space object registry is not answering for now.';
         });
     else if (!Satcat.info(o.sid).etage)
       Satcat.operatorOf(o.sid, ZENITH.get)
@@ -2015,7 +2016,13 @@ var Hangar = (function () {
           : spec(e.spec);
       links =
         '<button class="btn" data-w="' +
-        E(rg && rg.f ? 'rocket ' + rg.f.n : !e.g && o.sid && GEN(e) && o.nm && !/[Rr]ocket stage|^Centaur/.test(o.nm) ? o.nm : e.w) +
+        E(
+          rg && rg.f
+            ? 'rocket ' + rg.f.n
+            : !e.g && o.sid && GEN(e) && o.nm && !/[Rr]ocket stage|^Centaur/.test(o.nm)
+              ? o.nm
+              : e.w,
+        ) +
         '">' +
         (rg && rg.f
           ? 'Rocket: ' + E(rg.f.n) + ' on Wikipedia'
@@ -2047,7 +2054,10 @@ var Hangar = (function () {
         near = m.near;
       }
       ttl = name(t);
-      sub = airline ? fullTitle(airline) + (operates(t, airline) ? ', ' + PHR('operated by {0}', fullTitle(operates(t, airline))) : '') : '';
+      sub = airline
+        ? fullTitle(airline) +
+          (operates(t, airline) ? ', ' + PHR('operated by {0}', fullTitle(operates(t, airline))) : '')
+        : '';
       var ct = Col.get('t', t);
       sub = [sub, ex ? '' : times(ct)].filter(Boolean).join(', ');
       if (ex) sub = [sub, ex.reg].filter(Boolean).join(', ');
@@ -2120,7 +2130,8 @@ var Hangar = (function () {
             '</button>';
       }
       if (airline && AIRLINES[airline])
-        links += '<button class="btn" data-ci="' + airline + '">Show the airline ' + E(fullTitle(airline)) + '</button>';
+        links +=
+          '<button class="btn" data-ci="' + airline + '">Show the airline ' + E(fullTitle(airline)) + '</button>';
       if (!TYPES[t]) links += '<button class="btn" data-w="' + E(name(t)) + '">Search on Wikipedia</button>';
       else links += '<button class="btn" data-w="' + E(TYPES[t][1]) + '">Read the Wikipedia article</button>';
     }
@@ -2192,7 +2203,7 @@ var Hangar = (function () {
         : '') +
       (links ? '<h3>Go further</h3>' + links : '') +
       (!e && t && !(FAM[t] && FAM[t].x)
-        ? '<button class="btn faux" id="hfx"' +
+        ? '<button class="btn report" id="hfx"' +
           (mode === '3d' ? '' : ' hidden') +
           '>' +
           (mode === '3d' ? 'This model is wrong' : 'This photo is wrong') +
@@ -2393,7 +2404,7 @@ var Hangar = (function () {
             var e = Col.get('p', a + '-' + t);
             return row('ct', a + '|' + t, name(t), e ? times(e) : 'Not seen yet', thumbnailFor(t, a), !e, sil(t));
           }).join('')
-        : '<p class="vide" style="grid-column:1/-1">No 3D livery for this airline yet. Its aircraft are shown in white.</p>') +
+        : '<p class="none-yet" style="grid-column:1/-1">No 3D livery for this airline yet. Its aircraft are shown in white.</p>') +
       (V.length ? '<h3>Its passes</h3>' + V.slice(0, 40).map(rVu).join('') : '') +
       '</div>';
     title('hh', c[0]);
@@ -2417,18 +2428,13 @@ var Hangar = (function () {
         'obj',
         e.id + '|' + e.kind,
         e.name === 'ISS' ? 'International Space Station' : e.name,
-        j +
-          h +
-          ', à ' +
-          ZENITH.fr(e.alt / 1000) +
-          ' km up' +
-          (e.d != null ? ', ' + ZENITH.sideText(e.d) + '' : ''),
+        j + h + ', à ' + ZENITH.fr(e.alt / 1000) + ' km up' + (e.d != null ? ', ' + ZENITH.sideText(e.d) + '' : ''),
         f.flat ? '' : 'espace/' + f.k + '-soleil.webp',
         false,
         sil('*'),
         '',
         1,
-        Jeu.r('s', e.id, e.kind),
+        Game.r('s', e.id, e.kind),
       );
     }
     var a = Col.airlineCode(e),
@@ -2521,9 +2527,9 @@ var Hangar = (function () {
     var V = Col.all('v');
     if (mode === '3d') Live.refuse(t);
     else {
-      Refus.image(u);
+      Rejected.image(u);
       Object.keys(V).forEach(function (i) {
-        if (V[i].pic && Refus.non(V[i].pic)) {
+        if (V[i].pic && Rejected.non(V[i].pic)) {
           delete V[i].pic;
           delete V[i].cr;
           delete V[i].link;
@@ -2533,7 +2539,7 @@ var Hangar = (function () {
     }
     Object.keys(Col.all('t')).forEach(function (k) {
       var e = Col.get('t', k);
-      if (k === t || (e.im && Refus.non(e.im))) Col.photo(k, '');
+      if (k === t || (e.im && Rejected.non(e.im))) Col.photo(k, '');
     });
     PV = {};
     if (o.plane) ZENITH.forget(o.plane.id || o.vid);
@@ -2557,7 +2563,7 @@ var Hangar = (function () {
         return Promise.reject();
       },
       mm = c ? 'Same model, another airline' : 'Photo';
-    if (o.photo && !o.photo.none && (o.photo.ex || !o.type || !neutral(t, airline)) && !Refus.non(o.photo.src))
+    if (o.photo && !o.photo.none && (o.photo.ex || !o.type || !neutral(t, airline)) && !Rejected.non(o.photo.src))
       R.push(function () {
         return Promise.resolve(o.photo);
       });
@@ -2566,7 +2572,11 @@ var Hangar = (function () {
         return id ? i === id : V[i].type === t && (!o.livree || Col.airlineCode(V[i]) === airline);
       })
       .sort(function (a, b) {
-        return (Col.airlineCode(V[b]) === airline) - (Col.airlineCode(V[a]) === airline) || !!V[b].pic - !!V[a].pic || V[b].l - V[a].l;
+        return (
+          (Col.airlineCode(V[b]) === airline) - (Col.airlineCode(V[a]) === airline) ||
+          !!V[b].pic - !!V[a].pic ||
+          V[b].l - V[a].l
+        );
       })
       .slice(0, 3);
     L.forEach(function (i) {
@@ -2601,7 +2611,7 @@ var Hangar = (function () {
       ? ZENITH.get('https://api.planespotters.net/pub/photos/hex/' + id).then(function (j) {
           var f = (j.photos || []).find(function (f) {
             return (
-              !Refus.non((f.thumbnail_large || f.thumbnail).src) &&
+              !Rejected.non((f.thumbnail_large || f.thumbnail).src) &&
               Media.photo(f.link, (Col.get('v', id) || {}).type, null, (Col.get('v', id) || {}).reg)
             );
           });
@@ -2764,8 +2774,7 @@ var Hangar = (function () {
     var q = x.k !== 's' && RARE[x.k][x.id];
     if (x.k === 't') {
       if (x.z === 6) return 'No other known to be flying';
-      /* The airline written is the one of the picture. */ var la =
-          !(MODELS[x.id] && MODELS[x.id].x) && last(x.id),
+      /* The airline written is the one of the picture. */ var la = !(MODELS[x.id] && MODELS[x.id].x) && last(x.id),
         who = la && thumbnailFor(x.id, la) ? fullTitle(la) : airlineOf(seenOnce(x.id));
       if (who) return 'Seen with ' + who;
       if (q && q.n && q.u !== 'M')
@@ -2799,7 +2808,9 @@ var Hangar = (function () {
           h0 = ((Col.get('t', x.id) || {}).o || {}).h;
         o = [
           [
-            { L: 'Airliner', A: 'Business', G: 'Light', M: 'Military¦one', H: 'Helicopter' }[(RARE.t[x.id] || {}).u || 'G'],
+            { L: 'Airliner', A: 'Business', G: 'Light', M: 'Military¦one', H: 'Helicopter' }[
+              (RARE.t[x.id] || {}).u || 'G'
+            ],
             'category',
           ],
         ];
@@ -2872,7 +2883,11 @@ var Hangar = (function () {
       day(e.f) +
       ' at ' +
       d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) +
-      [o.c && ', flight ' + o.c, o.g && ', ' + num(o.g), o.h > 50 && ', à ' + ZENITH.fr(Math.round(o.h / 10) * 10) + ' m']
+      [
+        o.c && ', flight ' + o.c,
+        o.g && ', ' + num(o.g),
+        o.h > 50 && ', à ' + ZENITH.fr(Math.round(o.h / 10) * 10) + ' m',
+      ]
         .filter(Boolean)
         .join('')
     );
@@ -2891,14 +2906,14 @@ var Hangar = (function () {
     window.Plane && window.Plane.stop();
     var h = $('hg');
     if (!o.L) {
-      var A = (o.only || Jeu.file()).map(Jeu.card).sort(function (a, b) {
+      var A = (o.only || Game.file()).map(Game.card).sort(function (a, b) {
         return a.z - b.z;
       });
       o.all = A;
       o.L = A.slice(-12);
       o.i = 0;
       o.x = A.reduce(function (s, x) {
-        return s + Jeu.pts(x);
+        return s + Game.pts(x);
       }, 0);
     }
     if (!o.solo && !o.pq && o.L.length > 2) return pack(o);
@@ -2910,13 +2925,13 @@ var Hangar = (function () {
       /* Cards earned during the opening (satellites computed again, aircraft identified afterwards): added to the pack, never left in the Hangar. */
       var late = so
         ? []
-        : Jeu.file()
+        : Game.file()
             .filter(function (q) {
               return !o.all.some(function (y) {
-                return Jeu.keyOf(y) === Jeu.keyOf(q);
+                return Game.keyOf(y) === Game.keyOf(q);
               });
             })
-            .map(Jeu.card)
+            .map(Game.card)
             .sort(function (a, b) {
               return a.z - b.z;
             });
@@ -2925,10 +2940,10 @@ var Hangar = (function () {
       o.L = o.L.concat(late);
       o.pq = 1;
       late.forEach(function (q) {
-        o.x += Jeu.pts(q);
+        o.x += Game.pts(q);
       });
       if (o.jump) {
-        Jeu.empty(late);
+        Game.empty(late);
         return finish(o);
       }
       x = o.L[o.i];
@@ -2941,15 +2956,15 @@ var Hangar = (function () {
       leg = true,
       vo =
         x.ed &&
-        Jeu.vers(x.k, x.id).find(function (v) {
+        Game.vers(x.k, x.id).find(function (v) {
           return v.c === x.ed;
         }),
       vn = vo ? vo.n : '',
       vd = vo ? vo.d.charAt(0).toUpperCase() + vo.d.slice(1) : '',
       m0 = mod(x),
-      VL = so ? Jeu.vers(x.k, x.id) : [],
-      plg = so && m0 && window.Plane && (x.z > 4 || Jeu.med(x.k, x.id).m === 3);
-    h.className = 'page rv z' + x.z + (so ? ' seul' : '') + (leg ? ' leg' : '');
+      VL = so ? Game.vers(x.k, x.id) : [],
+      plg = so && m0 && window.Plane && (x.z > 4 || Game.med(x.k, x.id).m === 3);
+    h.className = 'page rv z' + x.z + (so ? ' alone' : '') + (leg ? ' leg' : '');
     h.innerHTML =
       '<div class="hd">' +
       (so
@@ -2970,14 +2985,14 @@ var Hangar = (function () {
           : x.ev
             ? ['', 'Bronze', 'Silver', 'Gold'][x.ev] + ' !'
             : x.z > 1
-              ? Jeu.NIV[x.z].n + (x.z > 2 ? ' !' : '')
+              ? Game.NIV[x.z].n + (x.z > 2 ? ' !' : '')
               : '') +
       '</p><div id="rc" class="' +
       look(x.k, x.id, x.ed) +
       '" role="button" tabindex="0" aria-label="Flip the card"><span class="rf rk"><em>Zénith</em><b>Tap to reveal</b></span><span class="rf rt"><span class="nw">' +
       visu(x) +
       '</span><i class="ct">' +
-      Jeu.ratingOf(x.k, x.id) +
+      Game.ratingOf(x.k, x.id) +
       '<small>rarity</small></i>' +
       bdg(x.z) +
       '<span class="rn' +
@@ -2989,10 +3004,10 @@ var Hangar = (function () {
       '</small>' +
       stats(x) +
       '<em>' +
-      (so ? E(firstPlace(x.k, x.id).split(', ').slice(0, 2).join(', ')) : Jeu.pts(x) + ' points') +
+      (so ? E(firstPlace(x.k, x.id).split(', ').slice(0, 2).join(', ')) : Game.pts(x) + ' points') +
       '</em></span>' +
       (x.k === 's' ? '' : edition(x.k, x.id, x.ed)) +
-      (Jeu.med(x.k, x.id).m > 1 ? '<span class="iri"></span>' : '') +
+      (Game.med(x.k, x.id).m > 1 ? '<span class="iri"></span>' : '') +
       (so ? '<span class="ho z' + x.z + 'p"></span>' : '') +
       (x.z > 2 ? '<span class="orn"></span>' : '') +
       (x.z > 3 && !leg ? '<span class="fil"><i></i></span>' : '') +
@@ -3013,7 +3028,7 @@ var Hangar = (function () {
     rays(h, x.z);
     if ($('rsh'))
       $('rsh').onclick = function () {
-        Amis.reveal(x.k, x.id);
+        Friends.reveal(x.k, x.id);
       };
     nameFits(h.querySelector('.rn>b'), x.k === 't' ? (GLO[x.id] || {}).n || '' : '');
     document.fonts
@@ -3146,9 +3161,9 @@ var Hangar = (function () {
         fast ? 350 : 950,
       );
       h.classList.remove('chg');
-      h.classList.add('ouv');
+      h.classList.add('opening');
       $('rn').disabled = false;
-      c.setAttribute('aria-label', dn(x) + ', ' + Jeu.NIV[x.z].n);
+      c.setAttribute('aria-label', dn(x) + ', ' + Game.NIV[x.z].n);
       if (!fast) {
         vibrate(fx.v);
         sparkles($('rp'), fx.p, x.z);
@@ -3177,8 +3192,7 @@ var Hangar = (function () {
               z.appendChild(w);
               var k = document.createElement('i');
               k.className = 'kr';
-              k.textContent =
-                'Photo: ' + p.cr.replace(/^©\s*/, '').replace(/^(S|s)ame model, Wikipedia$/, 'Wikipedia');
+              k.textContent = 'Photo: ' + p.cr.replace(/^©\s*/, '').replace(/^(S|s)ame model, Wikipedia$/, 'Wikipedia');
               var vk = h.querySelector('.rm>.kr');
               if (vk) vk.remove();
               h.querySelector('.rm').appendChild(k);
@@ -3224,7 +3238,7 @@ var Hangar = (function () {
       if (ou === 2 && !gone && !slide && !c.classList.contains('dosv') && liveCard.startNow()) return;
       if (ou) return;
       ou = 1;
-      Jeu.empty([x].concat(so ? [] : o.all.slice(0, -o.L.length)));
+      Game.empty([x].concat(so ? [] : o.all.slice(0, -o.L.length)));
       var ms = CALM() ? 0 : lot ? Math.min(fx.ms, 900) : fx.ms;
       if (!ms) return face();
       h.classList.add('chg');
@@ -3256,7 +3270,7 @@ var Hangar = (function () {
     var ho = h.querySelector('.ho'),
       finger = false,
       BASE = 180,
-      nwr = Jeu.med(x.k, x.id).m ? c.querySelector('.rt .nw') : null;
+      nwr = Game.med(x.k, x.id).m ? c.querySelector('.rt .nw') : null;
     function tilt(px, py) {
       c.style.transform = 'rotateX(' + (-py * 16).toFixed(2) + 'deg) rotateY(' + (BASE + px * 22).toFixed(2) + 'deg)';
       if (ho) {
@@ -3343,7 +3357,7 @@ var Hangar = (function () {
     /* On the back: the memory of the pass. Version: goes through those earned. Enter: step into the scenery. */
     if (so) {
       var showsBack = false,
-        cv = Jeu.cur(x.k, x.id).c,
+        cv = Game.cur(x.k, x.id).c,
         rk = c.querySelector('.rk');
       $('vdo').onclick = function () {
         if (ou !== 2) return;
@@ -3380,7 +3394,7 @@ var Hangar = (function () {
                 1) %
                 VL.length
             ].c;
-          Jeu.chosen(x.k, x.id, cv);
+          Game.chosen(x.k, x.id, cv);
           c.className = c.className.replace(/ ?(cv-\S+|evo\d)/g, '') + look(x.k, x.id);
           var ie = c.querySelector('.rt>.ed');
           if (ie) ie.remove();
@@ -3402,7 +3416,7 @@ var Hangar = (function () {
     if ($('rs'))
       $('rs').onclick = function () {
         if (so) return back();
-        Jeu.empty(o.all);
+        Game.empty(o.all);
         o.jump = 1;
         o.i = n;
         rev(o);
@@ -3411,7 +3425,7 @@ var Hangar = (function () {
     /* In a pack only the first one is turned: the next ones arrive face up, with the effect of their level. */
     else if (o.i > 0) {
       h.classList.add('dj');
-      Jeu.empty([x]);
+      Game.empty([x]);
       face();
     }
     h.scrollTop = 0;
@@ -3491,8 +3505,7 @@ var Hangar = (function () {
         '"/></svg><small>Pass on ' +
         day(e.tr.t) +
         '</small>';
-    } else
-      T = '<small>' + (x.k === 's' ? '' : 'The track will appear here on the next tracked pass.') + '</small>';
+    } else T = '<small>' + (x.k === 's' ? '' : 'The track will appear here on the next tracked pass.') + '</small>';
     return (
       '<span class="svb"><b>' +
       E(dn(x)) +
@@ -3730,7 +3743,7 @@ var Hangar = (function () {
       n +
       ' cards</small></span></button><p class="pi">Tear the top with your finger</p></div>';
     rays(h, z);
-    Carte.prepare(
+    Card.prepare(
       o.L.map(function (x) {
         var c = /cv-\S+/.exec(look(x.k, x.id, x.ed));
         return { z: x.z, c: c && c[0] };
@@ -3749,7 +3762,7 @@ var Hangar = (function () {
     $('pq').onclick = function () {
       if (o.pq || $('pq').dataset.non) return;
       o.pq = 1;
-      h.classList.add('ouv');
+      h.classList.add('opening');
       vibrate('0,20,60,30,40,60');
       sparkles($('rp'), 30 + z * 12, z);
       setTimeout(
@@ -3985,11 +3998,11 @@ var Hangar = (function () {
   }
   function finish(o) {
     var h = $('hg'),
-      p = Jeu.points(),
-      a = Jeu.level(p - o.x),
-      b = Jeu.level(p),
+      p = Game.points(),
+      a = Game.level(p - o.x),
+      b = Game.level(p),
       R = o.all.slice().reverse();
-    var Q = Jeu.tropha();
+    var Q = Game.tropha();
     h.className = 'page';
     h.innerHTML =
       '<canvas id="rp" class="pl"></canvas><div class="hd"><h2><span class="big" id="hh"></span></h2></div>' +
@@ -4017,12 +4030,12 @@ var Hangar = (function () {
           Q.map(function (q) {
             var d =
                 q.d &&
-                Jeu.CHALLENGES.find(function (z) {
+                Game.CHALLENGES.find(function (z) {
                   return z.id === q.d;
                 }),
               z =
                 q.s &&
-                Jeu.SETS.find(function (z) {
+                Game.SETS.find(function (z) {
                   return z.id === q.s;
                 });
             return (
@@ -4032,13 +4045,13 @@ var Hangar = (function () {
               E(d ? d.n : z.n) +
               '</b><small>' +
               (d
-                ? Jeu.PAL[q.l - 1] +
+                ? Game.PAL[q.l - 1] +
                   ', ' +
                   ZENITH.fr(d.pal[q.l - 1]) +
                   ' ' +
                   sg(d.d, d.pal[q.l - 1]) +
                   ', +' +
-                  Jeu.reward(d, q.l - 1) +
+                  Game.reward(d, q.l - 1) +
                   ' points'
                 : 'Series complete, +' + z.x + ' points') +
               '</small></span></div>'
@@ -4105,7 +4118,7 @@ var Hangar = (function () {
     ['t', 's'].forEach(function (k) {
       var L = Col.all(k);
       Object.keys(L).forEach(function (i) {
-        B.push({ k: k, id: i, z: Jeu.r(k, i), m: Jeu.med(k, i).m, l: L[i].l });
+        B.push({ k: k, id: i, z: Game.r(k, i), m: Game.med(k, i).m, l: L[i].l });
       });
     });
     return B.sort(function (a, b) {
@@ -4127,7 +4140,7 @@ var Hangar = (function () {
       n = A.filter(Boolean).length,
       top = A[0] && A[0].split('|');
     h.className = 'page';
-    h.classList.add('vpg', 'z' + (top ? Jeu.r(top[0], top[1]) : 1));
+    h.classList.add('vpg', 'z' + (top ? Game.r(top[0], top[1]) : 1));
     h.onscroll = null;
     h.innerHTML =
       '<div class="hd"><button class="ic" id="hb" aria-label="Back¦go back">' +
@@ -4142,19 +4155,13 @@ var Hangar = (function () {
           i +
           '">' +
           (c
-            ? mini(Jeu.card({ k: q[0], id: q[1] }))
-            : '<button class="vvb" aria-label="Choose a card for slot ' +
-              (i + 1) +
-              '">' +
-              EMPTY_GRID +
-              '</button>') +
+            ? mini(Game.card({ k: q[0], id: q[1] }))
+            : '<button class="vvb" aria-label="Choose a card for slot ' + (i + 1) + '">' + EMPTY_GRID + '</button>') +
           '</div>'
         );
       }).join('') +
       '</div><p class="nt vai">' +
-      (n
-        ? 'Tap a card to view or change it. Hold it to move it.'
-        : 'Your first cards will go here.') +
+      (n ? 'Tap a card to view or change it. Hold it to move it.' : 'Your first cards will go here.') +
       '</p><div class="vpo" aria-hidden="true">' +
       CORB +
       '<b>Remove</b></div>';
@@ -4165,13 +4172,13 @@ var Hangar = (function () {
       Col.save();
       clearTimeout(saveShowcase.t);
       saveShowcase.t = setTimeout(function () {
-        Amis.publishProfile();
+        Friends.publishProfile();
       }, 3000);
     }
     $('hb').onclick = back;
     if ($('vsh'))
       $('vsh').onclick = function () {
-        Amis.revealWindow();
+        Friends.revealWindow();
       };
     var g = h.querySelector('.vgr'),
       S9 = [].slice.call(g.querySelectorAll('.vpl')),
@@ -4183,7 +4190,7 @@ var Hangar = (function () {
       var c = A[0] && S9[0].querySelector('.kc');
       if (!c || !window.Plane || CALM()) return;
       var q = A[0].split('|'),
-        m = mod(Jeu.card({ k: q[0], id: q[1] })),
+        m = mod(Game.card({ k: q[0], id: q[1] })),
         z = c.querySelector('.nw');
       if (!m || !z) return;
       window.Plane.live(
@@ -4228,7 +4235,7 @@ var Hangar = (function () {
       var m = document.createElement('div');
       m.className = 'vme';
       m.innerHTML =
-        '<button data-v9="voir">See</button><button data-v9="chg">Change</button><button data-v9="ote">Remove</button>';
+        '<button data-v9="voir">See</button><button data-v9="chg">Change</button><button data-v9="remove">Remove</button>';
       g.appendChild(m);
       var a = p.offsetLeft + p.offsetWidth / 2 - m.offsetWidth / 2;
       m.style.left = Math.max(0, Math.min(g.offsetWidth - m.offsetWidth, a)) + 'px';
@@ -4239,7 +4246,7 @@ var Hangar = (function () {
         if (!b) return;
         cellMenu.i = -1;
         var q = A[i].split('|');
-        if (b.dataset.v9 === 'voir') push({ k: 'rev', solo: 1, L: [Jeu.card({ k: q[0], id: q[1] })], i: 0 });
+        if (b.dataset.v9 === 'voir') push({ k: 'rev', solo: 1, L: [Game.card({ k: q[0], id: q[1] })], i: 0 });
         else if (b.dataset.v9 === 'chg') push({ k: 'vch', i: i });
         else {
           A[i] = null;
@@ -4326,7 +4333,7 @@ var Hangar = (function () {
       var b = po.getBoundingClientRect(),
         bin = D.cy > b.top - 14 && D.cx > b.left - 20 && D.cx < b.right + 20,
         c = bin ? null : below();
-      po.classList.toggle('vise', bin);
+      po.classList.toggle('aiming', bin);
       D.bin = bin;
       if (c === D.c) return;
       if (D.c && D.c.firstElementChild) D.c.firstElementChild.style.transform = '';
@@ -4394,7 +4401,7 @@ var Hangar = (function () {
       setTimeout(function () {
         skip = false;
       }, 60);
-      po.classList.remove('on', 'vise');
+      po.classList.remove('on', 'aiming');
       var ok = e.type === 'pointerup',
         c = ok && d.c,
         removed = ok && d.bin;
@@ -4432,7 +4439,7 @@ var Hangar = (function () {
           d.k.style.transition = '';
           if (A[0]) {
             var q = A[0].split('|');
-            h.className = h.className.replace(/ z\d/, ' z' + Jeu.r(q[0], q[1]));
+            h.className = h.className.replace(/ z\d/, ' z' + Game.r(q[0], q[1]));
           }
           if (d.i === 0 || (c && c.dataset.i === '0')) unE();
         },
@@ -4482,7 +4489,7 @@ var Hangar = (function () {
       Col.save();
       vibrate('0,14');
       setTimeout(function () {
-        Amis.publishProfile();
+        Friends.publishProfile();
       }, 3000);
       back();
     });
@@ -4517,7 +4524,7 @@ var Hangar = (function () {
     var s = st.pop();
     if (!st.length && s.direct) {
       close();
-      if (s.k === 'vit') Amis.open();
+      if (s.k === 'vit') Friends.open();
       return true;
     }
     show();
@@ -4542,14 +4549,14 @@ var Hangar = (function () {
     if (o.abs) {
       ZENITH.absSeen();
       push({ k: 'rev', away: 1, direct: 1 });
-    } else if (o.card) push({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Jeu.card({ k: o.card[0], id: o.card[1] })] });
+    } else if (o.card) push({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Game.card({ k: o.card[0], id: o.card[1] })] });
     else if (o.rev) push({ k: 'rev', direct: 1, only: o.only });
     else if (o.sat) {
       push({ esp: Col.kind(o.sat), sid: o.sat.id, nm: o.sat.name === 'ISS' ? '' : o.sat.name, direct: 1 });
     } else if (o.obj) push({ esp: o.obj.kind, sid: o.obj.id, nm: o.obj.name, direct: 1 });
     else if (o.vu) {
       var w = Col.get('v', o.vu),
-        ab = Jeu.file().length > 0;
+        ab = Game.file().length > 0;
       if (ab) st.push({ k: 'rev', away: 1, direct: 1 });
       push({
         type: w.type,
@@ -4579,7 +4586,7 @@ var Hangar = (function () {
       s = st[st.length - 1];
     if (d.ca) {
       var ca = d.ca.split('|'),
-        cz = { k: ca[0], id: ca[1], z: Jeu.r(ca[0], ca[1]) };
+        cz = { k: ca[0], id: ca[1], z: Game.r(ca[0], ca[1]) };
       push({ k: 'rev', solo: 1, L: [cz], i: 0 });
       return;
     }
@@ -4637,7 +4644,7 @@ var Hangar = (function () {
     }
   });
   /* Back to top as soon as the page is scrolled. */
-  var HT = $('haut');
+  var HT = $('top');
   function ht() {
     var h = $('hg');
     HT.hidden = h.hidden || h.scrollTop < 700 || !!$('fs') || / fi| rv/.test(' ' + h.className);

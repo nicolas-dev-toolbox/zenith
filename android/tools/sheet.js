@@ -78,9 +78,7 @@ const app = path.join(__dirname, '../app'),
             x.fillText(String(e).slice(0, 60), j * W + 5, i * H + 60);
           }
           if (j === 1 || j === 0) {
-            /* the cache of a model ignores the rotation: empty it */ await Plane.modele({ x: 'vide' }).catch(
-              () => {},
-            );
+            /* the cache of a model ignores the rotation: empty it */ await Plane.modele({ x: 'vide' }).catch(() => {});
           }
         }
         x.fillStyle = '#000';

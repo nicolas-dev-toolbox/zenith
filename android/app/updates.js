@@ -1,5 +1,5 @@
 /* App update: the latest version published on GitHub, compared with the one on the phone. Android downloads, checks and installs it natively; on iPhone the app opens the page of the version. */
-var Maj = (function () {
+var Updates = (function () {
   var API = 'https://api.github.com/repos/nicolas-dev-toolbox/zenith/releases/latest',
     PAGE = 'https://github.com/nicolas-dev-toolbox/zenith/releases/latest',
     S = {},
@@ -117,16 +117,12 @@ var Maj = (function () {
     var e = statusText(),
       v = isNew(e);
     return v
-      ? '<button class="avis maj" data-pg="updates">' +
+      ? '<button class="notice maj" data-pg="updates">' +
           ico +
           '<span><b>' +
           PHR('Zénith {0} is available', v) +
           '</b><small>' +
-          (e.pct >= 0
-            ? PHR('Downloading: {0}%', e.pct)
-            : e.pret === v
-              ? 'Ready, tap to install'
-              : 'Tap to see') +
+          (e.pct >= 0 ? PHR('Downloading: {0}%', e.pct) : e.pret === v ? 'Ready, tap to install' : 'Tap to see') +
           '</small></span>' +
           chevron +
           '</button>'
@@ -157,11 +153,7 @@ var Maj = (function () {
     if (e.ios)
       o += v
         ? act('mjo', PHR('See version {0}', v), 'On iPhone, install it the same way as the first time')
-        : act(
-            'mjc',
-            inProgress ? 'Checking…' : 'Check now',
-            ko ? 'GitHub is not answering' : 'Zénith is up to date',
-          );
+        : act('mjc', inProgress ? 'Checking…' : 'Check now', ko ? 'GitHub is not answering' : 'Zénith is up to date');
     else {
       o +=
         e.pct >= 0

@@ -101,14 +101,14 @@
         n,
         v.l,
         nu,
-        Jeu.r('t', v.type),
+        Game.r('t', v.type),
         v.d == null ? 99 : v.d,
         CAT.map(function (c) {
-          return Jeu.cat(v.type, c[0]) ? c[0] : '';
+          return Game.cat(v.type, c[0]) ? c[0] : '';
         }).join(''),
       );
       if (!r || (r === 1 && v.l - latest < n.gap * 6e4)) return;
-      if (n.max && k >= n.max && Jeu.r('t', v.type) < 5) return;
+      if (n.max && k >= n.max && Game.r('t', v.type) < 5) return;
       latest = v.l;
       k++;
     });
@@ -173,9 +173,7 @@
     if (n.neuf) q.push('an aircraft never seen before');
     if (n.rare)
       q.push(
-        ['', '', '', 'a rare or better aircraft', 'an epic or better aircraft', 'a legendary or mythic one'][
-          n.rare
-        ],
+        ['', '', '', 'a rare or better aircraft', 'an epic or better aircraft', 'a legendary or mythic one'][n.rare],
       );
     if (n.prox) q.push('everything that passes within ' + n.prox + ' km of you');
     if (n.esp)
@@ -370,7 +368,7 @@
     sync(ZENITH.cfg);
     return true;
   }
-  window.Notif = {
+  window.Alerts = {
     get: get,
     sync: sync,
     wants: wants,

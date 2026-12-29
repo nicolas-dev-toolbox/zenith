@@ -45,7 +45,12 @@ var Credits = (function () {
           'With the GIS community',
           'https://www.esri.com',
         ],
-        ['IGN Géoplateforme', 'Satellite imagery, as a fallback', 'Open Licence 2.0 (France)', 'https://geoservices.ign.fr'],
+        [
+          'IGN Géoplateforme',
+          'Satellite imagery, as a fallback',
+          'Open Licence 2.0 (France)',
+          'https://geoservices.ign.fr',
+        ],
       ],
     ],
     [
@@ -101,13 +106,7 @@ var Credits = (function () {
       'Software',
       [
         ['three.js', '3D rendering', 'MIT', 'https://threejs.org', 'LICENSE-three.txt'],
-        [
-          'noble-curves',
-          'Profile signatures',
-          'MIT',
-          'https://github.com/paulmillr/noble-curves',
-          'LICENSE-noble.txt',
-        ],
+        ['noble-curves', 'Profile signatures', 'MIT', 'https://github.com/paulmillr/noble-curves', 'LICENSE-noble.txt'],
         [
           'qrcode-generator',
           'QR code',

@@ -1427,7 +1427,13 @@ def mono(
     g.wing(
         [
             (0, zz, yy, ec, 0.09),
-            (eb / 2 - round_shape, zz + te * (eb / 2 - round_shape), yy + math.tan(math.radians(ed)) * (eb / 2 - round_shape), et, 0.09),
+            (
+                eb / 2 - round_shape,
+                zz + te * (eb / 2 - round_shape),
+                yy + math.tan(math.radians(ed)) * (eb / 2 - round_shape),
+                et,
+                0.09,
+            ),
         ]
         + ar(eb / 2, zz + te * eb / 2, yy + math.tan(math.radians(ed)) * eb / 2, et, round_shape, 0),
         camb=0,
@@ -1855,7 +1861,9 @@ J["JS32"] = js32
 
 
 # ── helicopters ──
-def helicopter(g, L, top, belly_y, la, pe, rot, light, skids=None, cowling=None, emp=None, tail="fen", exp=2.3, yw=None):
+def helicopter(
+    g, L, top, belly_y, la, pe, rot, light, skids=None, cowling=None, emp=None, tail="fen", exp=2.3, yw=None
+):
     """rot (z, y, radius, blades, chord); light (z, y, radius, fin height)"""
     g.hull(L, top, belly_y, la, pe, exp, yw=yw)
     z, y, R, n, c = rot

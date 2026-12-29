@@ -390,7 +390,9 @@ J["B212"] = lambda g: huey(g, 2, 7.32, 0.59, True, 24)
 J["B412"] = lambda g: huey(g, 4, 7.01, 0.40, False, 18)
 
 
-def nh90(g):  # NH90: hull with edges, rear ramp, side fairings, tail rotor on the left, a single stabiliser on the right
+def nh90(
+    g,
+):  # NH90: hull with edges, rear ramp, side fairings, tail rotor on the left, a single stabiliser on the right
     V.BL = (0.46, 0.49, 0.46)
     V.uni("peint", tuple(q**2.2 for q in V.BL), 0.0, 0.45)
     L = 14.95

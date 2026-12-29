@@ -60,11 +60,11 @@ fs.mkdirSync(W, { recursive: true });
   };
   const C = await p.evaluate(() => {
     const c = (k, id, a, o) =>
-        Hangar.cardPicture(Object.assign({ k, id, a, z: Jeu.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
+        Hangar.cardPicture(Object.assign({ k, id, a, z: Game.r(k, id, (o || {}).kd), n: 1, e: 0, m: 0 }, o)),
       out = {},
       L = [1, 2, 3, 4, 5, 6].map((z) =>
         Object.keys(GLO).filter(
-          (t) => MODELS[t] && !FAM[t] && Jeu.r('t', t) === z && Hangar.pimg({ k: 't', id: t, a: '' }),
+          (t) => MODELS[t] && !FAM[t] && Game.r('t', t) === z && Hangar.pimg({ k: 't', id: t, a: '' }),
         ),
       );
     out.l = L.map((x) => x.slice(0, 60).join(' '));
@@ -224,10 +224,10 @@ fs.mkdirSync(W, { recursive: true });
       W,
     ]);
   }
-  const ciel = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
+  const skyPage = 'background:radial-gradient(circle at 50% 118%,#ffd9a0 0,#f08a5a 16%,#7a3fa8 42%,#1b1458 70%,#070b26)';
   await place(
     '<style>.sc{' +
-      ciel +
+      skyPage +
       ';flex-direction:column;align-items:center}.sc h1{margin:44px 0 0;font:800 76px/1 Anybody;letter-spacing:-.01em}.sc p{font-size:25px;margin:14px 0 0;color:#e4defb;max-width:none}.ev{position:relative;width:1240px;height:400px;margin-top:20px}.ev .kc{position:absolute;width:212px;left:calc(50% - 106px);top:44px;transform-origin:50% 620px}' +
       [-28, -17, -5.6, 5.6, 17, 28]
         .map((a, i) => '.ev .kc:nth-child(' + (i + 1) + '){transform:rotate(' + a + 'deg)}')
@@ -246,7 +246,7 @@ fs.mkdirSync(W, { recursive: true });
     350,
     'cards.jpg',
   );
-  const tel = (L, n, bg, w) =>
+  const phone = (L, n, bg, w) =>
     place(
       '<style>.sc{background:' +
         bg +
@@ -258,12 +258,12 @@ fs.mkdirSync(W, { recursive: true });
       ((w || 228) * 2.12 + 44) | 0,
       n,
     );
-  await tel(
+  await phone(
     ['shots/en/th1', 'shots/en/th2', 'shots/en/th3', 'shots/en/th4', 'shots/en/th5'],
     'themes.jpg',
     'linear-gradient(120deg,#12205a,#3a72c4)',
   );
-  await tel(
+  await phone(
     ['shots/en/ui-p-accueil', 'shots/en/ui-p-cmp', 'shots/en/ui-p-vitrine', 'shots/en/ui-p-web'],
     'friends.jpg',
     'linear-gradient(120deg,#1d0f4d,#7a35c9)',

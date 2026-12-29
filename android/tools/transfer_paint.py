@@ -243,7 +243,9 @@ def main():
                 ya = int((2 * S["R"] - d) * Z)
                 yb = int((2 * S["R"] - c) * Z)
                 im[ya:yb, int(a * Z) : int(b * Z)] = im[ya:yb, int(a * Z) - 3 : int(a * Z) - 2]
-        if "net" in o:  # grey and black of the fuselage: windows, doors, hatches and technical marks of the source aircraft
+        if (
+            "net" in o
+        ):  # grey and black of the fuselage: windows, doors, hatches and technical marks of the source aircraft
             x = (im.max(-1) - im.min(-1) < 0.22 * im.max(-1)) & (im.max(-1) < 200) & g
             x = nd.binary_dilation(x, iterations=3)
             g &= ~x

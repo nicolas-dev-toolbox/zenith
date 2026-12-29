@@ -1,6 +1,6 @@
 """Draws the paints in SVG from the true shapes of the aircraft: the lines follow the fuselage, the fin and the wings.
   node tools/shapes.js <folder> <TYPE>...      first, the shapes
-  then in Python:  from brush import Avion, Peinture ; a=Avion(folder,'GLF6') ; p=Peinture(a,'#fff') ; ... ; p.write_out('paints/GLF6_azur.svg')
+  then in Python:  from brush import Aircraft, Paint ; a=Aircraft(folder,'GLF6') ; p=Paint(a,'#fff') ; ... ; p.write_out('paints/GLF6_azur.svg')
 Frame of the fuselage: t = 0 at the nose, 1 at the tail; f = 0 on the back, 1 under the belly (f < 0 climbs into the fin).
 A curve is a list of points [(t,f), ...], smoothed. Wing: u = 0 at the leading edge, 1 at the trailing edge; v = 0 at the root, 1 at the tip.
 """
@@ -44,7 +44,7 @@ def curve(P, n=80):
     )
 
 
-class Avion:
+class Aircraft:
     def __init__(s, dos, t, l=None, **fix):
         j = json.load(open(f"{dos}/{t}.json"))
         s.t = t
@@ -239,7 +239,7 @@ class Avion:
         return np.where(f < 0, a + f * h, a + f * (b - a))
 
 
-class Peinture:
+class Paint:
     def __init__(p, a, base, wing=None, tailplane=None, heli=False):
         """heli: blades, mast and skids keep their colour; tailplane = horizontal stabiliser"""
         p.a = a
@@ -609,7 +609,7 @@ def preview(dos, types, output, **kw):
     I = Image.new("RGB", (3 * 512, ((n + 2) // 3) * 400), "white")
     D = ImageDraw.Draw(I)
     for i, t in enumerate(types):
-        a = Avion(dos, t, **kw.get(t, {}))
+        a = Aircraft(dos, t, **kw.get(t, {}))
         ox, oy = (i % 3) * 512, (i // 3) * 400
         Z = np.abs(a.P[:, 2])
         c = Z <= a.l

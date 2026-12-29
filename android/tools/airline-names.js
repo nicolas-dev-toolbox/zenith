@@ -21,7 +21,7 @@ if (process.argv[2] === '--ecart') {
     cn = vm.runInContext('airlineName', w),
     v = /function realFlight\(c, r\) \{([\s\S]*?)\n  \}/.exec(fs.readFileSync(R + 'app/app.js', 'utf8'))[1],
     flight = new Function('c', 'r', v);
-  const mal = Object.keys(A).filter(
+  const wrongOnes = Object.keys(A).filter(
       (k) =>
         !/^[A-Z]{3}$/.test(k) ||
         !A[k].trim() ||
@@ -29,10 +29,10 @@ if (process.argv[2] === '--ecart') {
         !RA[k] ||
         cn(k + '12') !== (D[k] ? D[k][0] : A[k]),
     ),
-    dup = {};
-  Object.keys(D).forEach((k) => (dup[D[k][0]] = dup[D[k][0]] || []).push(k));
-  const deux = Object.values(dup).filter((x) => x.length > 1);
-  const cas = [
+    duplicate = {};
+  Object.keys(D).forEach((k) => (duplicate[D[k][0]] = duplicate[D[k][0]] || []).push(k));
+  const both = Object.values(duplicate).filter((x) => x.length > 1);
+  const testCase = [
       ['OMM218', 'OM-M218', 'OM-M218'],
       ['SPS123', 'SP-S123', 'SP-S123'],
       ['TAR218', 'TS-IMU', 'TAR218'],
@@ -41,8 +41,8 @@ if (process.argv[2] === '--ecart') {
     ].filter((x) => flight(x[0], x[1]) !== x[2]),
     col = ['TKJ', 'LVL', 'LAV'].filter((k) => AL[k]);
   console.log(Object.keys(A).length + ' compagnies vérifiées');
-  if (mal.length || deux.length || cas.length || col.length) {
-    console.log('ECHEC', mal.slice(0, 20), deux, cas, col);
+  if (wrongOnes.length || both.length || testCase.length || col.length) {
+    console.log('ECHEC', wrongOnes.slice(0, 20), both, testCase, col);
     process.exit(1);
   }
   console.log(L.length + ' nom(s) différent(s) ' + L.join(' '));

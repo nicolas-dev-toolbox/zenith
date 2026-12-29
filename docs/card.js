@@ -1,6 +1,6 @@
 /* The Zénith card: a crest whose tip is the zenith. The rarer, the higher: ground mist, morning, altitude, dusk, full sun, space.
    The sun climbs with the level; the circles around it are those of the app's map. Everything is drawn here, in SVG, once and for all. */
-var Carte = (function () {
+var Card = (function () {
   var P =
     'M16 34Q16 27 23 25.5L143 5.2Q150 4 157 5.2L277 25.5Q284 27 284 34V436Q284 443 277 444.5L157 464.8Q150 466 143 464.8L23 444.5Q16 443 16 436Z';
   /* ciel (haut, milieu, bas), soleil [y, rayon, couleur], relief, cadre [clair, sombre], panneau */
@@ -58,7 +58,7 @@ var Carte = (function () {
       return s / 2147483647;
     };
   }
-  function nuages(y, a, col, r) {
+  function clouds(y, a, col, r) {
     var o = '<g fill="' + col + '"><rect y="' + (y + 4) + '" width="300" height="230"/>';
     for (var x = -10; x <= 310;) {
       var q = a * (0.5 + r() * 0.75);
@@ -83,7 +83,7 @@ var Carte = (function () {
     return '<path d="' + d + 'V470H0Z" fill="' + col + '"/>';
   }
   /* Versions: the sky, the frame and the panel stay those of the level (different backgrounds hid the rarity). Only the star changes, plus one light detail. v = night veil, d = star in place of the sun, x = in front. */
-  function etoiles(r, n, h) {
+  function stars(r, n, h) {
     var o = '';
     for (var i = 0; i < n; i++)
       o +=
@@ -103,7 +103,7 @@ var Carte = (function () {
       v: 0.34,
       d: function (y, q, r) {
         return (
-          etoiles(r, 44, 250) +
+          stars(r, 44, 250) +
           '<path transform="translate(150 ' +
           y +
           ') scale(' +
@@ -204,7 +204,7 @@ var Carte = (function () {
       d: function (y, q, r) {
         var k = ((q * 1.5) / 82).toFixed(2);
         return (
-          etoiles(r, 26, 250) +
+          stars(r, 26, 250) +
           '<g transform="translate(150 ' +
           y +
           ') scale(' +
@@ -231,32 +231,32 @@ var Carte = (function () {
   };
   /* Monthly series: a palette and a pattern per month. */
   var MO = [
-    [['#0d3b66', '#5fb0dc', '#eafaff'], 'flocon'],
-    [['#5a1846', '#d9487d', '#ffd9e4'], 'coeur'],
-    [['#1f5c3a', '#79c267', '#f3ffd0'], 'feuille'],
-    [['#2b6fa8', '#8fd3ee', '#ffe9f2'], 'fleur'],
-    [['#0f6b57', '#5fd0a0', '#fff6bd'], 'fleur'],
-    [['#0a6fb5', '#35c2e0', '#fff2a6'], 'soleil'],
-    [['#c2410c', '#ffab2e', '#fff3b8'], 'soleil'],
-    [['#00578a', '#12b5c9', '#ffe7a8'], 'vague'],
-    [['#6b2f0a', '#d98324', '#ffe8b8'], 'feuille'],
-    [['#331047', '#c2491d', '#ffc15a'], 'feuille'],
-    [['#27324a', '#7488a6', '#e8d8c8'], 'goutte'],
-    [['#0b2f2a', '#b3202e', '#ffe2a0'], 'etoile'],
+    [['#0d3b66', '#5fb0dc', '#eafaff'], 'flake'],
+    [['#5a1846', '#d9487d', '#ffd9e4'], 'heart'],
+    [['#1f5c3a', '#79c267', '#f3ffd0'], 'leaf'],
+    [['#2b6fa8', '#8fd3ee', '#ffe9f2'], 'flower'],
+    [['#0f6b57', '#5fd0a0', '#fff6bd'], 'flower'],
+    [['#0a6fb5', '#35c2e0', '#fff2a6'], 'sunburst'],
+    [['#c2410c', '#ffab2e', '#fff3b8'], 'sunburst'],
+    [['#00578a', '#12b5c9', '#ffe7a8'], 'wave'],
+    [['#6b2f0a', '#d98324', '#ffe8b8'], 'leaf'],
+    [['#331047', '#c2491d', '#ffc15a'], 'leaf'],
+    [['#27324a', '#7488a6', '#e8d8c8'], 'drop'],
+    [['#0b2f2a', '#b3202e', '#ffe2a0'], 'star'],
   ];
   var MOT = {
-    flocon: 'M0-9V9M-8-4.500L8 4.500M-8 4.500L8-4.500',
-    coeur: 'M0 8C-14-2-7-11 0-4C7-11 14-2 0 8Z',
-    feuille: 'M0 9C-10 2-7-8 0-10C7-8 10 2 0 9ZM0 9V-4',
-    fleur: 'M0-9A4 4 0 0 1 4-3A4 4 0 0 1 8 3A4 4 0 0 1 2 6A4 4 0 0 1-5 6A4 4 0 0 1-8 0A4 4 0 0 1-4-4A4 4 0 0 1 0-9Z',
-    soleil: 'M0-5A5 5 0 1 1 0 5A5 5 0 1 1 0-5ZM0-10V-7M0 7V10M-10 0H-7M7 0H10',
-    vague: 'M-10 2Q-5-7 0 2T10 2',
-    goutte: 'M0-10C6-2 7 2 5 5A6 6 0 0 1-5 5C-7 2-6-2 0-10Z',
-    etoile: 'M0-10L2.700-3.200L10-3L4.200 1.500L6.200 8.500L0 4.400L-6.200 8.500L-4.200 1.500L-10-3L-2.700-3.200Z',
+    flake: 'M0-9V9M-8-4.500L8 4.500M-8 4.500L8-4.500',
+    heart: 'M0 8C-14-2-7-11 0-4C7-11 14-2 0 8Z',
+    leaf: 'M0 9C-10 2-7-8 0-10C7-8 10 2 0 9ZM0 9V-4',
+    flower: 'M0-9A4 4 0 0 1 4-3A4 4 0 0 1 8 3A4 4 0 0 1 2 6A4 4 0 0 1-5 6A4 4 0 0 1-8 0A4 4 0 0 1-4-4A4 4 0 0 1 0-9Z',
+    sunburst: 'M0-5A5 5 0 1 1 0 5A5 5 0 1 1 0-5ZM0-10V-7M0 7V10M-10 0H-7M7 0H10',
+    wave: 'M-10 2Q-5-7 0 2T10 2',
+    drop: 'M0-10C6-2 7 2 5 5A6 6 0 0 1-5 5C-7 2-6-2 0-10Z',
+    star: 'M0-10L2.700-3.200L10-3L4.200 1.500L6.200 8.500L0 4.400L-6.200 8.500L-4.200 1.500L-10-3L-2.700-3.200Z',
   };
-  function mois(m) {
+  function month(m) {
     var q = MO[m],
-      t = /flocon|vague/.test(q[1]);
+      t = /flake|wave/.test(q[1]);
     function p(x, y, k, a) {
       return (
         '<path d="' +
@@ -297,7 +297,7 @@ var Carte = (function () {
   /* Gold card (last evolution): a gold line inside the frame; the colour of the level stays everywhere. */
   function aspect(z, v, or) {
     var n = Object.assign({}, N[z]),
-      w = !v ? null : typeof v === 'string' ? mois(+v.slice(5) - 1) : V[v];
+      w = !v ? null : typeof v === 'string' ? month(+v.slice(5) - 1) : V[v];
     if (w) {
       n.vo = w.v;
       n.d = w.d;
@@ -357,7 +357,7 @@ var Carte = (function () {
     if (n.d) o += n.d(s[0], s[1], r);
     else o += '<circle cx="150" cy="' + s[0] + '" r="' + s[1] + '" fill="' + s[2] + '"/>';
     if (n.r) o += relief(250, 26, n.r[0], r) + relief(268, 22, n.r[1], r) + relief(286, 14, n.r[2], r);
-    if (n.n) o += nuages(246, 30, n.n[2], r) + nuages(264, 26, n.n[1], r) + nuages(284, 20, n.n[0], r);
+    if (n.n) o += clouds(246, 30, n.n[2], r) + clouds(264, 26, n.n[1], r) + clouds(284, 20, n.n[0], r);
     if (n.t)
       o +=
         '<path d="M-20 214Q70 150 130 196T320 150V200Q220 236 150 222T-20 262Z" fill="url(#au)" opacity=".75"/><circle cx="150" cy="560" r="300" fill="#0b2f7a"/><circle cx="150" cy="560" r="300" fill="none" stroke="#7ff3ff" stroke-width="5" opacity=".9"/><circle cx="150" cy="560" r="306" fill="none" stroke="#7ff3ff" stroke-width="12" opacity=".25"/>';
@@ -367,7 +367,7 @@ var Carte = (function () {
   /* Frame: each level gains a part. Gem at the top (rare), fins (epic), crown of rays (legendary), gems at the shoulders and foot (mythic).
      At the bottom, six diamonds: as many lit as the level, to read the rarity without knowing the colours. */
   var LU = [null, '#dfe8ee', '#5df0a6', '#5aa6ff', '#c070ff', '#ffc23d', '#ff6fd8'];
-  function gem(x, y, w, h, c) {
+  function gemShape(x, y, w, h, c) {
     return (
       '<path d="M' +
       x +
@@ -406,7 +406,7 @@ var Carte = (function () {
       'Z" fill="#fff" opacity=".38"/>'
     );
   }
-  function orne(z, n) {
+  function ornament(z, n) {
     n = n || N[z];
     var o = '',
       i;
@@ -458,13 +458,13 @@ var Carte = (function () {
           ' 33" fill="none" stroke="' +
           n.f[0] +
           '" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>';
-    if (z > 2) o += gem(150, 21, z > 4 ? 15 : 12, z > 4 ? 19 : 16, LU[z]);
+    if (z > 2) o += gemShape(150, 21, z > 4 ? 15 : 12, z > 4 ? 19 : 16, LU[z]);
     if (z > 5)
       o +=
-        gem(17, 30, 8, 11, '#7ff3ff') +
-        gem(283, 30, 8, 11, '#7ff3ff') +
-        gem(17, 440, 7, 10, '#ffd75e') +
-        gem(283, 440, 7, 10, '#ffd75e');
+        gemShape(17, 30, 8, 11, '#7ff3ff') +
+        gemShape(283, 30, 8, 11, '#7ff3ff') +
+        gemShape(17, 440, 7, 10, '#ffd75e') +
+        gemShape(283, 440, 7, 10, '#ffd75e');
     o +=
       '<path d="M106 441H194V456L150 462L106 456Z" fill="' +
       n.p[1] +
@@ -506,7 +506,7 @@ var Carte = (function () {
       '" filter="url(#d)"/></svg>'
     );
   }
-  function anneau() {
+  function ring() {
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><path d="' +
       P +
@@ -575,12 +575,12 @@ var Carte = (function () {
           P +
           '" fill="none" stroke="#ffd970" stroke-width="3.6" transform="translate(150 235) scale(.93 .957) translate(-150 -235)"/>'
         : '') +
-      orne(z, n) +
+      ornament(z, n) +
       '</svg>'
     );
   }
   /* Not seen yet: the same crest, empty. */
-  function creux() {
+  function hollow() {
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><path d="' +
       P +
@@ -590,7 +590,7 @@ var Carte = (function () {
   /* Back of the cards and front of the pack: the logo, an aircraft before the sun, in the centre of the circles. */
   var AV = 'M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4-17 4v-5l12-9V60L7 70v-8l38-24V24c0-10 1-20 5-20z';
   /* The back tells the climb: the six layers of sky, from the ground to space, engraved around the sun; the aircraft climbs to the tip. */
-  function dos() {
+  function cardBack() {
     var C = [
         [430, '#2c3943', '#45545f'],
         [362, '#0c4a3c', '#1c7a5c'],
@@ -692,8 +692,8 @@ var Carte = (function () {
     return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace(/(\d\.\d*?)0+(?=["\s])/g, '$1')) + '")';
   }
   /* Class of a card for a level, a version and gold; drawn on first request, only once. */
-  var FAITES = {};
-  function ornS(z, n) {
+  var CACHE = {};
+  function ornamentSpace(z, n) {
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><defs><linearGradient id="f" x2="1" y2="1"><stop stop-color="' +
       n.f[0] +
@@ -702,18 +702,18 @@ var Carte = (function () {
       '"/><stop offset="1" stop-color="' +
       n.f[2] +
       '"/></linearGradient></defs>' +
-      orne(z, n) +
+      ornament(z, n) +
       '</svg>'
     );
   }
   function cls(z, v, or) {
     if (!v && !or) return '';
     var c = 'cv-' + z + '-' + v + (or ? '-or' : '');
-    if (!FAITES[c]) {
-      FAITES[c] = 1;
+    if (!CACHE[c]) {
+      CACHE[c] = 1;
       var n = aspect(z, v, or),
         e = document.createElement('style');
-      e.textContent = '.' + c + '.' + c + '{--orn:' + uri(ornS(z, n)) + ';--face:' + uri(svg(z, n)) + '}';
+      e.textContent = '.' + c + '.' + c + '{--orn:' + uri(ornamentSpace(z, n)) + ';--face:' + uri(svg(z, n)) + '}';
       document.head.appendChild(e);
     }
     return c;
@@ -733,7 +733,7 @@ var Carte = (function () {
           '"/><stop offset="1" stop-color="' +
           N[z].f[2] +
           '"/></linearGradient></defs>' +
-          orne(z) +
+          ornament(z) +
           '</svg>',
       ) +
       ';--face:' +
@@ -741,16 +741,16 @@ var Carte = (function () {
       ';--aura:' +
       uri(aura(z)) +
       '}';
-  css += '.lk0{--face:' + uri(creux()) + '}:root{--dos:' + uri(dos()) + ';--ring:' + uri(anneau()) + '}';
+  css += '.lk0{--face:' + uri(hollow()) + '}:root{--dos:' + uri(cardBack()) + ';--ring:' + uri(ring()) + '}';
   st.textContent = css;
   document.head.appendChild(st);
   /* Pack: card drawings painted once as images, before the opening. Otherwise the phone repaints heavy SVG for each card, and it stutters. */
-  var PEINT = {},
+  var PAINTS = {},
     ST2 = null;
-  function peint(sel, v) {
+  function paintOf(sel, v) {
     var k = sel + v;
-    if (PEINT[k]) return PEINT[k];
-    return (PEINT[k] = new Promise(function (ok) {
+    if (PAINTS[k]) return PAINTS[k];
+    return (PAINTS[k] = new Promise(function (ok) {
       var u = (
           v === '--dos'
             ? getComputedStyle(document.documentElement)
@@ -799,14 +799,14 @@ var Carte = (function () {
           c.toBlob(
             function (b) {
               if (b) R[j] = URL.createObjectURL(b);
-              if (++R.n === L.length) fin();
+              if (++R.n === L.length) finish();
             },
             'image/webp',
             0.92,
           );
         });
         R.n = 0;
-        function fin() {
+        function finish() {
           if (!ST2) {
             ST2 = document.createElement('style');
             document.head.appendChild(ST2);
@@ -845,7 +845,7 @@ var Carte = (function () {
     });
     return P.reduce(function (p, q) {
       return p.then(function () {
-        return peint(q[0], q[1]);
+        return paintOf(q[0], q[1]);
       });
     }, Promise.resolve());
   }

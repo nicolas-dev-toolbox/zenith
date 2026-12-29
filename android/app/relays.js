@@ -1,5 +1,5 @@
 /* Public Nostr relays: we drop an encrypted, signed text and read it back. No account, no server of ours. Used by the app and the web page (docs/). */
-var Relais = (function () {
+var Relays = (function () {
   var U = window.__relais || [
     'wss://relay.damus.io',
     'wss://relay.primal.net',
@@ -60,7 +60,13 @@ var Relais = (function () {
       });
   }
   function signEvent(sk, tags, txt) {
-    var e = { pubkey: Nobl.pub(sk), created_at: Math.floor(Date.now() / 1000), kind: EVENT_KIND, tags: tags, content: txt };
+    var e = {
+      pubkey: Nobl.pub(sk),
+      created_at: Math.floor(Date.now() / 1000),
+      kind: EVENT_KIND,
+      tags: tags,
+      content: txt,
+    };
     e.id = fingerprint(e);
     e.sig = Nobl.sign(e.id, sk);
     return e;

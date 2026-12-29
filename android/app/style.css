@@ -384,7 +384,7 @@ svg {
 #acts button:empty {
   display: none;
 }
-.empty:not(.calme) #nums,
+.empty:not(.calm) #nums,
 .empty #title .big:empty {
   display: none;
 }
@@ -434,7 +434,7 @@ svg {
   transition: opacity 0.2s 0.3s;
 }
 #viv canvas {
-  animation: vient 0.32s ease-out;
+  animation: appear 0.32s ease-out;
 }
 #ph :is(#tog, #cr) {
   z-index: 2;
@@ -904,7 +904,7 @@ svg {
   border: 1px dashed var(--ln);
 }
 .lk0 .nw img,
-.clos #hv > img {
+.closed #hv > img {
   filter: grayscale(1) brightness(0.82) contrast(0.7);
   opacity: 0.5;
 }
@@ -926,7 +926,7 @@ svg {
   font-size: 22px !important;
   letter-spacing: 0.02em;
 }
-.vide {
+.none-yet {
   padding: 22px 0;
   color: var(--m);
 }
@@ -1051,27 +1051,27 @@ svg {
   line-height: 17px;
   color: var(--m);
 }
-.clos #hv {
+.closed #hv {
   color: #fff;
 }
-.clos #hv > img {
+.closed #hv > img {
   object-fit: contain;
   padding: 20% 10% 8%;
 }
-.clos #hv .sil,
-.clos #hv .cd {
+.closed #hv .sil,
+.closed #hv .cd {
   position: absolute;
   left: 50%;
   top: 55%;
   opacity: 0.4;
   transform: translate(-50%, -50%);
 }
-.clos #hv .sil {
+.closed #hv .sil {
   height: 50%;
   width: auto;
   transform: translate(-50%, -50%) rotate(52deg);
 }
-.clos #hv .cd {
+.closed #hv .cd {
   font-size: 88px !important;
   line-height: 1;
 }
@@ -1358,7 +1358,7 @@ svg {
 .et .on {
   background: var(--i);
 }
-#haut {
+#top {
   position: fixed;
   right: 16px;
   bottom: 78px;
@@ -1372,7 +1372,7 @@ svg {
   place-items: center;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
-#haut svg {
+#top svg {
   width: 24px;
   height: 24px;
 }
@@ -1439,7 +1439,7 @@ svg {
   position: relative;
   z-index: 2;
 }
-.ouv #rw {
+.opening #rw {
   opacity: 1;
   transform: none;
   transition:
@@ -1462,10 +1462,10 @@ svg {
   touch-action: none;
   outline-offset: 8px;
 }
-.ouv #rc {
+.opening #rc {
   transform: rotateY(180deg);
 }
-:is(.z4, .z5, .z6).ouv #rc {
+:is(.z4, .z5, .z6).opening #rc {
   transition-duration: 0.8s;
 }
 .rf {
@@ -1497,25 +1497,25 @@ svg {
 }
 /* The wait: the card shakes and slowly takes the colour of the level. */
 .chg .rk {
-  animation: charge var(--ms) ease-in forwards;
+  animation: gather var(--ms) ease-in forwards;
 }
 .chg .rk b {
   opacity: 0;
 }
 .chg #rc {
-  animation: tremble 0.09s linear infinite;
+  animation: shake 0.09s linear infinite;
 }
 .chg:is(.z2, .z3) #rc {
   animation-duration: 0.13s;
 }
-@keyframes charge {
+@keyframes gather {
   to {
     box-shadow:
       inset 0 0 0 5px var(--z),
       0 0 90px 24px var(--z);
   }
 }
-@keyframes tremble {
+@keyframes shake {
   0% {
     transform: translate(-1.5px, 1px) rotate(-0.5deg);
   }
@@ -1535,13 +1535,13 @@ svg {
   pointer-events: none;
   z-index: 8;
 }
-.rv.ouv:is(.z4, .z5, .z6):after {
-  animation: eclair 0.7s ease-out;
+.rv.opening:is(.z4, .z5, .z6):after {
+  animation: flash 0.7s ease-out;
 }
-.rv.ouv.z6:after {
+.rv.opening.z6:after {
   animation-duration: 1.2s;
 }
-@keyframes eclair {
+@keyframes flash {
   0% {
     opacity: 0.85;
   }
@@ -1595,10 +1595,10 @@ svg {
     transparent 76%
   );
 }
-.ouv .ho:before {
-  animation: balai 5s ease-in-out 4 alternate;
+.opening .ho:before {
+  animation: sweep 5s ease-in-out 4 alternate;
 }
-@keyframes balai {
+@keyframes sweep {
   to {
     transform: none;
   }
@@ -1614,16 +1614,16 @@ svg {
   opacity: 0;
   transition: opacity 0.6s 0.2s;
 }
-.rv.ouv:is(.z4, .z5, .z6) .ry {
+.rv.opening:is(.z4, .z5, .z6) .ry {
   opacity: 0.6;
   will-change: transform;
-  animation: tour 60s linear infinite;
+  animation: spin 60s linear infinite;
 }
-.rv.ouv:is(.z5, .z6) .ry {
+.rv.opening:is(.z5, .z6) .ry {
   opacity: 1;
   animation-duration: 34s;
 }
-@keyframes tour {
+@keyframes spin {
   to {
     transform: rotate(1turn);
   }
@@ -1922,9 +1922,9 @@ svg {
   color: #fff;
   text-align: center;
   will-change: transform;
-  animation: flotte 3s ease-in-out infinite alternate;
+  animation: drift 3s ease-in-out infinite alternate;
 }
-@keyframes flotte {
+@keyframes drift {
   to {
     transform: translateY(-10px) rotate(1deg);
   }
@@ -2009,15 +2009,15 @@ svg {
   font-weight: 700;
   margin-top: 10px;
 }
-.pk.ouv .pa {
+.pk.opening .pa {
   transform: translate(70px, -160px) rotate(24deg);
   opacity: 0;
 }
-.pk.ouv .pb {
+.pk.opening .pb {
   transform: scale(1.2);
   opacity: 0;
 }
-.pk.ouv .pi {
+.pk.opening .pi {
   opacity: 0;
 }
 .pk .ry {
@@ -2364,7 +2364,7 @@ svg {
   padding-bottom: 3.5cqw;
   color: #fff;
 }
-.seul .rn em {
+.alone .rn em {
   font-family: inherit;
   font-size: 3.6cqw;
   font-weight: 700;
@@ -2392,7 +2392,7 @@ svg {
     transform 0.8s var(--e);
   pointer-events: none;
 }
-.ouv .rm:before {
+.opening .rm:before {
   opacity: calc(0.25 + var(--hk) * 0.14);
   transform: translate(-50%, -50%) scale(calc(0.7 + var(--hk) * 0.08));
 }
@@ -2466,7 +2466,7 @@ svg {
 }
 .pb:after {
   opacity: 0.55;
-  animation: balai 4s ease-in-out infinite alternate;
+  animation: sweep 4s ease-in-out infinite alternate;
 }
 #pq:before {
   content: '';
@@ -2702,7 +2702,7 @@ svg {
     opacity: 0;
   }
 }
-.dj.ouv #rw {
+.dj.opening #rw {
   transition-delay: 0.12s;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2933,9 +2933,9 @@ body:not(.aim) #cal {
   animation: none;
 }
 .dj #rc {
-  animation: monte 0.3s var(--e);
+  animation: rise 0.3s var(--e);
 }
-@keyframes monte {
+@keyframes rise {
   from {
     rotate: 4deg;
     scale: 0.96;
@@ -3211,7 +3211,7 @@ body:not(.aim) #cal {
 #fs .fh button {
   white-space: nowrap;
 }
-#hl > .vide + .btn {
+#hl > .none-yet + .btn {
   margin-top: 4px;
 }
 /* A single aircraft: no "where I am" line saying nothing; what passes is written larger than where it comes from. */
@@ -3271,7 +3271,7 @@ body:not(.empty) #sub {
   line-height: 21px;
 }
 .ln small,
-.avis small,
+.notice small,
 .grl .row span:first-child {
   display: block;
   font-size: 14px;
@@ -3288,7 +3288,7 @@ body:not(.empty) #sub {
   flex: none;
 }
 .ln .ch,
-.avis .ch {
+.notice .ch {
   width: 18px;
   height: 18px;
   flex: none;
@@ -3378,7 +3378,7 @@ body:not(.empty) #sub {
 .txt0 b {
   color: var(--i);
 }
-.avis {
+.notice {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -3389,15 +3389,15 @@ body:not(.empty) #sub {
   color: #231002;
   text-align: left;
 }
-.avis span {
+.notice span {
   flex: 1;
 }
-.avis b {
+.notice b {
   display: block;
   font-size: 16px;
   line-height: 21px;
 }
-.avis small {
+.notice small {
   color: inherit;
 }
 #set .hd {
@@ -3443,12 +3443,12 @@ body:not(.empty) #sub {
   transform: scale(1.02);
   transition-duration: var(--ms);
 }
-.ouv .aur {
+.opening .aur {
   opacity: var(--au);
   transform: none;
-  animation: pouls var(--pp) ease-in-out 1s infinite alternate;
+  animation: pulse var(--pp) ease-in-out 1s infinite alternate;
 }
-@keyframes pouls {
+@keyframes pulse {
   to {
     opacity: calc(var(--au) * 0.62);
     transform: scale(1.045);
@@ -3497,16 +3497,16 @@ body:not(.empty) #sub {
   pointer-events: none;
   transform: scale(0.2);
 }
-.ouv .ond {
-  animation: onde 1s 0.12s ease-out;
+.opening .ond {
+  animation: ripple 1s 0.12s ease-out;
 }
-.ouv .ond.o2 {
+.opening .ond.o2 {
   animation-delay: 0.3s;
 }
-.ouv .ond.o3 {
+.opening .ond.o3 {
   animation-delay: 0.5s;
 }
-@keyframes onde {
+@keyframes ripple {
   0% {
     opacity: 0.95;
     transform: scale(0.25);
@@ -3525,7 +3525,7 @@ body:not(.empty) #sub {
   transition: opacity 0.6s 0.5s;
   z-index: 3;
 }
-.ouv .brs {
+.opening .brs {
   opacity: 1;
 }
 .brs i {
@@ -3537,10 +3537,10 @@ body:not(.empty) #sub {
   background: radial-gradient(circle, #fff, var(--c) 45%, transparent 72%);
   opacity: 0;
 }
-.ouv .brs i {
-  animation: braise 3.6s linear infinite;
+.opening .brs i {
+  animation: ember 3.6s linear infinite;
 }
-@keyframes braise {
+@keyframes ember {
   0% {
     opacity: 0;
     transform: translateY(0) scale(0.6);
@@ -3573,9 +3573,9 @@ body:not(.empty) #sub {
   background: conic-gradient(transparent 0 66%, color-mix(in srgb, var(--z) 40%, #fff) 82%, #fff 88%, transparent 90%);
   opacity: 0;
 }
-.ouv .fil i {
+.opening .fil i {
   opacity: 1;
-  animation: tour 3.4s linear infinite;
+  animation: spin 3.4s linear infinite;
 }
 .z6 .fil i {
   background: conic-gradient(#ff5d8f, #ffd75e, #7dffb0, #46c8ff, #a07bff, #ff5d8f);
@@ -3681,14 +3681,14 @@ body:not(.empty) #sub {
   margin-top: 12px;
 }
 /* Light version: the aura lights up once, then nothing moves continuously. */
-.leg.ouv .aur {
+.leg.opening .aur {
   animation: none;
 }
-.leg.ouv .ry {
+.leg.opening .ry {
   animation: none !important;
   will-change: auto;
 }
-.leg.ouv .ho:before {
+.leg.opening .ho:before {
   animation: none;
   transform: translateX(-31%);
 }
@@ -3701,14 +3701,14 @@ body:not(.empty) #sub {
 .fil i {
   will-change: transform;
 }
-.ouv .fil i {
+.opening .fil i {
   animation-iteration-count: 2;
   animation-fill-mode: forwards;
 }
 .fil {
-  animation: finf 0.6s 7s forwards;
+  animation: fade-out 0.6s 7s forwards;
 }
-@keyframes finf {
+@keyframes fade-out {
   to {
     opacity: 0;
   }
@@ -3722,7 +3722,7 @@ body:not(.empty) #sub {
   overscroll-behavior-x: contain;
 }
 
-.leg.ouv.gy .ho:before {
+.leg.opening.gy .ho:before {
   transform: translateX(calc(-31% + var(--hs, 0%)));
 }
 .leg.gy .ho:after {
@@ -3820,10 +3820,10 @@ body:not(.empty) #sub {
 .acr button:disabled {
   opacity: 0.6;
 }
-.rv.seul:not(.pk) .rm {
+.rv.alone:not(.pk) .rm {
   padding-bottom: 0;
 }
-.ouv #rc.dosv {
+.opening #rc.dosv {
   transform: rotateY(360deg);
 }
 .rk.sv {
@@ -4013,12 +4013,12 @@ body:not(.empty) #sub {
 .dech.gau .pa:not(.pc) {
   clip-path: inset(0 var(--df) 0 0);
 }
-.pk.ouv .dech .pa {
+.pk.opening .dech .pa {
   transition:
     transform 0.7s var(--e),
     opacity 0.5s;
 }
-.pk.ouv .pa.pc {
+.pk.opening .pa.pc {
   opacity: 0;
 }
 /* vitrine */
@@ -4029,11 +4029,11 @@ body:not(.empty) #sub {
   gap: 16px;
   margin: 4px 0 18px;
 }
-.pfl .ecu {
+.pfl .crest {
   width: 84px;
   height: 98px;
 }
-.pfl .ecu b {
+.pfl .crest b {
   font-size: 38px;
 }
 .pfl .nt1 {
@@ -4083,7 +4083,7 @@ body:not(.empty) #sub {
   padding: 0;
   min-width: 0;
 }
-.avg .ecu {
+.avg .crest {
   width: 64px;
   height: 75px;
 }
@@ -4098,7 +4098,7 @@ body:not(.empty) #sub {
 .avg [aria-pressed='true'] small {
   font-weight: 800;
 }
-.avg [aria-pressed='true'] .ecu {
+.avg [aria-pressed='true'] .crest {
   transform: scale(1.12);
 }
 /* Night gallery: a featured card over four cells, eight others around it; the light takes the colour of its rarity. */
@@ -4244,7 +4244,7 @@ body:not(.empty) #sub {
   transform: translate(-50%, 0);
   opacity: 1;
 }
-.vpo.vise {
+.vpo.aiming {
   background: #c4213f;
   transform: translate(-50%, 0) scale(1.1);
 }
@@ -4458,10 +4458,10 @@ body:not(.empty) #sub {
   padding: 0 7px;
   line-height: 17px;
 }
-.ln > span.ecu {
+.ln > span.crest {
   flex: none;
 }
-.ecu {
+.crest {
   flex: none;
   width: 48px;
   height: 56px;
@@ -4472,45 +4472,45 @@ body:not(.empty) #sub {
   color: #fff;
   background: linear-gradient(160deg, var(--e1, #8fa1ad), var(--e2, #4a5a64));
 }
-.ecu img {
+.crest img {
   width: 92%;
   height: auto;
   max-height: 80%;
   object-fit: contain;
 }
-.ecu .sil {
+.crest .sil {
   width: 64%;
   height: auto;
   fill: #fff;
 }
-.ecu img.phe {
+.crest img.phe {
   width: 100%;
   height: 100%;
   max-height: none;
   object-fit: cover;
 }
-.ecu b {
+.crest b {
   font-family: Anybody, sans-serif;
   font-size: 22px;
   font-weight: 900;
 }
-.ecu.z2 {
+.crest.z2 {
   --e1: #5cbd8d;
   --e2: #0f6d64;
 }
-.ecu.z3 {
+.crest.z3 {
   --e1: #4f9cf0;
   --e2: #0a2f8f;
 }
-.ecu.z4 {
+.crest.z4 {
   --e1: #a453dd;
   --e2: #1b0b4a;
 }
-.ecu.z5 {
+.crest.z5 {
   --e1: #ffc542;
   --e2: #a85a00;
 }
-.ecu.z6 {
+.crest.z6 {
   --e1: #8a4be0;
   --e2: #02010a;
 }
@@ -4679,7 +4679,7 @@ body:not(.empty) #sub {
   justify-content: space-between;
   margin: 6px 0 12px;
 }
-.qduo span:not(.ecu) {
+.qduo span:not(.crest) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4966,7 +4966,7 @@ body:not(.empty) #sub {
 }
 
 /* Report a wrong picture: discreet, at the bottom of the details. */
-.btn.faux {
+.btn.report {
   background: none;
   color: inherit;
   opacity: 0.75;
@@ -4975,10 +4975,10 @@ body:not(.empty) #sub {
   margin-top: 22px;
   display: flex;
 }
-.btn.faux[hidden] {
+.btn.report[hidden] {
   display: none;
 }
-.avis.maj {
+.notice.maj {
   background: var(--i);
   color: var(--a);
   margin-bottom: 10px;
@@ -5005,9 +5005,9 @@ body:not(.empty) #sub {
   opacity: 0;
 }
 #hv > canvas {
-  animation: vient 0.45s ease-out;
+  animation: appear 0.45s ease-out;
 }
-@keyframes vient {
+@keyframes appear {
   from {
     opacity: 0;
   }
@@ -5063,7 +5063,7 @@ body:not(.empty) #sub {
   padding-bottom: 14px;
 }
 .rt .nw > canvas {
-  animation: vient 0.35s ease-out;
+  animation: appear 0.35s ease-out;
 }
 
 /* list of changes, on the updates page */

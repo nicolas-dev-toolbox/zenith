@@ -1,6 +1,6 @@
 /* The Zénith card: a crest whose tip is the zenith. The rarer, the higher: ground mist, morning, altitude, dusk, full sun, space.
    The sun climbs with the level; the circles around it are those of the app's map. Everything is drawn here, in SVG, once and for all. */
-var Carte = (function () {
+var Card = (function () {
   var P =
     'M16 34Q16 27 23 25.5L143 5.2Q150 4 157 5.2L277 25.5Q284 27 284 34V436Q284 443 277 444.5L157 464.8Q150 466 143 464.8L23 444.5Q16 443 16 436Z';
   /* ciel (haut, milieu, bas), soleil [y, rayon, couleur], relief, cadre [clair, sombre], panneau */

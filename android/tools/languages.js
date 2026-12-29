@@ -177,11 +177,7 @@ function nativeDictionary(dict) {
 }
 
 const ignored = new Set(
-  fs
-    .readFileSync(path.join(LANGUAGES, 'ignore.txt'), 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map(normal),
+  fs.readFileSync(path.join(LANGUAGES, 'ignore.txt'), 'utf8').split('\n').filter(Boolean).map(normal),
 );
 /* Does this string look like a text for the user? */
 function looksLikeText(s) {

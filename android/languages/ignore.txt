@@ -316,3 +316,5 @@ File%3A
 OpenFlights
 Open Database License
 use strict
+.kc[data-ph],.crest[data-ph]
+page fi closed

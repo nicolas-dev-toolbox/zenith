@@ -1,8 +1,8 @@
-"""Paint patterns for light aircraft, laid on the true shapes by brush.py. Each pattern returns a Peinture.
-  from paint_patterns import * ; comma(Avion(folder,'RV7'),'#fff','#c00','#222').write_out('paints/RV7_rouge.svg')
+"""Paint patterns for light aircraft, laid on the true shapes by brush.py. Each pattern returns a Paint.
+  from paint_patterns import * ; comma(Aircraft(folder,'RV7'),'#fff','#c00','#222').write_out('paints/RV7_rouge.svg')
 c0 background colour, c1 main colour, c2 stripe or accent"""
 
-from pinceau import Avion, Peinture
+from brush import Aircraft, Paint
 
 
 def tail_(p, c):
@@ -13,7 +13,7 @@ def tail_(p, c):
 
 
 def comma(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.between(
         [(0, 0.62), (0.25, 0.60), (0.55, 0.50), (0.80, 0.18), (1, -0.75)],
         [(0, 1.2), (0.25, 1.12), (0.55, 0.92), (0.82, 0.75), (1, 0.35)],
@@ -26,7 +26,7 @@ def comma(a, c0, c1, c2, **k):
 
 
 def two_tone(a, c0, c1, c2, **k):
-    p = Peinture(a, c0, wing=c0)
+    p = Paint(a, c0, wing=c0)
     L = [(0, 0.42), (0.2, 0.48), (0.5, 0.60), (0.8, 0.42), (1, 0.05)]
     p.below(L, c1).stripe(L, 0.05, c2)
     p.tailfin(c1).tailfin(c2, 0.52, 0.60).tailfin(c0, 0.60, 0.70)
@@ -35,7 +35,7 @@ def two_tone(a, c0, c1, c2, **k):
 
 
 def retro(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.between([(0, 0.30), (0.18, 0.36), (0.6, 0.44), (1, 0.40)], [(0, 0.78), (0.18, 0.66), (0.6, 0.56), (1, 0.46)], c1)
     p.stripe([(0.02, 0.92), (0.2, 0.76), (0.6, 0.64), (1, 0.55)], 0.045, c2)
     p.between([(0, -0.3), (0.12, -0.2), (0.26, 0.02)], [(0, 0.32), (0.12, 0.3), (0.26, 0.06)], c1)
@@ -45,7 +45,7 @@ def retro(a, c0, c1, c2, **k):
 
 
 def filled(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.between(
         [(0, 0.40), (0.3, 0.46), (0.6, 0.40), (0.85, 0.16), (1, -0.02)],
         [(0, 0.52), (0.3, 0.62), (0.6, 0.62), (0.85, 0.62), (1, 0.6)],
@@ -60,7 +60,7 @@ def filled(a, c0, c1, c2, **k):
 
 def radii(a, c0, c1, c2, **k):
     """wings in sunbeams, like aerobatic aircraft"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     for i in range(6):
         v = 0.06 + i * 0.16
         p.wing([(-0.1, v), (-0.1, v + 0.055), (1.15, v + 0.15), (1.15, v + 0.05)], c1)
@@ -74,7 +74,7 @@ def radii(a, c0, c1, c2, **k):
 
 
 def metal(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.poly([(-0.05, -0.6), (0.13, -0.6), (0.13, 1.7), (-0.05, 1.7)], c1)
     p._an(0.13, 0.145, c2, 0)
     p.stripe([(0.14, 0.46), (0.6, 0.46), (1, 0.42)], 0.11, c1).stripe([(0.14, 0.62), (0.6, 0.60), (1, 0.52)], 0.035, c2)
@@ -85,7 +85,7 @@ def metal(a, c0, c1, c2, **k):
 
 
 def business(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.poly(
         [
             (0, 0.30),
@@ -119,7 +119,7 @@ def business(a, c0, c1, c2, **k):
 
 
 def waves(a, c0, c1, c2, **k):
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     for i, (c, e) in enumerate(((c1, 0.16), (c2, 0.10), (c1, 0.06))):
         d = i * 0.17
         p.stripe([(0, 0.48 + d), (0.22, 0.62 + d), (0.5, 0.46 + d), (0.78, 0.30 + d), (1, 0.02 + d * 1.6)], e, c, 0.35)
@@ -130,7 +130,7 @@ def waves(a, c0, c1, c2, **k):
 
 def section(a, c0, c1, c2, **k):
     """light front, coloured rear, separated by a diagonal"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.poly([(0.50, -1.6), (1.1, -1.6), (1.1, 1.8), (0.30, 1.8), (0.40, 0.7)], c1)
     p.poly([(0.47, -1.6), (0.50, -1.6), (0.40, 0.7), (0.30, 1.8), (0.26, 1.8), (0.37, 0.7)], c2)
     p.tailfin(c1).tailfin(c0, 0.70, 0.80)
@@ -140,7 +140,7 @@ def section(a, c0, c1, c2, **k):
 
 def fighter(a, c0, c1, c2, **k):
     """two-tone camouflage, light belly (c2)"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.camo([c1], k.get("g", 4), 1.0)
     p.below([(0, 0.80), (0.3, 0.86), (0.7, 0.78), (1, 0.62)], c2)
     p.tailfin(k.get("n", "#d9c33a"), 0.86, 1)
@@ -150,7 +150,7 @@ def fighter(a, c0, c1, c2, **k):
 
 def bush(a, c0, c1, c2, **k):
     """coloured top, light bottom, wide visibility bands on the wing"""
-    p = Peinture(a, c0, wing=c0)
+    p = Paint(a, c0, wing=c0)
     L = [(0, 0.70), (0.14, 0.62), (0.30, 0.52), (0.60, 0.50), (1, 0.36)]
     p.sur(L, c1).stripe(L, 0.07, c2)
     p.tailfin(c1).tailfin(c2, 0.72, 0.86)
@@ -160,7 +160,7 @@ def bush(a, c0, c1, c2, **k):
 
 def military(a, c0, c1, c2, **k):
     """camouflage with large patches, belly c2, no band or mark"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.camo([c1] + k.get("cs", []), k.get("g", 4), k.get("t", max(1.1, a.L / 7)))
     p.below([(0, k.get("f", 0.72)), (0.3, k.get("f", 0.72) + 0.06), (0.7, 0.74), (1, 0.62)], c2)
     return p
@@ -168,7 +168,7 @@ def military(a, c0, c1, c2, **k):
 
 def two_greys(a, c0, c1, c2, **k):
     """top c0, lower sides and belly c1, nose and fin top c2"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.below([(0, 0.45), (0.3, 0.55), (0.7, 0.55), (1, 0.45)], c1)
     p.poly([(-0.05, -0.8), (0.05, -0.8), (0.065, 1.8), (-0.05, 1.8)], c2)
     p.tailfin(c2, 0.90, 1)
@@ -177,7 +177,7 @@ def two_greys(a, c0, c1, c2, **k):
 
 def squadron(a, c0, c1, c2, **k):
     """metal or plain grey, coloured fin, nose and wing tips"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.poly([(-0.05, -0.8), (0.07, -0.8), (0.09, 1.8), (-0.05, 1.8)], c1)
     p.tailfin(c1, 0.30, 1).tailfin(c2, 0.22, 0.30).tailfin(c2, 0.60, 0.68)
     p.tip(0.88, c1).wing([(-0.2, 0.82), (1.2, 0.82), (1.2, 0.86), (-0.2, 0.86)], c2)
@@ -187,7 +187,7 @@ def squadron(a, c0, c1, c2, **k):
 # ── second series ──
 def flash(a, c0, c1, c2, **k):
     """broken line of the sixties, fin with two lines"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.poly(
         [
             (-0.05, 0.42),
@@ -229,7 +229,7 @@ def flash(a, c0, c1, c2, **k):
 
 def shade_band(a, c0, c1, c2, **k):
     """rear and fin in a gradient, light stripe"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     g = p.shade_band((0, c0), (0.34, c0), (0.72, c1), (1, c1))
     p.g.append(f'<rect width="1024" height="512" fill="{g}"/>')
     p.stripe([(0.18, 0.70), (0.45, 0.60), (0.75, 0.38), (1, 0.02)], 0.05, c2, 0.3)
@@ -240,7 +240,7 @@ def shade_band(a, c0, c1, c2, **k):
 
 def sweep(a, c0, c1, c2, **k):
     """large point starting from the nose and opening towards the fin"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.between(
         [(0.02, 0.56), (0.35, 0.44), (0.70, 0.10), (1, -1.1)], [(0.02, 0.58), (0.35, 0.72), (0.70, 0.74), (1, 0.66)], c1
     )
@@ -256,7 +256,7 @@ def sweep(a, c0, c1, c2, **k):
 
 def nose(a, c0, c1, c2, **k):
     """coloured nose and belly, three bars on the fin"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.between(
         [(-0.05, -1), (0.10, -0.6), (0.22, 0.30), (0.45, 0.74), (0.80, 0.86), (1.05, 0.90)],
         [(-0.05, 2), (0.10, 2), (0.22, 2), (0.45, 2), (0.80, 2), (1.05, 2)],
@@ -271,7 +271,7 @@ def nose(a, c0, c1, c2, **k):
 
 def double(a, c0, c1, c2, **k):
     """three parallel stripes climbing into the fin"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     for d, e, c in ((0, 0.13, c1), (0.16, 0.05, c2), (0.26, 0.05, c1)):
         p.stripe(
             [(0.02, 0.52 + d), (0.30, 0.54 + d), (0.62, 0.48 + d), (0.84, 0.22 + d * 0.8), (1, -0.55 + d * 0.8)],
@@ -288,7 +288,7 @@ def double(a, c0, c1, c2, **k):
 
 def sun(a, c0, c1, c2, **k):
     """rays starting from the tail"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.tailfin(c1)
     for i in range(5):
         s = -0.35 + i * 0.42
@@ -305,7 +305,7 @@ def sun(a, c0, c1, c2, **k):
 
 # ── helicopters: blades, mast and skids keep their colour ──
 def _h(a, c0, q=None):
-    return Peinture(a, c0, heli=True, tailplane=q)
+    return Paint(a, c0, heli=True, tailplane=q)
 
 
 def h_comma(a, c0, c1, c2, **k):
@@ -377,7 +377,7 @@ def huni(a, c0, c1, c2, **k):
 
 # ── airliners and freighters: invented paint, no airline ──
 def _l(a, c0, k):
-    p = Peinture(a, c0, wing=k.get("aile", "#d9dde0"))
+    p = Paint(a, c0, wing=k.get("aile", "#d9dde0"))
     p.tailplane(k.get("emp", "#e6e8ea"))
     return p
 
@@ -492,7 +492,7 @@ def l_livery(a, c0, c1, c2, **k):
 
 # ── military and old aircraft: ribbon, twin fins, radome, rows of windows, wheels ──
 def ribbon(a, c0, c1, c2, **k):
-    p = Peinture(a, c0, wing=k.get("aile", "#d3d8db"))
+    p = Paint(a, c0, wing=k.get("aile", "#d3d8db"))
     L = [(0, 0.62), (0.2, 0.60), (0.6, 0.58), (0.85, 0.36), (1, -0.2)]
     p.below(L, c1).stripe(L, 0.022 * a.Ht, c2)
     p.tailfin(c1, 0.0, 1).tailfin(c2, 0.70, 0.76).tailfin(c0, 0.76, 0.88)
@@ -508,7 +508,7 @@ def ribbon(a, c0, c1, c2, **k):
 
 def bimet(a, c0, c1, c2, f=None, n=1, **k):
     """metal, coloured twin fins"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     if n:
         p.poly([(-0.05, -0.8), (0.07, -0.8), (0.09, 1.8), (-0.05, 1.8)], c1)
     p.tailplane(c1).blend(c1)
@@ -541,7 +541,7 @@ def row(*R, c="#14181d"):
 
 def grey4(a, c0, c1, c2, **k):
     """two greys without touching the fins (radome above the fuselage)"""
-    p = Peinture(a, c0)
+    p = Paint(a, c0)
     p.below([(0, 0.45), (0.3, 0.55), (0.7, 0.55), (1, 0.45)], c1)
     p.poly([(-0.05, -0.8), (0.05, -0.8), (0.065, 1.8), (-0.05, 1.8)], c2)
     p.rect_h(0.86, 1, 0, 1, c1)

@@ -594,7 +594,7 @@ var Media = (function () {
 })();
 
 /* Pictures and 3D models the user reported as wrong: never shown again, the next source takes over. A model redone since (another fingerprint) comes back. */
-var Refus = (function () {
+var Rejected = (function () {
   var K = 'zn.non',
     D = { i: {}, m: {} };
   try {

@@ -1,6 +1,6 @@
 /* Friends: show your cards, follow those of others, compare. The profile goes encrypted to public relays (relays.js); only who has the link can read it.
    Never leave the phone: position, time of the passes, distance, registration. Several dated and measured passes would be enough to find the address. */
-var Amis = (function () {
+var Friends = (function () {
   var $ = function (i) {
       return document.getElementById(i);
     },
@@ -61,24 +61,24 @@ var Amis = (function () {
     return (
       SITE +
       '#p/' +
-      Relais.b64(Nobl.un(myKey() + hexK(S.K))) +
+      Relays.b64(Nobl.un(myKey() + hexK(S.K))) +
       '/' +
       encodeURIComponent(S.n) +
       (c ? '/' + encodeURIComponent(c) : '')
     );
   }
   function hexK(K) {
-    return Nobl.hex(Relais.de64(K));
+    return Nobl.hex(Relays.de64(K));
   }
   function readLink(t) {
     var m = /(?:#|zenith:\/\/)p\/([\w-]{64})\/([^\/\s?#]*)/.exec(t || '');
     if (!m) return null;
-    var h = Nobl.hex(Relais.de64(m[1])),
+    var h = Nobl.hex(Relays.de64(m[1])),
       n = '';
     try {
       n = decodeURIComponent(m[2]);
     } catch (x) {}
-    return { p: h.slice(0, 64), K: Relais.b64(Nobl.un(h.slice(64))), n: cleanName(n) };
+    return { p: h.slice(0, 64), K: Relays.b64(Nobl.un(h.slice(64))), n: cleanName(n) };
   }
   function cleanName(n) {
     return String(n || '')
@@ -88,7 +88,7 @@ var Amis = (function () {
   }
   /* ── mon profil ── */
   function profile() {
-    var o = { v: 1, n: S.n, pt: Jeu.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
+    var o = { v: 1, n: S.n, pt: Game.points(), t: {}, s: {}, vt: Hangar.showcasePage().filter(Boolean), x: {} },
       T = Col.all('t'),
       P = Col.all('s');
     Object.keys(T).forEach(function (i) {
@@ -143,7 +143,7 @@ var Amis = (function () {
             j: +c[1] || 0,
             a: /^[A-Z]{3}$/.test(c[2]) ? c[2] : '',
             e: +c[3] || 0,
-            z: Jeu.r('t', i),
+            z: Game.r('t', i),
           }),
         );
     });
@@ -158,14 +158,14 @@ var Amis = (function () {
             j: +c[1] || 0,
             nm: TN(String(c[2] || '').slice(0, 60)),
             kd: /^[a-z0-9]{1,20}$/i.test(c[3]) ? c[3] : 'satellite',
-            z: Jeu.r('s', i, c[3]),
+            z: Game.r('s', i, c[3]),
           }),
         );
     });
     return R;
   }
   function finished(c) {
-    c.m = Jeu.medN(c.z, c.n);
+    c.m = Game.medN(c.z, c.n);
     return c;
   }
   function self() {
@@ -184,7 +184,7 @@ var Amis = (function () {
   }
   function pointsOf(L) {
     return L.reduce(function (s, c) {
-      return s + Jeu.NIV[c.z].x;
+      return s + Game.NIV[c.z].x;
     }, 0);
   }
   /* Exchanges */
@@ -194,9 +194,9 @@ var Amis = (function () {
       h = Nobl.hash(JSON.stringify(o));
     if (!force && S.h === h && Date.now() - (S.t || 0) < 5 * J) return Promise.resolve();
     startedAt = 1;
-    return Relais.encryptText(S.K, o)
+    return Relays.encryptText(S.K, o)
       .then(function (c) {
-        return Relais.publish(Relais.signEvent(S.sk, [['d', 'zenith']], c));
+        return Relays.publish(Relays.signEvent(S.sk, [['d', 'zenith']], c));
       })
       .then(function (n) {
         startedAt = 0;
@@ -217,10 +217,10 @@ var Amis = (function () {
   function word(a) {
     if (!S.n) return Promise.resolve();
     var B = (S.b && S.b[a.p]) || {};
-    return Relais.encryptText(a.K, { v: 1, n: S.n, l: Relais.b64(Nobl.un(myKey() + hexK(S.K))), b: B })
+    return Relays.encryptText(a.K, { v: 1, n: S.n, l: Relays.b64(Nobl.un(myKey() + hexK(S.K))), b: B })
       .then(function (c) {
-        return Relais.publish(
-          Relais.signEvent(
+        return Relays.publish(
+          Relays.signEvent(
             S.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
@@ -239,14 +239,14 @@ var Amis = (function () {
     var F = [];
     if (S.L.length)
       F.push({
-        kinds: [Relais.EVENT_KIND],
+        kinds: [Relays.EVENT_KIND],
         authors: S.L.map(function (a) {
           return a.p;
         }),
         '#d': ['zenith'],
       });
-    if (S.n) F.push({ kinds: [Relais.EVENT_KIND], '#p': [myKey()], limit: 200 });
-    return Relais.lit(F)
+    if (S.n) F.push({ kinds: [Relays.EVENT_KIND], '#p': [myKey()], limit: 200 });
+    return Relays.lit(F)
       .then(function (R) {
         err = R.n ? '' : 'lecture';
         return Promise.all(
@@ -254,10 +254,10 @@ var Amis = (function () {
             var a = S.L.filter(function (q) {
                 return q.p === v.pubkey;
               })[0],
-              d = Relais.userName(v);
+              d = Relays.userName(v);
             if (d === 'zenith' && a) {
               if (D.p[a.p] && D.p[a.p].at >= v.created_at) return;
-              return Relais.decryptText(a.K, v.content)
+              return Relays.decryptText(a.K, v.content)
                 .then(function (o) {
                   if (o && o.v === 1) {
                     o.n = cleanName(o.n) || a.n;
@@ -269,7 +269,7 @@ var Amis = (function () {
             }
             if (S.n && d === 'zenith-' + myKey().slice(0, 32) && (S.non || []).indexOf(v.pubkey) < 0) {
               if (D.r[v.pubkey] && D.r[v.pubkey].at >= v.created_at) return;
-              return Relais.decryptText(S.K, v.content)
+              return Relays.decryptText(S.K, v.content)
                 .then(function (o) {
                   if (!o || o.v !== 1 || !/^[\w-]{64}$/.test(o.l || '')) return;
                   var q = readLink('#p/' + o.l + '/x');
@@ -370,7 +370,7 @@ var Amis = (function () {
     );
   }
   function badge() {
-    var b = $('amis'),
+    var b = $('friends'),
       n = $('po').hidden ? brandNews() : 0;
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
@@ -427,7 +427,7 @@ var Amis = (function () {
   }
   function crest(c, n) {
     return (
-      '<span class="ecu z' +
+      '<span class="crest z' +
       (c ? c.z : 1) +
       '"' +
       (c && c.k === 't' && !Hangar.pimg(c) ? ' data-ph="' + e(c.id) + '"' : '') +
@@ -537,7 +537,7 @@ var Amis = (function () {
     var h =
       (S.n
         ? ''
-        : '<button class="avis" data-act="debut"><span><b>Create your nickname</b><small>So your friends can see your cards too.</small></span>' +
+        : '<button class="notice" data-act="debut"><span><b>Create your nickname</b><small>So your friends can see your cards too.</small></span>' +
           CHV +
           '</button>') +
       dm
@@ -545,7 +545,7 @@ var Amis = (function () {
           return (
             '<div class="bx dmd"><b>' +
             PHR('{0} follows you', e(q.n)) +
-            '</b><div class="wr"><button class="on" data-oui="' +
+            '</b><div class="wr"><button class="on" data-yes="' +
             q.p +
             '">' +
             'Follow back' +
@@ -577,7 +577,7 @@ var Amis = (function () {
             .map(function (b) {
               var c = myCard(b.k);
               return c
-                ? '<button class="ln" data-mienne="' +
+                ? '<button class="ln" data-mine="' +
                     e(b.k) +
                     '">' +
                     crest(c) +
@@ -669,8 +669,8 @@ var Amis = (function () {
         return;
       }
       if (!S.sk) {
-        S.sk = Nobl.hex(Relais.randomBytes(32));
-        S.K = Relais.b64(Relais.randomBytes(16));
+        S.sk = Nobl.hex(Relays.randomBytes(32));
+        S.K = Relays.b64(Relays.randomBytes(16));
       }
       S.n = n;
       S.h = '';
@@ -774,7 +774,7 @@ var Amis = (function () {
       return accueil();
     }
     var L = list(a.d),
-      n = Jeu.level((a.d && +a.d.pt) || 0),
+      n = Game.level((a.d && +a.d.pt) || 0),
       me = a.isMe;
     if (!a.d)
       return place(
@@ -784,7 +784,7 @@ var Amis = (function () {
           (enc
             ? 'Looking for their profile…'
             : 'Their profile has not arrived yet. It will come as soon as their phone has sent it.') +
-          '</p><div class="wr"><button data-ote="' +
+          '</p><div class="wr"><button data-removed="' +
           a.p +
           '">Unfollow</button></div>',
       );
@@ -817,7 +817,7 @@ var Amis = (function () {
           ['tout', 'Their cards'],
         ]
           .map(function (v) {
-            return '<button data-vue="' + v[0] + '" class="' + (V === v[0] ? 'on' : '') + '">' + v[1] + '</button>';
+            return '<button data-view="' + v[0] + '" class="' + (V === v[0] ? 'on' : '') + '">' + v[1] + '</button>';
           })
           .join('') +
         '</div>';
@@ -852,7 +852,7 @@ var Amis = (function () {
           .join('') +
         '</div>';
     else h += compare(a, L);
-    if (!me) h += '<div class="wr fin1"><button data-ote="' + a.p + '">Unfollow</button></div>';
+    if (!me) h += '<div class="wr fin1"><button data-removed="' + a.p + '">Unfollow</button></div>';
     place(a.n, 1, h, me ? ib('mont', 'mvit', 'Show off my showcase') + ib('reg', 'reg', 'Profile settings') : '');
   }
   function pickPicture() {
@@ -970,14 +970,14 @@ var Amis = (function () {
       e(a.n) +
       '</b></span></div>' +
       bar('Cards', M.length, L.length) +
-      bar('Points', Jeu.points(), +a.d.pt || 0);
+      bar('Points', Game.points(), +a.d.pt || 0);
     for (var z = 6; z > 1; z--) {
       var f = function (c) {
           return c.z === z;
         },
         x = M.filter(f).length,
         y = L.filter(f).length;
-      if (x + y) h += bar(Jeu.NIV[z].n, x, y, z);
+      if (x + y) h += bar(Game.NIV[z].n, x, y, z);
     }
     h += bar('Got first', p1, p2);
     function block(t, Q, q) {
@@ -1060,7 +1060,7 @@ var Amis = (function () {
               '</span></button>'
             : ''),
       a.isMe
-        ? '<button class="ic aic" data-montre="' +
+        ? '<button class="ic aic" data-present="' +
             e(s.c) +
             '" aria-label="Show off this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
             IA.mont +
@@ -1072,7 +1072,7 @@ var Amis = (function () {
   function showCard(c, L) {
     var h = $('af'),
       z = c ? c.z : L[0] ? L[0].z : 3,
-      n = Carte.N[z];
+      n = Card.N[z];
     h.hidden = false;
     h.style.setProperty('--h', n.c[0]);
     h.style.setProperty('--n', n.c[1]);
@@ -1089,18 +1089,14 @@ var Amis = (function () {
           }).join('') +
           '</div>') +
       '<div class="af2"><b>' +
-      (S.n
-        ? e(c ? PHR('Caught by {0}', S.n) : PHR('{0}’s showcase', S.n))
-        : c
-          ? 'Caught above me'
-          : 'My showcase') +
+      (S.n ? e(c ? PHR('Caught by {0}', S.n) : PHR('{0}’s showcase', S.n)) : c ? 'Caught above me' : 'My showcase') +
       '</b><small>' +
       (c
         ? e(describe(c.j) + ' ' + new Date(c.j * J).getUTCFullYear())
         : PHR(
             '{0} cards, {1} points',
             fr(Object.keys(Col.all('t')).length + Object.keys(Col.all('s')).length),
-            fr(Jeu.points()),
+            fr(Game.points()),
           )) +
       '</small></div></div><div class="afb"><button class="pil" id="ax">Close</button><button class="pil main" id="ae">Send</button></div>';
     photos(h);
@@ -1151,13 +1147,13 @@ var Amis = (function () {
   var PH = {},
     PHF = Promise.resolve();
   function photos(o) {
-    (o || $('po')).querySelectorAll('.kc[data-ph],.ecu[data-ph]').forEach(function (b) {
+    (o || $('po')).querySelectorAll('.kc[data-ph],.crest[data-ph]').forEach(function (b) {
       var t = b.dataset.ph;
       b.removeAttribute('data-ph');
       function met(u) {
         var w = b.querySelector('.sil');
         if (w && u)
-          w.outerHTML = b.classList.contains('ecu')
+          w.outerHTML = b.classList.contains('crest')
             ? '<img class="phe" alt="" referrerpolicy="no-referrer" src="' + e(u) + '">'
             : '<span class="ph1"><img alt="" referrerpolicy="no-referrer" src="' + e(u) + '"></span>';
       }
@@ -1279,7 +1275,7 @@ var Amis = (function () {
     } else if (d.act === 'nlien') {
       if (!onClick(b, 'Tap again: the old link will stop working')) return;
       var K0 = S.K;
-      S.K = Relais.b64(Relais.randomBytes(16));
+      S.K = Relays.b64(Relays.randomBytes(16));
       S.h = '';
       keep();
       publishProfile(true);
@@ -1287,10 +1283,10 @@ var Amis = (function () {
       ZENITH.toast('New link ready. The friends you follow receive it on their own.');
     } else if (d.act === 'fin') {
       if (!onClick(b, 'Tap again to delete')) return;
-      Relais.publish(Relais.signEvent(S.sk, [['d', 'zenith']], '')).catch(function () {});
+      Relays.publish(Relays.signEvent(S.sk, [['d', 'zenith']], '')).catch(function () {});
       S.L.forEach(function (a) {
-        Relais.publish(
-          Relais.signEvent(
+        Relays.publish(
+          Relays.signEvent(
             S.sk,
             [
               ['d', 'zenith-' + a.p.slice(0, 32)],
@@ -1305,9 +1301,9 @@ var Amis = (function () {
       st = [];
       show();
       ZENITH.toast('Profile deleted');
-    } else if (d.oui) {
-      var q = D.r[d.oui];
-      append({ p: d.oui, K: q.K, n: q.n });
+    } else if (d.yes) {
+      var q = D.r[d.yes];
+      append({ p: d.yes, K: q.K, n: q.n });
     } else if (d.non) {
       S.non = (S.non || []).concat(d.non);
       delete D.r[d.non];
@@ -1324,8 +1320,8 @@ var Amis = (function () {
       saveRequests();
       st = [];
       show();
-    } else if (d.vue) {
-      VUE = d.vue;
+    } else if (d.view) {
+      VUE = d.view;
       show();
     } else if (d.present) {
       var k = d.present.split('|');

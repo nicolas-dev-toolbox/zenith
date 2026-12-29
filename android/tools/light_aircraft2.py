@@ -61,7 +61,10 @@ def MR(g, L, hel, der, emp, round_shape=0.5, **a):
     b = e[3] / 2
     k = t_(e[5])
     g.wing(
-        [(d, z, e[6] + k * d, q, ep) for d, z, q, ep in round_plane(L1 - e[0], e[1], e[2], b, e[4], min(round_shape, 0.42))],
+        [
+            (d, z, e[6] + k * d, q, ep)
+            for d, z, q, ep in round_plane(L1 - e[0], e[1], e[2], b, e[4], min(round_shape, 0.42))
+        ],
         camb=0,
     )
 

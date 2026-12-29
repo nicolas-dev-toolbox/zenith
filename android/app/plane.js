@@ -890,8 +890,7 @@ async function next() {
     busy = false;
     return;
   }
-  /* A card or a pack is on screen: images wait, the animation goes first. */ const hg =
-    document.getElementById('hg');
+  /* A card or a pack is on screen: images wait, the animation goes first. */ const hg = document.getElementById('hg');
   if (wait.length && hg && !hg.hidden && hg.classList.contains('rv')) {
     busy = false;
     clearTimeout(next.t);

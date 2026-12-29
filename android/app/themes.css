@@ -203,7 +203,7 @@
   height: 100%;
   opacity: 0;
 }
-.t-affiche.empty:not(.calme, .compact, .aim) #info {
+.t-affiche.empty:not(.calm, .compact, .aim) #info {
   padding-bottom: 160px;
 }
 

@@ -50,7 +50,7 @@ const { chromium } = require('playwright'),
   await p.goto('http://localhost:' + sv.address().port + '/');
   await p.waitForFunction('window.Plane');
   await p.evaluate((c) => Live.apply(c), C);
-  const ecrit = (f, u) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')),
+  const writeOut = (f, u) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')),
     finish = async () => {
       await b.close();
       sv.close();
@@ -118,7 +118,7 @@ const { chromium } = require('playwright'),
       },
       [A[0], W, H],
     );
-    ecrit(A[1], u.u);
+    writeOut(A[1], u.u);
     console.log(
       'longueur, hauteur, largeur (m) :',
       u.t.join(' x '),
@@ -149,7 +149,7 @@ const { chromium } = require('playwright'),
       );
       Q -= 0.12;
     } while (u.length * 0.75 > 48000 && Q > 0.3);
-    ecrit(D + '/x3d/' + t + '_' + k + '.webp', u);
+    writeOut(D + '/x3d/' + t + '_' + k + '.webp', u);
     const v = await p.evaluate(
       async ([t, k]) => {
         const r = await Plane.test('q', hab(t, k), '', { el: 40, az: 60, cloud: 0.1 }),
@@ -164,7 +164,7 @@ const { chromium } = require('playwright'),
       },
       [t, k],
     );
-    ecrit(D + '/vignettes/' + t + '_' + k + '.webp', v);
+    writeOut(D + '/vignettes/' + t + '_' + k + '.webp', v);
     console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' Ko');
     return finish();
   }
@@ -217,7 +217,7 @@ const { chromium } = require('playwright'),
         },
         [S, +process.env.ZOOM || 1],
       );
-    ecrit(o, u);
+    writeOut(o, u);
     return finish();
   }
   throw Error('gabarit, pose ou planche');

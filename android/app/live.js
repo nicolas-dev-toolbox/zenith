@@ -57,7 +57,7 @@ var Live = (function () {
       if (m) thumbnail[m[1]] = 1;
     });
     cat = c;
-    Refus.byRarity(c.files);
+    Rejected.byRarity(c.files);
     return true;
   }
   /* What a catalogue brings compared with the previous one, in words. */
@@ -191,11 +191,11 @@ var Live = (function () {
                 : '');
   }
   try {
-    if (!N.getModels || !apply(N.getModels() || '')) Refus.byRarity({});
+    if (!N.getModels || !apply(N.getModels() || '')) Rejected.byRarity({});
   } catch (e) {}
   return {
     refuse: function (t) {
-      Refus.modele(t, cat && cat.files);
+      Rejected.modele(t, cat && cat.files);
     },
     sentence: sentence,
     hist: function () {

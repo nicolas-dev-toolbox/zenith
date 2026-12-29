@@ -385,9 +385,7 @@ def tr(v):
     return M
 
 
-AC2X = np.array(
-    [[1, 0, 0], [0, 0, -1], [0, 1, 0]], float
-)  # AC3D (back, up, left) to XML (back, right, up)
+AC2X = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # AC3D (back, up, left) to XML (back, right, up)
 
 
 def read_ac(path):

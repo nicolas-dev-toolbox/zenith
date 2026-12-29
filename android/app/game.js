@@ -1,6 +1,6 @@
 /* The game around the collection: rarity, points, levels, discoveries to reveal, wanted notices, challenges.
    Everything is computed again from the collection: nothing unlocked can be lost. D.g = state of the game itself. */
-var Jeu = (function () {
+var Game = (function () {
   var NIV = [
     null,
     { n: 'Common', x: 10 },
@@ -122,7 +122,11 @@ var Jeu = (function () {
     return S.slice()
       .reverse()
       .map(function (m) {
-        return { c: m, n: 'Series: ' + monthNumber(m), d: 'earned in the series of ' + monthNumber(m) + ' ' + m.slice(0, 4) };
+        return {
+          c: m,
+          n: 'Series: ' + monthNumber(m),
+          d: 'earned in the series of ' + monthNumber(m) + ' ' + m.slice(0, 4),
+        };
       })
       .concat(L, [{ c: 0, n: 'Classic', d: '' }]);
   }

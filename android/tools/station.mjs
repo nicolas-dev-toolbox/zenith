@@ -121,19 +121,18 @@ for (const m of R.listMeshes())
             P,
             (+process.argv[5] || 0.3) * met * (/ELC_Base|Truss|MLI/.test(p.getMaterial()?.getName()) ? 1.8 : 1),
           );
-    /* 4 to 8 cm at most, image included: it can no longer slide on a panel */ const [J, e] =
-      S.simplifyWithAttributes(
-        K,
-        P,
-        3,
-        A,
-        5,
-        [2 / ech, 2 / ech, 0.08 / ech, 0.08 / ech, 0.08 / ech],
-        null,
-        Math.floor((K.length * k) / 3) * 3,
-        (+process.argv[6] || 0.04) / ech,
-        [],
-      );
+    /* 4 to 8 cm at most, image included: it can no longer slide on a panel */ const [J, e] = S.simplifyWithAttributes(
+      K,
+      P,
+      3,
+      A,
+      5,
+      [2 / ech, 2 / ech, 0.08 / ech, 0.08 / ech, 0.08 / ech],
+      null,
+      Math.floor((K.length * k) / 3) * 3,
+      (+process.argv[6] || 0.04) / ech,
+      [],
+    );
     console.log(
       p.getMaterial()?.getName(),
       'ech',

@@ -82,8 +82,8 @@
   /* Fixed 25 km circle, not adjustable. Same value in the background watch. */
   cfg.radius = window.__rayon || 25;
   /* Before 4.3 an accidental swipe could shift the viewfinder: start again from zero, once. */
-  Notif.get(cfg);
-  Notif.sync(cfg);
+  Alerts.get(cfg);
+  Alerts.sync(cfg);
   cfg.elOff = 0;
   if (!cfg.vis43) {
     cfg.vis43 = 1;
@@ -99,10 +99,10 @@
   /* A rejected picture must not come back from the cache either. */
   function photoGet(k, ms) {
     var c = cacheGet(k, ms);
-    return c && c.src && Refus.non(c.src) ? null : c;
+    return c && c.src && Rejected.non(c.src) ? null : c;
   }
   function isGood(o) {
-    if (Refus.non(o.src)) throw 0;
+    if (Rejected.non(o.src)) throw 0;
     return o;
   }
   function cacheGet(k, ms) {
@@ -1145,7 +1145,7 @@
     function ps(u, r) {
       return getJ(u).then(function (j) {
         var f = (j.photos || []).find(function (f) {
-          return !Refus.non((f.thumbnail_large || f.thumbnail).src) && Media.photo(f.link, p.type, r, p.reg);
+          return !Rejected.non((f.thumbnail_large || f.thumbnail).src) && Media.photo(f.link, p.type, r, p.reg);
         });
         if (!f) throw 0;
         return {
@@ -1207,7 +1207,7 @@
           var i = q.imageinfo && q.imageinfo[0];
           return (
             i &&
-            !Refus.non(i.thumburl || i.url) &&
+            !Rejected.non(i.thumburl || i.url) &&
             i.width > i.height * 1.25 &&
             i.width > 800 &&
             q.title.toLowerCase().indexOf(short.toLowerCase()) >= 0 &&
@@ -1293,7 +1293,7 @@
           var i = q.imageinfo && q.imageinfo[0];
           return (
             i &&
-            !Refus.non(i.thumburl || i.url) &&
+            !Rejected.non(i.thumburl || i.url) &&
             i.width > i.height * 1.1 &&
             i.width > 600 &&
             Media.captionView(q.title, ((i.extmetadata && i.extmetadata.Categories) || {}).value, t)
@@ -1365,7 +1365,7 @@
           return a.index - b.index;
         })
         .filter(function (p) {
-          return p.thumbnail && !Refus.non(p.thumbnail.source) && Media.titleMatches(p.title, t);
+          return p.thumbnail && !Rejected.non(p.thumbnail.source) && Media.titleMatches(p.title, t);
         });
       if (!L.length) throw 0;
       var o = { src: L[0].thumbnail.source, cr: tag + ', Wikipedia', link: L[0].fullurl };
@@ -1434,7 +1434,7 @@
       else if (p.dans && p.type) Col.trace(p.type, p.tr, me, p.dans, p.call);
       p.dans = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
     });
-    Jeu.zone(all());
+    Game.zone(all());
     visibleOnes.forEach(function (v) {
       if (now >= v.cp.t) Col.space(v, v.cp.t, v.cp.d);
     });
@@ -1443,7 +1443,7 @@
   }
   function tellNews() {
     var f = Col.news(),
-      B = Jeu.bilan(),
+      B = Game.bilan(),
       x = 0;
     badgeDot();
     if (!f.length) {
@@ -1452,7 +1452,7 @@
     }
     if (present()) return;
     f.forEach(function (e) {
-      x += Jeu.NIV[Jeu.r(e.k, e.id)].x;
+      x += Game.NIV[Game.r(e.k, e.id)].x;
     });
     var L = f.map(function (x) {
       return x.k === 't' ? typeName(x.id) : Col.get('s', x.id).name;
@@ -1465,7 +1465,7 @@
         ' points' +
         (B.length ? '. ' + B[0] : ''),
       function () {
-        if (Jeu.file().length) Hangar.open({ rev: 1 });
+        if (Game.file().length) Hangar.open({ rev: 1 });
         else Hangar.open({ tab: 'col' });
       },
     );
@@ -1473,12 +1473,12 @@
   /* A card to discover opens by itself as soon as the Sky screen is free, whatever its level. Put off: offered again at the next opening, and counted on the Hangar tab. */
   var OFF = {};
   function propose() {
-    Jeu.file().forEach(function (x) {
-      OFF[Jeu.keyOf(x)] = 1;
+    Game.file().forEach(function (x) {
+      OFF[Game.keyOf(x)] = 1;
     });
   }
   function present() {
-    var F = Jeu.file(),
+    var F = Game.file(),
       ab =
         shown !== ABSI.n &&
         ABS.some(function (e) {
@@ -1494,7 +1494,7 @@
       pending.indexOf('sat:') === 0 ||
       (EPI && sel === EPI.id) ||
       !F.some(function (x) {
-        return !OFF[Jeu.keyOf(x)];
+        return !OFF[Game.keyOf(x)];
       })
     )
       return false;
@@ -1504,7 +1504,7 @@
     return true;
   }
   function badgeDot() {
-    var n = Jeu.file().length,
+    var n = Game.file().length,
       b = $('hangar');
     if (n) b.dataset.n = n > 99 ? '99' : n;
     else delete b.dataset.n;
@@ -1787,7 +1787,7 @@
         if (v && p.type && !p.dans && v.l > Date.now() - 36e5 && !(Col.get('t', p.type) || {}).tr)
           Col.trace(p.type, p.tr, me, v.l, p.call);
       });
-      if (Jeu.skies(me, HOURS, Live.hist())) tellNews();
+      if (Game.skies(me, HOURS, Live.hist())) tellNews();
     } catch (e) {
       console.error('ciels', e && e.message);
     }
@@ -1951,7 +1951,10 @@
     toast(
       s.name +
         (t
-          ? ' passed ' + when(t).replace('¦to', '¦to') + (c ? ', ' + sideText(c.d) + '' : '') + '. It is already far away.'
+          ? ' passed ' +
+            when(t).replace('¦to', '¦to') +
+            (c ? ', ' + sideText(c.d) + '' : '') +
+            '. It is already far away.'
           : ' is already far away.'),
     );
     return true;
@@ -2082,7 +2085,7 @@
       t: Date.now(),
       n: n,
       w: w,
-      m: Jeu.missions().filter(function (m) {
+      m: Game.missions().filter(function (m) {
         return m.ok;
       }).length,
     };
@@ -2356,7 +2359,11 @@
       im = $('im'),
       V = visual(t, ph, cfg.theme === 'livree' ? 'side' : 'q');
     if (V.none && t && !t.rec && /affiche|livree|hublot/.test(cfg.theme)) {
-      /* Neither 3D nor photo: the silhouette rather than an empty landscape. */ V = { d3: 1, src: silh(t.type), none: false };
+      /* Neither 3D nor photo: the silhouette rather than an empty landscape. */ V = {
+        d3: 1,
+        src: silh(t.type),
+        none: false,
+      };
     }
     f.className = V.none || !t ? 'none' : (V.d3 ? 'd3' : 'photo') + (V.both ? ' has' : '');
     put('cr', V.ph && !V.d3 ? V.ph.cr : '');
@@ -2567,7 +2574,10 @@
         l = Sky.look(home(), q.lat, q.lon, q.alt),
         r = routeOf(t, m),
         nm = !t.type && !t.desc && IDF[t.id] && IDF[t.id].p ? 'Identifying' : name(t),
-        cn = Col.al(t.call) && !Col.airlineCode(t) ? '' : airlineName(t.call) || m.air || (t.op ? airlineName(t.op + '1') : ''),
+        cn =
+          Col.al(t.call) && !Col.airlineCode(t)
+            ? ''
+            : airlineName(t.call) || m.air || (t.op ? airlineName(t.op + '1') : ''),
         flight = m.iata || t.call;
       m.route = r;
       flight0(t, m);
@@ -2590,7 +2600,11 @@
           nm;
       } else {
         c1 = cn || nm;
-        sub = cn ? nm + (flight ? ', flight ' + flight : '') : t.reg ? (t.sonde ? 'Number ' : 'Registration ') + t.reg : t.call;
+        sub = cn
+          ? nm + (flight ? ', flight ' + flight : '')
+          : t.reg
+            ? (t.sonde ? 'Number ' : 'Registration ') + t.reg
+            : t.call;
         note = t.sonde
           ? t.vs > 1
             ? 'Rising, carried by the wind.'
@@ -2603,10 +2617,7 @@
             : 'Looking for the route';
       }
       nums([
-        [
-          fr(Math.round(q.alt / 10) * 10) + NB + 'm',
-          t.vs > 1.5 ? 'climbing' : t.vs < -1.5 ? 'descending' : 'altitude',
-        ],
+        [fr(Math.round(q.alt / 10) * 10) + NB + 'm', t.vs > 1.5 ? 'climbing' : t.vs < -1.5 ? 'descending' : 'altitude'],
         [t.blur ? '…' : fr(t.gs * 1.852) + NB + 'km/h', t.blur ? 'being measured' : 'speed'],
         r ? [fr(Sky.km(q.lat, q.lon, r.d.lat, r.d.lon)) + NB + 'km', 'to go'] : [fr(l.d, 1) + NB + 'km', 'from you'],
       ]);
@@ -2615,13 +2626,7 @@
         (/^[eo]/.test(Sky.dir(l.az)) ? '¦to, before a vowel' : '¦to, masculine') +
         Sky.dir(l.az) +
         ', ' +
-        (l.el > 70
-          ? 'almost above your head'
-          : l.el > 45
-            ? 'high up'
-            : l.el > 25
-              ? 'halfway up'
-              : 'fairly low');
+        (l.el > 70 ? 'almost above your head' : l.el > 45 ? 'high up' : l.el > 25 ? 'halfway up' : 'fairly low');
     } else {
       var PR,
         pn = outage(),
@@ -2632,8 +2637,7 @@
         nxs = passes.find(function (q) {
           return q.t > Date.now();
         });
-      c1 =
-        pn === 'internet' ? 'No internet' : off ? 'Scan pending' : lastOk ? 'Clear skies' : 'One moment';
+      c1 = pn === 'internet' ? 'No internet' : off ? 'Scan pending' : lastOk ? 'Clear skies' : 'One moment';
       count = 'Your circle: ' + cfg.radius + NB + 'km';
       var g0 = !off && lastOk ? ghost(z) : null;
       if (g0) gh = g0;
@@ -2684,7 +2688,8 @@
           ': ' +
           (z.sp
             ? z.name
-            : (z.type ? typeName(z.type) : 'Unknown type') + (Col.airlineCode(z) ? ', ' + AIRLINES[Col.airlineCode(z)] : '')) +
+            : (z.type ? typeName(z.type) : 'Unknown type') +
+              (Col.airlineCode(z) ? ', ' + AIRLINES[Col.airlineCode(z)] : '')) +
           (z.d != null ? ', passed ' + sideText(z.d) + '' : '') +
           '.';
       }
@@ -2727,7 +2732,7 @@
       (big ? '' : ' compact') +
       (c2 ? '' : ' solo') +
       (t ? '' : ' empty') +
-      (!t && !outage() && lastOk ? ' calme' : '');
+      (!t && !outage() && lastOk ? ' calm' : '');
     if (!!(gh && gh.rec) !== GHR) {
       GHR = !!(gh && gh.rec);
       paint();
@@ -2736,10 +2741,10 @@
     setPhoto(t || gh, ph);
     $('pager').className = L.length > 1 ? '' : 'one';
     put('count', count);
-    var rz = t ? (t.rec ? Jeu.r('s', t.id, Col.kind(t)) : t.type ? Jeu.r('t', t.type) : 1) : 0;
+    var rz = t ? (t.rec ? Game.r('s', t.id, Col.kind(t)) : t.type ? Game.r('t', t.type) : 1) : 0;
     $('rz').hidden = rz < 2;
     if (rz > 1) {
-      put('rz', Jeu.NIV[rz].n);
+      put('rz', Game.NIV[rz].n);
       $('rz').className = 'rb r' + rz;
     }
     put('a1', a1);
@@ -2878,14 +2883,14 @@
     render();
   }
   /* The bottom menu stays visible in the Hangar and the Settings; the viewfinder is a button of the map. */
-  $('amis').onclick = function () {
+  $('friends').onclick = function () {
     if (!$('hg').hidden) Hangar.close();
     if (!$('set').hidden) closeSet();
-    Amis.open();
+    Friends.open();
   };
-  $('ciel').onclick = function () {
+  $('sky').onclick = function () {
     if (!$('po').hidden) {
-      Amis.close();
+      Friends.close();
       return;
     }
     if (!$('hg').hidden || !$('set').hidden) {
@@ -2905,16 +2910,16 @@
   };
   function onglet() {
     var o = !$('po').hidden
-      ? 'amis'
+      ? 'friends'
       : !$('hg').hidden
         ? Hangar.vit()
-          ? 'amis'
+          ? 'friends'
           : 'hangar'
         : !$('set').hidden
           ? 'gear'
-          : 'ciel';
-    if (o !== 'ciel') skyModel.hide();
-    ['ciel', 'hangar', 'amis', 'gear'].forEach(function (i) {
+          : 'sky';
+    if (o !== 'sky') skyModel.hide();
+    ['sky', 'hangar', 'friends', 'gear'].forEach(function (i) {
       $(i).className = i === o ? 'on' : '';
       $(i).setAttribute('aria-current', i === o ? 'page' : 'false');
     });
@@ -2924,16 +2929,16 @@
   });
   onglet();
   $('gear').onclick = function () {
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (!$('hg').hidden) Hangar.close();
     PG = '';
     PY = 0;
     settings();
     $('set').scrollTop = 0;
-    Maj.check(false, 6e4);
+    Updates.check(false, 6e4);
   };
   $('hangar').onclick = function () {
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (!$('set').hidden) closeSet();
     Hangar.open({});
   };
@@ -3805,8 +3810,7 @@
     }
     if (T && T.off > 9) locked = false;
     if (camErr) hint = camErr;
-    else if (aligned)
-      hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
+    else if (aligned) hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
     else if (accuracy < 2) hint = 'Compass inaccurate: draw figure eights with the phone';
     else if (!s)
       hint = A0
@@ -4214,13 +4218,7 @@
               : e.ok
                 ? 'Answered ' + (now - e.ok < 6e4 ? 'just now' : '¦to' + hms(e.ok))
                 : 'No answer yet';
-        if (e.n)
-          d +=
-            ', ' +
-            e.n +
-            (e.n > 1 ? ' requests' : ' request') +
-            (e.max ? ' of ' + fr(e.max) : '') +
-            ' today';
+        if (e.n) d += ', ' + e.n + (e.n > 1 ? ' requests' : ' request') + (e.max ? ' of ' + fr(e.max) : '') + ' today';
         return info2(s[1], d, t == null ? (e.ok && now - e.ok < 36e5 && !(e.pause > now) ? 'OK' : '\u2013') : t);
       }).join('') +
       '</div><button class="btn main" id="svt">Test all services</button>' +
@@ -4268,7 +4266,10 @@
           finished(s[0], n + (n > 1 ? ' seen¦many' : ' seen¦one'));
         })
         .catch(function (e) {
-          finished(s[0], e === -1 ? 'Paused' : e === 429 ? 'Limit' : e >= 500 ? 'Down' : e >= 400 ? 'Refused' : 'Silent');
+          finished(
+            s[0],
+            e === -1 ? 'Paused' : e === 429 ? 'Limit' : e >= 500 ? 'Down' : e >= 400 ? 'Refused' : 'Silent',
+          );
         });
     });
     settings();
@@ -4287,7 +4288,7 @@
     PG = p;
     settings();
     s.scrollTop = p ? 0 : PY;
-    if (p === 'updates') Maj.check(false, 6e4);
+    if (p === 'updates') Updates.check(false, 6e4);
   }
   function settings() {
     var h = JSON.parse(N.health()),
@@ -4298,9 +4299,9 @@
     p.hidden = false;
     if (!PG)
       o =
-        (N.updateState ? Maj.notices(ico('updates'), CHV) : '') +
+        (N.updateState ? Updates.notices(ico('updates'), CHV) : '') +
         (mq
-          ? '<button class="avis" data-pg="watch">' +
+          ? '<button class="notice" data-pg="watch">' +
             ico('ko') +
             '<span><b>Zénith may miss some passes</b><small>' +
             (mq > 1 ? mq + ' permissions are missing' : 'One permission is missing') +
@@ -4334,7 +4335,7 @@
         row('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatic, {0}', languageName(LG))) +
         '</div>' +
         '<h3>Passes</h3><div class="bx grl">' +
-        row('notif', Notif.resume()) +
+        row('notif', Alerts.resume()) +
         row(
           'watch',
           !any
@@ -4348,7 +4349,7 @@
         ) +
         '</div>' +
         '<h3>App</h3><div class="bx grl">' +
-        (N.updateState ? row('updates', Maj.resume(), Maj.isNew()) : '') +
+        (N.updateState ? row('updates', Updates.resume(), Updates.isNew()) : '') +
         row('models', 'Updated automatically') +
         row('help', 'Finder and simulated aircraft') +
         row('services', N.services ? serviceCount() : '') +
@@ -4358,13 +4359,13 @@
         '</div>';
     else if (PG === 'notif')
       o =
-        Notif.page() +
+        Alerts.page() +
         (any && N.hideOngoing
           ? '<h3>Permanent notification</h3><p class="txt0">Android requires Zénith to show “Zénith is watching” while the app is closed. To hide it, tap the button, then turn off “Watch in progress”. Alerts keep coming.</p><div class="bx grl">' +
             act('s5', 'Hide “Zénith is watching”') +
             '</div>'
           : '');
-    else if (PG === 'custom') o = Notif.custom();
+    else if (PG === 'custom') o = Alerts.custom();
     else if (PG === 'watch')
       o =
         '<div class="bx grl">' +
@@ -4383,12 +4384,10 @@
               ? '<h3>Battery</h3><p class="txt0">' +
                 power() +
                 '</p>' +
-                (N.ios
-                  ? ''
-                  : '<div class="bx grl">' + act('s6', 'Exact usage', 'In the Android settings') + '</div>')
+                (N.ios ? '' : '<div class="bx grl">' + act('s6', 'Exact usage', 'In the Android settings') + '</div>')
               : '')
           : '');
-    else if (PG === 'updates') o = Maj.page(act, sw, permissionRow);
+    else if (PG === 'updates') o = Updates.page(act, sw, permissionRow);
     else if (PG === 'models')
       o =
         '<p class="txt0" id="lvst">' +
@@ -4396,7 +4395,7 @@
         '</p>' +
         '<div class="bx grl">' +
         act('lvc', 'Check now') +
-        (Refus.n() ? act('lvr', PHR('Restore removed images ({0})', Refus.n())) : '') +
+        (Rejected.n() ? act('lvr', PHR('Restore removed images ({0})', Rejected.n())) : '') +
         '</div>';
     else if (PG === 'services') o = servicesPage();
     else if (PG === 'help')
@@ -4505,7 +4504,7 @@
     });
     on('svt', testServ);
     on('lvr', function () {
-      Refus.empty();
+      Rejected.empty();
       toast('Images restored');
       setTimeout(function () {
         location.reload();
@@ -4536,7 +4535,7 @@
     on('lvc', function () {
       Live.check(true);
     });
-    Maj.clicks(on);
+    Updates.clicks(on);
     on('s1', function () {
       N.askNotif ? N.askNotif() : N.appSettings();
     });
@@ -4571,7 +4570,7 @@
     });
   }
   $('set').addEventListener('change', function (e) {
-    if (Notif.choice(e)) {
+    if (Alerts.choice(e)) {
       save(true);
       var y = $('set').scrollTop;
       settings();
@@ -4585,7 +4584,7 @@
       va(pb.dataset.pg);
       return;
     }
-    var nf = Notif.handleClick(e);
+    var nf = Alerts.handleClick(e);
     if (nf) {
       if (nf === 3) toast('Keep at least one choice');
       if (nf === 4) save(true);
@@ -4647,7 +4646,7 @@
   }
   window.__back = function () {
     if (window.Hangar && Hangar.back()) return true;
-    if (window.Amis && Amis.back()) return true;
+    if (window.Friends && Friends.back()) return true;
     if (!$('set').hidden) {
       if (PG) va(PAGES[PG][1]);
       else closeSet();
@@ -4673,7 +4672,7 @@
         if (sats.length) scanSats();
       }
       Live.check();
-      Maj.check();
+      Updates.check();
       seed();
       poll(true);
       if (!$('set').hidden) settings();
@@ -4696,14 +4695,14 @@
     $('set').hidden = true;
     if (t.indexOf('lien:') === 0) {
       if (!$('hg').hidden) Hangar.close();
-      Amis.linkTo(t.slice(5));
+      Friends.linkTo(t.slice(5));
       return;
     }
-    if (!$('po').hidden) Amis.close();
+    if (!$('po').hidden) Friends.close();
     if (t === 'maj') {
       if (!$('hg').hidden) Hangar.close();
       va('updates');
-      Maj.check(true);
+      Updates.check(true);
       return;
     }
     if (t.indexOf('vu:') === 0) {
@@ -4874,8 +4873,8 @@
       } else {
         cfg.ver = 33;
         cfg.collect = true;
-        Notif.get(cfg).on = true;
-        Notif.sync(cfg);
+        Alerts.get(cfg).on = true;
+        Alerts.sync(cfg);
         save(true);
       }
     }
@@ -4955,7 +4954,7 @@
     select: choose,
   };
   window.__maj = function () {
-    Maj.badge();
+    Updates.badge();
     if (!$('set').hidden && (PG === 'updates' || !PG)) {
       var y = $('set').scrollTop;
       settings();
@@ -5036,11 +5035,11 @@
   away();
   N.follow();
   window.__target();
-  Maj.badge();
+  Updates.badge();
   Live.check();
   setTimeout(catchUp, 1500);
-  setTimeout(Maj.check, 4000);
+  setTimeout(Updates.check, 4000);
   setInterval(function () {
-    if (active) Maj.check();
+    if (active) Updates.check();
   }, 18e4);
 })();
