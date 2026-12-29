@@ -41,24 +41,30 @@ jobs:
       - run: bash ios/build.sh
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: ios/Zenith.ipa, retention-days: 7 }
+  # Android part dès qu'il est prêt : les Mac de GitHub peuvent se faire attendre très longtemps
   publie:
-    # sans Mac libre, la version Android part quand même ; relancer plus tard ajoute l'iPhone à la même release
-    needs: [android, ios]
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.android.result == 'success' }}
+    needs: android
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: sortie, merge-multiple: true }
-      - env:
+        with: { name: android, path: sortie }
+      - run: bash .github/publie.sh sortie/zenith.apk
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml); [ -n "$V" ]
-          { echo 'A trading-card game about whatever is flying over your head.'; echo
-            echo '**Android 8 or later**: download `zenith.apk` and open it on the phone. Install it over an earlier version to keep your cards.'; echo
-            [ ! -f sortie/Zenith.ipa ] || { echo '**iPhone, iOS 16.4 or later (trial)**: download `Zenith.ipa` and install it from a computer with a free Apple ID: [how to](https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md).'; echo; }
-            echo 'Free, no ads, no account.'; } > notes.md
-          if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" sortie/* --clobber; gh release edit "v$V" --notes-file notes.md
-          else gh release create "v$V" sortie/* --target "$GITHUB_SHA" --title "Zénith $V" --notes-file notes.md --latest; fi
+  # l'iPhone rejoint la même release quand un Mac l'a fabriqué
+  publie-ios:
+    needs: [publie, ios]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ios, path: sortie }
+      - run: bash .github/publie.sh sortie/Zenith.ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
