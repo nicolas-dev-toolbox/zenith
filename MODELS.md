@@ -13,12 +13,6 @@ Installed apps read `catalogue.json` and the files it lists directly from this r
 - [Checks](#checks)
 - [For AI assistants](#for-ai-assistants)
 
-### To redo, and how to look
-
-- Withdrawn because the shape was too generic, to be redrawn from photos first: CH7A PA11 HUSK C140 M4 PTS2 PUMA B212 B412 NH90 S92 A189 EC75 A119 B505 H160. Their photo is in `photos.js`.
-- Never borrow the model of a neighbour (a C172 for a C152). Hull still of the previous version, shown only when no photo of the real aircraft exists: B38M B37M B39M A338 A339 B773 B77L AT72.
-- `docs/controle.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=sans` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
-
 ## Principles
 
 - **Free licence only**, read in the source itself: GPL, CC0, CC BY, CC BY-SA, public domain, NASA. No CC BY-NC, no file without a licence. Author and licence go into `credits`.
@@ -38,6 +32,12 @@ The model must match what is written on the card **and** what a photo of that ex
 4. No photo could be seen: do not publish, note it and move on. The app then shows the photo listed in `app/photos.js`.
 
 Models published before this rule are being checked: `node tools/reference.js --a-verifier 30`.
+
+### To redo, and how to look
+
+- Withdrawn because the shape was too generic, to be redrawn from photos first: CH7A PA11 HUSK C140 M4 PTS2 PUMA B212 B412 NH90 S92 A189 EC75 A119 B505 H160. Their photo is in `photos.js`.
+- Never borrow the model of a neighbour (a C172 for a C152). Hull still of the previous version, shown only when no photo of the real aircraft exists: B38M B37M B39M A338 A339 B773 B77L AT72.
+- `docs/controle.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=sans` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
 
 ## Avoid duplicates
 
