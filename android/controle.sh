@@ -1,6 +1,7 @@
 #!/bin/bash
 # Contrôles d'une proposition, environ une minute après bash build.sh : textes traduits, chaque écran en français et en anglais, veille, amis.
-#   bash controle.sh [mots des blocs de test touchés : node test/rapide.js liste]
+#   bash controle.sh [mots des blocs de test touchés : node tools/changelog.js --check || exit 1
+node test/rapide.js liste]
 cd "$(dirname "$0")"; export MODELES=${MODELES:-$PWD/.cache/modeles}
 [ -z "$(npm root -g 2>/dev/null)" ] || export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 node tools/langues.js --manque || exit 1

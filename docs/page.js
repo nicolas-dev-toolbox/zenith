@@ -1,28 +1,190 @@
 /* Page ouverte par le lien d'un ami : lit le profil sur les relais publics, le déchiffre ici (la clé est dans le lien, après le #, et n'est jamais envoyée) et montre sa vitrine. */
-(function(){
-var z=document.getElementById('z'),RAW='https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',DL='https://github.com/nicolas-dev-toolbox/zenith/releases';
-var NIV=['','Common','Uncommon','Rare','Epic','Legendary','Mythic'];
-function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function carte(c){var n=Math.min(6,Math.max(1,c[2]|0)),i=/^[a-z]+\/[A-Za-z0-9_-]{1,40}\.webp$/.test(c[1])?c[1]:'';return'<div class="kc z'+n+'"><span class="im">'+(i?'<img alt="" src="'+RAW+'android/app/'+i+'" onerror="this.onerror=null;this.src=\''+RAW+i+'\'">':'')+'</span><i>'+NIV[n]+'</i><b>'+e(String(c[0]).slice(0,60))+'</b></div>'}
-var IOS=/iPhone|iPod/.test(navigator.userAgent),app=IOS?'<a class="b" href="https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md">Get Zénith on iPhone</a>':'<a class="b" href="'+DL+'">Get Zénith (Android)</a>',vie='<p class="m" style="margin-top:22px">Zénith turns the planes, helicopters, satellites and balloons that really pass above you into cards. Free, no ads, no account.</p>';
-var TETE='<header><img src="logo.png" alt="">Zénith</header>',GIT='https://github.com/nicolas-dev-toolbox/zenith',IM='img/en/';
-function te(n,a){return'<img class="te" loading="lazy" width="384" height="800" src="'+IM+n+'.webp" alt="'+a+'">'}
-/* accueil, sans lien d'ami */
-function accueil(){document.body.className='';var R=['Mythic','Legendary','Epic','Rare','Uncommon','Common'],bt='<div class="bt"><a href="'+DL+'/latest">Download for Android</a><a href="'+GIT+'/blob/main/ios/README.md">iPhone (trial)</a><a href="'+GIT+'">See the code</a></div>',an=[-25,-15,-5,5,15,25];
- z.className='ac';z.innerHTML=TETE
- +'<section class="he"><h1>What flies over you becomes a card</h1><p>Planes, helicopters, satellites, rocket stages, weather balloons. If they really cross your sky, they are yours.</p>'+bt+'<div class="ev">'+an.map(function(a,i){return'<img src="'+IM+'c'+(i+1)+'.webp" style="--r:'+a+'deg" alt="">'}).join('')+'</div></section>'
- +'<section class="se du">'+te('s2','The sky screen: a plane and its route')+'<div><h2>You live your day, Zénith looks up</h2><p>The app watches a 25 km circle around you, even when it is closed. It tells you which plane is passing, where it comes from, where it goes, and which way to look.</p><p>No random draws, nothing to buy: to get a card, the aircraft has to come by.</p></div></section>'
- +'<section class="se"><h2>The rarer it is, the higher you go</h2><p>Six levels, from the mist up to space, worked out from the aircraft flying all over the world.</p><div class="ra" tabindex="0">'+[6,5,4,3,2,1].map(function(n,i){return'<img class="ca" loading="lazy" width="264" height="388" src="'+IM+'c'+n+'.webp" alt="'+R[i]+'">'}).join('')+'</div></section>'
- +'<section class="se du iv"><div class="ra duo">'+te('f1','The Space Station above the Earth')+te('f3','A Boeing 777 at sunset')+'</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>'
- +'<section class="se du">'+te('vitrine','A showcase of nine cards')+'<div><h2>Show your friends your showcase</h2><p>Arrange your nine best cards, send your link, compare. Who caught what, and who got it first.</p><p>No account. Your profile is encrypted, and your position is never part of it.</p></div></section>'
- +'<section class="se"><h2>Five ways to look at the sky</h2><p>A map, a poster, a radar, a boarding pass, a cabin window.</p><div class="ra" tabindex="0">'+[1,2,3,4,5].map(function(n){return te('s'+n,'')}).join('')+'</div></section>'
- +'<section class="pi"><h2>Look up</h2>'+bt+'<small>Android 8 or later, in seven languages. Free, no ads, open source under the GPL. 3D models keep their authors’ licence: <a href="'+GIT+'/blob/main/CREDITS.md">credits</a>. Independent project, not affiliated with the airlines shown.</small></section>'}
-function va(){var m=/^#p\/([\w-]{64})(?:\/([^\/]*))?(?:\/([^\/]*))?$/.exec(location.hash);if(!m)return accueil();document.body.className='p';z.className='';
- var u=Relais.de64(m[1]),p=Nobl.hex(u.subarray(0,32)),K=Relais.b64(u.slice(32)),nom='',une='';try{nom=decodeURIComponent(m[2]||'').slice(0,20);une=decodeURIComponent(m[3]||'')}catch(x){}
- var ouvre='<a class="b s" href="'+(IOS?'zenith://p/'+m[1]+'/'+encodeURIComponent(nom):'intent://p/'+m[1]+'/'+encodeURIComponent(nom)+'#Intent;scheme=zenith;package=app.zenith;S.browser_fallback_url='+encodeURIComponent(DL)+';end')+'">I have Zénith: follow '+e(nom||'this profile')+'</a>';
- z.innerHTML=TETE+'<h1>'+e(nom||'Zénith')+'</h1><p class="m" role="status">Looking for the profile…</p>';
- Relais.lit([{kinds:[Relais.GENRE],authors:[p],'#d':['zenith']}]).then(function(R){var v=R.L.filter(function(v){return v.pubkey===p&&Relais.nom(v)==='zenith'})[0];if(!v)throw 0;return Relais.dechiffre(K,v.content)}).then(function(o){
-  var X=o.x||{},V=(o.vt||[]).map(function(k){return X[k]}).filter(Array.isArray),D=Object.keys(X).filter(function(k){return(o.vt||[]).indexOf(k)<0}).map(function(k){return X[k]}).filter(Array.isArray),c=X[une],n=Object.keys(o.t||{}).length+Object.keys(o.s||{}).length;nom=String(o.n||nom).slice(0,20);
-  z.innerHTML=TETE+'<h1>'+(c?'Caught by ':'')+e(nom)+'</h1><p class="m">'+n+' cards, '+(+o.pt||0).toLocaleString('en')+' points</p>'+(c?'<div class="une">'+carte(c)+'</div>':'')+(V.length?'<h2>Showcase</h2><div class="g">'+V.map(carte).join('')+'</div>':'')+(D.length?'<h2>Latest finds</h2><div class="g">'+D.slice(0,9).map(carte).join('')+'</div>':'')+vie+app+ouvre;document.title=nom+', Zénith'})
- .catch(function(){z.innerHTML=TETE+'<h1>'+e(nom||'Zénith')+'</h1><p class="m">Profile not found for now. The link may have changed, or the relays are not answering.</p>'+vie+app+ouvre})}
-addEventListener('hashchange',va);va()})();
+(function () {
+  var z = document.getElementById('z'),
+    RAW = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',
+    DL = 'https://github.com/nicolas-dev-toolbox/zenith/releases';
+  var NIV = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+  function e(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return '&#' + c.charCodeAt(0) + ';';
+    });
+  }
+  function carte(c) {
+    var n = Math.min(6, Math.max(1, c[2] | 0)),
+      i = /^[a-z]+\/[A-Za-z0-9_-]{1,40}\.webp$/.test(c[1]) ? c[1] : '';
+    return (
+      '<div class="kc z' +
+      n +
+      '"><span class="im">' +
+      (i
+        ? '<img alt="" src="' + RAW + 'android/app/' + i + '" onerror="this.onerror=null;this.src=\'' + RAW + i + '\'">'
+        : '') +
+      '</span><i>' +
+      NIV[n] +
+      '</i><b>' +
+      e(String(c[0]).slice(0, 60)) +
+      '</b></div>'
+    );
+  }
+  var IOS = /iPhone|iPod/.test(navigator.userAgent),
+    app = IOS
+      ? '<a class="b" href="https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md">Get Zénith on iPhone</a>'
+      : '<a class="b" href="' + DL + '">Get Zénith (Android)</a>',
+    vie =
+      '<p class="m" style="margin-top:22px">Zénith turns the planes, helicopters, satellites and balloons that really pass above you into cards. Free, no ads, no account.</p>';
+  var TETE = '<header><img src="logo.png" alt="">Zénith</header>',
+    GIT = 'https://github.com/nicolas-dev-toolbox/zenith',
+    IM = 'img/en/';
+  function te(n, a) {
+    return '<img class="te" loading="lazy" width="384" height="800" src="' + IM + n + '.webp" alt="' + a + '">';
+  }
+  /* accueil, sans lien d'ami */
+  function accueil() {
+    document.body.className = '';
+    var R = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common'],
+      bt =
+        '<div class="bt"><a href="' +
+        DL +
+        '/latest">Download for Android</a><a href="' +
+        GIT +
+        '/blob/main/ios/README.md">iPhone (trial)</a><a href="' +
+        GIT +
+        '">See the code</a></div>',
+      an = [-25, -15, -5, 5, 15, 25];
+    z.className = 'ac';
+    z.innerHTML =
+      TETE +
+      '<section class="he"><h1>What flies over you becomes a card</h1><p>Planes, helicopters, satellites, rocket stages, weather balloons. If they really cross your sky, they are yours.</p>' +
+      bt +
+      '<div class="ev">' +
+      an
+        .map(function (a, i) {
+          return '<img src="' + IM + 'c' + (i + 1) + '.webp" style="--r:' + a + 'deg" alt="">';
+        })
+        .join('') +
+      '</div></section>' +
+      '<section class="se du">' +
+      te('s2', 'The sky screen: a plane and its route') +
+      '<div><h2>You live your day, Zénith looks up</h2><p>The app watches a 25 km circle around you, even when it is closed. It tells you which plane is passing, where it comes from, where it goes, and which way to look.</p><p>No random draws, nothing to buy: to get a card, the aircraft has to come by.</p></div></section>' +
+      '<section class="se"><h2>The rarer it is, the higher you go</h2><p>Six levels, from the mist up to space, worked out from the aircraft flying all over the world.</p><div class="ra" tabindex="0">' +
+      [6, 5, 4, 3, 2, 1]
+        .map(function (n, i) {
+          return (
+            '<img class="ca" loading="lazy" width="264" height="388" src="' +
+            IM +
+            'c' +
+            n +
+            '.webp" alt="' +
+            R[i] +
+            '">'
+          );
+        })
+        .join('') +
+      '</div></section>' +
+      '<section class="se du iv"><div class="ra duo">' +
+      te('f1', 'The Space Station above the Earth') +
+      te('f3', 'A Boeing 777 at sunset') +
+      '</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>' +
+      '<section class="se du">' +
+      te('vitrine', 'A showcase of nine cards') +
+      '<div><h2>Show your friends your showcase</h2><p>Arrange your nine best cards, send your link, compare. Who caught what, and who got it first.</p><p>No account. Your profile is encrypted, and your position is never part of it.</p></div></section>' +
+      '<section class="se"><h2>Five ways to look at the sky</h2><p>A map, a poster, a radar, a boarding pass, a cabin window.</p><div class="ra" tabindex="0">' +
+      [1, 2, 3, 4, 5]
+        .map(function (n) {
+          return te('s' + n, '');
+        })
+        .join('') +
+      '</div></section>' +
+      '<section class="pi"><h2>Look up</h2>' +
+      bt +
+      '<small>Android 8 or later, in seven languages. Free, no ads, open source under the GPL. 3D models keep their authors’ licence: <a href="' +
+      GIT +
+      '/blob/main/CREDITS.md">credits</a>. Independent project, not affiliated with the airlines shown.</small></section>';
+  }
+  function va() {
+    var m = /^#p\/([\w-]{64})(?:\/([^\/]*))?(?:\/([^\/]*))?$/.exec(location.hash);
+    if (!m) return accueil();
+    document.body.className = 'p';
+    z.className = '';
+    var u = Relais.de64(m[1]),
+      p = Nobl.hex(u.subarray(0, 32)),
+      K = Relais.b64(u.slice(32)),
+      nom = '',
+      une = '';
+    try {
+      nom = decodeURIComponent(m[2] || '').slice(0, 20);
+      une = decodeURIComponent(m[3] || '');
+    } catch (x) {}
+    var ouvre =
+      '<a class="b s" href="' +
+      (IOS
+        ? 'zenith://p/' + m[1] + '/' + encodeURIComponent(nom)
+        : 'intent://p/' +
+          m[1] +
+          '/' +
+          encodeURIComponent(nom) +
+          '#Intent;scheme=zenith;package=app.zenith;S.browser_fallback_url=' +
+          encodeURIComponent(DL) +
+          ';end') +
+      '">I have Zénith: follow ' +
+      e(nom || 'this profile') +
+      '</a>';
+    z.innerHTML = TETE + '<h1>' + e(nom || 'Zénith') + '</h1><p class="m" role="status">Looking for the profile…</p>';
+    Relais.lit([{ kinds: [Relais.GENRE], authors: [p], '#d': ['zenith'] }])
+      .then(function (R) {
+        var v = R.L.filter(function (v) {
+          return v.pubkey === p && Relais.nom(v) === 'zenith';
+        })[0];
+        if (!v) throw 0;
+        return Relais.dechiffre(K, v.content);
+      })
+      .then(function (o) {
+        var X = o.x || {},
+          V = (o.vt || [])
+            .map(function (k) {
+              return X[k];
+            })
+            .filter(Array.isArray),
+          D = Object.keys(X)
+            .filter(function (k) {
+              return (o.vt || []).indexOf(k) < 0;
+            })
+            .map(function (k) {
+              return X[k];
+            })
+            .filter(Array.isArray),
+          c = X[une],
+          n = Object.keys(o.t || {}).length + Object.keys(o.s || {}).length;
+        nom = String(o.n || nom).slice(0, 20);
+        z.innerHTML =
+          TETE +
+          '<h1>' +
+          (c ? 'Caught by ' : '') +
+          e(nom) +
+          '</h1><p class="m">' +
+          n +
+          ' cards, ' +
+          (+o.pt || 0).toLocaleString('en') +
+          ' points</p>' +
+          (c ? '<div class="une">' + carte(c) + '</div>' : '') +
+          (V.length ? '<h2>Showcase</h2><div class="g">' + V.map(carte).join('') + '</div>' : '') +
+          (D.length ? '<h2>Latest finds</h2><div class="g">' + D.slice(0, 9).map(carte).join('') + '</div>' : '') +
+          vie +
+          app +
+          ouvre;
+        document.title = nom + ', Zénith';
+      })
+      .catch(function () {
+        z.innerHTML =
+          TETE +
+          '<h1>' +
+          e(nom || 'Zénith') +
+          '</h1><p class="m">Profile not found for now. The link may have changed, or the relays are not answering.</p>' +
+          vie +
+          app +
+          ouvre;
+      });
+  }
+  addEventListener('hashchange', va);
+  va();
+})();

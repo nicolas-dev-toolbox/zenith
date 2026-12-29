@@ -55,7 +55,7 @@ Profiles are encrypted on the phone and left on public [Nostr](https://nostr.com
 
 **iPhone**: a trial version. Download the `.ipa` file from the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) and install it from a computer with a free Apple ID: [how to](ios/README.md).
 
-All versions: [releases](../../releases). There is no store version.
+All versions: [releases](../../releases), and what changed in each: [CHANGELOG.md](CHANGELOG.md). There is no store version.
 
 ## How it works
 

@@ -315,3 +315,4 @@ GitHub
 File%3A
 OpenFlights
 Open Database License
+use strict

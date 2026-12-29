@@ -1,20 +1,249 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zénith, contrôle des images</title>
-<!-- Relecture à l'œil. ?m=photos : la photo choisie pour chaque modèle sans 3D (android/app/photos.js). ?m=sans : les types sans 3D ni photo choisie, avec la meilleure trouvée. ?m=3d : chaque modèle 3D à côté d'une photo du même type. &p= page, &n= par page, &t=CODE,CODE certains types. -->
-<style>body{margin:0;background:#fff;color:#111;font:600 14px/1.3 system-ui}nav{padding:3px 6px;height:18px;overflow:hidden;white-space:nowrap}canvas{display:block}</style>
-<nav id="n">Chargement</nav><canvas id="g" role="img" aria-label="planche"></canvas>
-<script>(async()=>{const R='https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',Q=new URLSearchParams(location.search),m=Q.get('m')||'photos',N=+Q.get('n')||(m==='3d'?25:40),p=+Q.get('p')||0,E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const src=await Promise.all(['types','glossaire','rarete','familles','photos','media','models'].map(f=>fetch(R+'android/app/'+f+'.js',{cache:'no-store'}).then(r=>r.text())));const X=new Function(src.join('\n')+';return{GLO,RARE,FAM,PHOTOS,Media,MODELS}')(),{GLO,RARE,FAM,PHOTOS,Media,MODELS}=X,n=t=>RARE.t[t]&&RARE.t[t].n||0;
-const pause=t=>new Promise(r=>setTimeout(r,t));
-const api=async o=>{for(let k=0;k<8;k++){const r=await fetch('https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Categories&iiurlwidth=330&'+new URLSearchParams(o)).catch(()=>0);if(r&&r.ok){const j=await r.json().catch(()=>0);if(j&&(!j.error||!/limit|lag|readonly/.test(j.error.code)))return j.query||{}}await pause(3000*(k+1))}return{refus:1}};
-let T,h=[];if(m==='sans'){T=Object.keys(RARE.t).filter(t=>GLO[t]&&!FAM[t]&&n(t)&&!PHOTOS[t]&&!MODELS[t]);const C=await fetch(R+'catalogue.json').then(r=>r.json());T=T.filter(t=>!C.types[t])}else if(m==='3d'){const C=await fetch(R+'catalogue.json').then(r=>r.json());T=[...new Set([...Object.keys(C.types),...Object.keys(MODELS)])].filter(t=>GLO[t]&&!FAM[t])}else T=Object.keys(PHOTOS);
-T.sort((a,b)=>n(b)-n(a)||a.localeCompare(b));if(Q.get('q'))T=Q.get('q').split(';').filter(Boolean).map(z=>z.split(':')[0]);else if(Q.get('t'))T=Q.get('t').split(',');const tot=T.length;T=T.slice(p*N,p*N+N);
-if(m!=='photos'){let refus=0;const K=m==='sans'?+Q.get('c')||3:1;const LIBRE={};(Q.get('q')||'').split(';').filter(Boolean).forEach(z=>{const k=z.indexOf(':');LIBRE[z.slice(0,k)]=z.slice(k+1)});const un=async t=>{if(LIBRE[t]){const q=await api({generator:'search',gsrnamespace:6,gsrlimit:12,gsrsearch:LIBRE[t]});if(q.refus)refus++;return(q.pages||[]).sort((a,b)=>a.index-b.index).filter(z=>z.imageinfo&&z.imageinfo[0].width>z.imageinfo[0].height*1.2&&Media.vue(z.title,(z.imageinfo[0].extmetadata&&z.imageinfo[0].extmetadata.Categories||{}).value)).slice(0,K)}const g=GLO[t],w=g.n.split(' ').filter(x=>/\d/.test(x))[0]||g.n,f=g.f.replace(/ \(.*/,'');for(const s of ['intitle:"'+w+'" intitle:"'+f+'"','intitle:"'+w+'" '+f,f+' '+g.n]){const q=await api({generator:'search',gsrnamespace:6,gsrlimit:20,gsrsearch:s}).catch(()=>({}));if(q.refus)refus++;const L=(q.pages||[]).sort((a,b)=>a.index-b.index).filter(z=>z.imageinfo&&z.imageinfo[0].width>z.imageinfo[0].height*1.2&&Media.vue(z.title,(z.imageinfo[0].extmetadata&&z.imageinfo[0].extmetadata.Categories||{}).value,t));if(L[0])return L.slice(0,K)}return[]};
- const F=T.map(()=>[]);let suite=0;await Promise.all([0,1].map(async()=>{while(suite<T.length){const i=suite++;F[i]=await un(T[i]);document.getElementById('n').textContent='Recherche '+i+' / '+T.length;await pause(250)}}));
- h=T.map((t,i)=>({n:t+' '+GLO[t].f+' '+GLO[t].n,s:F[i][0]?F[i][0].title.slice(5,70):'AUCUNE PHOTO',i:[m==='sans'?0:[R+'vignettes/'+t+'.webp',R+'android/app/vignettes/'+t+'.webp',R+'android/app/vignettes/BLC-'+t+'.webp',R+'vignettes/BLC-'+t+'.webp'],...F[i].map(z=>[z.imageinfo[0].thumburl])].filter(z=>z!==0)}));if(m==='sans')h.liste=T.map((t,i)=>F[i][0]?t+'='+F[i].map(z=>z.title.slice(5)).join(' | '):'').filter(Boolean).join(' ; ')+(refus?' REFUS '+refus:'')}
-else{const A={},q=[];for(let i=0;i<T.length;i+=40)q.push(api({titles:T.slice(i,i+40).map(t=>'File:'+PHOTOS[t]).join('|'),redirects:1}));(await Promise.all(q)).forEach(r=>(r.pages||[]).forEach(z=>A[z.title]=z));const cle=s=>'File:'+s[0].toUpperCase()+s.slice(1);
- const abs=[];h=T.map(t=>{const z=A[cle(PHOTOS[t])],i=z&&z.imageinfo&&z.imageinfo[0];if(!i)abs.push(t);return{n:t+' '+GLO[t].f+' '+GLO[t].n+(i?'':' ABSENTE'),i:[i&&[i.thumburl]]}});h.liste='absentes '+abs.length+' '+abs.join(' ');document.getElementById('n').textContent=h.liste}
-const D=m==='3d',W=Math.floor(innerWidth/((D||m==='sans')?Math.max(1,Math.round(innerWidth/384)):Math.max(2,Math.round(innerWidth/240)))),L=Math.floor(innerWidth/W),H=D?190:188,g=document.getElementById('g'),x=(g.width=L*W,g.height=Math.ceil(h.length/L)*H,g.getContext('2d')),dodo=t=>new Promise(r=>setTimeout(r,t));
-const image=async u=>{for(const v of u)for(let k=0;k<(/wikimedia/.test(v)?7:1);k++){const i=new Image();if(await new Promise(r=>{i.onload=()=>r(1);i.onerror=()=>r(0);i.src=v+(k?'?'+k:'')}))return i;if(/wikimedia/.test(v))await dodo(700*(k+1))}};
-x.textBaseline='top';h.forEach((o,k)=>{const X=k%L*W,Y=Math.floor(k/L)*H;x.strokeStyle='#999';x.strokeRect(X+1.5,Y+1.5,W-3,H-3);x.fillStyle='#111';x.font='600 13px system-ui';x.fillText(o.n,X+5,Y+4,W-10);if(o.s){x.font='11px system-ui';x.fillStyle='#345';x.fillText(o.s,X+5,Y+20,W-10)}});
-let f=0;const file=h.flatMap((o,k)=>o.i.map((u,j)=>[o,k,j,u])).filter(z=>z[3]);await Promise.all([0,1,2,3].map(async()=>{while(file.length){const[o,k,j,u]=file.shift(),i=await image(u);f++;const w=(W-6)/o.i.length,y0=o.s?35:20,hh=H-y0-4,X=k%L*W+3+j*w,Y=Math.floor(k/L)*H+y0;x.fillStyle=i?'#dde6ee':'#f99';x.fillRect(X,Y,w-2,hh);if(i){const e=Math.min((w-2)/i.width,hh/i.height);x.drawImage(i,X+(w-2-i.width*e)/2,Y+(hh-i.height*e)/2,i.width*e,i.height*e)}}}));
-document.getElementById('n').textContent=(p*N+1)+' à '+(p*N+T.length)+' sur '+tot+(h.liste?' : '+h.liste:'')+', prêt'})().catch(e=>document.getElementById('n').textContent='Erreur : '+e.message)</script></html>
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta name="robots" content="noindex" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Zénith, contrôle des images</title>
+  <!-- Relecture à l'œil. ?m=photos : la photo choisie pour chaque modèle sans 3D (android/app/photos.js). ?m=sans : les types sans 3D ni photo choisie, avec la meilleure trouvée. ?m=3d : chaque modèle 3D à côté d'une photo du même type. &p= page, &n= par page, &t=CODE,CODE certains types. -->
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      color: #111;
+      font: 600 14px/1.3 system-ui;
+    }
+    nav {
+      padding: 3px 6px;
+      height: 18px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+  <nav id="n">Chargement</nav>
+  <canvas id="g" role="img" aria-label="planche"></canvas>
+  <script>
+    (async () => {
+      const R = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',
+        Q = new URLSearchParams(location.search),
+        m = Q.get('m') || 'photos',
+        N = +Q.get('n') || (m === '3d' ? 25 : 40),
+        p = +Q.get('p') || 0,
+        E = (s) => String(s).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+      const src = await Promise.all(
+        ['types', 'glossaire', 'rarete', 'familles', 'photos', 'media', 'models'].map((f) =>
+          fetch(R + 'android/app/' + f + '.js', { cache: 'no-store' }).then((r) => r.text()),
+        ),
+      );
+      const X = new Function(src.join('\n') + ';return{GLO,RARE,FAM,PHOTOS,Media,MODELS}')(),
+        { GLO, RARE, FAM, PHOTOS, Media, MODELS } = X,
+        n = (t) => (RARE.t[t] && RARE.t[t].n) || 0;
+      const pause = (t) => new Promise((r) => setTimeout(r, t));
+      const api = async (o) => {
+        for (let k = 0; k < 8; k++) {
+          const r = await fetch(
+            'https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Categories&iiurlwidth=330&' +
+              new URLSearchParams(o),
+          ).catch(() => 0);
+          if (r && r.ok) {
+            const j = await r.json().catch(() => 0);
+            if (j && (!j.error || !/limit|lag|readonly/.test(j.error.code))) return j.query || {};
+          }
+          await pause(3000 * (k + 1));
+        }
+        return { refus: 1 };
+      };
+      let T,
+        h = [];
+      if (m === 'sans') {
+        T = Object.keys(RARE.t).filter((t) => GLO[t] && !FAM[t] && n(t) && !PHOTOS[t] && !MODELS[t]);
+        const C = await fetch(R + 'catalogue.json').then((r) => r.json());
+        T = T.filter((t) => !C.types[t]);
+      } else if (m === '3d') {
+        const C = await fetch(R + 'catalogue.json').then((r) => r.json());
+        T = [...new Set([...Object.keys(C.types), ...Object.keys(MODELS)])].filter((t) => GLO[t] && !FAM[t]);
+      } else T = Object.keys(PHOTOS);
+      T.sort((a, b) => n(b) - n(a) || a.localeCompare(b));
+      if (Q.get('q'))
+        T = Q.get('q')
+          .split(';')
+          .filter(Boolean)
+          .map((z) => z.split(':')[0]);
+      else if (Q.get('t')) T = Q.get('t').split(',');
+      const tot = T.length;
+      T = T.slice(p * N, p * N + N);
+      if (m !== 'photos') {
+        let refus = 0;
+        const K = m === 'sans' ? +Q.get('c') || 3 : 1;
+        const LIBRE = {};
+        (Q.get('q') || '')
+          .split(';')
+          .filter(Boolean)
+          .forEach((z) => {
+            const k = z.indexOf(':');
+            LIBRE[z.slice(0, k)] = z.slice(k + 1);
+          });
+        const un = async (t) => {
+          if (LIBRE[t]) {
+            const q = await api({ generator: 'search', gsrnamespace: 6, gsrlimit: 12, gsrsearch: LIBRE[t] });
+            if (q.refus) refus++;
+            return (q.pages || [])
+              .sort((a, b) => a.index - b.index)
+              .filter(
+                (z) =>
+                  z.imageinfo &&
+                  z.imageinfo[0].width > z.imageinfo[0].height * 1.2 &&
+                  Media.vue(
+                    z.title,
+                    ((z.imageinfo[0].extmetadata && z.imageinfo[0].extmetadata.Categories) || {}).value,
+                  ),
+              )
+              .slice(0, K);
+          }
+          const g = GLO[t],
+            w = g.n.split(' ').filter((x) => /\d/.test(x))[0] || g.n,
+            f = g.f.replace(/ \(.*/, '');
+          for (const s of ['intitle:"' + w + '" intitle:"' + f + '"', 'intitle:"' + w + '" ' + f, f + ' ' + g.n]) {
+            const q = await api({ generator: 'search', gsrnamespace: 6, gsrlimit: 20, gsrsearch: s }).catch(() => ({}));
+            if (q.refus) refus++;
+            const L = (q.pages || [])
+              .sort((a, b) => a.index - b.index)
+              .filter(
+                (z) =>
+                  z.imageinfo &&
+                  z.imageinfo[0].width > z.imageinfo[0].height * 1.2 &&
+                  Media.vue(
+                    z.title,
+                    ((z.imageinfo[0].extmetadata && z.imageinfo[0].extmetadata.Categories) || {}).value,
+                    t,
+                  ),
+              );
+            if (L[0]) return L.slice(0, K);
+          }
+          return [];
+        };
+        const F = T.map(() => []);
+        let suite = 0;
+        await Promise.all(
+          [0, 1].map(async () => {
+            while (suite < T.length) {
+              const i = suite++;
+              F[i] = await un(T[i]);
+              document.getElementById('n').textContent = 'Recherche ' + i + ' / ' + T.length;
+              await pause(250);
+            }
+          }),
+        );
+        h = T.map((t, i) => ({
+          n: t + ' ' + GLO[t].f + ' ' + GLO[t].n,
+          s: F[i][0] ? F[i][0].title.slice(5, 70) : 'AUCUNE PHOTO',
+          i: [
+            m === 'sans'
+              ? 0
+              : [
+                  R + 'vignettes/' + t + '.webp',
+                  R + 'android/app/vignettes/' + t + '.webp',
+                  R + 'android/app/vignettes/BLC-' + t + '.webp',
+                  R + 'vignettes/BLC-' + t + '.webp',
+                ],
+            ...F[i].map((z) => [z.imageinfo[0].thumburl]),
+          ].filter((z) => z !== 0),
+        }));
+        if (m === 'sans')
+          h.liste =
+            T.map((t, i) => (F[i][0] ? t + '=' + F[i].map((z) => z.title.slice(5)).join(' | ') : ''))
+              .filter(Boolean)
+              .join(' ; ') + (refus ? ' REFUS ' + refus : '');
+      } else {
+        const A = {},
+          q = [];
+        for (let i = 0; i < T.length; i += 40)
+          q.push(
+            api({
+              titles: T.slice(i, i + 40)
+                .map((t) => 'File:' + PHOTOS[t])
+                .join('|'),
+              redirects: 1,
+            }),
+          );
+        (await Promise.all(q)).forEach((r) => (r.pages || []).forEach((z) => (A[z.title] = z)));
+        const cle = (s) => 'File:' + s[0].toUpperCase() + s.slice(1);
+        const abs = [];
+        h = T.map((t) => {
+          const z = A[cle(PHOTOS[t])],
+            i = z && z.imageinfo && z.imageinfo[0];
+          if (!i) abs.push(t);
+          return { n: t + ' ' + GLO[t].f + ' ' + GLO[t].n + (i ? '' : ' ABSENTE'), i: [i && [i.thumburl]] };
+        });
+        h.liste = 'absentes ' + abs.length + ' ' + abs.join(' ');
+        document.getElementById('n').textContent = h.liste;
+      }
+      const D = m === '3d',
+        W = Math.floor(
+          innerWidth /
+            (D || m === 'sans' ? Math.max(1, Math.round(innerWidth / 384)) : Math.max(2, Math.round(innerWidth / 240))),
+        ),
+        L = Math.floor(innerWidth / W),
+        H = D ? 190 : 188,
+        g = document.getElementById('g'),
+        x = ((g.width = L * W), (g.height = Math.ceil(h.length / L) * H), g.getContext('2d')),
+        dodo = (t) => new Promise((r) => setTimeout(r, t));
+      const image = async (u) => {
+        for (const v of u)
+          for (let k = 0; k < (/wikimedia/.test(v) ? 7 : 1); k++) {
+            const i = new Image();
+            if (
+              await new Promise((r) => {
+                i.onload = () => r(1);
+                i.onerror = () => r(0);
+                i.src = v + (k ? '?' + k : '');
+              })
+            )
+              return i;
+            if (/wikimedia/.test(v)) await dodo(700 * (k + 1));
+          }
+      };
+      x.textBaseline = 'top';
+      h.forEach((o, k) => {
+        const X = (k % L) * W,
+          Y = Math.floor(k / L) * H;
+        x.strokeStyle = '#999';
+        x.strokeRect(X + 1.5, Y + 1.5, W - 3, H - 3);
+        x.fillStyle = '#111';
+        x.font = '600 13px system-ui';
+        x.fillText(o.n, X + 5, Y + 4, W - 10);
+        if (o.s) {
+          x.font = '11px system-ui';
+          x.fillStyle = '#345';
+          x.fillText(o.s, X + 5, Y + 20, W - 10);
+        }
+      });
+      let f = 0;
+      const file = h.flatMap((o, k) => o.i.map((u, j) => [o, k, j, u])).filter((z) => z[3]);
+      await Promise.all(
+        [0, 1, 2, 3].map(async () => {
+          while (file.length) {
+            const [o, k, j, u] = file.shift(),
+              i = await image(u);
+            f++;
+            const w = (W - 6) / o.i.length,
+              y0 = o.s ? 35 : 20,
+              hh = H - y0 - 4,
+              X = (k % L) * W + 3 + j * w,
+              Y = Math.floor(k / L) * H + y0;
+            x.fillStyle = i ? '#dde6ee' : '#f99';
+            x.fillRect(X, Y, w - 2, hh);
+            if (i) {
+              const e = Math.min((w - 2) / i.width, hh / i.height);
+              x.drawImage(i, X + (w - 2 - i.width * e) / 2, Y + (hh - i.height * e) / 2, i.width * e, i.height * e);
+            }
+          }
+        }),
+      );
+      document.getElementById('n').textContent =
+        p * N + 1 + ' à ' + (p * N + T.length) + ' sur ' + tot + (h.liste ? ' : ' + h.liste : '') + ', prêt';
+    })().catch((e) => (document.getElementById('n').textContent = 'Erreur : ' + e.message));
+  </script>
+</html>

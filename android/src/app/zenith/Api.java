@@ -13,77 +13,208 @@ import java.util.List;
 
 /** Lecture HTTPS limitée aux sources connues, avec repli DNS-over-HTTPS (Net). */
 class Api {
-    static final String UA = "Zenith/1 (Android; +https://github.com/nicolas-dev-toolbox/zenith)";
-    static final List<String> HOSTS = Arrays.asList("hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
-        "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com", "api.github.com");
 
-    static class Http extends Exception { final int code; Http(int c) { super("HTTP " + c); code = c; } }
+  static final String UA = "Zenith/1 (Android; +https://github.com/nicolas-dev-toolbox/zenith)";
+  static final List<String> HOSTS = Arrays.asList(
+    "hexdb.io",
+    "db.satnogs.org",
+    "api.adsb.lol",
+    "adsb.lol",
+    "opendata.adsb.fi",
+    "api.flyitalyadsb.com",
+    "opensky-network.org",
+    "avioadsb.org",
+    "live.glidernet.org",
+    "api.v2.sondehub.org",
+    "api.adsbdb.com",
+    "api.planespotters.net",
+    "vrs-standing-data.adsb.lol",
+    "en.wikipedia.org",
+    "commons.wikimedia.org",
+    "celestrak.org",
+    "api.open-meteo.com",
+    "raw.githubusercontent.com",
+    "api.github.com"
+  );
 
-    static byte[] read(InputStream in) throws Exception {
-        try { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return o.toByteArray(); }
-        finally { in.close(); }
+  static class Http extends Exception {
+
+    final int code;
+
+    Http(int c) {
+      super("HTTP " + c);
+      code = c;
     }
+  }
 
-    /** Relevé des positions : prioritaire, délais courts. */
-    static boolean radar(String u) { try { return Quota.S.containsKey(new URL(u).getHost()); } catch (Exception e) { return false; } }
-    static byte[] once(String url, boolean doh) throws Exception {
-        HttpURLConnection h = Net.open(url, doh);
+  static byte[] read(InputStream in) throws Exception {
+    try {
+      ByteArrayOutputStream o = new ByteArrayOutputStream();
+      byte[] b = new byte[16384];
+      int n;
+      while ((n = in.read(b)) > 0) o.write(b, 0, n);
+      return o.toByteArray();
+    } finally {
+      in.close();
+    }
+  }
+
+  /** Relevé des positions : prioritaire, délais courts. */
+  static boolean radar(String u) {
+    try {
+      return Quota.S.containsKey(new URL(u).getHost());
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  static byte[] once(String url, boolean doh) throws Exception {
+    HttpURLConnection h = Net.open(url, doh);
+    try {
+      boolean r = radar(url);
+      h.setConnectTimeout(r ? 5000 : 9000);
+      h.setReadTimeout(r ? 8000 : 14000);
+      h.setRequestProperty("User-Agent", UA);
+      h.setRequestProperty("Accept", "*/*");
+      String s = new URL(url).getHost();
+      if (KEY.equals(s)) h.setRequestProperty("X-Api-Key", cle());
+      int c = h.getResponseCode();
+      if (r) {
+        String a = h.getHeaderField("Retry-After");
+        if (a == null) a = h.getHeaderField("X-Rate-Limit-Retry-After-Seconds");
+        long w = 0;
         try {
-            boolean r = radar(url); h.setConnectTimeout(r ? 5000 : 9000); h.setReadTimeout(r ? 8000 : 14000);
-            h.setRequestProperty("User-Agent", UA); h.setRequestProperty("Accept", "*/*");
-            String s = new URL(url).getHost(); if (KEY.equals(s)) h.setRequestProperty("X-Api-Key", cle());
-            int c = h.getResponseCode();
-            if (r) { String a = h.getHeaderField("Retry-After"); if (a == null) a = h.getHeaderField("X-Rate-Limit-Retry-After-Seconds"); long w = 0; try { w = a == null ? 0 : Long.parseLong(a.trim()); } catch (NumberFormatException e) { /* date : attente par défaut */ } Quota.note(s, c, w, System.currentTimeMillis()); }
-            if (c != 200) throw new Http(c);
-            return read(h.getInputStream());
-        } finally { h.disconnect(); }
+          w = a == null ? 0 : Long.parseLong(a.trim());
+        } catch (NumberFormatException e) {
+          /* date : attente par défaut */
+        }
+        Quota.note(s, c, w, System.currentTimeMillis());
+      }
+      if (c != 200) throw new Http(c);
+      return read(h.getInputStream());
+    } finally {
+      h.disconnect();
     }
+  }
 
-    /** Service qui demande une clé gratuite : collée dans les réglages, jamais rendue à la page. */
-    static final String KEY = "api.flyitalyadsb.com";
-    static String cle() {
-        return Quota.ctx == null ? "" : Coffre.lit(Quota.ctx, "fiKey");
-    }
+  /** Service qui demande une clé gratuite : collée dans les réglages, jamais rendue à la page. */
+  static final String KEY = "api.flyitalyadsb.com";
 
-    /** Dernier relevé de chaque service, partagé entre l'appli et la veille : une seule demande sert aux deux. */
-    private static class Rec { double a, b; long t; byte[] o; }
-    private static final java.util.Map<String, Rec> REC = new java.util.concurrent.ConcurrentHashMap<String, Rec>();
-    private static final java.util.regex.Pattern NB = java.util.regex.Pattern.compile("-?\\d+\\.\\d\\d");
-    private static double[] lieu(String u) { java.util.regex.Matcher m = NB.matcher(u); double[] d = new double[2]; for (int i = 0; i < 2; i++) { if (!m.find()) return null; d[i] = Double.parseDouble(m.group()); } return d; }
-    private static String cleRec(String u) throws Exception { URL x = new URL(u); return x.getHost() + (x.getHost().endsWith("sondehub.org") ? x.getPath() : ""); }
-    /** Relevé de moins de age ms au même endroit (3 km près) : {contenu, heure}, sinon null. */
-    static Object[] recent(String u, long age) throws Exception { Rec r = REC.get(cleRec(u)); double[] d = lieu(u); return r == null || d == null || System.currentTimeMillis() - r.t > age || Math.abs(d[0] - r.a) > .03 || Math.abs(d[1] - r.b) > .03 ? null : new Object[] {r.o, r.t}; }
-    private static byte[] releve(String u, String h) throws Exception {
-        Object[] x = recent(u, 4000); if (x != null) return (byte[]) x[0];
-        if (KEY.equals(h) && cle().length() == 0 || !Quota.prend(h, System.currentTimeMillis())) throw new Http(Quota.NON);
-        byte[] o; try { o = once(u, false); } catch (java.net.UnknownHostException e) { o = once(u, true); }
-        double[] d = lieu(u); if (d != null) { Rec r = new Rec(); r.a = d[0]; r.b = d[1]; r.t = System.currentTimeMillis(); r.o = o; REC.put(cleRec(u), r); }
-        return o;
-    }
+  static String cle() {
+    return Quota.ctx == null ? "" : Coffre.lit(Quota.ctx, "fiKey");
+  }
 
-    static byte[] get(String url) throws Exception {
-        URL u = new URL(url);
-        if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new Exception("source refusée");
-        if (radar(url)) return releve(url, u.getHost());
-        try { return once(url, false); } catch (java.net.UnknownHostException e) { return once(url, true); }
-    }
+  /** Dernier relevé de chaque service, partagé entre l'appli et la veille : une seule demande sert aux deux. */
+  private static class Rec {
 
-    /** Modèles 3D et livrées : dans l'APK s'ils y sont, sinon téléchargés une fois (version figée) et gardés sur le téléphone. */
-    static final String MODELS = "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/";
-    static boolean modelPath(String p) { return p.matches("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)") && !p.contains(".."); }
-    static InputStream model(Context c, String p) throws Exception {
-        if (!modelPath(p)) throw new Exception("modele");
-        try { return c.getAssets().open("modeles/" + p); } catch (java.io.IOException e) { /* pas dans l'APK */ }
-        return new FileInputStream(keep(new File(c.getFilesDir(), "modeles"), p.replace('/', '_'), MODELS + p.replace(" ", "%20")));
+    double a, b;
+    long t;
+    byte[] o;
+  }
+
+  private static final java.util.Map<String, Rec> REC = new java.util.concurrent.ConcurrentHashMap<String, Rec>();
+  private static final java.util.regex.Pattern NB = java.util.regex.Pattern.compile("-?\\d+\\.\\d\\d");
+
+  private static double[] lieu(String u) {
+    java.util.regex.Matcher m = NB.matcher(u);
+    double[] d = new double[2];
+    for (int i = 0; i < 2; i++) {
+      if (!m.find()) return null;
+      d[i] = Double.parseDouble(m.group());
     }
-    static File keep(File dir, String name, String url) throws Exception {
-        File f = new File(dir, name);
-        if (f.length() > 0) return f;
-        dir.mkdirs();
-        byte[] b = get(url);
-        File t = File.createTempFile("modele", null, dir);
-        try { FileOutputStream o = new FileOutputStream(t); try { o.write(b); } finally { o.close(); } if (!t.renameTo(f)) throw new Exception("ecriture"); }
-        finally { t.delete(); }
-        return f;
+    return d;
+  }
+
+  private static String cleRec(String u) throws Exception {
+    URL x = new URL(u);
+    return x.getHost() + (x.getHost().endsWith("sondehub.org") ? x.getPath() : "");
+  }
+
+  /** Relevé de moins de age ms au même endroit (3 km près) : {contenu, heure}, sinon null. */
+  static Object[] recent(String u, long age) throws Exception {
+    Rec r = REC.get(cleRec(u));
+    double[] d = lieu(u);
+    return r == null ||
+      d == null ||
+      System.currentTimeMillis() - r.t > age ||
+      Math.abs(d[0] - r.a) > .03 ||
+      Math.abs(d[1] - r.b) > .03
+      ? null
+      : new Object[] { r.o, r.t };
+  }
+
+  private static byte[] releve(String u, String h) throws Exception {
+    Object[] x = recent(u, 4000);
+    if (x != null) return (byte[]) x[0];
+    if ((KEY.equals(h) && cle().length() == 0) || !Quota.prend(h, System.currentTimeMillis())) throw new Http(
+      Quota.NON
+    );
+    byte[] o;
+    try {
+      o = once(u, false);
+    } catch (java.net.UnknownHostException e) {
+      o = once(u, true);
     }
+    double[] d = lieu(u);
+    if (d != null) {
+      Rec r = new Rec();
+      r.a = d[0];
+      r.b = d[1];
+      r.t = System.currentTimeMillis();
+      r.o = o;
+      REC.put(cleRec(u), r);
+    }
+    return o;
+  }
+
+  static byte[] get(String url) throws Exception {
+    URL u = new URL(url);
+    if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new Exception("source refusée");
+    if (radar(url)) return releve(url, u.getHost());
+    try {
+      return once(url, false);
+    } catch (java.net.UnknownHostException e) {
+      return once(url, true);
+    }
+  }
+
+  /** Modèles 3D et livrées : dans l'APK s'ils y sont, sinon téléchargés une fois (version figée) et gardés sur le téléphone. */
+  static final String MODELS =
+    "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/";
+
+  static boolean modelPath(String p) {
+    return p.matches("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)") && !p.contains("..");
+  }
+
+  static InputStream model(Context c, String p) throws Exception {
+    if (!modelPath(p)) throw new Exception("modele");
+    try {
+      return c.getAssets().open("modeles/" + p);
+    } catch (java.io.IOException e) {
+      /* pas dans l'APK */
+    }
+    return new FileInputStream(
+      keep(new File(c.getFilesDir(), "modeles"), p.replace('/', '_'), MODELS + p.replace(" ", "%20"))
+    );
+  }
+
+  static File keep(File dir, String name, String url) throws Exception {
+    File f = new File(dir, name);
+    if (f.length() > 0) return f;
+    dir.mkdirs();
+    byte[] b = get(url);
+    File t = File.createTempFile("modele", null, dir);
+    try {
+      FileOutputStream o = new FileOutputStream(t);
+      try {
+        o.write(b);
+      } finally {
+        o.close();
+      }
+      if (!t.renameTo(f)) throw new Exception("ecriture");
+    } finally {
+      t.delete();
+    }
+    return f;
+  }
 }
