@@ -12,6 +12,8 @@ Zénith is an Android app. It watches a 25 km circle around the user and turns e
 android/app/          interface (classic scripts, one global per file, no bundler, no framework)
   app.js              screens, settings, plane services in relay (RADAR, releve)      global ZENITH
   sky.js              geometry, sun, moon, satellites, route checks                   global Sky
+  media.js            is this photo really this model? the only judge                 global Media
+  maj.js              app update from the GitHub releases                             global Maj
   col.js              the collection                                                  global Col
   jeu.js rarete.js    points, levels, medals, versions; world rarity table            globals Jeu, RARE
   hangar.js           card album, detail page, card opening, showcase                 global Hangar
@@ -76,12 +78,13 @@ ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
 
 ## Rules that must not break
 
+0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. A photo is shown only if its caption names the model (`media.js`, `Media.java`, `Regles.swift`, one shared file `motifs.txt` made by `tools/motifs.js`). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
 1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank.
 2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
 3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position.
 4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.
 5. **Rarity shows first**: frame, background and panel keep the colours of the level.
-6. **3D first**: photo only when no model exists, always with its credit.
+6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
 9. **Copies of the same rule**: `notif.js` and `Notif.java`, `releve()` and `Watch.releve`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Regles.swift`, `Veille.swift`).

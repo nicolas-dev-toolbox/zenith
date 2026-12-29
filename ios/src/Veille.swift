@@ -208,7 +208,7 @@ final class Veille {
         let hex = txt(a["hex"]), n = Noms.type(code), type = n.isEmpty ? (code.isEmpty ? Lang.t("Appareil inconnu") : code) : n, gs = nb(a["gs"]) ?? 0, ra = Noms.rare(code), cie = Noms.compagnie(Noms.code(call)), reg = txt(a["r"])
         let route = await Route.texte(call, nb(a["lat"]) ?? 0, nb(a["lon"]) ?? 0, nb(a["track"]) ?? 0, gs, alt, (nb(a["baro_rate"]) ?? 0) * 0.3048 / 60)
         var photo: Data?, credit = ""
-        if !hex.hasPrefix("so-"), let d = try? await Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), let f = ((lisJSON(d) as? Fiche)?["photos"] as? [Fiche])?.first, let s = (f["thumbnail_large"] as? Fiche)?["src"] as? String, URL(string: s)?.host?.hasSuffix(".plnspttrs.net") == true {
+        if !hex.hasPrefix("so-"), let d = try? await Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), let f = ((lisJSON(d) as? Fiche)?["photos"] as? [Fiche])?.first(where: { Media.photo(txt($0["link"]), code) }), let s = (f["thumbnail_large"] as? Fiche)?["src"] as? String, URL(string: s)?.host?.hasSuffix(".plnspttrs.net") == true {
             photo = try? await Api.une(s); if photo != nil { credit = " Photo © " + txt(f["photographer"]) + ", Planespotters" }
         }
         let qui = cie.isEmpty ? type : type + ", " + cie, kmh = Int((gs * 1.852).rounded()); var titre = nu ? Lang.t("Nouveau !") + " " + qui : qui

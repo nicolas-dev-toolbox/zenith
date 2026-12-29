@@ -147,3 +147,23 @@ enum Annonces {
         Avis.envoie(id: "bilan", titre: Lang.f(k > 1 ? "{0} passages aujourd'hui" : "{0} passage aujourd'hui", k), texte: s)
     }
 }
+
+/// Le bon média pour le bon appareil : même règle que app/media.js et Media.java, motifs dans motifs.txt.
+enum Media {
+    static let D: (Set<String>, [String: String]) = {
+        let t = Fichiers.texte("motifs.txt")
+        var L = t.split(separator: "\n").map(String.init); if L.isEmpty { return ([], [:]) }
+        let f = Set(L.removeFirst().split(separator: " ").map(String.init)); var o: [String: String] = [:]
+        for l in L { let c = l.split(separator: "\t", maxSplits: 1).map(String.init); if c.count == 2 { o[c[0]] = c[1] } }
+        return (f, o)
+    }()
+    static func legende(_ u: String) -> String {
+        guard let r = u.range(of: "planespotters\\.net/photo/[0-9]+/[^?#]+", options: .regularExpression), let n = u[r].split(separator: "/").last else { return "" }
+        return n.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
+    }
+    static func photo(_ u: String, _ type: String) -> Bool {
+        let s = legende(u); if type.isEmpty || s.isEmpty { return true }
+        if let m = D.1[type], s.replacingOccurrences(of: "^n[0-9][a-z0-9]*-", with: "", options: .regularExpression).range(of: m, options: .regularExpression) != nil { return true }
+        return !D.0.isEmpty && !s.split(separator: "-").contains { D.0.contains(String($0)) }
+    }
+}

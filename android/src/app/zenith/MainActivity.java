@@ -65,6 +65,11 @@ public class MainActivity extends Activity implements SensorEventListener {
             Store.p(MainActivity.this).edit().putString("cfg", json).apply();
             if (restart) runOnUiThread(new Runnable() { public void run() { Watch.channels(MainActivity.this); Watch.sync(MainActivity.this); } });
         }
+        /** Mise à jour de l'appli : état, téléchargement, installation, autorisation d'Android. */
+        @JavascriptInterface public String majEtat() { return Maj.etat(MainActivity.this); }
+        @JavascriptInterface public void majCharge(final String tag, final String sha) { pool.execute(new Runnable() { public void run() { Maj.telecharge(getApplicationContext(), tag, sha); } }); }
+        @JavascriptInterface public void majPose() { pool.execute(new Runnable() { public void run() { Maj.installe(getApplicationContext()); } }); }
+        @JavascriptInterface public void majDroit() { go(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public String getModels() { return Live.catalogue(MainActivity.this); }
         /** La clé entre ici et ne ressort jamais vers la page. */
         /** Services d'avions : état de chacun, clé gratuite FlyItalyADSB (elle ne ressort jamais vers la page). */
@@ -319,7 +324,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.__back?window.__back():false", new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); } });
     }
-    @Override protected void onResume() { super.onResume(); visible = true; web.onResume(); if (located()) followNow(); if (wantSensors) listen(true); js("window.__resume&&window.__resume(true)"); }
+    @Override protected void onResume() { super.onResume(); visible = true; Maj.ecran = this; web.onResume(); if (located()) followNow(); if (wantSensors) listen(true); js("window.__resume&&window.__resume(true)"); }
     @Override protected void onPause() { visible = false; web.evaluateJavascript("window.__resume&&window.__resume(false)", null); sm.unregisterListener(this); unfollow(); web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { WebView w = web; web = null; if (w != null) w.destroy(); pool.shutdown(); radar.shutdown(); super.onDestroy(); }
+    @Override protected void onStop() { super.onStop(); Maj.discret(getApplicationContext()); }
+    @Override protected void onDestroy() { if (Maj.ecran == this) Maj.ecran = null; WebView w = web; web = null; if (w != null) w.destroy(); pool.shutdown(); radar.shutdown(); super.onDestroy(); }
 }

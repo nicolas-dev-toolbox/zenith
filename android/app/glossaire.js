@@ -240,7 +240,7 @@ AT8T|Air Tractor|AT-802|T1
 ATAC|Aircraft Technologies|Acro 1|P1
 ATIS|Aircraft Technologies|Atlantis|P1
 ATL|Robin|ATL|P1
-ATLA|Dassault|Atlantique 2|T2
+ATLA|Dassault-Breguet|Atlantique 2|T2
 ATP|British Aerospace|ATP|T2
 ATTL|Euronef|ATTL-1|P1
 AU11|Beagle-Auster|E-3 Auster AOP11|P1
@@ -364,7 +364,7 @@ BD5|Bede|BD-5B Micro|P1
 BD5J|Alturair|BD-5J Micro|J1
 BD5T|BD Micro Technologies|BD-5T Micro|T1
 BDOG|Scottish Aviation|Sk61|P1
-BE10|Beechcraft|U-21F Ute|T2
+BE10|Beechcraft|King Air 100|T2
 BE12|Beriev|Be-12 Tchaika|T2
 BE17|Beechcraft|17 Staggerwing|P1
 BE18|Beechcraft|18|P2
@@ -378,7 +378,7 @@ BE32|Beriev|Be-30|T2
 BE33|Beechcraft|33 Bonanza|P1
 BE35|Beechcraft|Bonanza 35|P1
 BE36|Beechcraft|Bonanza 36|P1
-BE40|Beechcraft|T-400|J2
+BE40|Beechcraft|Beechjet 400|J2
 BE4W|Beechcraft|Hawker 400XT|J2
 BE50|Beechcraft|RU-8 Seminole|P2
 BE55|Beechcraft|Baron 55|P2
@@ -697,7 +697,7 @@ CRJ2|Bombardier|CRJ200|J2
 CRJ7|Bombardier|CRJ700|J2
 CRJ9|Bombardier|CRJ900|J2
 CRJX|Bombardier|CRJ1000|J2
-CRUZ|Piper|PiperSport|P1
+CRUZ|Czech Sport Aircraft|SportCruiser|P1
 CT4|Pacific Aerospace|CT-4|P1
 CTAH|Rainbow|Cheetah|P1
 CTLN|Fly Synthesis|Catalina|P1
@@ -796,7 +796,7 @@ DH90|De Havilland|DH-90 Dragonfly|P2
 DH94|De Havilland|DH-94 Moth Minor|P1
 DHA3|De Havilland Australia|DHA-3 Drover|P3
 DHC1|De Havilland|DHC-1 Chipmunk|P1
-DHC2|De Havilland Canada|U-6 Beaver|P1
+DHC2|De Havilland Canada|DHC-2 Beaver|P1
 DHC3|De Havilland Canada|UC Otter|P1
 DHC4|De Havilland Canada|C-7 Caribou|P2
 DHC5|De Havilland Canada|C-8 Buffalo|T2
@@ -896,7 +896,7 @@ EDGE|Zivko|Edge|P1
 EDGT|Zivko|Edge 540 T|P1
 EF2|Bye Aerospace|eFlyer 2|E1
 EFAN|Airbus|E-Fan|E2
-EFOX|Aerotrek|A-220|P1
+EFOX|Aeropro|EuroFox|P1
 EFUS|Magnus|MG-11 eFusion|E1
 EGL3|Rotorway|Eagle 300T|H1T
 EGRT|Grob|D-500 Egrett 2|T1
@@ -920,7 +920,7 @@ EPER|Epervier (1)|Epervier|P1
 EPIC|AIR|Epic|T1
 EPX1|Épervier|X-1|P1
 ERAC|Dickey|E-Racer|P1
-ERCO|Air Products|F-1 Aircoupe|P1
+ERCO|ERCO|Ercoupe|P1
 ES11|AvioTecnica|ES-101|H1T
 ES13|Clifford Aeroworks|Spad 13 80%|P1
 ESCA|AIR|Epic Escape|T1
@@ -938,7 +938,7 @@ EVOP|Lancair|Evolution Piston|P1
 EVOT|EVOLUTION|EVOT-550 EVOLUTION|T1
 EVSS|Evektor|SportStar|P1
 EX5T|AEA|Explorer 500T|T1
-EXEC|Huzhou Taixiang|Exec|H1P
+EXEC|RotorWay|Exec|H1P
 EXEJ|Rotorway|JetExec|H1T
 EXNG|Extra|NG|P1
 EXPL|MD Helicopters|MD Explorer|H2T
@@ -992,7 +992,7 @@ FA03|Fläming Air|FA-03 Smaragd TMG|P1
 FA04|Fläming Air|FA-04 Peregrine|P1
 FA10|Dassault|Falcon 10|J2
 FA11|Fairchild (Canada)|F-11 Husky|P1
-FA20|Dassault|Gardian|J2
+FA20|Dassault|Falcon 20|J2
 FA24|Fairchild|UC-61|P1
 FA50|Dassault|Falcon 50|J3
 FA62|Fairchild|M-62 Cornell|P1
@@ -1110,7 +1110,7 @@ GA7C|Gulfstream|G700|J2
 GA8|GippsAero|GA-8 Airvan|P1
 GA8C|Gulfstream|G800|J2
 GABR|Blackshape|BS-115 Gabriel|P1
-GALX|IAI|1126|J2
+GALX|Gulfstream|G200|J2
 GANT|Fairey|Gannet|T
 GAUN|Gloster|Gauntlet|P1
 GAVI|Aero Mercantil|358 Gavilan|P1
@@ -1288,7 +1288,7 @@ J4|Piper|J-4 Cub Coupe|P1
 J400|Jihlavan|JA-400 Skyleader 400|P1
 J40E|Zall Jihlavan|JA-400 Skyleader 400 Electric|E1
 J4B2|Barnett|J4B2|G1P
-J5|Piper|AE Cub Cruiser|P1
+J5|Piper|J-5 Cub Cruiser|P1
 J600|Jihlavan|JA-600|P1
 J8A|Shenyang|J-8A|J2
 J8B|Shenyang|F-8T|J2
@@ -1533,7 +1533,7 @@ M2|Kubicek|M-2 Scout|P1
 M200|Aero Commander|200 Commander 200|P1
 M203|Myasishchev|M-203 Barsuk|P1
 M20P|Mooney|M-20|P1
-M20T|Mooney|M-20K 231|P1
+M20T|Mooney|M-20K|P1
 M21|Pzl-Mielec|M-21 Dromader Mini|P1
 M212|Lambert|M-212 Mission|P1
 M22|Mooney|M-22|P1
@@ -1722,7 +1722,7 @@ N5|Hongdu|N-5|P1
 NA40|Unis|NA-40 Bongo|H2T
 NAL2|NAL|NALLA-2 Hansa|P1
 NARN|Korea Aerospace|KC-100 Naraon|P1
-NAVI|North American|L-17 Navion|P1
+NAVI|Navion|Navion|P1
 NC85|Nord|NC-854|P1
 ND1T|NDN|NDN-1T Turbo Firecracker|T1
 NDAC|Normand Dube|Aerocruiser|P1
@@ -1748,7 +1748,7 @@ NSTR|Custom Flight|North Star|P1
 NT10|NuWaco|T-10|P1
 NXT|Nemesis|NXT|P1
 NXTE|Electroflight|NXTE|E1
-O1|Cessna|OE Bird Dog|P1
+O1|Cessna|O-1 Bird Dog|P1
 O3|Lockheed|YO-3|P1
 OCNR|TISSOT-CHARBONNIER|TC-120 Océanair|P1
 OH1|Kawasaki|OH-1|H2T
@@ -1816,7 +1816,7 @@ P750|Pacific Aerospace|750XL|T1
 P8|Boeing|P-8 Poseidon|J2
 P80|Pottier|P-80|P1
 P82|North American|F-82 Twin Mustang|P2
-PA11|Piper|L-18B Cub Special|P1
+PA11|Piper|PA-11 Cub Special|P1
 PA12|Piper|PA-12 Super Cruiser|P1
 PA14|Piper|PA-14 Family Cruiser|P1
 PA15|Piper|PA-15 Vagabond|P1
@@ -1828,7 +1828,7 @@ PA22|Piper|PA-22|P1
 PA23|Piper|PA-23-150 Apache|P2
 PA24|Piper|PA-24 Comanche|P1
 PA25|Piper|PA-25 Pawnee|P1
-PA27|Piper|U-11 Aztec|P2
+PA27|Piper|PA-27 Aztec|P2
 PA30|Piper|PA-30|P2
 PA31|Piper|PA-31-300 Navajo|P2
 PA32|Piper|PA-32|P1
@@ -1916,7 +1916,7 @@ PREN|Percival|P-40 Prentice|P1
 PRET|GM&T|Pretty Flight|P1
 PREX|Private Explorer|Private Explorer|P1
 PRIM|Blackshape|Bk-100 Prime|P1
-PRM1|Beechcraft|390|J2
+PRM1|Beechcraft|Premier I|J2
 PROC|Percival|P-28 Proctor|P1
 PROT|CSA|Parrot|P1
 PROW|Prowler|Jaguar|P1
@@ -1990,7 +1990,7 @@ RA17|Maranda|BM-3|P1
 RAF2|Rotary Air Force|RAF-2000|G1P
 RAID|Sky Raider|Super Sky Raider|P1
 RAIL|Aerosport|Rail|P1
-RALL|SOCATA|Gabier|P1
+RALL|SOCATA|Rallye|P1
 RANG|Navion|Rangemaster|P1
 RARO|ALTITUDE|P-85|P1
 RAV3|Ravin|300|P1
@@ -2042,7 +2042,7 @@ RV15|Van's|RV-15|P1
 RV3|Van's|RV-3|P1
 RV4|Van's|RV-4|P1
 RV4T|Van's|RV-4T|T1
-RV6|AIEP|Air Beetle|P1
+RV6|Van's|RV-6|P1
 RV7|Van's|RV-7|P1
 RV8|Van's|RV-8|P1
 RV9|Van's|RV-9|P1
@@ -2351,7 +2351,7 @@ SVNH|Aerotec (Colombia)|MXP-740 Savannah|P1
 SW18|Skywood|SW-18 Teddy|P1
 SW2|Swearingen|SA-26 Merlin 2|T2
 SW3|Fairchild Swearingen|SA-227TT|T2
-SW4|Fairchild|C-26 Metro|T2
+SW4|Fairchild|Metro|T2
 SWAK|Warner|Revolution|P1
 SWAT|Bharat|LT-1 Swati|P1
 SWFT|Scaled|400 Swift|J1
@@ -2382,7 +2382,7 @@ T28|North American|T-28 Trojan|P1
 T30|Terzi|T-30 Katana|P1
 T33|Lockheed|AT-33|J1
 T334|Tupolev|Tu-334|J2
-T34P|Beechcraft|45 Mentor|P1
+T34P|Beechcraft|T-34 Mentor|P1
 T34T|Beechcraft|T-34C Turbo Mentor|T1
 T35|Temco|T-35 Buckaroo|P1
 T37|Cessna|318A|J2
@@ -2410,7 +2410,7 @@ TAYA|Taylorcraft (US)|A|P1
 TAYB|Taylorcraft (US)|BC|P1
 TAYD|Taylorcraft (US)|DC|P1
 TB05|AMC|Texas Bullet 205|P1
-TB20|Shijiazhuang|LE-500|P1
+TB20|SOCATA|TB-20 Trinidad|P1
 TB21|SOCATA|TB-21 Trinidad TC|P1
 TB30|Aérospatiale|TB30 Epsilon|P1
 TB31|SOCATA|TB-31 Omega|T1
@@ -2429,7 +2429,7 @@ TD3|Taiwan Dancer|TD-3 Alluvion Legend|P1
 TEAL|Schweizer|TSC-1 Teal|P1
 TERM|Wilbur L.Smith|Termite|P1
 TERR|Foxcon|Terrier|P1
-TEX2|Beechcraft|3000|T1
+TEX2|Beechcraft|T-6 Texan II|T1
 TEXA|Fly Synthesis|Texan|P1
 TF19|Taylorcraft (US)|19 Sportsman|P1
 TF21|Taylor Kits|T-Kraft|P1
@@ -2671,7 +2671,7 @@ YK30|Yakovlev|Yak-30|J1
 YK40|Yakovlev|Yak-40|J3
 YK42|Yakovlev|Yak-42|J3
 YK50|Yakovlev|Yak-50|P1
-YK52|SC Aerostar|Iak-52|P1
+YK52|Yakovlev|Yak-52|P1
 YK53|Yakovlev|Yak-53|P1
 YK54|Yakovlev|Yak-54|P1
 YK55|Yakovlev|Yak-55|P1

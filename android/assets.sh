@@ -11,4 +11,5 @@ bash modeles.sh && cp -r .cache/modeles "$D/modeles"
 E=.cache/esbuild; [ -d $E/node_modules/esbuild ] || npm i --silent --no-fund --no-audit --prefix $E esbuild@0.28.2 >/dev/null
 [ -d $E/node_modules/acorn ] || npm i --silent --no-fund --no-audit --prefix $E acorn@8 >/dev/null
 node tools/langues.js "$D"
+node tools/motifs.js "$D"
 node tools/allege.js "$D"

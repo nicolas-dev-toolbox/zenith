@@ -1,7 +1,9 @@
 /* Collection : ce qui est vraiment passé au-dessus de soi. t = types, a = compagnies, p = couples compagnie-type, s = objets spatiaux ; {n passages, f premier, l dernier} */
 var Col=(function(){
 var D={t:{},a:{},p:{},s:{},v:{},g:{}},H=36e5,fresh=[],lazy=0;
-function load(){var j='';try{j=N.getCol?N.getCol():''}catch(e){}if(!j)try{j=localStorage.getItem('col')||''}catch(e){}if(j)try{var o=JSON.parse(j);['t','a','p','s','v'].forEach(function(k){D[k]=o[k]||{}});Object.keys(D.s).forEach(function(i){D.s[i].name=TN(D.s[i].name)});D.r=o.r;D.g=o.g||{}}catch(e){}}
+function load(){var j='';try{j=N.getCol?N.getCol():''}catch(e){}if(!j)try{j=localStorage.getItem('col')||''}catch(e){}if(j)try{var o=JSON.parse(j);['t','a','p','s','v'].forEach(function(k){D[k]=o[k]||{}});Object.keys(D.s).forEach(function(i){D.s[i].name=TN(D.s[i].name)});D.r=o.r;D.g=o.g||{};trie()}catch(e){}}
+/* une fois : les photos gardées avant la règle de media.js sont relues ; celles d'un autre modèle, ou d'une recherche générale, partent. Aucune carte n'est touchée */
+function trie(){if(D.g.med)return;Object.keys(D.v).forEach(function(i){var v=D.v[i];if(v.pic&&!(/Planespotters/.test(v.cr||'')&&Media.photo(v.link,v.type))){delete v.pic;delete v.cr;delete v.link}});Object.keys(D.t).forEach(function(t){delete D.t[t].im;delete D.t[t].ic});D.g.med=1}
 function save(){var j=JSON.stringify(D);if(N.setCol)N.setCol(j);else try{localStorage.setItem('col',j)}catch(e){}}
 /* « au-dessus » = dans le cercle choisi, rien d'autre */
 function over(d,radius){return d<=radius}
@@ -24,7 +26,7 @@ var MEME=null;
 function eu(t){if(!t||D.t[t])return t||'';if(!MEME){MEME={};Object.keys(GLO).forEach(function(c){var n=GLO[c].f+' '+GLO[c].n;(MEME[n]=MEME[n]||[]).push(c)})}var g=GLO[t];return g&&MEME[g.f+' '+g.n].find(function(c){return D.t[c]})||''}
 function plane(v,t){v.type=eu(v.type)||v.type;edit(v,t,al(v.call));var neu=plane0(v,t);if(neu)edit(v,t,al(v.call));pres(v);return neu}
 function plane0(v,t){var o=D.v[v.id],A=al(v.call);if(o&&t-o.l<H){if(t>o.l+6e4){o.l=t;lazy=1}if(!o.type&&v.type)type(v.id,v.type,v.reg);if(!o.call&&v.call){o.call=v.call;if(A){add('a',A,t);if(v.type)add('p',A+'-'+v.type,t);save()}}return false}
- D.v[v.id]={pic:o&&o.pic,cr:o&&o.cr,link:o&&o.link,n:(o?o.n:0)+1,t:t,l:t,type:v.type||'',call:v.call||'',reg:v.reg||''};if(v.type&&add('t',v.type,t,v))neuf({k:'t',id:v.type});if(A)add('a',A,t,v);if(A&&v.type)add('p',A+'-'+v.type,t);
+ if(o&&o.type!==(v.type||''))o={n:o.n};D.v[v.id]={pic:o&&o.pic,cr:o&&o.cr,link:o&&o.link,n:(o?o.n:0)+1,t:t,l:t,type:v.type||'',call:v.call||'',reg:v.reg||''};if(v.type&&add('t',v.type,t,v))neuf({k:'t',id:v.type});if(A)add('a',A,t,v);if(A&&v.type)add('p',A+'-'+v.type,t);
  var K=Object.keys(D.v);if(K.length>4000)K.sort(function(a,b){return D.v[a].l-D.v[b].l}).slice(0,200).forEach(function(q){delete D.v[q]});save();return true}
 /* un appareil compté sans type vient d'être identifié : sa carte est débloquée, à l'heure de son passage */
 function type(id,t,reg){var o=D.v[id];if(!o||o.type||!t)return false;o.type=t=eu(t)||t;o.reg=o.reg||reg||'';var A=al(o.call),n=add('t',t,o.l,o),e=D.t[t];if(o.d!=null&&!(e.d<=o.d))e.d=o.d;if(n)neuf({k:'t',id:t});if(A)add('p',A+'-'+t,o.l);save();return true}
