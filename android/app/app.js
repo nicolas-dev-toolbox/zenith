@@ -59,12 +59,12 @@ function ingest(list){var now=Date.now(),h=home();list.forEach(function(a){
  Object.keys(planes).forEach(function(k){if(now-planes[k].seen>(planes[k].sonde?36e4:serre()?15e4:7e4))delete planes[k]})}
 /* un relevé à la fois ; après un échec on espace les essais et on passe par l'autre source, pour ne pas se faire refuser */
 /* Services d'avions, dans l'ordre de préférence (même liste que Watch.U). Sans clé, sauf FlyItalyADSB (clé gratuite, réglages). Budgets et pauses : Quota.java ; code -1 = demande retenue, rien n'est parti.
-   airplanes.live retiré : fermé au public depuis août 2026. */
+   airplanes.live retiré : fermé au public depuis août 2026. ADSB One retiré : il refuse tout le monde (403), vérifié le 29/12/2026. */
 function boite(q,km,f){var a=km/111,o=a/Math.cos(q[0]/57.2958);return f((+q[0]-a).toFixed(2),(+q[1]-o).toFixed(2),(+q[0]+a).toFixed(2),(+q[1]+o).toFixed(2))}
 function uOgn(q){return boite(q,45,function(a,b,c,d){return'https://live.glidernet.org/lxml.php?a=0&c='+a+'&e='+b+'&b='+c+'&d='+d})}
 var RADAR=[function(q){return'https://opendata.adsb.fi/api/v3/lat/'+q[0]+'/lon/'+q[1]+'/dist/60'},function(q){return'https://api.flyitalyadsb.com/v2/lat/'+q[0]+'/lon/'+q[1]+'/dist/111'},function(q){return'https://api.adsb.lol/v2/point/'+q[0]+'/'+q[1]+'/60'},
- function(q){return boite(q,111,function(a,b,c,d){return'https://opensky-network.org/api/states/all?lamin='+a+'&lomin='+b+'&lamax='+c+'&lomax='+d})},function(q){return'https://avioadsb.org/v1/point/'+q[0]+'/'+q[1]+'/60'},function(q){return'https://api.adsb.one/v2/point/'+q[0]+'/'+q[1]+'/60'}],
- SRV=[['opendata.adsb.fi','adsb.fi'],['api.flyitalyadsb.com','FlyItalyADSB'],['api.adsb.lol','adsb.lol'],['opensky-network.org','OpenSky'],['avioadsb.org','AvioADSB'],['api.adsb.one','ADSB One'],['live.glidernet.org','Open Glider Network'],['api.v2.sondehub.org','SondeHub, ballons-sondes']],
+ function(q){return boite(q,111,function(a,b,c,d){return'https://opensky-network.org/api/states/all?lamin='+a+'&lomin='+b+'&lamax='+c+'&lomax='+d})},function(q){return'https://avioadsb.org/v1/point/'+q[0]+'/'+q[1]+'/60'}],
+ SRV=[['opendata.adsb.fi','adsb.fi'],['api.flyitalyadsb.com','FlyItalyADSB'],['api.adsb.lol','adsb.lol'],['opensky-network.org','OpenSky'],['avioadsb.org','AvioADSB'],['live.glidernet.org','Open Glider Network'],['api.v2.sondehub.org','SondeHub, ballons-sondes']],
  iRad=0,srcAt=0,maigreAt=0,enCours=0,pasAvant=0,tour=0,ognAt=0,polAt=0;
 try{var s0=JSON.parse(localStorage.getItem('src2'))||[0,0];iRad=RADAR[s0[0]]?s0[0]:0;srcAt=s0[1]}catch(e){}
 function serre(){return iRad>1&&iRad<5}
@@ -103,7 +103,7 @@ function releve(q){return new Promise(function(ok,ko){if(iRad&&Date.now()-srcAt>
    if(v>bon.n*1.3+2)bon={L:union(L,bon.L),n:v,i:i};else bon.L=union(bon.L,L);fin()}).catch(function(e){att--;if(err==null||e!==-1)err=e;if(fini)return;if(mieux&&!tout)fin();else va()})}
  va()})}
 /* aucun service ne voit tout : appli ouverte, un deuxième, à tour de rôle parmi ceux au budget large, est lu toutes les 20 s. Avant, un avion que lui seul voyait n'apparaissait qu'une minute sur cinq */
-var DUO=[0,1,5],duoAt=0,duoN=0,duoOff={};
+var DUO=[0,1],duoAt=0,duoN=0,duoOff={};
 function complement(q){var n=Date.now();if(n-duoAt<2e4)return;var L=DUO.filter(function(i){return i!==iRad&&!(duoOff[i]>n)});if(!L.length)return;duoAt=n;var i=L[duoN++%L.length];
  getJ(RADAR[i](q)).then(function(j){if(demo||!active)return;var A=lis(j),t=Date.now();if(maigre(A))return;A=A.filter(function(a){var p=planes[a.hex],s=a.seen_pos||0;return a.lat!=null&&s<=45&&(!p||t-1000*s>p.t+5e3)});if(!A.length)return;ingest(A);collect();pick();render()}).catch(function(){duoOff[i]=Date.now()+12e4})}
 function poll(force){var h=home(),now=Date.now();if(!h||!active)return;if(demo){demoTick();return}if(enCours&&now-enCours<15e3||!force&&(now<pasAvant||now-polAt<cadence()))return;enCours=polAt=now;

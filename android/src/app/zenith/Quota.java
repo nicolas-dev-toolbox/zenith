@@ -15,7 +15,6 @@ class Quota {
         S.put("api.adsb.lol", new int[] {480, 20000});
         S.put("opensky-network.org", new int[] {390, 20000});
         S.put("avioadsb.org", new int[] {95, 60000});
-        S.put("api.adsb.one", new int[] {0, 5000});
         S.put("api.v2.sondehub.org", new int[] {240, 1500}); // le service demande de ne pas l'interroger en boucle
         S.put("live.glidernet.org", new int[] {3000, 15000});
     }

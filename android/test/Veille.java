@@ -23,7 +23,7 @@ public class Veille {
         ok("planeurs : en vol seulement", g.length() == 1 && "GLID".equals(g.optJSONObject(0).optString("t")) && "dd0c07".equals(g.optJSONObject(0).optString("hex")));
         long j = 20000 * 86400000L; int k = 0, nuit = 0; for (int i = 0; i < 14400; i++) if (Quota.prend("api.adsb.lol", j + i * 6000L)) { k++; if (i > 11400) nuit++; } ok("budget étalé : " + k + " demandes, dont " + nuit + " après 19 h", k <= 480 && k > 470 && nuit > 60);
         long m = j + 3 * 86400000L; Quota.note("opendata.adsb.fi", 429, 300, m); ok("pause demandée par le service", !Quota.prend("opendata.adsb.fi", m + 299000) && Quota.prend("opendata.adsb.fi", m + 301000));
-        Quota.note("api.adsb.one", 403, 0, m); ok("service fermé : laissé tranquille 12 h", !Quota.prend("api.adsb.one", m + 3600000L) && Quota.prend("api.adsb.one", m + 13 * 3600000L));
+        Quota.note("avioadsb.org", 403, 0, m); ok("service fermé : laissé tranquille 12 h", !Quota.prend("avioadsb.org", m + 3600000L) && Quota.prend("avioadsb.org", m + 13 * 3600000L));
         Rythme r = new Rythme(); ok("heure inconnue : prudence", r.cap(3, 0) == 210); r.note(3, 11000, 0); r.note(4, 11000, 30); r.note(14, 11000, 40); ok("heure calme apprise, heure chargée surveillée", r.cap(3, 0) == 300 && r.cap(3, 55) == 210 && r.cap(14, 0) == 210 && r.cap(27, 0) == 210);
     }
     public static void main(String[] x) throws Exception {

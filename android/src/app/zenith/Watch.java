@@ -241,7 +241,7 @@ public class Watch extends Service {
     /** Avions en vol dans un relevé. */
     static int enVol(JSONArray L) { int n = 0; for (int i = 0; i < L.length(); i++) { JSONObject a = L.optJSONObject(i); if (a != null && a.has("lat") && !"ground".equals(a.optString("alt_baro"))) n++; } return n; }
     /** Services d'avions, dans l'ordre de préférence (même liste que RADAR dans app.js) ; budgets dans Quota. */
-    static final String[] U = {"https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60", "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111", "https://api.adsb.lol/v2/point/%.2f/%.2f/60", "", "https://avioadsb.org/v1/point/%.2f/%.2f/60", "https://api.adsb.one/v2/point/%.2f/%.2f/60"};
+    static final String[] U = {"https://opendata.adsb.fi/api/v3/lat/%.2f/lon/%.2f/dist/60", "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111", "https://api.adsb.lol/v2/point/%.2f/%.2f/60", "", "https://avioadsb.org/v1/point/%.2f/%.2f/60"};
     static final int OS = 3;
     /** Dernier relevé fait par un service au budget serré : la veille s'espace. */
     static boolean serre() { return src > 1 && src < 5; }
