@@ -2,7 +2,7 @@
 // node tools/langues.js --manque [code]    textes français sans traduction (doit être vide avant de livrer)
 // Dictionnaire : "texte": "traduction" ; "fichier.js¦texte" l'emporte ; "/motif/" pour une expression régulière ; "@pays" ajouté tout seul (Intl) ; "~" = règles [motif, remplacement].
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),ac=require(path.join(R,'.cache/esbuild/node_modules/acorn'));
-const HORS=/^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossaire|decor|langue)/,L=fs.readdirSync(R+'/langues').filter(f=>/^[a-z]{2}\.json$/.test(f)).map(f=>f.slice(0,2));
+const HORS=/^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossaire|decor|langue|media)/,L=fs.readdirSync(R+'/langues').filter(f=>/^[a-z]{2}\.json$/.test(f)).map(f=>f.slice(0,2));
 const norm=s=>s.replace(/[’\u2019]/g,"'").replace(/\u00a0/g,' ');
 function dico(code){const d=JSON.parse(fs.readFileSync(R+'/langues/'+code+'.json','utf8')),m=new Map(),reg=(d['~']||[]).map(r=>[new RegExp(r[0],'g'),r[1]]);delete d['~'];
  const a=new Intl.DisplayNames(['fr'],{type:'region'}),b=new Intl.DisplayNames([code],{type:'region'}),A=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],pays={};for(const x of A)for(const y of A){let f;try{f=a.of(x+y)}catch(e){continue}if(f&&f!==x+y){m.set(norm(f),b.of(x+y));pays[f]=b.of(x+y)}}

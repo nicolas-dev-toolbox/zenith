@@ -79,8 +79,8 @@ ios/src/Ecran.swift   WKWebView, native side of `N`, sharing, backup
 
 ## Rules that must not break
 
-0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. A photo is shown only if its caption names the model (`media.js`, `Media.java`, `Regles.swift`, one shared file `motifs.txt` made by `tools/motifs.js`). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
-1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank.
+0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. The caption is scored against **every** known type and the photo is shown only if ours wins (`porte` and `note`); no caption, no photo; a family article or a generic picture never stands in for a model (`media.js`, `Media.java`, `Regles.swift`, one shared file `motifs.txt` made by `tools/motifs.js`). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
+1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank. A type that no longer flies, or that no tracker has ever seen, is not offered as something to find (`introuvable` in `familles.js`).
 2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
 3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position.
 4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.

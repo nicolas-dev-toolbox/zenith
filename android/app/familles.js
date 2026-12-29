@@ -21,3 +21,8 @@ ZZZZ:{g:'Modèle sans code officiel',a:'',w:'Homebuilt_aircraft',q:['Homebuilt',
 var FAMW={};Object.keys(FAM).forEach(function(k){var f=FAM[k];TYPES[k]=[GLO[k].n,f.w];f.ex=f.a?'Exemple : '+f.a+', pas celui que tu as croisé':'Exemple de construction amateur';FAMW[f.w]=f.ex;FAMW[f.q.join(' ')]=f.ex});
 /* indicatif français des ULM : F-J suivi de 3 lettres (l'immatriculation, elle, commence par le numéro du département) */
 function indicUlm(r){return/^F-?J[A-Z]{3}$/.test(r||'')}
+
+/* introuvables : retirés du service partout, ou absents d'une base mondiale de 650 000 appareils réels. Ils ne sont pas proposés à la recherche ; s'ils passent quand même, la carte est donnée comme les autres.
+   Retraits vérifiés : Beluga A300-600ST (dernier vol le 29 janvier 2026), An-225 (détruit en 2022), KC-135E, A-3 et BAC One-Eleven. */
+var FINI={A3ST:1,A225:1,K35E:1,A3:1,BA11:1};
+function introuvable(t){return FINI[t]?'fini':typeof t==='string'&&GLO[t]&&!FAM[t]&&RARE.t[t]&&!RARE.t[t].n?'jamais':''}

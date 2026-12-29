@@ -148,22 +148,41 @@ enum Annonces {
     }
 }
 
-/// Le bon média pour le bon appareil : même règle que app/media.js et Media.java, motifs dans motifs.txt.
+/// Le bon média pour le bon appareil : la légende est comparée à tous les modèles, le nôtre doit être le meilleur. Même règle que app/media.js et Media.java, motifs dans motifs.txt.
 enum Media {
-    static let D: (Set<String>, [String: String]) = {
-        let t = Fichiers.texte("motifs.txt")
-        var L = t.split(separator: "\n").map(String.init); if L.isEmpty { return ([], [:]) }
-        let f = Set(L.removeFirst().split(separator: " ").map(String.init)); var o: [String: String] = [:]
-        for l in L { let c = l.split(separator: "\t", maxSplits: 1).map(String.init); if c.count == 2 { o[c[0]] = c[1] } }
-        return (f, o)
+    struct Motif { let x: NSRegularExpression; let f: [String] }
+    static let vagues: Set<String> = ["ULAC", "GLID", "GLIM", "BALL", "SHIP", "GYRO", "PARA", "DRON", "ZZZZ"]
+    static let D: [String: Motif] = {
+        var o: [String: Motif] = [:]
+        for l in Fichiers.texte("motifs.txt").split(separator: "\n") {
+            let c = l.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            if c.count > 2, let x = try? NSRegularExpression(pattern: c[1]) { o[c[0]] = Motif(x: x, f: c[2].split(separator: " ").map(String.init)) }
+        }
+        return o
     }()
     static func legende(_ u: String) -> String {
         guard let r = u.range(of: "planespotters\\.net/photo/[0-9]+/[^?#]+", options: .regularExpression), let n = u[r].split(separator: "/").last else { return "" }
         return n.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
     }
+    /// Accord entre une légende et un modèle : un chiffre reconnu compte triple, le bon constructeur l'emporte.
+    static func note(_ s: String, _ t: Motif?) -> Int {
+        guard let t = t else { return 0 }
+        let z = s as NSString; var n = 0, mot = false
+        for m in t.x.matches(in: s, range: NSRange(location: 0, length: z.length)) {
+            let w = z.substring(with: m.range).replacingOccurrences(of: "-", with: ""); if w.isEmpty { continue }
+            let chiffre = w.contains { $0.isNumber }, lettre = w.contains { $0.isLetter }
+            n += w.count * (chiffre ? 3 : 1); if lettre && w.count > 2 { mot = true }
+        }
+        if n == 0 { return 0 }
+        let e = "-" + s + "-"; if t.f.contains(where: { e.contains("-" + $0 + "-") }) { return n + 100 }
+        return mot ? n : 0
+    }
     static func photo(_ u: String, _ type: String) -> Bool {
-        let s = legende(u); if type.isEmpty || s.isEmpty { return true }
-        if let m = D.1[type], s.replacingOccurrences(of: "^n[0-9][a-z0-9]*-", with: "", options: .regularExpression).range(of: m, options: .regularExpression) != nil { return true }
-        return !D.0.isEmpty && !s.split(separator: "-").contains { D.0.contains(String($0)) }
+        if type.isEmpty { return true }
+        var s = legende(u); if s.isEmpty { return false }
+        if vagues.contains(type) { return true }
+        s = s.replacingOccurrences(of: "^n[0-9][a-z0-9]*-", with: "", options: .regularExpression)
+        let n = note(s, D[type]); if n == 0 { return false }
+        return !D.contains { !vagues.contains($0.key) && note(s, $0.value) > n }
     }
 }

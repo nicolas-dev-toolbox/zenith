@@ -79,6 +79,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | BAe 146-300 | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/BAE146-300 |
 | BAe Jetstream 41 | Brett Harrison (vitres assombries pour Zénith) | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/JS41 |
 | BAE Systems Hawk | Daniel Strawn, StuartC | GPL-2.0 | https://github.com/FGMEMBERS/BAE-Hawk |
+| Ballons-sondes (RS41, M10, M20, DFM, iMet, amateurs) | Zénith | CC0 | https://github.com/nicolas-dev-toolbox/zenith/blob/main/android/tools/sondes.py |
 | Beechcraft 18 | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Beechcraft-C18S |
 | Beechcraft 1900D | Syd Adams | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/b1900d |
 | Beechcraft Baron 58 | Adrián Fernández (awall086) | GPL-2.0 | https://github.com/awall086/b58baron |
@@ -1923,6 +1924,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/g109.glb` | GPL-2.0 | Emmanuel Baranger, Jon Stockill |
 | `x3d/g115.glb` | GPL-2.0 | Emmanuel Baranger, Jon Stockill |
 | `x3d/g164.glb` | GPL-2.0 | Guillaume Chauvat |
+| `x3d/gdfm.glb` | CC0 | Zénith |
 | `x3d/gl5t.glb` | GPL-2.0 | Brett Harrison (fuselage raccourci pour Zénith) |
 | `x3d/glad.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/glex.glb` | GPL-2.0 | Brett Harrison |
@@ -1934,6 +1936,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/h53s.glb` | GPL-2.0 | Josh Babcock, Pierre Duval, StuartC |
 | `x3d/h60.glb` | GPL v2 | Emmanuel Baranger (3D), Detlef Faber, Gary Brown (peinture) |
 | `x3d/h64.glb` | GPL-2.0 | StuartC |
+| `x3d/hamb.glb` | CC0 | Zénith |
 | `x3d/har.glb` | GPL-2.0 | Petar Jedvaj, Andy Ross, Gary Brown, StuartC, Raptor, Brendan Black, Julian Smith, Ludovic Brenta |
 | `x3d/hawk.glb` | GPL-2.0 | Daniel Strawn, StuartC |
 | `x3d/hcat.glb` | GPL-2.0 | Emmanuel Baranger |
@@ -1941,6 +1944,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/hunt.glb` | GPL-2.0 | Vivian Meazza |
 | `x3d/huri.glb` | GPL-2.0 | équipe FlightGear (Vivian Meazza) |
 | `x3d/il76.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/imet.glb` | CC0 | Zénith |
 | `x3d/isis.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
 | `x3d/j3.glb` | GPL-3.0 | David Megginson, Jim Wilson, Don Lavelle |
 | `x3d/j328.glb` | GPL v2 | Heiko Schulz, xcvb85, clm76, Jentron |
@@ -1971,6 +1975,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/mi24.glb` | GPL-2.0 | Emmanuel Baranger, Zel, Raptor |
 | `x3d/mir2.glb` | GPL-2.0 | Emmanuel Baranger, 5H1N0B1, F-Sig |
 | `x3d/mira.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/mm10.glb` | CC0 | Zénith |
+| `x3d/mm20.glb` | CC0 | Zénith |
 | `x3d/mrf1.glb` | GPL-2.0 | Charles Ingels, Alexis Laille |
 | `x3d/mt6.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/navi.glb` | GPL-2.0 | Emmanuel Baranger, Samaliet |
@@ -2011,6 +2017,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/rafale.glb` | GPL v2 | Fabrice Kauffmann |
 | `x3d/rall.glb` | GPL-2.0 | Patrice Poly |
 | `x3d/resursdk.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
+| `x3d/rs41.glb` | CC0 | Zénith |
 | `x3d/s22t.glb` | GPL-2.0 | Benedikt Wolf (D-ECHO) |
 | `x3d/s58p.glb` | GPL-2.0 | Emmanuel Baranger, Reagan Thomas, Maik Justus |
 | `x3d/s6.glb` | GPL-2.0 | Emmanuel Baranger |
@@ -2027,6 +2034,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/sgup.glb` | GPL-2.0 | Pierre Duval |
 | `x3d/ship.glb` | GPL-2.0 | Anders Gidenstam |
 | `x3d/skymed.glb` | CC0-1.0 (création originale) | Zénith (tools/orbite.py) |
+| `x3d/sond.glb` | CC0 | Zénith |
 | `x3d/spit.glb` | GPL-2.0 | Detlef Faber |
 | `x3d/star.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/su25.glb` | GPL-3.0 | Petar Jedvaj, Stuart Cassie, Raptor, Gary Brown |
