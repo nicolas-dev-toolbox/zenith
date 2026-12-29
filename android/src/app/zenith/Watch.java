@@ -1055,7 +1055,7 @@ public class Watch extends Service {
       /* Since the previous reading: did it cross the circle, and how far away? The position may have moved, compute again. */
       long quand = now;
       double seg = d,
-        topInset = alt,
+        highestAlt = alt,
         radius = Store.reachKm(alt);
       boolean inside = d <= radius;
       if (p != null && o[5] > p[5] && o[5] - p[5] < (alt > 5000 && p[4] > 5000 ? 1500000 : 480000)) {
@@ -1064,8 +1064,8 @@ public class Watch extends Service {
           seg = c[0];
           if (!inside) {
             quand = (long) c[1];
-            topInset = c[2];
-            radius = Store.reachKm(topInset);
+            highestAlt = c[2];
+            radius = Store.reachKm(highestAlt);
           }
         }
       }
@@ -1075,7 +1075,7 @@ public class Watch extends Service {
         if (c != null && c[0] < radius) {
           seg = c[0];
           quand = (long) c[1];
-          topInset = c[2];
+          highestAlt = c[2];
         }
       } // Took off between two readings, or passed during an interruption.
       if (seg > radius) continue;
@@ -1088,7 +1088,7 @@ public class Watch extends Service {
         Store.closer(this, hex, seg, fwd);
         continue;
       }
-      alt = topInset;
+      alt = highestAlt;
       if (type.length() == 0) {
         type = identify(hex, a);
         if (!Names.possible(this, type, blurred ? 0 : gs, alt)) {

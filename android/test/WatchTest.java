@@ -280,7 +280,7 @@ public class WatchTest {
       double h = (polls * 3600.0) / S;
       if (q == 0) dayOf = h;
       System.out.printf(
-        Locale.FRANCE_TIME,
+        Locale.FRANCE,
         "%s : %d passages, %.1f %% captés, %d faux, écart médian %.0f m, 9 sur 10 sous %.0f m, %.0f relevés par heure, %d retenus%n",
         nameText[q],
         vrais,

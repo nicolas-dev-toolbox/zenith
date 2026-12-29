@@ -183,13 +183,13 @@ final class SkyWatch {
             defer { earlierObs[hex] = o }
             let sonde = hex.hasPrefix("so-"), d = hypot(en.0, en.1); la_.insert(hex); if landed { if !sonde { zone.append(o) }; continue }
             if d < 60 { RunLog.trace(hex, la, lo, alt, now) }
-            var quand = now, seg = d, topInset = alt; let inside = d <= Planner.RADIUS
-            if let q = p, o.t > q.t, o.t - q.t < (alt > 5000 && q.alt > 5000 ? 1500000 : 480000) { let c = Planner.nearest(q, o); if c.0 < seg { seg = c.0; if !inside { quand = Int64(c.1); topInset = c.2 } } }
-            if p == nil && elapsed > 0 { if alt < 5000 && d < 60 && !sonde { appeared += 1 }; if !vc.2, !inside, let c = Planner.earlier(o, elapsed), c.0 < Planner.RADIUS { seg = c.0; quand = Int64(c.1); topInset = c.2 } }
+            var quand = now, seg = d, highestAlt = alt; let inside = d <= Planner.RADIUS
+            if let q = p, o.t > q.t, o.t - q.t < (alt > 5000 && q.alt > 5000 ? 1500000 : 480000) { let c = Planner.nearest(q, o); if c.0 < seg { seg = c.0; if !inside { quand = Int64(c.1); highestAlt = c.2 } } }
+            if p == nil && elapsed > 0 { if alt < 5000 && d < 60 && !sonde { appeared += 1 }; if !vc.2, !inside, let c = Planner.earlier(o, elapsed), c.0 < Planner.RADIUS { seg = c.0; quand = Int64(c.1); highestAlt = c.2 } }
             if seg > Planner.RADIUS { if !sonde { zone.append(o) }; continue }
             let fwd = inside && !vc.2 ? Planner.closestApproach(o) : seg; seenSet[hex] = now; o.deja = true; passedAt = now; if !sonde { zone.append(o) }
             if recentlySeen { RunLog.closestPass(hex, seg, fwd); continue }
-            alt = topInset; if type.isEmpty { type = await identify(hex, &a); if !AircraftNames.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }; learn(hex, &a) }
+            alt = highestAlt; if type.isEmpty { type = await identify(hex, &a); if !AircraftNames.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }; learn(hex, &a) }
             let nu = RunLog.newOne(type), km = min(seg, fwd); RunLog.catches(hex, type, call, txt(a["r"]), alt, quand, km); AlertRules.record(AircraftNames.type(type), nu, AircraftNames.rare(type))
             if SkyWatch.visible || now - quand > 300000 || !AlertRules.aircraft(cfg, type, nu, km) { continue }
             AlertRules.tally(); await saysAloud(a, type, call, alt, nu, km)
