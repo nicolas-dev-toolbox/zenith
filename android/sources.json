@@ -2282,14 +2282,14 @@
   "FA10": "tools/legers2.py FA10 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "LJ40": "tools/legers2.py LJ40 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "B505": "tools/helicos.py B505 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
-  "A119": "tools/helicos.py A119 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "A119": "tools/serie3.py A119 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
   "B212": "tools/helicos.py B212 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
   "B412": "tools/helicos.py B412 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
   "NH90": "tools/helicos.py NH90 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "A189": "tools/helicos.py A189 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "PUMA": "tools/helicos.py PUMA ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), SKYbrary_txt",
   "MI8": "tools/helicos.py MI8 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, planesdb/database",
-  "S92": "tools/helicos.py S92 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "S92": "tools/serie3.py S92 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
   "C30J": "tools/legendes.py C30J ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
   "C295": "tools/geants.py C295 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv",
   "CN35": "tools/geants.py CN35 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata)",
@@ -2297,7 +2297,27 @@
   "C175": "tools/legers2.py C175 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv",
   "PA44": "tools/legers2.py PA44 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
   "C340": "tools/legers2.py C340 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), AeroSandbox planephd airplanes_data.csv, SKYbrary_txt",
-  "SU95": "tools/legers2.py SU95 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt"
+  "SU95": "tools/legers2.py SU95 ; dimensions, croisière, autonomie, premier vol : Touchdown (type_specs, type_wikidata), esp32_flight_radar aircraft_specs.csv, SKYbrary_txt",
+  "C919": "tools/serie3.py C919 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "T204": "tools/serie3.py T204 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "DC93": "tools/serie3.py DC93 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "DC91": "tools/serie3.py DC91 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "F28": "tools/serie3.py F28 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AJ27": "tools/serie3.py AJ27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "L188": "tools/serie3.py L188 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "F27": "tools/serie3.py F27 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "IL18": "tools/serie3.py IL18 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "IL62": "tools/serie3.py IL62 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "A148": "tools/serie3.py A148 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AN72": "tools/serie3.py AN72 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "C210": "tools/serie3.py C210 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68 ; même cellule que le T210, donc 0,936 au contrôle des jumeaux : différence faite sur les vitres (porte puis une longue vitre), peinture d’office ambre contre gris acier",
+  "C411": "tools/serie3.py C411 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "E110": "tools/serie3.py E110 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "P68": "tools/serie3.py P68 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "CT4": "tools/serie3.py CT4 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "A109": "tools/serie3.py A109 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "B429": "tools/serie3.py B429 ; dimensions, croisière, autonomie, premier vol : kiseloMlyako/SKYbrary_txt, LauYeeYu/Touchdown (type_specs, type_wikidata), michalfudali/requiem-aircraft (ENAC CADO) pour le P68",
+  "AS50": "tools/serie3.py AS50 (remplace celui de avion.py : cabine trop haute, nez trop rond)"
  },
  "livrees_reportees": {
   "mode_d_emploi": "python3 -I tools/transfert.py <atlas>/<m>/model.glb <AI converti>.glb <AI>/Textures/Default/<x>-tex.png <atlas>/<m>/liv/default.webp <long> <env> garde=1 vue=controle.jpg SORTIE=peinture.png ... ; puis tools/planche_liv.js",
@@ -3656,6 +3676,94 @@
   "B350": {
    "photo": "efimovnikita/luaw-aircraft-photos : B350.jpg",
    "vu": "empennage en T, ailettes, hublots ronds sur un long fuselage, dérive à arête, hélices quadripales : conformes"
+  },
+  "C919": {
+   "photo": "aeroguesser/Aircraft-Library : COMAC C919 None A13.webp, COMAC C919 None NA6.jpg, Comac C919 None A8.jpg",
+   "vu": "moyen-courrier à aile basse en flèche à ailettes, deux réacteurs sous l’aile, plan horizontal bas, dérive en flèche, nez rond, longue rangée de hublots : comparés et conformes"
+  },
+  "T204": {
+   "photo": "aeroguesser/Aircraft-Library : Tupolev Tu-204 None A10.jpg, Tupolev Tu-204 None A14.jpg",
+   "vu": "fuselage long et fin, réacteurs avancés sous l’aile, hautes ailettes, grande dérive, plan horizontal bas, nez pointu : comparés et conformes"
+  },
+  "DC93": {
+   "photo": "aeroguesser/Aircraft-Library : McDonnell_Douglas DC-9 None A17.jpg, McDonnell_Douglas DC-9 None NA22.jpg",
+   "vu": "réacteurs fuselés à l’arrière, plan horizontal en T, aile basse sans ailettes, petites glaces, longue rangée de hublots, cône de queue effilé : comparés et conformes"
+  },
+  "DC91": {
+   "photo": "aeroguesser/Aircraft-Library : Mcdonnell_Douglas DC-9 None A9.jpg, Mcdonnell_Douglas DC-9 None NA11.jpg",
+   "vu": "fuselage court, réacteurs à l’arrière près de l’aile, empennage en T, aile basse, petites glaces : version courte du DC-9 : comparés et conformes"
+  },
+  "F28": {
+   "photo": "aeroguesser/Aircraft-Library : Fokker F28 Fellowship A17.jpg, Fokker F28 Fellowship NA22.jfif",
+   "vu": "réacteurs arrière, dérive très inclinée à longue arête, empennage en T, aile basse peu en flèche, nez long, porte avant : comparés et conformes"
+  },
+  "AJ27": {
+   "photo": "aeroguesser/Aircraft-Library : Comac C909 None A15.jpg, Comac C909 None NA20.jpg",
+   "vu": "gros réacteurs arrière, empennage en T sur une dérive large, ailettes, fuselage court, porte arrière devant les réacteurs : comparés et conformes"
+  },
+  "L188": {
+   "photo": "aeroguesser/Aircraft-Library : Lockheed L-188 Electra NVA8.jpg, Lockheed L-188 Electra VA1.jpg, Lockheed L-188 Electra VA3.jpg",
+   "vu": "quatre turbopropulseurs à larges pales, aile basse droite et courte, grands hublots carrés espacés, dérive à arête, plan horizontal bas : comparés et conformes"
+  },
+  "F27": {
+   "photo": "aeroguesser/Aircraft-Library : Fairchild F-27 None NA4.jpg",
+   "vu": "aile haute à grand allongement, deux longues nacelles sous l’aile, hélices quadripales, grands hublots ovales, longue arête de dérive, nez pointu : comparés et conformes"
+  },
+  "IL18": {
+   "photo": "aeroguesser/Aircraft-Library : Ilyushin IL-18 Coot NVA8.jpg, Ilyushin IL-18 Coot VA1.jpg, Ilyushin IL-18 Coot VA3.jpg",
+   "vu": "quatre turbopropulseurs devant une aile basse effilée, hélices quadripales, hublots ronds espacés, dérive droite à longue arête, plan bas : comparés et conformes"
+  },
+  "IL62": {
+   "photo": "aeroguesser/Aircraft-Library : Ilyushin Il-62 Classic A14.jpg, Ilyushin Il-62 Classic NA19.jpg",
+   "vu": "quatre réacteurs accolés par paires à l’arrière, aile basse en flèche, empennage en T à gros fuseau qui avance devant la dérive : comparés et conformes"
+  },
+  "A148": {
+   "photo": "aeroguesser/Aircraft-Library : Antonov An-148 None NA5.jpg",
+   "vu": "aile haute à dièdre négatif, réacteurs pendus sous l’aile, haute dérive en T, consoles de train sur les flancs, nez rond, glaces en bandeau : comparés et conformes"
+  },
+  "AN72": {
+   "photo": "aeroguesser/Aircraft-Library : Antonov An-72 Coaler C1.jpg",
+   "vu": "deux gros réacteurs posés sur l’aile contre le fuselage, aile haute à dièdre négatif, haute dérive en T, consoles de train, queue relevée : comparés et conformes"
+  },
+  "C210": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 210 Centurion G14_R18.jfif, Cessna 210 Centurion NG19_R18.jpg",
+   "vu": "aile haute sans hauban, train rentré, porte vitrée puis une longue vitre arrondie, dérive en flèche à arête, hélice tripale : comparés et conformes"
+  },
+  "C411": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 411 None G3.jpg, Cessna 411 None NG8.jpg",
+   "vu": "bimoteur à aile basse, réservoirs de bout d’aile, quatre hublots ovales, nez long, dérive en flèche, plan bas, hélices tripales : comparés et conformes"
+  },
+  "E110": {
+   "photo": "aeroguesser/Aircraft-Library : Embraer EMB_110 Bandeirante A4.jpg, Embraer EMB_110 Banderante A3.avif",
+   "vu": "biturbopropulseur à aile basse, huit hublots carrés, nez long, dérive en flèche à arête, quille ventrale, porte avant : comparés et conformes"
+  },
+  "P68": {
+   "photo": "aeroguesser/Aircraft-Library : Parenavia P.68 Victor NG2_2017.jpg, Vulcanair P68 None G7.jpg, Vulcanair P68 None NG12.jfif",
+   "vu": "bimoteur à aile haute rectangulaire sans hauban, nez en obus vitré, nacelles plates, train fixe caréné, trois vitres par côté, dérive en flèche : comparés et conformes"
+  },
+  "CT4": {
+   "photo": "aeroguesser/Aircraft-Library : PAC CT4 Airtrainer NT3.jpg",
+   "vu": "aile basse courte, grande verrière bulle, train tricycle fixe sans carénage, dérive en flèche, plan bas, hélice tripale : comparés et conformes"
+  },
+  "A109": {
+   "photo": "aeroguesser/Aircraft-Library : AgustaWestland AW-109 None H10_R18.jfif, AgustaWestland AW-109 None NH10_R18.webp",
+   "vu": "nez long et plongeant, haut carénage du mât, rotor à quatre pales, deux tuyères, dérive et quille en flèche, rotor de queue bipale à gauche, train rentré : comparés et conformes"
+  },
+  "A119": {
+   "photo": "aeroguesser/Aircraft-Library : AgustaWestland AW-119 Koala H10_R18.jfif, AgustaWestland AW-119 Koala NH10_R18.jpg, AgustaWestland AW119 Koala H2.avif",
+   "vu": "cellule d’AW109 sur patins, une seule tuyère, quatre pales, haut carénage du mât, dérive et quille en flèche, rotor de queue bipale à gauche : comparés et conformes"
+  },
+  "B429": {
+   "photo": "aeroguesser/Aircraft-Library : Bell 429 GlobalRanger H6.jpg, Bell 429 GlobalRanger NH6.jpg, Bell 429 Global_Ranger H3.jpg",
+   "vu": "cabine bulbeuse à trois grandes vitres, quatre pales, patins, plan à petites dérives de bout, dérive en flèche vers le haut, rotor de queue à quatre pales à gauche : comparés et conformes"
+  },
+  "S92": {
+   "photo": "aeroguesser/Aircraft-Library : Sikorsky S-92 Superhawk H4.jpg, Sikorsky S-92 Superhawk H8.webp, Sikorsky S-92 Superhawk NH4.jpg",
+   "vu": "cabine haute, quatre pales, rangée de hublots, gros carénages de flanc, train tricycle, pylône incliné, rotor de queue et plan horizontal à droite : comparés et conformes"
+  },
+  "AS50": {
+   "photo": "aeroguesser/Aircraft-Library : Eurocopter AS350 Écureuil H2.jpg",
+   "vu": "modèle redessiné le 29/12/2026 d’après cette photo : bulle ronde, deux vitres latérales, vitre basse, capot étroit, poutre conique, dérive haute et quille, trois pales, rotor de queue bipale à droite : conformes"
   }
  },
  "livrees_comparees": {
@@ -3763,8 +3871,12 @@
   }
  },
  "a_reprendre": {
-  "AS50": "comparé le 29/12/2026 à « Eurocopter AS350 Écureuil H2.jpg » (aeroguesser/Aircraft-Library) : cabine trop haute et trop courte, nez trop rond, à redessiner",
   "C170": "nez et dérive à affiner d’après photo",
-  "C175": "nez trop lourd, à affiner d’après photo"
+  "C175": "nez trop lourd, à affiner d’après photo",
+  "EH10": "dessiné puis écarté le 29/12/2026 : nez et flancs trop ronds comparés à « AgustaWestland AW101 Merlin »",
+  "NH90": "dessin de tools/helicos.py encore trop rond comparé aux photos (coque à arêtes)",
+  "A169": "nombre de pales du rotor de queue illisible sur les photos vues",
+  "YK42 YK40 DHC7 M28": "dessinés (tools/serie3.py, ou DH7 de fgdata), mais les photos vues ne montrent qu’une partie de l’appareil : à comparer à une photo entière",
+  "C206 AA5 BE23 PA38 AC11 HUSK PA25 C188 BL8 S108 LA4 SS2P C320 COL3 PAY3 SBR1 HA4T BE65 EC20 H269 EN28": "photos vues et dimensions trouvées, il manque l’année du premier vol dans une source lisible"
  }
 }
