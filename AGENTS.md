@@ -33,7 +33,8 @@ ios/                  Swift shell for iPhone, see below
 android/langues/      one file per language: French text -> translation
 android/test tools/   checks, generators
 catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
-docs/                 GitHub Pages site for friend links
+docs/                 web page (GitHub Pages), in English, also opened by friend links
+resources/            example of a scheduled task for an AI agent that adds models
 ```
 
 Names in the code are French. Keep them that way, comments included.
@@ -57,6 +58,7 @@ adb install -r zenith.apk
 - `livre.sh "v1.02"` is the owner's release script: build, checks, secret scan, commit, push.
 - Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes the Android file with the version of `AndroidManifest.xml`; `Release iPhone` then adds `Zenith.ipa` when a Mac is free, without ever failing the release. An assistant prepares the version, it does not publish. The app is only ever handed over through the releases: never send an APK in a chat.
 - Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
+- README and web page images: `node tools/captures.js`, its header says how. No real place on them.
 - The page also runs in a desktop browser with a fake bridge: see how `test/ui.js` defines `window.N`.
 
 ## iOS

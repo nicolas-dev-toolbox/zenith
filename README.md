@@ -1,9 +1,9 @@
-<p align="center"><img src="docs/img/banner.jpg" alt="Zénith: a fan of cards, from a common Airbus to a mythic Antonov" width="100%"></p>
+<p align="center"><img src="docs/img/banner.jpg" alt="Zénith: a fan of cards, from a common Airbus to the mythic Space Station" width="100%"></p>
 
 <p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
 Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
 
-<p align="center"><a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for Android</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for iPhone</b></a> (trial, <a href="ios/README.md">how to install</a>)</p>
+<p align="center"><a href="https://nicolas-dev-toolbox.github.io/zenith/"><b>Web page</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for Android</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for iPhone</b></a> (trial, <a href="ios/README.md">how to install</a>)</p>
 
 <p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
@@ -14,6 +14,22 @@ Planes, helicopters, satellites, rocket stages and weather balloons become cards
 1. You carry your phone. Zénith keeps an eye on a 25 km circle around you, even when the app is closed.
 2. Something flies through the circle: you get its card. No random draws and nothing to buy. If it did not fly over, you do not have it.
 3. Tap the card to turn the aircraft in 3D, flip it to see where it passed, or point your phone at the sky to find it.
+
+## In 3D, in the sky it flew through
+
+<img src="docs/img/scenes.jpg" alt="The Space Station in orbit and above the northern lights, a Boeing 777 at sunset, a Rafale in a storm, a helicopter in the morning, an Airbus in daylight" width="100%">
+
+Aircraft fly through eight skies: the weather right now, morning, daylight, sunset, overcast, rain, storm and night. Satellites get four: orbit, sunrise, northern lights and the Milky Way.
+
+## The right picture for the right aircraft
+
+A card never shows a lookalike. Zénith picks, in this order:
+
+1. the 3D model in the checked livery of the airline that flew over you;
+2. a photo of that very aircraft;
+3. the same model in plain white.
+
+A photo is shown only if its caption names that exact type, with its credit. An airline that does not fly a type is not written on its card, and an aircraft reported at a height or speed it cannot reach is ignored. If a picture is still wrong, one button on the page removes it.
 
 ## Six rarities
 
@@ -35,7 +51,7 @@ Profiles are encrypted on the phone and left on public [Nostr](https://nostr.com
 
 ## Install
 
-**Android**: open the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) on the phone, download the `.apk` file and open it, or [build it](#build) yourself.
+**Android**: open the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) on the phone, download the `.apk` file and open it, or [build it](#build) yourself. After that, the app offers each new version by itself.
 
 **iPhone**: a trial version. Download the `.ipa` file from the [latest release](https://github.com/nicolas-dev-toolbox/zenith/releases/latest) and install it from a computer with a free Apple ID: [how to](ios/README.md).
 
@@ -62,7 +78,8 @@ flowchart LR
 | [`android/langues`](android/langues) | Translations |
 | [`android/test`](android/test), [`android/tools`](android/tools) | Checks, and the tools that make the 3D models |
 | [`catalogue.json`](catalogue.json), `x3d`, `modeles`, `espace`, `vignettes` | 3D models and liveries, read directly by installed apps |
-| [`docs`](docs) | The web page opened by a friend's link |
+| [`docs`](docs) | The [web page](https://nicolas-dev-toolbox.github.io/zenith/), also opened by a friend's link |
+| [`resources`](resources) | An example of a scheduled task for an AI agent that adds models |
 
 Models are read from this repository, so a new one reaches every phone without an update.
 
@@ -82,6 +99,7 @@ Without your own signing key, the script makes a test key. Android refuses to in
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change
 - [MODELS.md](MODELS.md): add a 3D model or a livery
+- [resources/scheduled-task.txt](resources/scheduled-task.txt): a ready-made scheduled task, to have your own AI agent add models to your fork and open pull requests
 - [AGENTS.md](AGENTS.md): full guide for AI assistants (Claude, Gemini, ChatGPT, Copilot), useful to humans too
 
 ## Privacy

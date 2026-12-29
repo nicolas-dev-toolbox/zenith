@@ -159,6 +159,7 @@ Look at every render yourself: right livery, nose the right way, gear up, no flo
 
 ## For AI assistants
 
+- To run this regularly from your own fork, start from the example in [resources/scheduled-task.txt](resources/scheduled-task.txt).
 - Follow this file in order, and reserve before you build.
 - Check licences in the repository, not in a search result.
 - Do not reuse a photo or texture whose origin you cannot establish.

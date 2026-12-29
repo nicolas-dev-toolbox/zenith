@@ -7,6 +7,7 @@ Fork, change, open a pull request. Only the owner merges into `main` and publish
 3. In `android/`, run `bash controle.sh` (about one minute). It must be green.
 4. Interface change: add a screenshot. New text: add it to `langues/en.json`.
 5. New 3D model or livery: follow [MODELS.md](MODELS.md).
+6. To have an AI agent add models regularly, start from [resources/scheduled-task.txt](resources/scheduled-task.txt).
 
 Never commit a key, a token, a signing file, a real position or a list of real passages.
 
