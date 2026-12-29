@@ -389,7 +389,7 @@ public class Watch extends Service {
             if (sansAllure(a)) { a.remove("gs"); a.remove("track"); a.remove("true_heading"); } // des zéros ne sont pas une mesure
             boolean sol = "ground".equals(a.optString("alt_baro"));
             String hex = a.optString("hex"); double[] p = prev.get(hex); savoir(hex, a);
-            String type = a.optString("t"), call = a.optString("flight").trim();
+            String type = a.optString("t"), call = Names.vol(a.optString("flight").trim(), a.optString("r"));
             double alt = sol ? 0 : a.optDouble("alt_geom", a.optDouble("alt_baro", 0)) * 0.3048, la = a.getDouble("lat"), lo = a.getDouble("lon");
             double[] en = Store.enKm(lat, lon, la, lo); long vu = now - (long) (1000 * a.optDouble("seen_pos", 0));
             double[] pe = p == null ? null : Store.enKm(lat, lon, p[7], p[8]); if (p != null) { p[0] = pe[0]; p[1] = pe[1]; } // l'utilisateur a pu bouger

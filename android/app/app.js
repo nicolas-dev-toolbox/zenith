@@ -51,7 +51,7 @@ function ingest(list){var now=Date.now(),h=home();list.forEach(function(a){
  var p=planes[a.hex]||(planes[a.hex]={id:a.hex,tr:[]});
  var was=p.live?nowPos(p):null;p.fix=null;p.live=1;
  p.lat=a.lat;p.lon=a.lon;p.alt=ft*.3048;p.vs=(a.baro_rate!=null?a.baro_rate:a.geom_rate||0)*.3048/60;
- p.t=now-1000*Math.min(60,a.seen_pos||0);/* une fiche incomplète n'efface jamais ce qu'on savait déjà */p.call=(a.flight||'').trim()||p.call||'';p.reg=a.r||p.reg||'';p.type=a.t||p.type||'';p.desc=a.desc||p.desc||'';p.seen=now;
+ p.t=now-1000*Math.min(60,a.seen_pos||0);/* une fiche incomplète n'efface jamais ce qu'on savait déjà */p.reg=a.r||p.reg||'';p.call=vraiVol((a.flight||'').trim(),p.reg)||p.call||'';p.type=a.t||p.type||'';p.desc=a.desc||p.desc||'';p.seen=now;
  var l=p.tr[p.tr.length-1];if(!l||l[0]!==p.lat||l[1]!==p.lon){p.tr.push([p.lat,p.lon,p.alt,p.t]);if(p.tr.length>400)p.tr.shift()}
  if(sansAllure(a))a.gs=a.track=a.true_heading=null;var cap=a.track!=null?a.track:a.true_heading,z=a.gs&&cap!=null?null:mesure(p),v=a.gs||(z?z.v:a.gs!=null&&cap!=null?0:null);if(cap==null&&z&&z.v>25)cap=z.c;
  if(v!=null&&cap!=null){p.gs=v;p.track=cap;p.sur=1}else if(!p.sur){p.gs=0;p.track=0}p.flou=!p.sur;
@@ -128,6 +128,8 @@ function live(id){return id&&(id.indexOf('sat:')===0?vis.find(function(v){return
 function pick(){if(manual&&live(sel))return;manual=false;if(mode==='route'){mode='circle';goal=null}var s=sorted()[0]||vis[0];sel=s?s.id:null}
 /* ── fiche : trajet et photo ── */
 var meta={};
+/* un petit avion envoie souvent son immatriculation comme numéro de vol : OMM218 est OM-M218, pas le vol 218 d'une compagnie OMM */
+function vraiVol(c,r){return/^[A-Z]{3}\d/.test(c)&&r&&r.indexOf('-')>0&&r.replace(/-/g,'')===c?r:c}
 function route0(j){var f=j&&j.response&&j.response.flightroute;if(!f)return null;function ap(a){return{c:a.iata_code,n:ville(a.municipality||a.name,a.iata_code),lat:a.latitude,lon:a.longitude}}return{legs:[{o:ap(f.origin),d:ap(f.destination)}].concat(f.midpoint?[{o:ap(f.origin),d:ap(f.midpoint)},{o:ap(f.midpoint),d:ap(f.destination)}]:[]),air:f.airline&&f.airline.name,iata:f.callsign_iata}}
 function route1(j){var L=(j&&j._airports||[]).filter(function(a){return a&&a.lat!=null}).map(function(a){return{c:a.iata||a.icao,n:ville(a.location||a.name,a.iata),lat:+a.lat,lon:+a.lon}}),o=[];for(var i=1;i<L.length;i++)o.push({o:L[i-1],d:L[i]});return o.length?{legs:o}:null}
 /* deux bases libres, souvent fausses : on ne garde que ce qui colle au vol observé */
