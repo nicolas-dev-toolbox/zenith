@@ -6,7 +6,7 @@ struct Refus: Error { let dit: String; init(_ d: String) { dit = d } }
 /// Lecture HTTPS limitée aux sources connues : même liste qu'Api.java.
 enum Api {
     static let UA = "Zenith/1 (iOS; +https://github.com/nicolas-dev-toolbox/zenith)"
-    static let HOSTS: Set<String> = ["hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "api.adsb.one", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
+    static let HOSTS: Set<String> = ["hexdb.io", "db.satnogs.org", "api.adsb.lol", "adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com", "opensky-network.org", "avioadsb.org", "live.glidernet.org", "api.v2.sondehub.org", "api.adsbdb.com", "api.planespotters.net",
         "vrs-standing-data.adsb.lol", "en.wikipedia.org", "commons.wikimedia.org", "celestrak.org", "api.open-meteo.com", "raw.githubusercontent.com", "api.github.com"]
     static let KEY = "api.flyitalyadsb.com"
     private static func session(_ n: Int) -> URLSession { let c = URLSessionConfiguration.ephemeral; c.requestCachePolicy = .reloadIgnoringLocalCacheData; c.urlCache = nil; c.httpMaximumConnectionsPerHost = n; return URLSession(configuration: c) }
@@ -48,8 +48,8 @@ enum Api {
 /// Budget de demandes par service d'avions : mêmes limites que Quota.java, communes à l'interface et à la veille.
 enum Quota {
     static let NON = -1
-    static let ordre = ["opendata.adsb.fi", "api.flyitalyadsb.com", "api.adsb.lol", "opensky-network.org", "avioadsb.org", "api.adsb.one", "api.v2.sondehub.org", "live.glidernet.org"]
-    static let S: [String: (max: Int, ecart: Int64)] = ["opendata.adsb.fi": (0, 1100), "api.flyitalyadsb.com": (9500, 2100), "api.adsb.lol": (480, 20000), "opensky-network.org": (390, 20000), "avioadsb.org": (95, 60000), "api.adsb.one": (0, 5000), "api.v2.sondehub.org": (240, 1500), "live.glidernet.org": (3000, 15000)]
+    static let ordre = ["opendata.adsb.fi", "api.flyitalyadsb.com", "api.adsb.lol", "opensky-network.org", "avioadsb.org", "api.v2.sondehub.org", "live.glidernet.org"]
+    static let S: [String: (max: Int, ecart: Int64)] = ["opendata.adsb.fi": (0, 1100), "api.flyitalyadsb.com": (9500, 2100), "api.adsb.lol": (480, 20000), "opensky-network.org": (390, 20000), "avioadsb.org": (95, 60000), "api.v2.sondehub.org": (240, 1500), "live.glidernet.org": (3000, 15000)]
     /// jour UTC, demandes, pause jusqu'à, dernière demande, dernière réponse, dernier code
     private static var E: [String: [Int64]] = [:]; private static let verrou = NSRecursiveLock()
     private static func etat(_ h: String, _ now: Int64) -> [Int64] {

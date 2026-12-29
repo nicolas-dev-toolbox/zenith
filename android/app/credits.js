@@ -6,7 +6,6 @@ var L=[['Avions en direct',[
 ['adsb.lol','Position des avions','ODbL 1.0','https://adsb.lol'],
 ['OpenSky Network','Position des avions','Recherche et usage non commercial','https://opensky-network.org'],
 ['AvioADSB','Position des avions','CC BY-NC 4.0','https://avioadsb.org'],
-['ADSB One','Position des avions','Accès libre','https://adsb.one'],
 ['Open Glider Network','Planeurs et ballons','ODbL 1.0','https://www.glidernet.org'],
 ['SondeHub','Ballons-sondes','CC BY-SA 2.0','https://sondehub.org']]],
 ['Identification et trajets',[
