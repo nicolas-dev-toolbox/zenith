@@ -45,3 +45,11 @@ function titre(n,t){if(!t)return true;if(typeof FAM!=='undefined'&&FAM[t]){var m
 var DEDANS=/logo|cabin|interior|\bseat|cockpit|scale model|lounge|\bmap\b|users|crew|drawing|3-view|line art|diagram|schema|esquema|instrument|dashboard|panel|wreck|crash|accident|dismantl|scrap|report|undercarriage|landing gear|chassis|fahrwerk|propeller|\bengine|nose art|information board|plaque|overhead|museum display case|\.(svg|pdf|tiff?|ogv|webm|gif)$/i,VOLE=/aircraft|airplane|aeroplane|helicopter|rotorcraft|autogyro|gyrocopter|glider|sailplane|registration|airport|airfield|aerodrome|aviation|air ?show|air force|airlines|flugzeug|avion|aircraft in flight/i;
 function vue(n,cat,t){cat=String(cat||'').replace(/<[^>]*>/g,'');return!DEDANS.test(n)&&titre(String(n).replace(/^File:/,''),t)&&VOLE.test(cat)&&!/interiors?|cockpits?|cabins|undercarriage|landing gear|instrument panel|crashes|wrecks|swastika|\bbirds?\b|storks|animals|trees|insects|\bships\b|locomotives|automobiles/i.test(cat)}
 return{vue:vue,expr:expr,photo:photo,titre:titre,civile:civile,motif:motif,marques:marques,note:note,plat:plat,porte:porte,legende:legende}})();
+
+/* images et modèles 3D que l'utilisateur a signalés comme faux : plus jamais montrés, la source suivante prend la place. Un modèle refait depuis (autre empreinte) revient */
+var Refus=(function(){var K='zn.non',D={i:{},m:{}};try{D=Object.assign(D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function cle(u){return String(u||'').split('?')[0].split('/').pop().replace(/^\d+px-/,'').replace(/_(280|200|t|o)\.jpg$/,'')}
+function garde(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function sha(t,F){var m=MODELS[t];return m&&F['x3d/'+m.x+'.glb']&&F['x3d/'+m.x+'.glb'].sha||''}
+return{image:function(u){var k=cle(u);if(k){D.i[k]=1;garde()}},non:function(u){return!!D.i[cle(u)]},modele:function(t,F){D.m[t]=sha(t,F||{});garde();delete MODELS[t]},
+trie:function(F){Object.keys(D.m).forEach(function(t){if(MODELS[t]&&D.m[t]===sha(t,F||{}))delete MODELS[t]})},n:function(){return Object.keys(D.i).length+Object.keys(D.m).length},vide:function(){D={i:{},m:{}};garde()}}})();

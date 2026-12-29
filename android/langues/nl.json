@@ -1322,5 +1322,11 @@
  "Le téléchargement a échoué. Réessaie avec une meilleure connexion.": "Het downloaden is mislukt. Probeer het met een betere verbinding.",
  "Le fichier reçu n’était pas le bon : il a été effacé.": "Het ontvangen bestand was niet het juiste en is verwijderd.",
  "Android a refusé l’installation.": "Android heeft de installatie geweigerd.",
- "Ouvrir la page des versions": "Pagina met versies openen"
+ "Ouvrir la page des versions": "Pagina met versies openen",
+ "Ce modèle est faux": "Dit model klopt niet",
+ "Cette photo est fausse": "Deze foto klopt niet",
+ "Modèle retiré, voici une photo": "Model verwijderd, hier is een foto",
+ "Photo retirée, je cherche la suivante": "Foto verwijderd, ik zoek de volgende",
+ "Remettre les images retirées ({0})": "Verwijderde beelden terugzetten ({0})",
+ "Images remises": "Beelden teruggezet"
 }
