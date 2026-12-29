@@ -175,7 +175,7 @@ function title(id,t){ZENITH.big1($(id),t,Object.assign({},ZENITH.FIT[ZENITH.cfg.
 var LUM=[['now','Maintenant'],['matin','Matin'],['jour','Soleil'],['soir','Couchant'],['gris','Couvert'],['pluie','Pluie'],['orage','Orage'],['nuit','Nuit']];
 /* décors de l'espace : esp = scène, sol = direction du Soleil */
 var LUE=[['orbite','Orbite'],['lever','Lever de soleil'],['aurore','Nuit et aurores'],['voie','Voie lactée']],lue='orbite';
-function espace(){return{orbite:{el:40,az:50,cloud:0,rain:false,esp:1},lever:{el:9,az:-122,cloud:0,rain:false,esp:2,sol:[-.52,-.205,-.80]},aurore:{el:-14,az:60,cloud:0,rain:false,esp:3,sol:[.5,-.55,.65]},voie:{el:26,az:40,cloud:0,rain:false,esp:4}}[lue]}
+function espace(){return{orbite:{el:40,az:50,cloud:0,rain:false,esp:1},lever:{el:9,az:-122,cloud:0,rain:false,esp:2,sol:[-0.600,-.205,-0.742]},aurore:{el:-14,az:60,cloud:0,rain:false,esp:3,sol:[.5,-.55,.65]},voie:{el:26,az:40,cloud:0,rain:false,esp:4}}[lue]}
 function light(tr){return{now:ZENITH.light(tr),matin:{el:6,az:-139,cloud:.2,rain:false,am:1},orage:{el:10,az:60,cloud:1,rain:true,orage:1},jour:{el:42,az:55,cloud:.08,rain:false},soir:{el:2.6,az:-124,cloud:.15,rain:false},gris:{el:22,az:60,cloud:1,rain:false},pluie:{el:16,az:60,cloud:1,rain:true},nuit:{el:-14,az:60,cloud:.1,rain:false}}[lum]}
 function bg(L,space){if(space)return'linear-gradient(#02040a,#0b1c38)';var c=Sky.tint(L.el,L.cloud);return'linear-gradient('+c.a+','+c.b+')'}
 /* objet sans fiche à lui : ses chiffres viennent du registre, jamais du modèle 3D d'exemple */
