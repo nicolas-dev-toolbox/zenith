@@ -1,13 +1,13 @@
-/* Avions en 3D avec la vraie livrée de la compagnie.
-   Modèles et peintures : FlightGear et contributeurs, via atlaspop-models (GPL v2+), voir modeles/CREDITS.json. Rendu : three.js (MIT). */
+/* Aircraft in 3D with the real livery of the airline.
+   Models and paints: FlightGear and contributors, via atlaspop-models (GPL v2+), see the credits. Rendering: three.js (MIT). */
 import * as T from 'three';
 import { GLTFLoader } from './gltf.js';
-import { decor } from './decor.js';
+import { decor } from './scenery.js';
 const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.toneMapping = T.NeutralToneMapping;
 r.shadowMap.enabled = true;
 r.shadowMap.type = T.PCFSoftShadowMap;
-/* ── lumière du lieu : L = {el, az (par rapport au nez, degrés), cloud 0-1, rain} ── */
+/* Local light: L = {el, az (relative to the nose, degrees), cloud 0-1, rain} */
 const mix = (a, b, t) => new T.Color(a).lerp(new T.Color(b), Math.max(0, Math.min(1, t)));
 const step = (a, b, v) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 function light(L) {
@@ -36,7 +36,7 @@ function light(L) {
     wet: L.rain ? 1 : 0,
   };
 }
-/* ciel peint autour de l'avion : c'est lui qui se reflète sur la carlingue */
+/* Sky painted around the aircraft: it is what the hull reflects. */
 function sky(K, L, dir) {
   const W = 512,
     H = 256,
@@ -102,7 +102,7 @@ function sky(K, L, dir) {
   p.dispose();
   return rt;
 }
-/* peinture brillante, mouillée s'il pleut */
+/* Glossy paint, wet when it rains. */
 function paint(m, K) {
   const old = m.material;
   const p = new T.MeshPhysicalMaterial({
@@ -118,11 +118,11 @@ function paint(m, K) {
     alphaTest: old.alphaTest,
   });
   p.name = old.name;
-  if (old.userData.bouche) bouche(p, old.onBeforeCompile);
+  if (old.userData.plugHole) plugHole(p, old.onBeforeCompile);
   m.material = p;
   return old;
 }
-/* halo d'un feu de navigation */
+/* Halo of a navigation light. */
 let dot = null;
 function glow() {
   if (dot) return dot;
@@ -141,7 +141,7 @@ function glow() {
 const GL = new GLTFLoader(),
   TL = new T.TextureLoader(),
   BASE = 'modeles/';
-/* pose en vol : train rentré, volets et aérofreins rentrés (animations FlightGear, toutes les commandes à 0) */
+/* In-flight pose: gear up, flaps and airbrakes in (FlightGear animations, every control at 0). */
 function val(a) {
   let v = 0;
   if (a.i && a.i.length) {
@@ -160,7 +160,7 @@ function val(a) {
   if (a.max != null) v = Math.min(a.max, v);
   return v;
 }
-function pose(o) {
+function place(o) {
   o.traverse((n) => {
     const A = n.userData && n.userData.an;
     if (!A) return;
@@ -181,7 +181,7 @@ function pose(o) {
     }
   });
 }
-/* allonge ou raccourcit le fuselage devant et derrière l'aile (A318, A319, A321, 737-700) */
+/* Stretches or shortens the fuselage in front of and behind the wing (A318, A319, A321, 737-700). */
 function plug(o, p) {
   const [f, b, x1, x2, x3, x4] = p;
   o.updateMatrixWorld(true);
@@ -195,11 +195,11 @@ function plug(o, p) {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(W);
       const X = v.x,
-        fus = Math.abs(v.z) < 2.15;
-      if (X > x2 && fus) v.x += f;
-      else if (X > x1 && fus) v.x += (f * (X - x1)) / (x2 - x1);
+        fuselage = Math.abs(v.z) < 2.15;
+      if (X > x2 && fuselage) v.x += f;
+      else if (X > x1 && fuselage) v.x += (f * (X - x1)) / (x2 - x1);
       else if (X < x3) v.x -= b;
-      else if (X < x4 && fus) v.x -= (b * (x4 - X)) / (x4 - x3);
+      else if (X < x4 && fuselage) v.x -= (b * (x4 - X)) / (x4 - x3);
       v.applyMatrix4(I);
       P.setXYZ(i, v.x, v.y, v.z);
     }
@@ -208,8 +208,8 @@ function plug(o, p) {
     g.computeBoundingSphere();
   });
 }
-/* même famille, autre version : la coque de la version sœur reçoit les vrais traits de celle-ci. e = axe du moteur [z, y, rayon, arrière, avant], k = grossissement, dx et dy = déplacement, a = bout d'aile [z de départ, étirement en envergure, en flèche], split = lame inférieure des ailettes du MAX.
- max : LEAP-1B plus gros, plus haut et plus en avant, ailettes doubles. neo : Trent 7000, 64 m d'envergure. b772, b773 : moteurs d'avant le GE90-115B, sans bout d'aile en flèche. b77l : bouts d'aile en flèche */
+/* Same family, another version: the hull of the sister version gets the real traits of this one. e = engine axis [z, y, radius, rear, front], k = enlargement, dx and dy = offset, a = wing tip [starting z, span stretch, sweep], split = lower blade of the MAX winglets.
+   max: LEAP-1B larger, higher and further forward, double winglets. neo: Trent 7000, 64 m span. b772, b773: engines before the GE90-115B, no raked wing tip. b77l: raked wing tips. */
 const VAR = {
   max: { e: [5.155, -1.2, 1.05, 0.9, 6.3], k: 1.13, dx: 0.42, dy: 0.1, split: 1.09 },
   neo: { e: [9.41, -2.64, 1.72, -2.7, 3.7], k: 1.11, dx: 0.35, dy: 0.05, a: [27.2, 1.85, 1] },
@@ -217,7 +217,7 @@ const VAR = {
   b772: { e: [9.9, -2.82, 1.9, -3, 4.4], k: 0.92, dx: -0.15, dy: 0.06 },
   b77l: { a: [28.4, 1.95, 1.7] },
 };
-function variante(o, n) {
+function variant(o, n) {
   const V = VAR[n];
   o.updateMatrixWorld(true);
   let zm = 0;
@@ -246,7 +246,7 @@ function variante(o, n) {
       g.setAttribute('position', new T.BufferAttribute(F, 3));
     }
     const Q = g.attributes.position;
-    /* lame inférieure : l'ailette d'origine, copiée puis retournée vers le bas, plus courte */
+    /* Lower blade: the original winglet, copied then turned downwards, shorter. */
     if (V.split && g.index) {
       const ix = [...g.index.array],
         A = [];
@@ -332,23 +332,23 @@ function free(o) {
     });
   });
 }
-/* on ne voit jamais à travers un appareil : toute vitre devient un verre sombre opaque. Seuls restent transparents les disques d'hélice et de rotor en mouvement, ronds et plats. */
-function verre(h) {
+/* You never see through an aircraft: every window becomes opaque dark glass. Only spinning propeller and rotor discs, round and flat, stay transparent. */
+function glass(h) {
   h.fragmentShader = h.fragmentShader.replace(
     '#include <alphatest_fragment>',
     'diffuseColor.rgb=mix(vec3(.003,.005,.008),diffuseColor.rgb,smoothstep(.35,.9,diffuseColor.a));diffuseColor.a=1.;',
   );
 }
-/* coque sans vitre (ATR 72, C182) : l'intérieur vu par l'ouverture est noir, comme derrière une vitre */
-function creux(h) {
+/* Hull without glass (ATR 72, C182): the inside seen through the opening is black, as behind a window. */
+function hollow(h) {
   h.fragmentShader = h.fragmentShader.replace(
     '#include <alphatest_fragment>',
     '#include <alphatest_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.003,.005,.008);',
   );
 }
-function verreCreux(h) {
-  creux(h);
-  verre({
+function hollowGlass(h) {
+  hollow(h);
+  glass({
     get fragmentShader() {
       return h.fragmentShader;
     },
@@ -357,13 +357,13 @@ function verreCreux(h) {
     },
   });
 }
-function bouche(k, f) {
-  k.userData.bouche = 1;
+function plugHole(k, f) {
+  k.userData.plugHole = 1;
   k.onBeforeCompile = f;
   k.customProgramCacheKey = () => f.name;
 }
-/* 737 et 747-8 : cockpit vide, on voyait le ciel d'une vitre à l'autre. Une cloison sombre au milieu, calée sur le profil exact du nez (rayons verticaux), arrête le regard sans dépasser. */
-function fond(o, box) {
+/* 737 and 747-8: empty cockpit, the sky showed from one window to the other. A dark partition in the middle, fitted to the exact profile of the nose (vertical rays), stops the view without sticking out. */
+function backdrop(o, box) {
   const M = [],
     r = new T.Raycaster(),
     p = [],
@@ -377,15 +377,15 @@ function fond(o, box) {
       if (b.max.x > box.max.x - 3 && b.max.z - b.min.z > 1) M.push(m);
     }
   });
-  const tir = (x, y, d) => {
+  const shoot = (x, y, d) => {
     r.set(new T.Vector3(x, y, 0.02), new T.Vector3(0, d, 0));
     const h = r.intersectObjects(M, false)[0];
     return h ? h.point.y : null;
   };
   for (let d = 1.2; d < 7.4; d += 0.3) {
     const x = box.max.x - d,
-      b = tir(x, box.max.y + 1, -1),
-      a = tir(x, box.min.y - 1, 1);
+      b = shoot(x, box.max.y + 1, -1),
+      a = shoot(x, box.min.y - 1, 1);
     if (a == null || b == null || b - a < 0.6) continue;
     p.push(x, a + 0.15, 0, x, b - 0.12, 0);
   }
@@ -399,37 +399,37 @@ function fond(o, box) {
   f.name = 'fond';
   o.add(f);
 }
-function vitres(o, vide) {
+function panes(o, empty) {
   o.updateMatrixWorld(true);
   o.traverse((m) => {
     if (!m.isMesh) return;
     const k = m.material;
     if (!k.transparent && k.opacity >= 1) {
-      if (vide && k.map) bouche(k, creux);
+      if (empty && k.map) plugHole(k, hollow);
       return;
     }
     const q = new T.Box3().setFromObject(m).getSize(new T.Vector3()),
       D = [q.x, q.y, q.z].sort((a, b) => a - b);
     if (/prop|disc|blur|rotor|halo/i.test(m.name + k.name) || (D[2] > 0.8 && D[0] < D[2] * 0.12 && D[1] > D[2] * 0.8)) {
-      m.userData.disque = 1;
+      m.userData.disc = 1;
       k.depthWrite = false;
       return;
     }
-    /* 777 : globe du feu de bout d'aile, il devenait une boule noire */
+    /* 777: globe of the wing tip light, it became a black ball. */
     if (D[2] < 1.6 && Math.abs(new T.Box3().setFromObject(m).getCenter(new T.Vector3()).z) > 28) {
       m.visible = false;
       return;
     }
-    /* halos de feux dessinés sur un carré : l'appli a les siens */
+    /* Light halos drawn on a square: the app has its own. */
     if (/light|flare|glow|beacon/i.test(k.name + m.name)) {
       m.visible = false;
       return;
     }
-    /* peinture et vitres dans la même image : seule la partie transparente devient du verre */
+    /* Paint and windows in the same image: only the transparent part becomes glass. */
     if (k.map && k.opacity > 0.95) {
       k.transparent = false;
       k.depthWrite = true;
-      bouche(k, vide ? verreCreux : verre);
+      plugHole(k, empty ? hollowGlass : glass);
       return;
     }
     m.material = new T.MeshPhysicalMaterial({
@@ -445,8 +445,8 @@ function vitres(o, vide) {
 }
 let cur = null;
 const RES = [],
-  NRES = (navigator.deviceMemory || 4) >= 4 ? 3 : 1; // les derniers modèles restent en mémoire : revenir au précédent ne le relit pas
-function repris(k) {
+  NRES = (navigator.deviceMemory || 4) >= 4 ? 3 : 1; // The last models stay in memory: going back to the previous one does not read it again.
+function takenBack(k) {
   const i = RES.findIndex((q) => q.k === k);
   if (i < 0) {
     while (RES.length >= NRES) free(RES.shift().o);
@@ -456,14 +456,14 @@ function repris(k) {
   RES.push(RES.splice(i, 1)[0]);
   return (cur = RES[RES.length - 1]);
 }
-function retenu(q) {
+function held(q) {
   RES.push(q);
   return (cur = q);
 }
 async function model(def) {
   if (def.x) return light3(def);
   const k = def.m + (def.p || '') + (def.v || '');
-  if (repris(k)) return cur;
+  if (takenBack(k)) return cur;
   const o = (await GL.loadAsync(BASE + def.m + '/model.glb')).scene;
   const g = o.getObjectByName('gear');
   if (g) {
@@ -473,13 +473,13 @@ async function model(def) {
     });
     if (g.isMesh || F.length) g.visible = false;
   }
-  /* hublots du 737 : verre sombre, pas turquoise */
+  /* 737 windows: dark glass, not turquoise. */
   if (/^b73/.test(def.m))
     o.traverse((m) => {
       const c = m.isMesh && !m.material.map && m.material.color;
       if (c && c.r < 0.05 && c.g > 0.1 && c.b > 0.14 && c.b < 0.25) c.setRGB(0.012, 0.014, 0.02);
     });
-  /* 767 : porte de soute avant ouverte et son panneau noir */
+  /* 767: open front cargo door and its black panel. */
   if (def.m === 'b763') {
     o.updateMatrixWorld(true);
     o.traverse((m) => {
@@ -488,10 +488,10 @@ async function model(def) {
       if (b.min.x > 12.5 && b.max.x < 17.5) m.visible = false;
     });
   }
-  pose(o);
+  place(o);
   if (def.p) plug(o, def.p);
-  if (def.v) variante(o, def.v);
-  vitres(o, def.m === 'at72');
+  if (def.v) variant(o, def.v);
+  panes(o, def.m === 'at72');
   o.traverse((m) => {
     if (m.isMesh && !m.material.map) {
       const c = m.material.color;
@@ -504,7 +504,7 @@ async function model(def) {
     m.castShadow = m.receiveShadow = true;
     m.material.side = T.DoubleSide;
     if (m.material.map) m.material.map.anisotropy = 8;
-    /* ce qui reste du train sous le ventre est masqué */
+    /* What is left of the gear under the belly is hidden. */
     let gear = false;
     for (let n = m; n; n = n.parent)
       if (n.name === 'gear' || (n.userData.an || []).some((a) => /gear\/gear/.test(a.p || ''))) gear = true;
@@ -534,17 +534,17 @@ async function model(def) {
     for (let n = m.parent; n; n = n.parent) v = v && n.visible;
     if (m.isMesh && v) box.union(new T.Box3().setFromObject(m));
   });
-  if (/^b73[6-9]|b748/.test(def.m)) fond(o, box);
-  return retenu({ k, o, box });
+  if (/^b73[6-9]|b748/.test(def.m)) backdrop(o, box);
+  return held({ k, o, box });
 }
-/* Station spatiale : ni vernis d'avion ni vitres. Toile, peinture mate et cellules solaires, qui ne reflètent pas comme un miroir ; les trous des images (poutres, grilles) restent des trous. */
+/* Space station: no aircraft varnish or windows. Fabric, matt paint and solar cells that do not reflect like a mirror; the holes of the images (beams, grids) stay holes. */
 function station(o) {
-  const vu = new Set();
+  const seen = new Set();
   o.traverse((m) => {
     if (!m.isMesh) return;
     const k = m.material;
-    if (vu.has(k)) return;
-    vu.add(k);
+    if (seen.has(k)) return;
+    seen.add(k);
     k.name = 'e:' + k.name;
     k.metalness *= 0.38;
     k.roughness = 1;
@@ -564,17 +564,17 @@ function station(o) {
     });
   });
 }
-/* hélicoptères et avions légers : nez vers +z, à tourner */
+/* Helicopters and light aircraft: nose towards +z, to be turned. */
 async function light3(def) {
   const k = 'x' + def.x;
-  if (repris(k)) return cur;
+  if (takenBack(k)) return cur;
   const g = (await GL.loadAsync('x3d/' + def.x + '.glb')).scene;
   if (def.rot) g.rotation.set(...def.rot);
   else g.rotation.y = Math.PI / 2;
   const o = new T.Group();
   o.add(g);
   if (def.x === 'iss') station(o);
-  else vitres(o, def.x === 'c182');
+  else panes(o, def.x === 'c182');
   o.traverse((m) => {
     if (m.isMesh) {
       m.castShadow = m.receiveShadow = true;
@@ -582,7 +582,7 @@ async function light3(def) {
     }
   });
   const box = new T.Box3().setFromObject(o);
-  return retenu({ k, o, box, small: 1 });
+  return held({ k, o, box, small: 1 });
 }
 const V = {
   q: [1080, 600, [0.8, 0.13, 0.82], 24, 0.545],
@@ -590,12 +590,12 @@ const V = {
   nose: [1170, 860, [0.86, -0.05, 0.4], 24, 0.6],
   top: [480, 480, [0, 1, 0.0001], 20, 0.52],
 };
-/* styles : une image en trois bandes, posée sur l'appareil par projection, quel que soit son dépliage. Bande 1 : flanc gauche (nez à gauche) ; 2 : flanc droit (nez à droite) ; 3 : vu de dessus, de l'axe (haut) au bout de l'aile (bas), pour ce qui dépasse du fuselage. Ce qui est sombre (vitres, joints) reste sombre ; transparent = peinture d'origine. */
+/* Styles: an image in three bands, projected on the aircraft whatever its unwrapping. Band 1: left side (nose on the left); 2: right side (nose on the right); 3: from above, from the centre line (top) to the wing tip (bottom), for what sticks out of the fuselage. What is dark (windows, seams) stays dark; transparent = original paint. */
 const RC = String.fromCharCode(10),
   PEI = 'varying vec3 vPei;' + RC,
   PEF = 'uniform sampler2D pT;uniform vec3 pA,pB;uniform float pL,pR;' + RC;
 const NUE = /^e:(fond|echap|metal|chrome|pneu|pale|bout|verre2)|verre|disc|prop|silhouette/;
-async function habit(def, M, old) {
+async function dressing(def, M, old) {
   let t;
   try {
     t = await TL.loadAsync('x3d/' + def.st + '.webp');
@@ -615,10 +615,10 @@ async function habit(def, M, old) {
       pR: { value: def.sb || 0.55 },
       pL: { value: def.sl || Math.min(z.z * 0.5, z.x * 0.052) },
     },
-    vu = new Set(old.map((q) => q[0]));
+    seen = new Set(old.map((q) => q[0]));
   M.o.traverse((m) => {
-    if (!m.isMesh || m.userData.disque || NUE.test(m.material.name) || m.material.transparent) return;
-    if (!vu.has(m)) {
+    if (!m.isMesh || m.userData.disc || NUE.test(m.material.name) || m.material.transparent) return;
+    if (!seen.has(m)) {
       const o = m.material,
         k = o.clone();
       k.onBeforeCompile = o.onBeforeCompile;
@@ -670,7 +670,7 @@ async function build(def, file, L, opt) {
     const lv = file && m.material.name === 'livery';
     if (
       lv ||
-      (!/^e:/.test(m.material.name) /* fusées et satellites : ils gardent leur métal et leur relief */ &&
+      (!/^e:/.test(m.material.name) /* Rockets and satellites: they keep their metal and relief. */ &&
         m.geometry.attributes.position.count > 300 &&
         !m.material.transparent &&
         m.material.name !== 'verre')
@@ -680,7 +680,7 @@ async function build(def, file, L, opt) {
       if (lv) m.material.map = tex;
     }
   });
-  const hab = def.st && (await habit(def, M, old));
+  const dressed = def.st && (await dressing(def, M, old));
   const s = new T.Scene(),
     c = M.box.getCenter(new T.Vector3()),
     z = M.box.getSize(new T.Vector3()),
@@ -703,7 +703,7 @@ async function build(def, file, L, opt) {
       );
       s.add(dc.m);
     } catch (e) {
-      console.warn('décor', e && e.message);
+      console.warn('scenery', e && e.message);
     }
   let rt0;
   if (dc) {
@@ -731,7 +731,7 @@ async function build(def, file, L, opt) {
     new T.HemisphereLight(K.top.clone().lerp(K.hor, 0.5).lerp(new T.Color('#ffffff'), 0.35), K.ground, K.amb * 1.35),
   );
   r.toneMappingExposure = K.expo;
-  /* feux : rouge à gauche, vert à droite, blanc à l'arrière */
+  /* Lights: red on the left, green on the right, white at the back. */
   const lamps = [];
   if (K.night > 0.05 || L.rain || L.cloud > 0.85) {
     const B = M.box,
@@ -739,9 +739,9 @@ async function build(def, file, L, opt) {
       tip = { r: new T.Vector3(0, -9, 0), l: new T.Vector3(0, -9, 0), t: new T.Vector3(9e9, 0, 0) },
       u = new T.Vector3();
     M.o.traverse((m) => {
-      let vis = m.visible;
-      for (let n = m.parent; n; n = n.parent) vis = vis && n.visible;
-      if (!m.isMesh || !vis) return;
+      let visibleOnes = m.visible;
+      for (let n = m.parent; n; n = n.parent) visibleOnes = visibleOnes && n.visible;
+      if (!m.isMesh || !visibleOnes) return;
       const P = m.geometry.attributes.position,
         st = Math.max(1, (P.count / 900) | 0);
       for (let i = 0; i < P.count; i += st) {
@@ -790,7 +790,7 @@ async function build(def, file, L, opt) {
         q[0].material = q[1];
       });
       if (tex) tex.dispose();
-      if (hab) hab.dispose();
+      if (dressed) dressed.dispose();
       lamps.forEach((q) => q.material.dispose());
       rt0.dispose();
       if (d.shadow.map) d.shadow.map.dispose();
@@ -799,7 +799,7 @@ async function build(def, file, L, opt) {
     },
   };
 }
-async function draw(v, def, file, L, tour) {
+async function draw(v, def, file, L, turnAround) {
   const B0 = await build(def, file, L),
     { s, M, c, z, R } = B0,
     D = V[v],
@@ -807,12 +807,12 @@ async function draw(v, def, file, L, tour) {
     h = D[1];
   const cam = new T.PerspectiveCamera(D[3], w / h, 1, 2000),
     dir = new T.Vector3(...D[2]).normalize();
-  if (tour) dir.applyAxisAngle(new T.Vector3(0, 1, 0), tour);
+  if (turnAround) dir.applyAxisAngle(new T.Vector3(0, 1, 0), turnAround);
   if (v === 'top') cam.up.set(1, 0, 0);
   cam.position.copy(c).addScaledVector(dir, R * 3);
   cam.lookAt(c);
   cam.updateMatrixWorld();
-  /* cadrage au plus juste sur la silhouette */
+  /* Tightest framing on the silhouette. */
   const B = M.box,
     pts = [];
   M.o.traverse((m) => {
@@ -856,7 +856,7 @@ async function draw(v, def, file, L, tour) {
   B0.end();
   return url;
 }
-/* hublots bleu canard des 737 FlightGear -> verre sombre */
+/* Teal windows of the FlightGear 737s -> dark glass. */
 function clean(t, def) {
   if (!/^b73/.test(def.m)) return t;
   const i = t.image,
@@ -881,7 +881,7 @@ function clean(t, def) {
   t.dispose();
   return new T.CanvasTexture(c);
 }
-/* file d'attente ; garde les 24 dernières images */
+/* Queue; keeps the last 24 images. */
 const cache = new Map(),
   wait = [];
 let busy = false;
@@ -890,8 +890,7 @@ async function next() {
     busy = false;
     return;
   }
-  /* une carte ou un paquet est à l'écran : les images attendent, l'animation passe d'abord */ const hg =
-    document.getElementById('hg');
+  /* A card or a pack is on screen: images wait, the animation goes first. */ const hg = document.getElementById('hg');
   if (wait.length && hg && !hg.hidden && hg.classList.contains('rv')) {
     busy = false;
     clearTimeout(next.t);
@@ -913,7 +912,7 @@ async function next() {
   try {
     u = await draw(j.v, j.def, j.file, j.L);
   } catch (e) {
-    console.warn('modèle 3D', j.k, e && e.message);
+    console.warn('3D model', j.k, e && e.message);
   }
   cache.set(j.k, u);
   for (const k of cache.keys()) {
@@ -923,9 +922,9 @@ async function next() {
   window.__plane3d && window.__plane3d();
   setTimeout(next, 30);
 }
-/* ── vue libre : un doigt pour tourner, deux pour zoomer ── */
+/* Free view: one finger to turn, two to zoom */
 let LV = null;
-/* pluie : traits couchés par la vitesse, du nez vers la queue */
+/* Rain: strokes laid down by the speed, from nose to tail. */
 const PV = [-1, -0.42];
 function rainy(R, c) {
   const n = 900,
@@ -957,9 +956,9 @@ function rainy(R, c) {
   l.userData = { R, x: c.x, y: c.y };
   return l;
 }
-/* lambeaux de nuage qui filent tout près de l'avion */
+/* Shreds of cloud rushing close to the aircraft. */
 let pf = null;
-function volutes(R, c, K, L) {
+function swirls(R, c, K, L) {
   if (!pf) {
     const k = document.createElement('canvas');
     k.width = 256;
@@ -1032,7 +1031,7 @@ async function live(box, def, file, L, opt) {
     B0.end();
     return false;
   }
-  /* matières préparées hors du fil principal : la première image n'arrête plus l'écran */ try {
+  /* Materials prepared off the main thread: the first frame no longer stops the screen. */ try {
     await Promise.race([
       r.compileAsync(B0.s, new T.PerspectiveCamera(24, 1, 1, 1e4)),
       new Promise((q) => setTimeout(q, 3000)),
@@ -1052,12 +1051,12 @@ async function live(box, def, file, L, opt) {
     B0.s.add(me.rain);
   }
   if (B0.dc && !opt.space) {
-    me.vol = volutes(B0.R, B0.c, B0, L);
-    B0.s.add(me.vol);
+    me.volumes = swirls(B0.R, B0.c, B0, L);
+    B0.s.add(me.volumes);
   }
-  const fixe = !me.auto,
+  const fixed = !me.auto,
     sun0 = B0.d.intensity;
-  let lent = 0,
+  let slow = 0,
     nb = 0,
     pr = 2;
   let W = 0,
@@ -1097,7 +1096,7 @@ async function live(box, def, file, L, opt) {
   el.onpointerup = el.onpointercancel = (e) => {
     delete P[e.pointerId];
     D = dist();
-    /* lâché : la rotation reprend toute seule, en douceur */ if (!fixe && !at().length) {
+    /* Released: the rotation starts again by itself, gently. */ if (!fixed && !at().length) {
       clearTimeout(me.rep);
       me.rep = setTimeout(() => {
         me.auto = true;
@@ -1133,7 +1132,7 @@ async function live(box, def, file, L, opt) {
   };
   function loop(now) {
     if (LV !== me) return;
-    /* écran Ciel : 30 images par seconde suffisent, la batterie dure plus */ if (opt.eco && now - t0 < 30) {
+    /* Sky screen: 30 frames per second are enough, the battery lasts longer. */ if (opt.eco && now - t0 < 30) {
       requestAnimationFrame(loop);
       return;
     }
@@ -1150,7 +1149,7 @@ async function live(box, def, file, L, opt) {
       cam.updateProjectionMatrix();
       me.dirty = true;
     }
-    if (opt.entre) {
+    if (opt.enter) {
       me.en = Math.min(1, (me.en || 0) + dt / 2.8);
       const q = 1 - Math.pow(1 - me.en, 3);
       me.zoom = 0.32 + q * 0.83;
@@ -1159,14 +1158,14 @@ async function live(box, def, file, L, opt) {
       me.dirty = true;
       if (me.en >= 1 || !me.auto) {
         me.zoom = Math.max(0.6, me.zoom);
-        opt.entre = 0;
+        opt.enter = 0;
       }
     } else if (me.auto) {
       me.el = Math.min(1, (me.el ?? 1) + dt / 1.2);
       me.yaw += dt * 0.28 * me.el;
       me.dirty = true;
     }
-    /* fiche défilée hors de l'écran : on ne calcule plus rien */ if (B0.dc && (nb & 15) === 0)
+    /* Details scrolled off screen: stop computing. */ if (B0.dc && (nb & 15) === 0)
       me.hors = box.getBoundingClientRect().bottom < 4;
     nb++;
     if (me.hors) {
@@ -1174,24 +1173,24 @@ async function live(box, def, file, L, opt) {
       return;
     }
     if (B0.dc) {
-      const fl = B0.dc.avance(dt, fixe);
-      if (!fixe) me.dirty = true;
+      const fl = B0.dc.progress(dt, fixed);
+      if (!fixed) me.dirty = true;
       B0.d.intensity = sun0 + fl * 3;
-      /* si le téléphone peine, on baisse la finesse plutôt que la fluidité */
+      /* If the phone struggles, lower the sharpness rather than the smoothness. */
       if (nb > 12 && nb < 4000) {
-        lent = lent * 0.95 + (now - me.av > 25 ? 0.05 : 0);
-        if (lent > 0.55 && pr > 1) {
+        slow = slow * 0.95 + (now - me.av > 25 ? 0.05 : 0);
+        if (slow > 0.55 && pr > 1) {
           pr = pr > 1.5 ? 1.5 : pr > 1.2 ? 1.2 : 1;
           B0.dc.U.pas.value = Math.max(12, B0.dc.U.pas.value - 4);
-          lent = 0;
+          slow = 0;
           W = 0;
         }
       }
       me.av = now;
     }
-    if (me.vol && !fixe) {
-      const u = me.vol.userData;
-      me.vol.children.forEach((k) => {
+    if (me.volumes && !fixed) {
+      const u = me.volumes.userData;
+      me.volumes.children.forEach((k) => {
         k.position.x -= dt * u.R * k.userData.v;
         const e = (k.position.x - u.x) / (u.R * 2.4);
         if (e < -1) {
@@ -1201,7 +1200,7 @@ async function live(box, def, file, L, opt) {
         k.material.opacity = k.userData.o * Math.max(0, 1 - e * e);
       });
     }
-    if (me.rain && !fixe) {
+    if (me.rain && !fixed) {
       const a = me.rain.geometry.attributes.position,
         q = a.array,
         u = me.rain.userData,
@@ -1235,7 +1234,7 @@ async function live(box, def, file, L, opt) {
       me.vu = 1;
       r.render(B0.s, cam);
     }
-    /* le soleil ne bouge pas : l'ombre est calculée une fois, pas à chaque image */ requestAnimationFrame(loop);
+    /* The sun does not move: the shadow is computed once, not on every frame. */ requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   return { len: B0.z.x, span: B0.z.z };
@@ -1251,7 +1250,7 @@ function stop() {
     m.rain.geometry.dispose();
     m.rain.material.dispose();
   }
-  if (m.vol) m.vol.children.forEach((k) => k.material.dispose());
+  if (m.volumes) m.volumes.children.forEach((k) => k.material.dispose());
   if (m.B) m.B.end();
   const el = r.domElement;
   el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = el.onclick = null;
@@ -1266,7 +1265,7 @@ window.Plane = {
   stop,
   /** Element the live view is drawn in, if any. */
   box: () => LV && LV.box,
-  /* image fixe de la vue en cours : elle couvre le chargement de la suivante */ fige() {
+  /* Still of the current view: it covers the loading of the next one. */ frozen() {
     const e = r.domElement;
     if (!LV || !LV.B || !e.parentNode || !e.width) return null;
     const c = document.createElement('canvas');
@@ -1283,10 +1282,10 @@ window.Plane = {
   ciel() {
     return !!(LV && LV.eco);
   },
-  libre() {
+  free() {
     return !busy && !wait.length && (!LV || LV.eco);
   },
-  modele: model,
+  modelOf: model,
   T,
   state() {
     return LV && { yaw: LV.yaw, pit: LV.pit, zoom: LV.zoom, auto: LV.auto };
@@ -1325,7 +1324,7 @@ window.Plane = {
     }
     return null;
   },
-  vue: (v, def, L, tour) => draw(v, def, '', L, tour),
+  drawView: (v, def, L, turnAround) => draw(v, def, '', L, turnAround),
   async test(v, def, file, L) {
     const u = await draw(v, def, file, L),
       s = cur.box.getSize(new T.Vector3());

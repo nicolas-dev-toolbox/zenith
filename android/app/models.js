@@ -1,4 +1,4 @@
-/* type OACI -> modèle 3D ; p = [allongement avant, arrière, zones de fuselage] ; real = [longueur, envergure] en mètres (constructeur) */
+/* ICAO type -> 3D model; p = [stretch in front, behind, fuselage zones]; real = [length, span] in metres (manufacturer). */
 var MODELS = (function () {
   var o = {};
   function a(c, m, real, p) {
@@ -54,7 +54,7 @@ var MODELS = (function () {
   a('E145', 'e145', [29.87, 20.04]);
   a('MD11', 'md11', [61.2, 51.7]);
   a('MD82', 'md82', [45.06, 32.87]);
-  /* hélicoptères et avions légers : pas de compagnie, peinture du modèle ; jamais le modèle d'un voisin : sans modèle exact, c'est la photo (photos.js) */
+  /* Helicopters and light aircraft: no airline, paint of the model; never the model of a neighbour: without the exact model, the photo (photos.js). */
   y('EC35 H135', 'ec35', [12.16, 10.2]);
   y('GAZL', 'gazl', [11.97, 10.5]);
   y('B407', 'b407', [12.7, 10.67]);
@@ -65,14 +65,14 @@ var MODELS = (function () {
   y('PC12', 'pc12', [14.4, 16.28]);
   y('C550', 'c550', [14.39, 15.9]);
   y('PC21', 'pc21', [11.23, 9.11]);
-  /* v = traits propres à cette version, ajoutés à la coque de la version sœur (plane.js, VAR) */
+  /* v = traits of this version, added to the hull of the sister version (plane.js, VAR). */
   var Q = { B38M: 'max', B37M: 'max', B39M: 'max', A338: 'neo', A339: 'neo', B773: 'b773', B772: 'b772', B77L: 'b77l' };
   Object.keys(Q).forEach(function (k) {
     o[k].v = Q[k];
   });
   return o;
 })();
-/* livrées actuelles, contrôlées à l'œil une par une (numéro du fichier chez FlightGear) */
+/* Current liveries, checked by eye one by one (FlightGear file number). */
 var LIV = {
   a20n: {
     AAL: '1',
@@ -229,7 +229,7 @@ var LIV = {
   b744: { DLH: '1', KLM: '5', SIA: '1', CPA: '1', UPS: '1' },
 };
 LIV.a320 = LIV.a20n;
-/* filiales et sociétés sœurs qui volent aux couleurs de la maison mère. Pas AJet (TKJ) ni LEVEL (LVL) : elles ont leurs propres couleurs */
+/* Subsidiaries and sister companies flying in the colours of the parent company. Not AJet (TKJ) nor LEVEL (LVL): they have their own colours. */
 var ALIAS = {
   EJU: 'EZY',
   EZS: 'EZY',
@@ -289,8 +289,8 @@ var ALIAS = {
   LPE: 'LAN',
   LNE: 'LAN',
 };
-/* vols vendus et numérotés par une compagnie, assurés par une autre avec ses propres avions et ses couleurs : le type suffit à le savoir. Ryanair n'a aucun Airbus à elle, SWISS aucun Embraer, Iberia aucun CRJ ni ATR */
-function opere(t, a) {
+/* Flights sold and numbered by one airline, operated by another with its own aircraft and colours: the type is enough to know. Ryanair has no Airbus of its own, SWISS no Embraer, Iberia no CRJ or ATR. */
+function operates(t, a) {
   return a === 'RYR' && /^A(19N|20N|21N|318|319|320|321)$/.test(t)
     ? 'LDA'
     : a === 'SWR' && /^E(170|190|195|290|295)$/.test(t)
@@ -299,20 +299,20 @@ function opere(t, a) {
         ? 'ANE'
         : '';
 }
-function peint(t, a) {
-  a = opere(t, a) || a;
+function paintOf(t, a) {
+  a = operates(t, a) || a;
   return ALIAS[a] || a;
 }
-/* 737-800 dont la livrée n'existe que sur le modèle 737-700 : même fuselage, rallongé */
+/* 737-800 whose livery only exists on the 737-700 model: same fuselage, stretched. */
 var LONG = { RAM: 1, ETH: 1 };
-/* que montrer en 3D pour ce type et cette compagnie ? null = pas de vraie livrée, donc photo */
+/* What to show in 3D for this type and airline? null = no real livery, so a photo. */
 function model3d(type, call) {
   var d = MODELS[type],
     a = (call || '').slice(0, 3);
   if (!d) return null;
   if (d.x) return { def: d, file: '', near: !!d.near };
   var L = LIV[d.m] || {},
-    k = peint(type, a);
+    k = paintOf(type, a);
   if (!L[k] && k === 'TOM') k = 'TUI';
   if (!L[k] && k === 'TUI') k = 'TOM';
   if (!L[k] && k === 'KLC') k = 'KLM';
@@ -326,19 +326,19 @@ function model3d(type, call) {
   if (!L[k] || !/^[A-Z]{3}\d/.test(call || '')) return null;
   return { def: d, file: (d.m === 'a320' ? '../../a20n/liv/' : '') + k + '-' + L[k] + '.webp' };
 }
-/* livrée de la compagnie absente en 3D : le bon avion, tout blanc et sans marque (tools/blanc.py), jamais les couleurs d'une autre compagnie. null = pas encore reçu */
-var BLANC = { a333: { m: 'a332', p: [2.45, 2.45, 8, 20, -18, -6] }, a320: { f: '../../a20n/liv/', s: 'a20n' } };
-function blanc(t) {
+/* Airline livery missing in 3D: the right aircraft, all white and unmarked, never the colours of another airline. null = not received yet. */
+var WHITE_OF = { a333: { m: 'a332', p: [2.45, 2.45, 8, 20, -18, -6] }, a320: { f: '../../a20n/liv/', s: 'a20n' } };
+function whiteModel(t) {
   var d = MODELS[t];
   if (!d || d.x) return null;
-  var b = BLANC[d.m] || {},
+  var b = WHITE_OF[d.m] || {},
     m = b.m || d.m;
   if (!Live.a('modeles/' + (b.s || m) + '/liv/BLC-1.webp')) return null;
-  return { def: b.m ? { m: m, p: b.p, real: d.real, v: d.v } : d, file: (b.f || '') + 'BLC-1.webp', blanc: 1 };
+  return { def: b.m ? { m: m, p: b.p, real: d.real, v: d.v } : d, file: (b.f || '') + 'BLC-1.webp', whiteModel: 1 };
 }
-/* styles : plusieurs peintures pour un appareil sans compagnie (privé, SAMU, police, pompiers, armée…). Catalogue « styles » : {type:[{k,n,en,d,c}]}, d = celui d'office, c = indicatifs qui le portent à coup sûr. Images x3d/<type>_<k>.webp et vignettes/<type>_<k>.webp. Choix gardé dans la collection (G.st), '' = le modèle tel quel. */
+/* Styles: several paints for an aircraft without an airline (private, rescue, police, fire, military…). Catalogue "styles": {type:[{k,n,en,d,c}]}, d = the default one, c = callsigns that always wear it. Images x3d/<type>_<k>.webp and vignettes/<type>_<k>.webp. The choice is kept in the collection (G.st), '' = the model as it is. */
 var STYLES = {};
-function styleDe(t, call) {
+function styleOf(t, call) {
   var L = STYLES[t];
   if (!L) return null;
   var c;
@@ -362,32 +362,32 @@ function styleDe(t, call) {
     }) || null
   );
 }
-/* avion de ligne montré sans les couleurs de sa compagnie (a = son code) : la vraie photo de l'appareil passe alors devant le modèle neutre */
-/* même coque 3D que la version d'avant (bouts d'aile, moteurs ou hélices différents) : la photo de l'appareil passe d'abord */
-var PROCHE = { AT72: 1 };
-/* Compagnie et modèle vont-ils ensemble ? Une grande compagnie (600 lignes connues ou plus) ne vole que sur des avions de ligne ; une plus petite peut avoir hélicoptères, avions d'affaires et petits avions de desserte, jamais un avion d'aéroclub. Sinon le type ou l'indicatif reçu est faux : la compagnie n'est ni écrite ni comptée (DA42 « easyJet Europe »). Même règle : Names.sure (Java), Noms.sure (Swift) */
-var GRANDES = /^(MAY|LDA|CLH|EWE|FBU)$/,
-  MIXTES = /^(LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\w*|KAL [A-Z]\w*)$/,
-  DESSERTE = /^(BN2P|TRIS|C402|C404|P212|PA31)$/;
-function cieSure(t, a) {
+/* Airliner shown without the colours of its airline (a = its code): the real photo of the aircraft then goes before the neutral model. */
+/* Same 3D hull as the previous version (different wing tips, engines or propellers): the photo of the aircraft goes first. */
+var NEARBY = { AT72: 1 };
+/* Do an airline and a model go together? A large airline (600 known routes or more) only flies airliners; a smaller one can have helicopters, business jets and small feeders, never a flying-club aircraft. Otherwise the type or callsign received is wrong: the airline is neither written nor counted. Same rule in the Java and Swift code. */
+var MAJOR = /^(MAY|LDA|CLH|EWE|FBU)$/,
+  MIXED = /^(LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\w*|KAL [A-Z]\w*)$/,
+  SERVED = /^(BN2P|TRIS|C402|C404|P212|PA31)$/;
+function sureAirline(t, a) {
   var g = GLO[t],
     u = RARE.t[t] && RARE.t[t].u,
     n = RARE.a[a] ? RARE.a[a].n || 0 : 0;
   if (!a || !t) return a || '';
   if (FAM[t] && FAM[t].x) return '';
-  if (MIXTES.test(a + ' ' + t)) return a;
-  if (n >= 600 || GRANDES.test(a)) return u && u !== 'L' ? '' : a;
-  return n >= 100 && g && g.c === 'P' && !DESSERTE.test(t) ? '' : a;
+  if (MIXED.test(a + ' ' + t)) return a;
+  if (n >= 600 || MAJOR.test(a)) return u && u !== 'L' ? '' : a;
+  return n >= 100 && g && g.c === 'P' && !SERVED.test(t) ? '' : a;
 }
-/* un avion à pistons ne vole ni à 740 km/h ni à 10 700 m, un hélicoptère ni à 430 km/h ni à 7 600 m : le type reçu est faux, on ne donne pas sa carte. kt = nœuds, m = mètres */
+/* A piston aircraft flies neither at 740 km/h nor at 10,700 m, a helicopter neither at 430 km/h nor at 7,600 m: the type received is wrong, its card is not given. kt = knots, m = metres. */
 function typePossible(t, kt, m) {
   var g = GLO[t];
   return !g || (g.c === 'P' ? !(kt > 400 || m > 10700) : g.c === 'H' ? !(kt > 230 || m > 7600) : true);
 }
-function neutre(t, a) {
+function neutral(t, a) {
   var d = MODELS[t];
   if (!d) return false;
-  if (PROCHE[t] && !d.x) return true;
+  if (NEARBY[t] && !d.x) return true;
   if (!d.x) return !model3d(t, (a || '') + '1');
   var s = SPEC[t],
     L = STYLES[t] || [];
@@ -400,8 +400,8 @@ function neutre(t, a) {
     })
   );
 }
-function habille(q, t, call) {
-  var s = q && q.def && q.def.x && styleDe(t, call);
+function dress(q, t, call) {
+  var s = q && q.def && q.def.x && styleOf(t, call);
   return s
     ? Object.assign({}, q, {
         def: Object.assign({}, q.def, { st: t + '_' + s.k, sl: s.l || 0, sb: s.b || 0 }),

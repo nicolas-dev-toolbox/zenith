@@ -1,6 +1,6 @@
 name: Release
-# Bouton « Run workflow » : fabrique, signe et publie zenith.apk, avec le numéro d'AndroidManifest.xml. L'iPhone suit tout seul dans release-iphone.yml.
-# Une seule fois avant : secrets ZENITH_KS_B64 (la clé en base64) et ZENITH_KS_PASS. Une modification de ce fichier ne fait qu'essayer la fabrication, sans publier.
+# "Run workflow" button: builds, signs and publishes zenith.apk with the number of AndroidManifest.xml. The iPhone follows by itself in release-iphone.yml.
+# Only once before: secrets ZENITH_KS_B64 (the key in base64) and ZENITH_KS_PASS. A change to this file only tries the build, without publishing.
 on:
   workflow_dispatch:
   push:
@@ -14,24 +14,24 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      # les outils Android sont gardés d'une fois sur l'autre ; sans eux, un miroir Ubuntu lent bloquait tout (29/12)
+      # The Android tools are kept from one run to the next; without them, a slow Ubuntu mirror could block everything.
       - id: outils
         uses: actions/cache@v4
         with: { path: ~/deb, key: outils-24.04-1 }
-      - name: Outils
+      - name: Tools
         run: |
           P="aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk-headless"
-          pret() { command -v aapt && command -v apksigner && command -v zipalign && command -v dalvik-exchange && command -v javac && [ -f /usr/lib/android-sdk/platforms/android-23/android.jar ]; }
+          ready() { command -v aapt && command -v apksigner && command -v zipalign && command -v dalvik-exchange && command -v javac && [ -f /usr/lib/android-sdk/platforms/android-23/android.jar ]; }
           mkdir -p ~/deb/partial
-          if ls ~/deb/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/deb/*.deb >/dev/null && pret; then echo "outils déjà là"; exit 0; fi
+          if ls ~/deb/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/deb/*.deb >/dev/null && ready; then echo "tools already there"; exit 0; fi
           O="-q -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
           for i in 1 2 3 4; do
-            if timeout 60 sudo apt-get $O update && timeout 150 sudo apt-get $O -y --no-install-recommends -o Dir::Cache::archives=$HOME/deb install $P >/dev/null && pret; then sudo chown -R $USER ~/deb; exit 0; fi
-            echo "essai $i raté"; sudo killall -q apt-get || true
+            if timeout 60 sudo apt-get $O update && timeout 150 sudo apt-get $O -y --no-install-recommends -o Dir::Cache::archives=$HOME/deb install $P >/dev/null && ready; then sudo chown -R $USER ~/deb; exit 0; fi
+            echo "attempt $i failed"; sudo killall -q apt-get || true
             # l'autre adresse d'Ubuntu
             sudo sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
           done; exit 1
-      - name: Fabrication
+      - name: Build
         env:
           CLE: ${{ github.event_name == 'workflow_dispatch' && secrets.ZENITH_KS_B64 || '' }}
           PASSE: ${{ github.event_name == 'workflow_dispatch' && secrets.ZENITH_KS_PASS || '' }}
@@ -39,11 +39,11 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             [ -n "$CLE" ] && [ -n "$PASSE" ] || { echo "::error::Ajoute d'abord les secrets ZENITH_KS_B64 et ZENITH_KS_PASS"; exit 1; }
             printf %s "$CLE" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/cle.jks"; PASSE=$(printf %s "$PASSE" | tr -d ' \n\r'); PASSE=${PASSE#pass:}; export ZENITH_KS="$RUNNER_TEMP/cle.jks" ZENITH_KS_PASS="$PASSE"
-            keytool -list -keystore "$ZENITH_KS" -storepass:env ZENITH_KS_PASS >/dev/null 2>&1 || { echo "::error::Le mot de passe ZENITH_KS_PASS n'ouvre pas la clé ZENITH_KS_B64 (majuscule ajoutée par le clavier ?)"; exit 1; }
+            keytool -list -keystore "$ZENITH_KS" -storepass:env ZENITH_KS_PASS >/dev/null 2>&1 || { echo "::error::The password ZENITH_KS_PASS does not open the key ZENITH_KS_B64 (capital letter added by the keyboard?)"; exit 1; }
           fi
           bash android/build.sh; rm -f "$RUNNER_TEMP/cle.jks"; bash android/tools/secrets.sh zenith.apk
-          # une autre clé empêcherait la mise à jour chez tout le monde
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then apksigner verify --print-certs android/zenith.apk | grep -q 378404616c29440d44fd9ec49a2dea16b203d79639561c1630ee56c64239ea06 || { echo "::error::Ce n'est pas la clé des versions précédentes"; exit 1; }; fi
+          # Another key would prevent the update for everybody.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then apksigner verify --print-certs android/zenith.apk | grep -q 378404616c29440d44fd9ec49a2dea16b203d79639561c1630ee56c64239ea06 || { echo "::error::This is not the key of the previous versions"; exit 1; }; fi
       - uses: actions/upload-artifact@v4
         with: { name: android, path: android/zenith.apk, retention-days: 7 }
   publie:
@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: android, path: sortie }
-      - run: bash .github/publie.sh sortie/zenith.apk
+        with: { name: android, path: output }
+      - run: bash .github/publish.sh output/zenith.apk
         env:
           GH_TOKEN: ${{ github.token }}

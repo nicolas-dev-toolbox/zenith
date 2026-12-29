@@ -20,7 +20,7 @@ The heart of the app is the right picture for the right aircraft. A 3D model mus
 2. TARGETS FOR ONE RUN
 A. New models: up to 5 exact types that have no 3D model yet, each with at least 2 different paints. A livery, a paint, a renamed file or a type marked "near" does not count.
 B. Airliners without their colours: up to 5 airline and type pairs with no 3D livery, starting with the largest airlines. First check that the airline really flies that type.
-C. Published models: compare up to 5 of them with a photo of their exact type (node tools/reference.js --a-verifier 5). Shape right: record it. Shape wrong: fix it, or note precisely what is wrong.
+C. Published models: compare up to 5 of them with a photo of their exact type (node tools/reference.js --to-check 5). Shape right: record it. Shape wrong: fix it, or note precisely what is wrong.
 Quality comes before numbers. Work that fails a check is not published. If a target is missed, publish what is good and give the real figures and the reason.
 
 3. REPOSITORY
@@ -34,31 +34,31 @@ Take stock from main, never from a previous run: types without a model, liveries
 Be economical: group searches, renders and commands, and look at contact sheets rather than single images.
 
 5. NEW MODELS
-- Pick a type: node tools/reference.js --sans 40 (no model and no photo), or node tools/manquants.js 150 (most flown first). Skip codes that do not name a precise aircraft (ZZZZ, GLID, ULAC, BALL...).
-- Make sure it is free: node test/doublons.js libre <CODES>. Read android/sources.json: it lists what was already examined.
+- Pick a type: node tools/reference.js --without 40 (no model and no photo), or node tools/missing.js 150 (most flown first). Skip codes that do not name a precise aircraft (ZZZZ, GLID, ULAC, BALL...).
+- Make sure it is free: node test/duplicates.js free <CODES>. Read android/sources.json: it lists what was already examined.
 - Someone may already be working on it: look at the open issues and pull requests, then open an issue "Model: <CODE>".
 - node tools/reference.js <CODE> gives the exact name, a reference photo and the points to compare. Look at the photo BEFORE starting. If no photo of that exact type could be seen, note it and move on.
 - Look for a free model in the sources listed in MODELS.md. Read the licence at the source, not in a search result. A folder name proves nothing: compare the model with the photo.
-- Nothing free: draw it with tools/avion.py or tools/helicos.py from verified figures (length, span, height, wing area, position and shape of the wing, tail, landing gear, engines, blades, canopy, nose).
+- Nothing free: draw it with tools/aircraft.py or tools/helicopters.py from verified figures (length, span, height, wing area, position and shape of the wing, tail, landing gear, engines, blades, canopy, nose).
 - After rendering, put it beside the photo at a similar angle and compare point by point. One visible difference in shape: fix it or give up. Then write what you compared in sources.json, section "references". Never write it without having looked.
-- python3 tools/jumeaux.py 0.93 <CODES> finds two types that look the same. Above 0.93, fix the real differences or leave it out.
+- python3 tools/twins.py 0.93 <CODES> finds two types that look the same. Above 0.93, fix the real differences or leave it out.
 
 6. LIVERIES AND PAINTS
-- Airline livery: the current one, exact (colours, fin, name, position), confirmed by two sources and compared with a recent photo of that airline on that type. In doubt, leave the aircraft white. Every livery needs its thumbnail: node tools/vignettes_neuves.js.
+- Airline livery: the current one, exact (colours, fin, name, position), confirmed by two sources and compared with a recent photo of that airline on that type. In doubt, leave the aircraft white. Every livery needs its thumbnail: node tools/new-thumbnails.js.
 - Generic paint: invented, named by its colours, no operator, no logo, no registration.
 - Real scheme: a public or national one (rescue, police, fire, military), named after its operator, confirmed by two sources, on a type it really uses. Never a private company or owner.
 - Text must read correctly on both sides of the aircraft.
 
 7. LOOK AT EVERYTHING
-Publish nothing you have not looked at: models with tools/planche.js, paints with tools/peinture.js planche, liveries with tools/planche_liv.js. Reject or fix: a difference with the photo, a hole, a see-through window, wrong proportions or scale, a paint that spills over, text the wrong way round.
+Publish nothing you have not looked at: models with tools/sheet.js, paints with tools/paint.js sheet, liveries with tools/livery-sheet.js. Reject or fix: a difference with the photo, a hole, a see-through window, wrong proportions or scale, a paint that spills over, text the wrong way round.
 Never say you looked at an image you did not open.
 
 8. CHECKS, ALL GREEN BEFORE THE PULL REQUEST
 node test/catalogue.js .. --sha
 node test/catalogue.js ..
 node test/media.js
-node test/modeles.js <atlaspop models folder> --lot        (new model)
-node test/ajours.js <atlaspop models folder> --lot         (new model)
+node test/models.js <atlaspop models folder> --batch        (new model)
+node test/gaps.js <atlaspop models folder> --batch         (new model)
 python3 tools/credits.py
 bash tools/secrets.sh
 Never change, skip or disable a test to make it pass: remove the faulty item instead.

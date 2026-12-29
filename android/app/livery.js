@@ -1,4 +1,4 @@
-/* couleurs approchées par compagnie (préfixe OACI de l'indicatif) : [fond, encre, bande large, bande fine, dérive du modèle 3D] */
+/* Approximate colours per airline (ICAO prefix of the callsign): [background, ink, wide stripe, thin stripe, fin of the 3D model]. */
 var LIVERY = (function () {
   var o = {};
   function a(c, v) {

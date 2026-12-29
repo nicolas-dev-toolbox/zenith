@@ -14,7 +14,7 @@
   src: url(b612-700.woff2) format('woff2');
   font-weight: 700;
 }
-/* lettres d'Europe centrale et de l'Est (ł č š ő ş…), absentes des fichiers de base : tools/polices.py */
+/* Central and Eastern European letters (ł č š ő ş…), missing from the base files. */
 @font-face {
   font-family: Anybody;
   src: url(anybody-x.woff2) format('woff2');
@@ -34,8 +34,8 @@
   font-weight: 700;
   unicode-range: U+100-130, U+132-151, U+154-17F, U+218-21B, U+228-229, U+2BB, U+1E80-1E85, U+1EF2-1EF3, U+131;
 }
-/* une seule organisation pour tous les thèmes : visuel principal, informations, second visuel, onglets.
-   --a fond, --b bas du fond, --i encre : calculés par app.js. Aucun texte sur une image, sauf crédit et commandes sur fond opaque. */
+/* One layout for every theme: main visual, information, second visual, tabs.
+   --a background, --b bottom of the background, --i ink: computed by app.js. No text on a picture, except credits and controls on an opaque background. */
 :root {
   --a: #3e8ede;
   --b: #8cc4f2;
@@ -140,7 +140,7 @@ svg {
   overflow: hidden;
   order: 3;
 }
-/* carte */
+/* map */
 #stage canvas,
 #stage video {
   position: absolute;
@@ -238,7 +238,7 @@ svg {
 .aim #cues {
   background: linear-gradient(rgba(4, 10, 16, 0.82), rgba(4, 10, 16, 0.55) 62%, transparent);
 }
-/* informations : où j'en suis, quoi, trajet, chiffres, actions ; un filet entre chaque bloc */
+/* Information: where I am, what, route, figures, actions; a thin line between each block. */
 #pager {
   display: flex;
   align-items: center;
@@ -384,7 +384,7 @@ svg {
 #acts button:empty {
   display: none;
 }
-.empty:not(.calme) #nums,
+.empty:not(.calm) #nums,
 .empty #title .big:empty {
   display: none;
 }
@@ -411,7 +411,7 @@ svg {
 }
 #ph.none {
   display: none;
-} /* le modèle vivant prend la place de son image */
+} /* The live model takes the place of its picture. */
 #viv {
   position: absolute;
   inset: 0;
@@ -434,7 +434,7 @@ svg {
   transition: opacity 0.2s 0.3s;
 }
 #viv canvas {
-  animation: vient 0.32s ease-out;
+  animation: appear 0.32s ease-out;
 }
 #ph :is(#tog, #cr) {
   z-index: 2;
@@ -482,12 +482,12 @@ svg {
 .d3 #tog .t1,
 .photo #tog .t2 {
   display: block;
-} /* sur une photo : fond sombre, pour rester lisible */
+} /* On a photo: dark background, to stay readable. */
 .photo #tog {
   background: rgba(8, 14, 20, 0.62);
   color: #fff;
 }
-/* carte agrandie, viseur : informations réduites à l'essentiel */
+/* Enlarged map, viewfinder: information reduced to the essentials. */
 .aim :is(#ph, #acts) {
   display: none !important;
 }
@@ -640,7 +640,7 @@ svg {
 [aria-checked='true'] .sw:after {
   transform: translateX(20px);
 }
-/* choix unique : segments dans un cadre */
+/* Single choice: segments in a frame. */
 .opt {
   display: flex;
   background: var(--sf);
@@ -815,7 +815,7 @@ svg {
   border-color: var(--i);
   font-weight: 700;
 }
-/* collection : une carte par objet, deux par ligne */
+/* Collection: one card per object, two per line. */
 .gr {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -904,7 +904,7 @@ svg {
   border: 1px dashed var(--ln);
 }
 .lk0 .nw img,
-.clos #hv > img {
+.closed #hv > img {
   filter: grayscale(1) brightness(0.82) contrast(0.7);
   opacity: 0.5;
 }
@@ -926,11 +926,11 @@ svg {
   font-size: 22px !important;
   letter-spacing: 0.02em;
 }
-.vide {
+.none-yet {
   padding: 22px 0;
   color: var(--m);
 }
-/* fiche */
+/* detail page */
 .fi {
   padding: 0;
 }
@@ -1005,7 +1005,7 @@ svg {
 }
 .ft {
   padding: 0 var(--g) 40px;
-} /* bande sous l'heure et la batterie : le texte qui défile ne passe plus dessous */
+} /* Strip under the clock and battery: scrolling text no longer passes beneath. */
 .ft:before {
   content: '';
   display: block;
@@ -1051,31 +1051,31 @@ svg {
   line-height: 17px;
   color: var(--m);
 }
-.clos #hv {
+.closed #hv {
   color: #fff;
 }
-.clos #hv > img {
+.closed #hv > img {
   object-fit: contain;
   padding: 20% 10% 8%;
 }
-.clos #hv .sil,
-.clos #hv .cd {
+.closed #hv .sil,
+.closed #hv .cd {
   position: absolute;
   left: 50%;
   top: 55%;
   opacity: 0.4;
   transform: translate(-50%, -50%);
 }
-.clos #hv .sil {
+.closed #hv .sil {
   height: 50%;
   width: auto;
   transform: translate(-50%, -50%) rotate(52deg);
 }
-.clos #hv .cd {
+.closed #hv .cd {
   font-size: 88px !important;
   line-height: 1;
 }
-/* choix du thème */
+/* Theme picker. */
 #ths {
   display: flex;
   gap: 14px;
@@ -1107,7 +1107,7 @@ svg {
   outline: 3px solid var(--i);
   outline-offset: 3px;
 }
-/* rareté : une couleur par niveau, texte toujours lisible sur sa pastille */
+/* Rarity: one colour per level, text always readable on its badge. */
 .z1,
 .r1 {
   --z: #56626b;
@@ -1167,7 +1167,7 @@ svg {
   padding: 0 10px;
   flex: none;
 }
-/* mon niveau */
+/* my level */
 #hnb {
   display: flex;
   align-items: center;
@@ -1219,7 +1219,7 @@ svg {
 #hs button {
   font-size: 13px;
 }
-/* tri et filtres */
+/* Sort and filters. */
 
 .pt {
   display: inline-block;
@@ -1301,7 +1301,7 @@ svg {
   font-size: 16px;
   padding: 0 12px;
 }
-/* défis */
+/* Challenges. */
 .df {
   padding: 14px 0;
   border-bottom: 1px solid var(--ln);
@@ -1358,7 +1358,7 @@ svg {
 .et .on {
   background: var(--i);
 }
-#haut {
+#top {
   position: fixed;
   right: 16px;
   bottom: 78px;
@@ -1372,7 +1372,7 @@ svg {
   place-items: center;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
-#haut svg {
+#top svg {
   width: 24px;
   height: 24px;
 }
@@ -1382,7 +1382,7 @@ svg {
   }
 }
 
-/* révélation : la mise en scène monte avec le niveau */
+/* Reveal: the staging grows with the level. */
 .rv {
   display: flex;
   flex-direction: column;
@@ -1439,7 +1439,7 @@ svg {
   position: relative;
   z-index: 2;
 }
-.ouv #rw {
+.opening #rw {
   opacity: 1;
   transform: none;
   transition:
@@ -1462,10 +1462,10 @@ svg {
   touch-action: none;
   outline-offset: 8px;
 }
-.ouv #rc {
+.opening #rc {
   transform: rotateY(180deg);
 }
-:is(.z4, .z5, .z6).ouv #rc {
+:is(.z4, .z5, .z6).opening #rc {
   transition-duration: 0.8s;
 }
 .rf {
@@ -1495,27 +1495,27 @@ svg {
   position: absolute;
   bottom: 26px;
 }
-/* l'attente : la carte tremble et prend peu à peu la couleur du niveau */
+/* The wait: the card shakes and slowly takes the colour of the level. */
 .chg .rk {
-  animation: charge var(--ms) ease-in forwards;
+  animation: gather var(--ms) ease-in forwards;
 }
 .chg .rk b {
   opacity: 0;
 }
 .chg #rc {
-  animation: tremble 0.09s linear infinite;
+  animation: shake 0.09s linear infinite;
 }
 .chg:is(.z2, .z3) #rc {
   animation-duration: 0.13s;
 }
-@keyframes charge {
+@keyframes gather {
   to {
     box-shadow:
       inset 0 0 0 5px var(--z),
       0 0 90px 24px var(--z);
   }
 }
-@keyframes tremble {
+@keyframes shake {
   0% {
     transform: translate(-1.5px, 1px) rotate(-0.5deg);
   }
@@ -1535,13 +1535,13 @@ svg {
   pointer-events: none;
   z-index: 8;
 }
-.rv.ouv:is(.z4, .z5, .z6):after {
-  animation: eclair 0.7s ease-out;
+.rv.opening:is(.z4, .z5, .z6):after {
+  animation: flash 0.7s ease-out;
 }
-.rv.ouv.z6:after {
+.rv.opening.z6:after {
   animation-duration: 1.2s;
 }
-@keyframes eclair {
+@keyframes flash {
   0% {
     opacity: 0.85;
   }
@@ -1552,7 +1552,7 @@ svg {
 .rt {
   transform: rotateY(180deg);
 }
-/* reflet qui suit le doigt */
+/* Shine that follows the finger. */
 .ho {
   position: absolute;
   pointer-events: none;
@@ -1565,7 +1565,7 @@ svg {
 .z6 .ho {
   opacity: 0.5;
 }
-/* effets légers : seuls transform et opacity bougent, donc rien n'est redessiné d'une image à l'autre (le paquet ramait à fond sur le téléphone) */
+/* Light effects: only transform and opacity move, so nothing is redrawn from one frame to the next. */
 .ho:before,
 .pb:after {
   content: '';
@@ -1595,10 +1595,10 @@ svg {
     transparent 76%
   );
 }
-.ouv .ho:before {
-  animation: balai 5s ease-in-out 4 alternate;
+.opening .ho:before {
+  animation: sweep 5s ease-in-out 4 alternate;
 }
-@keyframes balai {
+@keyframes sweep {
   to {
     transform: none;
   }
@@ -1614,16 +1614,16 @@ svg {
   opacity: 0;
   transition: opacity 0.6s 0.2s;
 }
-.rv.ouv:is(.z4, .z5, .z6) .ry {
+.rv.opening:is(.z4, .z5, .z6) .ry {
   opacity: 0.6;
   will-change: transform;
-  animation: tour 60s linear infinite;
+  animation: spin 60s linear infinite;
 }
-.rv.ouv:is(.z5, .z6) .ry {
+.rv.opening:is(.z5, .z6) .ry {
   opacity: 1;
   animation-duration: 34s;
 }
-@keyframes tour {
+@keyframes spin {
   to {
     transform: rotate(1turn);
   }
@@ -1637,7 +1637,7 @@ svg {
 .rv #rn:disabled {
   opacity: 0;
 }
-/* album : numéro, médaille, reflet des grandes cartes */
+/* Album: number, medal, shine of the big cards. */
 .nu {
   position: absolute;
   right: 8px;
@@ -1692,7 +1692,7 @@ svg {
   width: 148px;
   min-height: 150px;
 }
-/* trophées : six métaux */
+/* Trophies: six metals. */
 .tro {
   flex: none;
   width: 46px;
@@ -1789,7 +1789,7 @@ svg {
   font-size: 14px;
   margin-left: 8px;
 }
-/* éditions spéciales */
+/* Special editions. */
 .ed {
   display: inline-flex;
   gap: 4px;
@@ -1847,7 +1847,7 @@ svg {
   line-height: 18px;
   color: var(--m);
 }
-/* face de la carte */
+/* Front of the card. */
 .ct {
   position: absolute;
   left: 12px;
@@ -1914,7 +1914,7 @@ svg {
     transform: translateY(14px);
   }
 }
-/* paquet */
+/* pack */
 #pq {
   position: relative;
   width: min(240px, 64vw);
@@ -1922,9 +1922,9 @@ svg {
   color: #fff;
   text-align: center;
   will-change: transform;
-  animation: flotte 3s ease-in-out infinite alternate;
+  animation: drift 3s ease-in-out infinite alternate;
 }
-@keyframes flotte {
+@keyframes drift {
   to {
     transform: translateY(-10px) rotate(1deg);
   }
@@ -2009,15 +2009,15 @@ svg {
   font-weight: 700;
   margin-top: 10px;
 }
-.pk.ouv .pa {
+.pk.opening .pa {
   transform: translate(70px, -160px) rotate(24deg);
   opacity: 0;
 }
-.pk.ouv .pb {
+.pk.opening .pb {
   transform: scale(1.2);
   opacity: 0;
 }
-.pk.ouv .pi {
+.pk.opening .pi {
   opacity: 0;
 }
 .pk .ry {
@@ -2060,7 +2060,7 @@ svg {
   border-radius: 8px 0 0 0;
 }
 
-/* ── la carte Zénith : même écusson partout, en grand et en petit ; unités relatives à sa largeur ── */
+/* The Zénith card: same crest everywhere, large and small; units relative to its width */
 .kc,
 .rf {
   container-type: inline-size;
@@ -2174,7 +2174,7 @@ svg {
   top: -3%;
   bottom: auto;
 }
-/* à croiser : écusson vide, aperçu grisé */
+/* To be seen: empty crest, greyed preview. */
 .kc.lk0 {
   background-image: var(--face);
   color: inherit;
@@ -2201,7 +2201,7 @@ svg {
 .vt .kc .tx b {
   font-size: 9.6cqw;
 }
-/* reflet permanent sur les deux plus hauts niveaux */
+/* Permanent shine on the two highest levels. */
 .kc:not(.lk0):is(.z5, .z6):after {
   content: '';
   position: absolute;
@@ -2211,7 +2211,7 @@ svg {
   clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 94%, 50% 100%, 0 94%);
   background: linear-gradient(115deg, transparent 36%, #fff 48%, transparent 60%) 40% 0/260% 100%;
 }
-/* en grand */
+/* large */
 #rc {
   width: min(320px, 82vw, calc(62vh * 300 / 470));
   height: auto;
@@ -2364,7 +2364,7 @@ svg {
   padding-bottom: 3.5cqw;
   color: #fff;
 }
-.seul .rn em {
+.alone .rn em {
   font-family: inherit;
   font-size: 3.6cqw;
   font-weight: 700;
@@ -2376,7 +2376,7 @@ svg {
   clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 94%, 50% 100%, 0 94%);
   z-index: 4;
 }
-/* halo du niveau derrière la carte */
+/* Halo of the level behind the card. */
 .rm:before {
   content: '';
   position: absolute;
@@ -2392,7 +2392,7 @@ svg {
     transform 0.8s var(--e);
   pointer-events: none;
 }
-.ouv .rm:before {
+.opening .rm:before {
   opacity: calc(0.25 + var(--hk) * 0.14);
   transform: translate(-50%, -50%) scale(calc(0.7 + var(--hk) * 0.08));
 }
@@ -2431,7 +2431,7 @@ svg {
   font-weight: 900;
   font-stretch: 120%;
 }
-/* paquet : le dos de carte en aluminium teinté */
+/* Pack: the back of the card in tinted foil. */
 #pq {
   width: min(250px, 66vw);
   height: auto;
@@ -2466,7 +2466,7 @@ svg {
 }
 .pb:after {
   opacity: 0.55;
-  animation: balai 4s ease-in-out infinite alternate;
+  animation: sweep 4s ease-in-out infinite alternate;
 }
 #pq:before {
   content: '';
@@ -2481,7 +2481,7 @@ svg {
   font-stretch: 125%;
   font-size: 38px;
 }
-/* écusson : niveau et trophées */
+/* Crest: level and trophies. */
 .nn {
   border-radius: 0;
   width: 58px;
@@ -2535,7 +2535,7 @@ svg {
 .z6 #rw {
   font-size: min(44px, 11vw);
 }
-/* écart à la verticale */
+/* Distance to the side. */
 #zn {
   display: flex;
   align-items: center;
@@ -2608,7 +2608,7 @@ svg {
   padding-bottom: 3cqw;
 }
 
-/* carte agrandie : l'avion et ses boutons restent là, en plus petit */
+/* Enlarged map: the aircraft and its buttons stay there, smaller. */
 .compact #ph {
   order: 3 !important;
   flex: 0 0 122px !important;
@@ -2641,7 +2641,7 @@ svg {
 .compact #grow:after {
   content: 'Réduire';
 }
-/* dos de carte : le nom est écrit ici, dans la police de l'appli */
+/* Back of the card: the name is written here, in the app font. */
 .rk em {
   position: absolute;
   left: 0;
@@ -2702,7 +2702,7 @@ svg {
     opacity: 0;
   }
 }
-.dj.ouv #rw {
+.dj.opening #rw {
   transition-delay: 0.12s;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2780,7 +2780,7 @@ svg {
 #hs button {
   font-size: 14px;
 }
-/* photo d'une carte : l'avion entier, du nez à la queue ; le reste de la fenêtre reprend le ciel de la photo, flou */
+/* Photo of a card: the whole aircraft, from nose to tail; the rest of the window takes the blurred sky of the photo. */
 .ph1 {
   position: absolute;
   overflow: hidden;
@@ -2815,7 +2815,7 @@ svg {
 .kc .nw .ph1 img {
   object-position: 50% 60%;
 }
-/* le menu reste sous le Hangar et les Réglages ; seule la révélation des cartes prend tout l'écran */
+/* The menu stays under the Hangar and the Settings; only the reveal of cards takes the whole screen. */
 :is(#hg, #set, #po).page:not(.rv) {
   bottom: 62px;
 }
@@ -2829,7 +2829,7 @@ svg {
   width: 22px;
   height: 22px;
 }
-/* trois boutons sur la carte : le viseur se réduit à son icône, le crédit passe sur deux lignes à gauche */
+/* Three buttons on the map: the viewfinder shrinks to its icon, the credit goes on two lines on the left. */
 body:not(.aim) #mapb:has(#full:not(:empty)) #vis {
   padding: 0 11px !important;
 }
@@ -2839,11 +2839,11 @@ body:not(.aim) #mapb:has(#full:not(:empty)) #vis span {
 body:not(.t-hublot):not(.aim) #stage:has(#full:not(:empty)) #osm {
   max-width: 112px;
 }
-/* recalage du viseur : bouton visible dans le viseur seulement */
+/* Realigning the viewfinder: button visible in the viewfinder only. */
 body:not(.aim) #cal {
   display: none;
 }
-/* un seul objet : le texte à gauche, la rareté à droite, sur la même ligne */
+/* A single object: the text on the left, the rarity on the right, on the same line. */
 #pager.one > div {
   display: flex;
   align-items: center;
@@ -2859,7 +2859,7 @@ body:not(.aim) #cal {
 #pager.one #rz[hidden] {
   display: none;
 }
-/* carte : rien ne se comprime ni ne se coupe ; le crédit de la photo est sous la carte, jamais dessus */
+/* Card: nothing shrinks or gets cut; the photo credit is under the card, never on it. */
 .rn > * {
   flex: none;
 }
@@ -2905,7 +2905,7 @@ body:not(.aim) #cal {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* pile : les cartes qui restent dépassent derrière celle du dessus */
+/* Pile: the remaining cards stick out behind the top one. */
 .tas {
   position: absolute;
   pointer-events: none;
@@ -2933,9 +2933,9 @@ body:not(.aim) #cal {
   animation: none;
 }
 .dj #rc {
-  animation: monte 0.3s var(--e);
+  animation: rise 0.3s var(--e);
 }
-@keyframes monte {
+@keyframes rise {
   from {
     rotate: 4deg;
     scale: 0.96;
@@ -2946,7 +2946,7 @@ body:not(.aim) #cal {
     animation: none;
   }
 }
-/* centre de notifications */
+/* Notification centre. */
 #set h4 {
   margin: 22px 0 8px;
   font-size: 17px;
@@ -3005,7 +3005,7 @@ body:not(.aim) #cal {
   font: inherit;
   font-weight: 700;
 }
-/* cartes à découvrir : bandeau du Hangar et pastille de l'onglet */
+/* Cards to discover: banner of the Hangar and badge of the tab. */
 .bdc {
   display: flex;
   align-items: center;
@@ -3085,7 +3085,7 @@ body:not(.aim) #cal {
   height: auto;
   opacity: 0.55;
 }
-/* Hangar : onglet, catégorie, puis une seule ligne tri et filtres */
+/* Hangar: tab, category, then a single line for sort and filters. */
 #hn {
   flex: none;
   margin-right: 12px;
@@ -3211,10 +3211,10 @@ body:not(.aim) #cal {
 #fs .fh button {
   white-space: nowrap;
 }
-#hl > .vide + .btn {
+#hl > .none-yet + .btn {
   margin-top: 4px;
 }
-/* un seul appareil : pas de ligne « où j'en suis » pour ne rien dire ; ce qui passe est écrit plus fort que d'où il vient */
+/* A single aircraft: no "where I am" line saying nothing; what passes is written larger than where it comes from. */
 #pager.one:has(#count:empty):has(#rz[hidden]) {
   display: none;
 }
@@ -3231,7 +3231,7 @@ body:not(.empty) #sub {
 .compact #zn small {
   display: none;
 }
-/* réglages : listes de lignes, une par sujet */
+/* Settings: lists of lines, one per subject. */
 .rg h3 {
   margin: 26px 0 9px;
 }
@@ -3271,7 +3271,7 @@ body:not(.empty) #sub {
   line-height: 21px;
 }
 .ln small,
-.avis small,
+.notice small,
 .grl .row span:first-child {
   display: block;
   font-size: 14px;
@@ -3288,7 +3288,7 @@ body:not(.empty) #sub {
   flex: none;
 }
 .ln .ch,
-.avis .ch {
+.notice .ch {
   width: 18px;
   height: 18px;
   flex: none;
@@ -3378,7 +3378,7 @@ body:not(.empty) #sub {
 .txt0 b {
   color: var(--i);
 }
-.avis {
+.notice {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -3389,15 +3389,15 @@ body:not(.empty) #sub {
   color: #231002;
   text-align: left;
 }
-.avis span {
+.notice span {
   flex: 1;
 }
-.avis b {
+.notice b {
   display: block;
   font-size: 16px;
   line-height: 21px;
 }
-.avis small {
+.notice small {
   color: inherit;
 }
 #set .hd {
@@ -3426,8 +3426,8 @@ body:not(.empty) #sub {
 #set .hd .big {
   text-align: left;
 }
-/* ── cartes : lumière et matière par niveau. Seuls transform et opacity bougent ── */
-/* aura : la silhouette de la carte en lumière, derrière elle */
+/* Cards: light and texture per level. Only transform and opacity move */
+/* Aura: the silhouette of the card in light, behind it. */
 .aur {
   position: absolute;
   pointer-events: none;
@@ -3443,12 +3443,12 @@ body:not(.empty) #sub {
   transform: scale(1.02);
   transition-duration: var(--ms);
 }
-.ouv .aur {
+.opening .aur {
   opacity: var(--au);
   transform: none;
-  animation: pouls var(--pp) ease-in-out 1s infinite alternate;
+  animation: pulse var(--pp) ease-in-out 1s infinite alternate;
 }
-@keyframes pouls {
+@keyframes pulse {
   to {
     opacity: calc(var(--au) * 0.62);
     transform: scale(1.045);
@@ -3483,7 +3483,7 @@ body:not(.empty) #sub {
   animation: none !important;
   transition: opacity 0.15s;
 }
-/* onde de choc au moment où la carte se retourne */
+/* Shock wave when the card turns. */
 .ond {
   position: absolute;
   left: 50%;
@@ -3497,16 +3497,16 @@ body:not(.empty) #sub {
   pointer-events: none;
   transform: scale(0.2);
 }
-.ouv .ond {
-  animation: onde 1s 0.12s ease-out;
+.opening .ond {
+  animation: ripple 1s 0.12s ease-out;
 }
-.ouv .ond.o2 {
+.opening .ond.o2 {
   animation-delay: 0.3s;
 }
-.ouv .ond.o3 {
+.opening .ond.o3 {
   animation-delay: 0.5s;
 }
-@keyframes onde {
+@keyframes ripple {
   0% {
     opacity: 0.95;
     transform: scale(0.25);
@@ -3516,7 +3516,7 @@ body:not(.empty) #sub {
     transform: scale(2.6);
   }
 }
-/* braises qui montent vers le zénith tant que la carte est là */
+/* Embers rising while the card is there. */
 .brs {
   position: absolute;
   inset: 0;
@@ -3525,7 +3525,7 @@ body:not(.empty) #sub {
   transition: opacity 0.6s 0.5s;
   z-index: 3;
 }
-.ouv .brs {
+.opening .brs {
   opacity: 1;
 }
 .brs i {
@@ -3537,10 +3537,10 @@ body:not(.empty) #sub {
   background: radial-gradient(circle, #fff, var(--c) 45%, transparent 72%);
   opacity: 0;
 }
-.ouv .brs i {
-  animation: braise 3.6s linear infinite;
+.opening .brs i {
+  animation: ember 3.6s linear infinite;
 }
-@keyframes braise {
+@keyframes ember {
   0% {
     opacity: 0;
     transform: translateY(0) scale(0.6);
@@ -3553,7 +3553,7 @@ body:not(.empty) #sub {
     transform: translate(var(--dx), -62vh) scale(1.7);
   }
 }
-/* filet de lumière qui court le long du cadre */
+/* Thread of light running along the frame. */
 .fil {
   position: absolute;
   inset: 0;
@@ -3573,15 +3573,15 @@ body:not(.empty) #sub {
   background: conic-gradient(transparent 0 66%, color-mix(in srgb, var(--z) 40%, #fff) 82%, #fff 88%, transparent 90%);
   opacity: 0;
 }
-.ouv .fil i {
+.opening .fil i {
   opacity: 1;
-  animation: tour 3.4s linear infinite;
+  animation: spin 3.4s linear infinite;
 }
 .z6 .fil i {
   background: conic-gradient(#ff5d8f, #ffd75e, #7dffb0, #46c8ff, #a07bff, #ff5d8f);
   animation-duration: 5s;
 }
-/* matière : elle glisse quand on incline le téléphone ou la carte */
+/* Texture: it slides when the phone or the card is tilted. */
 .ho.z3p:after,
 .ho.z4p:after,
 .ho.z5p:after,
@@ -3661,7 +3661,7 @@ body:not(.empty) #sub {
 .rt > .ct {
   z-index: 3;
 }
-/* noms des petites cartes : jamais coupés */
+/* Names of the small cards: never cut. */
 .kc .tx b {
   -webkit-line-clamp: none !important;
   display: block !important;
@@ -3680,15 +3680,15 @@ body:not(.empty) #sub {
 #hl > #hnb {
   margin-top: 12px;
 }
-/* version légère : l'aura s'allume une fois, plus rien ne bouge en continu */
-.leg.ouv .aur {
+/* Light version: the aura lights up once, then nothing moves continuously. */
+.leg.opening .aur {
   animation: none;
 }
-.leg.ouv .ry {
+.leg.opening .ry {
   animation: none !important;
   will-change: auto;
 }
-.leg.ouv .ho:before {
+.leg.opening .ho:before {
   animation: none;
   transform: translateX(-31%);
 }
@@ -3701,20 +3701,20 @@ body:not(.empty) #sub {
 .fil i {
   will-change: transform;
 }
-.ouv .fil i {
+.opening .fil i {
   animation-iteration-count: 2;
   animation-fill-mode: forwards;
 }
 .fil {
-  animation: finf 0.6s 7s forwards;
+  animation: fade-out 0.6s 7s forwards;
 }
-@keyframes finf {
+@keyframes fade-out {
   to {
     opacity: 0;
   }
 }
 
-/* rangées qui défilent de gauche à droite : jamais de haut en bas (overflow-x seul rend aussi la hauteur défilable) */
+/* Rows scrolling from left to right: never up and down (overflow-x alone also makes the height scrollable). */
 .chp,
 #ths,
 .vt {
@@ -3722,7 +3722,7 @@ body:not(.empty) #sub {
   overscroll-behavior-x: contain;
 }
 
-.leg.ouv.gy .ho:before {
+.leg.opening.gy .ho:before {
   transform: translateX(calc(-31% + var(--hs, 0%)));
 }
 .leg.gy .ho:after {
@@ -3735,7 +3735,7 @@ body:not(.empty) #sub {
   padding-bottom: 24px;
 }
 
-/* évolutions : relief, reflets, or */
+/* Evolutions: relief, shine, gold. */
 .kc:is(.evo1, .evo2, .evo3) .nw img {
   transform: scale(1.09);
   filter: drop-shadow(0 9cqw 6cqw rgba(0, 0, 0, 0.5));
@@ -3796,7 +3796,7 @@ body:not(.empty) #sub {
 #rw.lgw {
   font-size: min(26px, 7vw) !important;
 }
-/* grande carte : actions */
+/* large card: actions */
 .acr {
   display: flex;
   gap: 8px;
@@ -3820,10 +3820,10 @@ body:not(.empty) #sub {
 .acr button:disabled {
   opacity: 0.6;
 }
-.rv.seul:not(.pk) .rm {
+.rv.alone:not(.pk) .rm {
   padding-bottom: 0;
 }
-.ouv #rc.dosv {
+.opening #rc.dosv {
   transform: rotateY(360deg);
 }
 .rk.sv {
@@ -3902,7 +3902,7 @@ body:not(.empty) #sub {
 .svl > span:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
-/* entrer dans la carte */
+/* Enter the card. */
 #rc.plo {
   transition:
     scale 0.75s cubic-bezier(0.6, 0, 0.9, 0.5),
@@ -3955,7 +3955,7 @@ body:not(.empty) #sub {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* choix dans la carte : peinture ou livrée, puis décor */
+/* Choices inside the card: paint or livery, then scenery. */
 .imc {
   position: absolute;
   left: 0;
@@ -3994,7 +3994,7 @@ body:not(.empty) #sub {
 .rt .nw:has(> canvas) > :is(img, .sil, .cd) {
   opacity: 0;
 }
-/* paquet qui se déchire */
+/* Pack that tears open. */
 .pa.pc {
   opacity: 0;
 }
@@ -4013,27 +4013,27 @@ body:not(.empty) #sub {
 .dech.gau .pa:not(.pc) {
   clip-path: inset(0 var(--df) 0 0);
 }
-.pk.ouv .dech .pa {
+.pk.opening .dech .pa {
   transition:
     transform 0.7s var(--e),
     opacity 0.5s;
 }
-.pk.ouv .pa.pc {
+.pk.opening .pa.pc {
   opacity: 0;
 }
-/* vitrine */
-/* profil : image choisie, à la place du seul niveau */
+/* showcase */
+/* Profile: chosen picture, instead of the level alone. */
 .pfl {
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 4px 0 18px;
 }
-.pfl .ecu {
+.pfl .crest {
   width: 84px;
   height: 98px;
 }
-.pfl .ecu b {
+.pfl .crest b {
   font-size: 38px;
 }
 .pfl .nt1 {
@@ -4083,7 +4083,7 @@ body:not(.empty) #sub {
   padding: 0;
   min-width: 0;
 }
-.avg .ecu {
+.avg .crest {
   width: 64px;
   height: 75px;
 }
@@ -4098,10 +4098,10 @@ body:not(.empty) #sub {
 .avg [aria-pressed='true'] small {
   font-weight: 800;
 }
-.avg [aria-pressed='true'] .ecu {
+.avg [aria-pressed='true'] .crest {
   transform: scale(1.12);
 }
-/* galerie de nuit : une carte à la une sur quatre cases, huit autres autour ; la lumière prend la couleur de sa rareté */
+/* Night gallery: a featured card over four cells, eight others around it; the light takes the colour of its rarity. */
 .vgr {
   position: relative;
   display: grid;
@@ -4244,7 +4244,7 @@ body:not(.empty) #sub {
   transform: translate(-50%, 0);
   opacity: 1;
 }
-.vpo.vise {
+.vpo.aiming {
   background: #c4213f;
   transform: translate(-50%, 0) scale(1.1);
 }
@@ -4378,7 +4378,7 @@ body:not(.empty) #sub {
   overflow-wrap: anywhere;
 }
 
-/* « Voir ma carte » : même bandeau que « cartes à découvrir », avec la vraie carte sur la pile */
+/* "See my card": same banner as "cards to discover", with the real card on the pile. */
 .vca {
   margin: 18px 0 0;
 }
@@ -4425,7 +4425,7 @@ body:not(.empty) #sub {
   width: 22px;
   height: 22px;
 }
-/* Amis */
+/* friends */
 #po .hd {
   justify-content: flex-start;
   min-height: 60px;
@@ -4458,10 +4458,10 @@ body:not(.empty) #sub {
   padding: 0 7px;
   line-height: 17px;
 }
-.ln > span.ecu {
+.ln > span.crest {
   flex: none;
 }
-.ecu {
+.crest {
   flex: none;
   width: 48px;
   height: 56px;
@@ -4472,45 +4472,45 @@ body:not(.empty) #sub {
   color: #fff;
   background: linear-gradient(160deg, var(--e1, #8fa1ad), var(--e2, #4a5a64));
 }
-.ecu img {
+.crest img {
   width: 92%;
   height: auto;
   max-height: 80%;
   object-fit: contain;
 }
-.ecu .sil {
+.crest .sil {
   width: 64%;
   height: auto;
   fill: #fff;
 }
-.ecu img.phe {
+.crest img.phe {
   width: 100%;
   height: 100%;
   max-height: none;
   object-fit: cover;
 }
-.ecu b {
+.crest b {
   font-family: Anybody, sans-serif;
   font-size: 22px;
   font-weight: 900;
 }
-.ecu.z2 {
+.crest.z2 {
   --e1: #5cbd8d;
   --e2: #0f6d64;
 }
-.ecu.z3 {
+.crest.z3 {
   --e1: #4f9cf0;
   --e2: #0a2f8f;
 }
-.ecu.z4 {
+.crest.z4 {
   --e1: #a453dd;
   --e2: #1b0b4a;
 }
-.ecu.z5 {
+.crest.z5 {
   --e1: #ffc542;
   --e2: #a85a00;
 }
-.ecu.z6 {
+.crest.z6 {
   --e1: #8a4be0;
   --e2: #02010a;
 }
@@ -4679,7 +4679,7 @@ body:not(.empty) #sub {
   justify-content: space-between;
   margin: 6px 0 12px;
 }
-.qduo span:not(.ecu) {
+.qduo span:not(.crest) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4737,7 +4737,7 @@ body:not(.empty) #sub {
 .gde .kc .tx b {
   font-size: 9.6cqw;
 }
-/* image à envoyer : seule .afc est capturée */
+/* Picture to send: only .afc is captured. */
 #af {
   position: fixed;
   inset: 0;
@@ -4840,7 +4840,7 @@ body:not(.empty) #sub {
   padding: 8px var(--g) 0;
 }
 
-/* boutons à la taille de leur texte (les grands boutons en travers prenaient toute la place) ; pleine largeur seulement à l'accueil et sur une carte en grand */
+/* Buttons as wide as their text; full width only on the home page and on a large card. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -4965,8 +4965,8 @@ body:not(.empty) #sub {
   padding: 0 28px;
 }
 
-/* signaler une image fausse : discret, en bas de la fiche */
-.btn.faux {
+/* Report a wrong picture: discreet, at the bottom of the details. */
+.btn.report {
   background: none;
   color: inherit;
   opacity: 0.75;
@@ -4975,10 +4975,10 @@ body:not(.empty) #sub {
   margin-top: 22px;
   display: flex;
 }
-.btn.faux[hidden] {
+.btn.report[hidden] {
   display: none;
 }
-.avis.maj {
+.notice.update {
   background: var(--i);
   color: var(--a);
   margin-bottom: 10px;
@@ -4993,7 +4993,7 @@ body:not(.empty) #sub {
   pointer-events: none;
 }
 
-/* attente d'une photo ou d'un modèle : l'image du modèle, qui se fond dans la suite */
+/* Waiting for a photo or a model: the picture of the model, which fades into what follows. */
 .hat {
   position: absolute;
   inset: 0;
@@ -5005,9 +5005,9 @@ body:not(.empty) #sub {
   opacity: 0;
 }
 #hv > canvas {
-  animation: vient 0.45s ease-out;
+  animation: appear 0.45s ease-out;
 }
-@keyframes vient {
+@keyframes appear {
   from {
     opacity: 0;
   }
@@ -5034,7 +5034,7 @@ body:not(.empty) #sub {
   text-decoration: underline;
 }
 
-/* grande carte : le reflet reste sur le décor, derrière l'appareil, et s'arrête avant le panneau. L'appareil, le nom et les chiffres ne sont jamais délavés */
+/* Large card: the shine stays on the scenery, behind the aircraft, and stops before the panel. The aircraft, the name and the figures are never washed out. */
 .rt > .ho {
   clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 63.3%, 50% 60.6%, 0 63.3%);
 }
@@ -5055,7 +5055,7 @@ body:not(.empty) #sub {
 .rt > .rn > b {
   padding: 0 3cqw;
 }
-/* carte agrandie, tous les thèmes : elle prend l'écran ; dessous, seulement les flèches, le trajet et l'appareil */
+/* Enlarged map, every theme: it takes the screen; below, only the arrows, the route and the aircraft. */
 .compact :is(#ph, #nums, #zn, #note, #acts) {
   display: none !important;
 }
@@ -5063,7 +5063,7 @@ body:not(.empty) #sub {
   padding-bottom: 14px;
 }
 .rt .nw > canvas {
-  animation: vient 0.35s ease-out;
+  animation: appear 0.35s ease-out;
 }
 
 /* list of changes, on the updates page */

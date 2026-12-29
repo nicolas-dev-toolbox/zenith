@@ -10,9 +10,9 @@ public class Boot extends BroadcastReceiver {
   public void onReceive(Context c, Intent i) {
     if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) try {
       Lang.init(c);
-      Maj.faite(c);
+      Updater.doneOne(c);
     } catch (Exception e) {
-      /* sans importance */
+      /* Not important. */
     }
     Watch.sync(c);
   }

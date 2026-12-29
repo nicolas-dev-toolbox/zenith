@@ -1,11 +1,11 @@
-/* Modèles ajoutés sans réinstaller : catalogue du dépôt (modeles/catalogue.json), fusionné par-dessus celui de l'APK.
-   types {code: {x|m, real, p, rot, near}}, liv {modèle: {compagnie: n°}}, fleet {compagnie: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {chemin: {sha, n}} */
+/* Models added without reinstalling: catalogue of the repository, merged over the one of the app.
+   types {code: {x|m, real, p, rot, near}}, liv {model: {airline: number}}, fleet {airline: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {path: {sha, n}} */
 var Live = (function () {
   var cat = null,
     at = 0,
     busy = false,
     state = '',
-    vig = {},
+    thumbnail = {},
     esp = [];
   function apply(j) {
     var c;
@@ -51,26 +51,26 @@ var Live = (function () {
     });
     STYLES = c.styles || {};
     esp = c.esp || [];
-    vig = {};
+    thumbnail = {};
     Object.keys(c.files).forEach(function (f) {
       var m = /^vignettes\/(.+)\.webp$/.exec(f);
-      if (m) vig[m[1]] = 1;
+      if (m) thumbnail[m[1]] = 1;
     });
     cat = c;
-    Refus.trie(c.files);
+    Rejected.byRarity(c.files);
     return true;
   }
-  /* nouveautés d'un catalogue par rapport au précédent, en clair */
+  /* What a catalogue brings compared with the previous one, in words. */
   function diff(a, b) {
     var o = [];
     a = a || {};
     Object.keys(b.types || {}).forEach(function (t) {
-      if (!(a.types || {})[t]) o.push(nomType(t));
+      if (!(a.types || {})[t]) o.push(typeName(t));
     });
     Object.keys(b.liv || {}).forEach(function (m) {
       Object.keys(b.liv[m]).forEach(function (c) {
-        if (!((a.liv || {})[m] || {})[c] && o.indexOf('livrée ' + (CIE[c] || [c])[0]) < 0)
-          o.push('livrée ' + (CIE[c] || [c])[0]);
+        if (!((a.liv || {})[m] || {})[c] && o.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
+          o.push('livery ' + (CIE[c] || [c])[0]);
       });
     });
     (b.esp || []).forEach(function (e) {
@@ -88,7 +88,7 @@ var Live = (function () {
             return z.k === s.k;
           });
         }).length;
-      if (m) o.push(nomType(t) + ' (peinture)');
+      if (m) o.push(typeName(t) + ' (paint)');
     });
     return o;
   }
@@ -110,13 +110,13 @@ var Live = (function () {
         var d = diff(old, cat);
         if (d.length)
           ZENITH.toast(
-            (d.length > 1 ? d.length + ' nouveautés 3D : ' : 'Nouveau en 3D : ') +
+            (d.length > 1 ? d.length + ' new 3D models: ' : 'New in 3D: ') +
               d.slice(0, 3).join(', ') +
               (d.length > 3 ? '\u2026' : ''),
           );
-        Col.refam(Satcat.brut);
+        Col.regroup(Satcat.rawText);
         ZENITH.redraw();
-        ZENITH.rattrape();
+        ZENITH.catchUp();
       }
     }
     var h = document.getElementById('lvp');
@@ -125,22 +125,22 @@ var Live = (function () {
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   };
-  /* avancement : on dit ce qui arrive et combien il en reste, au lieu d'un silence de plusieurs minutes */
+  /* Progress: say what is coming and how much is left, instead of several minutes of silence. */
   var P = null,
-    dit = 0,
+    describe = 0,
     n = 0,
     re = 0;
-  function avance() {
+  function progress() {
     if (!busy) return;
     try {
-      P = JSON.parse(N.avanceModels());
+      P = JSON.parse(N.modelsProgress());
     } catch (e) {
       return;
     }
-    if (P[1] > 5 && Date.now() - dit > 6e5) {
-      dit = Date.now();
+    if (P[1] > 5 && Date.now() - describe > 6e5) {
+      describe = Date.now();
       ZENITH.toast(
-        'Nouveaux modèles 3D en route : ' + P[1] + ' fichiers, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' Mo',
+        'New 3D models on their way: ' + P[1] + ' files, ' + Math.max(1, Math.round(P[2] / 1048576)) + ' MB',
       );
     }
     var s = document.getElementById('lvst');
@@ -148,18 +148,18 @@ var Live = (function () {
     var h = document.getElementById('lvp');
     if (h) {
       h.hidden = !P[1];
-      if (P[1]) h.textContent = phrase();
+      if (P[1]) h.textContent = sentence();
     }
-    setTimeout(avance, 700);
+    setTimeout(progress, 700);
   }
-  function phrase() {
-    return P && P[1] ? 'Nouveaux modèles 3D : ' + P[0] + ' sur ' + P[1] + ' reçus. Garde l\u2019appli ouverte.' : '';
+  function sentence() {
+    return P && P[1] ? 'New 3D models: ' + P[0] + ' of ' + P[1] + ' received. Keep the app open.' : '';
   }
   function check(force) {
     if (!N.syncModels || busy || (!force && Date.now() - at < 18e5)) return;
     busy = true;
     N.syncModels();
-    if (N.avanceModels) setTimeout(avance, 1200);
+    if (N.modelsProgress) setTimeout(progress, 1200);
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   }
@@ -172,32 +172,32 @@ var Live = (function () {
           (cat.esp || []).length
         : 0,
       b = cat
-        ? 'Catalogue du ' +
+        ? 'Catalogue of ' +
           new Date(cat.date).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) +
           ', ' +
           n +
-          (n > 1 ? ' ajouts' : ' ajout') +
+          (n > 1 ? ' additions' : ' addition') +
           '. '
         : '';
     return busy
-      ? phrase() || 'Vérification en cours\u2026'
+      ? sentence() || 'Checking…'
       : b +
           (state === 'http-404'
-            ? 'Le catalogue en ligne n\u2019est pas disponible. Les modèles déjà reçus restent.'
+            ? 'The online catalogue is unavailable. Models already received are kept.'
             : state === 'reseau' || /^http/.test(state)
-              ? 'Vérification impossible, nouvel essai plus tard.'
+              ? 'Could not check, will try again later.'
               : state
-                ? 'À jour.'
+                ? 'Up to date.'
                 : '');
   }
   try {
-    if (!N.getModels || !apply(N.getModels() || '')) Refus.trie({});
+    if (!N.getModels || !apply(N.getModels() || '')) Rejected.byRarity({});
   } catch (e) {}
   return {
     refuse: function (t) {
-      Refus.modele(t, cat && cat.files);
+      Rejected.modelRejected(t, cat && cat.files);
     },
-    phrase: phrase,
+    sentence: sentence,
     hist: function () {
       return cat && cat.hist;
     },
@@ -208,13 +208,13 @@ var Live = (function () {
     a: function (f) {
       return !!(cat && cat.files[f]);
     },
-    vig: function (k) {
-      return !!vig[k];
+    hasThumbnail: function (k) {
+      return !!thumbnail[k];
     },
     esp: function () {
       return esp;
     },
-    objet: function (raw) {
+    object: function (raw) {
       return (
         esp.find(function (e) {
           return String(raw || '').indexOf(e.re) === 0;

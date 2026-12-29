@@ -1,15 +1,15 @@
-/* Page ouverte par le lien d'un ami : lit le profil sur les relais publics, le déchiffre ici (la clé est dans le lien, après le #, et n'est jamais envoyée) et montre sa vitrine. */
+/* Page opened by a friend's link: reads the profile on public relays, decrypts it here (the key is in the link, after the #, and is never sent) and shows the showcase. */
 (function () {
   var z = document.getElementById('z'),
     RAW = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',
     DL = 'https://github.com/nicolas-dev-toolbox/zenith/releases';
-  var NIV = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+  var LEVELS = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
   function e(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return '&#' + c.charCodeAt(0) + ';';
     });
   }
-  function carte(c) {
+  function cardHtml(c) {
     var n = Math.min(6, Math.max(1, c[2] | 0)),
       i = /^[a-z]+\/[A-Za-z0-9_-]{1,40}\.webp$/.test(c[1]) ? c[1] : '';
     return (
@@ -20,7 +20,7 @@
         ? '<img alt="" src="' + RAW + 'android/app/' + i + '" onerror="this.onerror=null;this.src=\'' + RAW + i + '\'">'
         : '') +
       '</span><i>' +
-      NIV[n] +
+      LEVELS[n] +
       '</i><b>' +
       e(String(c[0]).slice(0, 60)) +
       '</b></div>'
@@ -30,16 +30,16 @@
     app = IOS
       ? '<a class="b" href="https://github.com/nicolas-dev-toolbox/zenith/blob/main/ios/README.md">Get Zénith on iPhone</a>'
       : '<a class="b" href="' + DL + '">Get Zénith (Android)</a>',
-    vie =
+    aboutText =
       '<p class="m" style="margin-top:22px">Zénith turns the planes, helicopters, satellites and balloons that really pass above you into cards. Free, no ads, no account.</p>';
-  var TETE = '<header><img src="logo.png" alt="">Zénith</header>',
+  var HEADER = '<header><img src="logo.png" alt="">Zénith</header>',
     GIT = 'https://github.com/nicolas-dev-toolbox/zenith',
     IM = 'img/en/';
   function te(n, a) {
     return '<img class="te" loading="lazy" width="384" height="800" src="' + IM + n + '.webp" alt="' + a + '">';
   }
-  /* accueil, sans lien d'ami */
-  function accueil() {
+  /* Home page, without a friend's link. */
+  function homePage() {
     document.body.className = '';
     var R = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common'],
       bt =
@@ -53,7 +53,7 @@
       an = [-25, -15, -5, 5, 15, 25];
     z.className = 'ac';
     z.innerHTML =
-      TETE +
+      HEADER +
       '<section class="he"><h1>What flies over you becomes a card</h1><p>Planes, helicopters, satellites, rocket stages, weather balloons. If they really cross your sky, they are yours.</p>' +
       bt +
       '<div class="ev">' +
@@ -103,19 +103,19 @@
   }
   function va() {
     var m = /^#p\/([\w-]{64})(?:\/([^\/]*))?(?:\/([^\/]*))?$/.exec(location.hash);
-    if (!m) return accueil();
+    if (!m) return homePage();
     document.body.className = 'p';
     z.className = '';
-    var u = Relais.de64(m[1]),
+    var u = Relays.de64(m[1]),
       p = Nobl.hex(u.subarray(0, 32)),
-      K = Relais.b64(u.slice(32)),
+      K = Relays.b64(u.slice(32)),
       nom = '',
-      une = '';
+      oneItem = '';
     try {
       nom = decodeURIComponent(m[2] || '').slice(0, 20);
-      une = decodeURIComponent(m[3] || '');
+      oneItem = decodeURIComponent(m[3] || '');
     } catch (x) {}
-    var ouvre =
+    var openIt =
       '<a class="b s" href="' +
       (IOS
         ? 'zenith://p/' + m[1] + '/' + encodeURIComponent(nom)
@@ -129,14 +129,14 @@
       '">I have Zénith: follow ' +
       e(nom || 'this profile') +
       '</a>';
-    z.innerHTML = TETE + '<h1>' + e(nom || 'Zénith') + '</h1><p class="m" role="status">Looking for the profile…</p>';
-    Relais.lit([{ kinds: [Relais.GENRE], authors: [p], '#d': ['zenith'] }])
+    z.innerHTML = HEADER + '<h1>' + e(nom || 'Zénith') + '</h1><p class="m" role="status">Looking for the profile…</p>';
+    Relays.lit([{ kinds: [Relays.EVENT_KIND], authors: [p], '#d': ['zenith'] }])
       .then(function (R) {
         var v = R.L.filter(function (v) {
-          return v.pubkey === p && Relais.nom(v) === 'zenith';
+          return v.pubkey === p && Relays.userName(v) === 'zenith';
         })[0];
         if (!v) throw 0;
-        return Relais.dechiffre(K, v.content);
+        return Relays.decryptText(K, v.content);
       })
       .then(function (o) {
         var X = o.x || {},
@@ -153,11 +153,11 @@
               return X[k];
             })
             .filter(Array.isArray),
-          c = X[une],
+          c = X[oneItem],
           n = Object.keys(o.t || {}).length + Object.keys(o.s || {}).length;
         nom = String(o.n || nom).slice(0, 20);
         z.innerHTML =
-          TETE +
+          HEADER +
           '<h1>' +
           (c ? 'Caught by ' : '') +
           e(nom) +
@@ -166,23 +166,23 @@
           ' cards, ' +
           (+o.pt || 0).toLocaleString('en') +
           ' points</p>' +
-          (c ? '<div class="une">' + carte(c) + '</div>' : '') +
-          (V.length ? '<h2>Showcase</h2><div class="g">' + V.map(carte).join('') + '</div>' : '') +
-          (D.length ? '<h2>Latest finds</h2><div class="g">' + D.slice(0, 9).map(carte).join('') + '</div>' : '') +
-          vie +
+          (c ? '<div class="une">' + cardHtml(c) + '</div>' : '') +
+          (V.length ? '<h2>Showcase</h2><div class="g">' + V.map(cardHtml).join('') + '</div>' : '') +
+          (D.length ? '<h2>Latest finds</h2><div class="g">' + D.slice(0, 9).map(cardHtml).join('') + '</div>' : '') +
+          aboutText +
           app +
-          ouvre;
+          openIt;
         document.title = nom + ', Zénith';
       })
       .catch(function () {
         z.innerHTML =
-          TETE +
+          HEADER +
           '<h1>' +
           e(nom || 'Zénith') +
           '</h1><p class="m">Profile not found for now. The link may have changed, or the relays are not answering.</p>' +
-          vie +
+          aboutText +
           app +
-          ouvre;
+          openIt;
       });
   }
   addEventListener('hashchange', va);

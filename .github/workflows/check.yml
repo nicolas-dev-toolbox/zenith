@@ -15,7 +15,7 @@ jobs:
       - run: pip install --break-system-packages ephem
       - run: bash android/build.sh
       - run: bash android/tools/secrets.sh zenith.apk
-      - run: bash android/controle.sh
+      - run: bash android/check.sh
       - run: python3 android/tools/credits.py
       - uses: actions/upload-artifact@v4
         with: { name: zenith-test-apk, path: android/zenith.apk, retention-days: 14 }
