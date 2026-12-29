@@ -2621,7 +2621,9 @@
    "SAS": "1",
    "DAL": "1",
    "HVN": "1",
-   "CAL": "1"
+   "CAL": "1",
+   "AFR": "1",
+   "AIC": "1"
   },
   "e190": {
    "VCV": "1",
@@ -2688,7 +2690,9 @@
    "AHY": "1",
    "SDM": "1",
    "HVN": "1",
-   "ISR": "1"
+   "ISR": "1",
+   "TVF": "1",
+   "AZU": "1"
   },
   "b738": {
    "ARG": "1",
@@ -2724,7 +2728,9 @@
    "RWD": "1",
    "SQP": "1",
    "SNJ": "1",
-   "TUA": "1"
+   "TUA": "1",
+   "FPO": "1",
+   "SEJ": "1"
   },
   "a332": {
    "GIA": "1",
@@ -2767,7 +2773,8 @@
    "ALK": "1",
    "THA": "1",
    "FIN": "1",
-   "FJI": "1"
+   "FJI": "1",
+   "AZU": "1"
   },
   "b772": {
    "TUA": "1",
@@ -2804,7 +2811,8 @@
   "a35k": {
    "CPA": "1",
    "ETH": "1",
-   "BAW": "1"
+   "BAW": "1",
+   "VIR": "1"
   },
   "md11": {
    "FDX": "1"
@@ -2833,7 +2841,8 @@
    "PIA": "1",
    "UIA": "1",
    "HVN": "1",
-   "TUX": "1"
+   "TUX": "1",
+   "AZU": "1"
   },
   "b752": {
    "DHL": "1"
@@ -2892,6 +2901,9 @@
    "CLX": "1",
    "CAL": "1",
    "SDM": "1"
+  },
+  "b78x": {
+   "BAW": "1"
   }
  },
  "fleet": {
@@ -3015,7 +3027,11 @@
    "B738"
   ],
   "AZU": [
-   "A332"
+   "A332",
+   "A20N",
+   "A21N",
+   "A339",
+   "AT76"
   ],
   "FJI": [
    "A332",
@@ -3055,7 +3071,8 @@
    "A388",
    "A35K",
    "B788",
-   "B789"
+   "B789",
+   "B78X"
   ],
   "FDX": [
    "MD11",
@@ -3078,7 +3095,8 @@
    "B738"
   ],
   "TVF": [
-   "B738"
+   "B738",
+   "A20N"
   ],
   "DAH": [
    "B738",
@@ -3430,6 +3448,22 @@
   ],
   "KLC": [
    "E75L"
+  ],
+  "AFR": [
+   "A359"
+  ],
+  "AIC": [
+   "A359"
+  ],
+  "VIR": [
+   "A35K"
+  ],
+  "FPO": [
+   "B738"
+  ],
+  "SEJ": [
+   "B738",
+   "B38M"
   ]
  },
  "spec": {
@@ -6067,6 +6101,16 @@
    "Envoy Air (American Eagle)",
    "États-Unis",
    "envoyair.com"
+  ],
+  "FPO": [
+   "ASL Airlines France",
+   "France",
+   "aslairlines.fr"
+  ],
+  "SEJ": [
+   "SpiceJet",
+   "Inde",
+   "spicejet.com"
   ]
  },
  "esp": [
@@ -8053,6 +8097,10 @@
    "sha": "c247bc982231c4c45fcc0af6b9861512029a16d0b4b355245f03e76fdf18f000",
    "n": 179844
   },
+  "modeles/a20n/liv/AZU-1.webp": {
+   "sha": "eda9d0d0d25029c9deb7155002edee21140ee67aab9fac160b748701a4a17bdd",
+   "n": 194056
+  },
   "modeles/a20n/liv/BLC-1.webp": {
    "sha": "5ceea6c1ed48a926881388640f948aff39137e5f95768ad4953bc79bcef5b6eb",
    "n": 26474
@@ -8096,6 +8144,10 @@
   "modeles/a20n/liv/TAR-1.webp": {
    "sha": "0b26f2c0b2abc542970f80c6b00995707eb3abe98e16c58cfbbcfd20edb4301d",
    "n": 192012
+  },
+  "modeles/a20n/liv/TVF-1.webp": {
+   "sha": "d6cb4b736ec7751f260e5b3c2fef0d4333d43008e0e2a1dc7257916dcdd5f49b",
+   "n": 174436
   },
   "modeles/a20n/liv/VLG-1.webp": {
    "sha": "2e133b58812ae53993bd71a9154daff48c856ffadfc5c5acae655041c2be6b0a",
@@ -8160,6 +8212,10 @@
   "modeles/a333/liv/ALK-1.webp": {
    "sha": "0bfb0450e5fe759c3074a6f0a3f361cd526f91fa89c04878bce7d53a08a11a85",
    "n": 124362
+  },
+  "modeles/a333/liv/AZU-1.webp": {
+   "sha": "9c7a654584343f0d17a9a0e1f06ec8436c998445b91b9ea689ca1ef98bf77e3c",
+   "n": 120210
   },
   "modeles/a333/liv/CAL-1.webp": {
    "sha": "2a4218c1c42cb6429cfbfcfc2f44c8f200541b0478f65af844df8721dd5550c6",
@@ -8232,6 +8288,14 @@
   "modeles/a346/liv/BLC-1.webp": {
    "sha": "ca51b0ad996c69fb21c665fb1b4089a28821be0f65515248df24c7b4261e7e7e",
    "n": 10552
+  },
+  "modeles/a359/liv/AFR-1.webp": {
+   "sha": "85f260028f71e03bc042f8cd10ec948fd4d8f3f7109689b2a7de4367c353821f",
+   "n": 77576
+  },
+  "modeles/a359/liv/AIC-1.webp": {
+   "sha": "901e4e6d6abeb392d1b958befd72889e37acdd0eb44e9cf641ca6c589cebf9bd",
+   "n": 136106
   },
   "modeles/a359/liv/BLC-1.webp": {
    "sha": "1e99c0fd8eda95bf0e9877c8da5ba5a3180c6459fceb2c63f157c118ad6ad761",
@@ -8313,6 +8377,10 @@
    "sha": "be9bf15b082706d8cfe392d32c975a552f6efdd0d22a1efadd78cadd2be3af0a",
    "n": 86916
   },
+  "modeles/a35k/liv/VIR-1.webp": {
+   "sha": "27ad5cf2b2801d307b1332caa87c99906028bd1a7f1ce0523cd0f5de46ff0751",
+   "n": 100536
+  },
   "modeles/a35k/model.glb": {
    "sha": "167ecd9c6d671178e308c617c8bb06f82a54d75c28cf3a0e373ce7cd5c4ba1f4",
    "n": 1550304
@@ -8340,6 +8408,10 @@
   "modeles/at72/liv/ASL-1.webp": {
    "sha": "fac5e8fc9b4d7177675ad73a34fbe825750e4d41c3c71780434d9d13c78cadc3",
    "n": 98732
+  },
+  "modeles/at72/liv/AZU-1.webp": {
+   "sha": "16b212d64a457f984aeaa238c5b416319ee6e022d087382c846eb4b480136612",
+   "n": 97478
   },
   "modeles/at72/liv/BLC-1.webp": {
    "sha": "e0e4480b2e6fbc1c6eaef6fd7587b530884821a3cb33dd2171db99466754d15b",
@@ -8461,6 +8533,10 @@
    "sha": "4ff4c8447153f47d8cb244dc9ff79902de81b4c04fb7c8f4980bd658c7fbeb91",
    "n": 176094
   },
+  "modeles/b738/liv/FPO-1.webp": {
+   "sha": "345a61a2d5641f83eb48adbed1f3b8f28995967ec3c13ccd8ad6040402223510",
+   "n": 55372
+  },
   "modeles/b738/liv/GLO-1.webp": {
    "sha": "5e3df142f1af829407e5600fb411d823c440a139b10456887af841b84b71fa40",
    "n": 101486
@@ -8500,6 +8576,10 @@
   "modeles/b738/liv/RWD-1.webp": {
    "sha": "52c1f467e52bdeabf4c70b3dff7b9cf67d3b714b4277e14cc3bc99b294c474e0",
    "n": 154048
+  },
+  "modeles/b738/liv/SEJ-1.webp": {
+   "sha": "548501d4b0c077edd325658c018807bec0f18d05c6257848e6b21ac71395d948",
+   "n": 139172
   },
   "modeles/b738/liv/SNJ-1.webp": {
    "sha": "b4eddb21fff89b89df96cdf0bf7a33e5ccaea8bf7a001afafcc58f9bba3a6f8a",
@@ -8780,6 +8860,10 @@
   "modeles/b789/model.glb": {
    "sha": "9d19d97628d93adf5f705c099a7266b1606005d97571c6c0f6a09c1fb13561d8",
    "n": 1783848
+  },
+  "modeles/b78x/liv/BAW-1.webp": {
+   "sha": "cad29b90d23abb1e506d4ab7cd9c5e0a0c1f59b1d5c9b9b526d1e502ebc80b8c",
+   "n": 102336
   },
   "modeles/b78x/liv/BLC-1.webp": {
    "sha": "c7f6db9f3acc58952c4c1fcb9971e7021548ec497f6f36fe9baa7f613dc825a4",
@@ -9337,6 +9421,10 @@
    "sha": "84ec879514aacef692b8b92b45db5bb4bd19409a8b15f401d967b1f3bab392ad",
    "n": 5754
   },
+  "vignettes/AFR-A359.webp": {
+   "sha": "3d0ce5e304bf1f51098f3e5105666f9671b7c2d54dc22fa5ea05fd5bf71227a1",
+   "n": 6298
+  },
   "vignettes/AFR-B773.webp": {
    "sha": "0f66d35e9af62372ed7dd6cbd7646fc1deb87a27ad2c405f48f79a65dd1237eb",
    "n": 6276
@@ -9380,6 +9468,10 @@
   "vignettes/AHY-E190.webp": {
    "sha": "3395b695829f288736bf1a5f9202d076af7a103e8f3168ea465c9b6dc172349c",
    "n": 7564
+  },
+  "vignettes/AIC-A359.webp": {
+   "sha": "5e9ce3557dbd92af19a48d3caf7937433eaaf5e21515e6890cbeaa9db93358e6",
+   "n": 6566
   },
   "vignettes/AIC-B773.webp": {
    "sha": "6515479d17e17a127fc5d74ad1c2b7fa3a71b9e1bf22c546ca1d56bd2c9e09cf",
@@ -9833,13 +9925,57 @@
    "sha": "d7e5db58ee2a640973970be0150bd7fcd4cd82802c43d594eef04e5393d9534a",
    "n": 7244
   },
+  "vignettes/AZU-A19N.webp": {
+   "sha": "24b548017595dd8b6194be32ba7bfec9b71c2abfcd7ce6ecd71b932522bfcf1f",
+   "n": 7586
+  },
+  "vignettes/AZU-A20N.webp": {
+   "sha": "22c8ecdbeb50db312bbbe8e1c98411625c569cb68da0187f9c68f15889d27db5",
+   "n": 7540
+  },
+  "vignettes/AZU-A21N.webp": {
+   "sha": "45017d397884c8b3408437d1e8ce43562dec0f0ec4e82fa943ae0caaf3f5a9b7",
+   "n": 7306
+  },
+  "vignettes/AZU-A319.webp": {
+   "sha": "bc1b087136f17b3493a08fce7cbd17d16c25e4a2f00d0c55eeac3cc2238eed98",
+   "n": 7522
+  },
+  "vignettes/AZU-A320.webp": {
+   "sha": "f4f678ea0fd0e5b975600419b80382df3318409885c6f267c25b170c60f6d4c0",
+   "n": 7494
+  },
+  "vignettes/AZU-A321.webp": {
+   "sha": "3d0d62cd2f489b06ffb88b568a73758fd1478c1d8b51129c8720fb2bacd98a02",
+   "n": 7252
+  },
   "vignettes/AZU-A332.webp": {
    "sha": "168ab87d3061a05c178f4aaa6c6401bfe36f9b47161ce5da1d5477024c505a36",
    "n": 6186
   },
+  "vignettes/AZU-A333.webp": {
+   "sha": "3ae43f9cce0596662bdf9b8305c02e5fb14ac0f75a8a52e8e7461041161f5909",
+   "n": 6246
+  },
   "vignettes/AZU-A338.webp": {
    "sha": "50c71d5a79fed1f4140fce18fcd3f4bc5c77ed62e72fb02ca1c9704873e5f004",
    "n": 5972
+  },
+  "vignettes/AZU-A339.webp": {
+   "sha": "8da7d302074a4a857f43c59146d3712290d40bd3d1c72d2e1b51a8ae10bdcc4c",
+   "n": 6116
+  },
+  "vignettes/AZU-AT72.webp": {
+   "sha": "68048eaf8512cf564c754edcf7cd3639d952598981a03235790c5e4199acd24f",
+   "n": 7876
+  },
+  "vignettes/AZU-AT75.webp": {
+   "sha": "68048eaf8512cf564c754edcf7cd3639d952598981a03235790c5e4199acd24f",
+   "n": 7876
+  },
+  "vignettes/AZU-AT76.webp": {
+   "sha": "68048eaf8512cf564c754edcf7cd3639d952598981a03235790c5e4199acd24f",
+   "n": 7876
   },
   "vignettes/B06.webp": {
    "sha": "5b9465822fa48822454435f602e40a88de2aba37fb8c40cef4bacf68652ba592",
@@ -10176,6 +10312,10 @@
   "vignettes/BAW-B789.webp": {
    "sha": "11e42511bbc4ade7a23b6d17279feea77f50f2b044e3e649b811b63f6303f166",
    "n": 6408
+  },
+  "vignettes/BAW-B78X.webp": {
+   "sha": "53f6b007a71777bbdac861aeabdff67e57afd0750286c96c0cabe2e4f5fbca50",
+   "n": 6260
   },
   "vignettes/BAW-E170.webp": {
    "sha": "e16c63eef17c49524db7e6917b88fa942a3c0b9372a98417391f3848dc34e9c1",
@@ -13177,6 +13317,14 @@
    "sha": "2607dd73e198f6d3663a6d2edf8a53d4d248cdb510a0cef266bf39c39764b425",
    "n": 6492
   },
+  "vignettes/FPO-B38M.webp": {
+   "sha": "c5e42d07769d78a1b409afcef14bade882ce95d57baf25a5154e9822fc0cecb8",
+   "n": 6376
+  },
+  "vignettes/FPO-B738.webp": {
+   "sha": "f4b89c7f9373f250d174c3ad6fbccbe07b4b6f83df67e64322faa9f6dfbe04b0",
+   "n": 6302
+  },
   "vignettes/FREL.webp": {
    "sha": "838379da35995837fef4e53ccb7b8600fd8cad559ba2febf6e8cdb034449bc87",
    "n": 8760
@@ -16033,6 +16181,14 @@
    "sha": "98157f2550fa914d383faca73f3ae2e8f567bda7f1302e9df22de156792d4f2c",
    "n": 6196
   },
+  "vignettes/SEJ-B38M.webp": {
+   "sha": "586aaa001dd51f90fc3cb196200b3de1401a9a4f295a74368ab47ea15bc81aeb",
+   "n": 7050
+  },
+  "vignettes/SEJ-B738.webp": {
+   "sha": "b780c5145c58671b1ded76f0c176549ee98354ac3f9ec42209c496aba1b77c1d",
+   "n": 6964
+  },
   "vignettes/SEY-A19N.webp": {
    "sha": "2cd7c3b4a05dca518267d308b4439814a5241cbbd4d621c606638fc871aec906",
    "n": 7760
@@ -16773,6 +16929,30 @@
    "sha": "16848616cbcde7c283a6daff2eafd46a72e4e8721d0675b2c60f764af02d5495",
    "n": 7336
   },
+  "vignettes/TVF-A19N.webp": {
+   "sha": "1b6a4a6a54c5c113316e6e9580b5821f72d433335b0b5d5d247afd2e12998bb6",
+   "n": 7348
+  },
+  "vignettes/TVF-A20N.webp": {
+   "sha": "7b24f1db01edfc887ba11ac7bdb3d55db03cdac97de0289edeed9657f172e48a",
+   "n": 7384
+  },
+  "vignettes/TVF-A21N.webp": {
+   "sha": "5f6b52e5d7dd27f8cd4ef396831e9acc20a4632b2eea2c5aeefa1f1a9c05a86e",
+   "n": 7146
+  },
+  "vignettes/TVF-A319.webp": {
+   "sha": "129207e982324c1a407d79405cac513f9e195a7aaa22a175e671989e3dab9d0c",
+   "n": 7222
+  },
+  "vignettes/TVF-A320.webp": {
+   "sha": "9659d99ce9ab08cf74ac61cdb2774f493266920edbf7cb57cdd7aeb67a4ddc5d",
+   "n": 7254
+  },
+  "vignettes/TVF-A321.webp": {
+   "sha": "0041958c4e0a45a4c6082639a79c7b960b0a2c3ef1c929a2c21f837bea36a8e3",
+   "n": 6992
+  },
   "vignettes/TVF-B38M.webp": {
    "sha": "25c77acfd6524a35445d7a5851b69bdd449710a4f1aea6135ff37945b92956da",
    "n": 6994
@@ -16956,6 +17136,10 @@
   "vignettes/VF35_gris.webp": {
    "sha": "943e94ce69cd6460caeefa5d4c1abfcdcc89a1d9fa7516c12eef7519e245d5f7",
    "n": 4392
+  },
+  "vignettes/VIR-A35K.webp": {
+   "sha": "97604a455919be774269ba84667f6d7433a548afa0acdae65f4bbb19e4d4b6da",
+   "n": 6352
   },
   "vignettes/VIR-B789.webp": {
    "sha": "0038a929752aedd7541e8aa3dd56d27add14fa2aa99b0886c81cd78ae81cd9d4",
@@ -27506,6 +27690,96 @@
     "x3d/imet.glb",
     "x3d/sond.glb",
     "x3d/hamb.glb"
+   ]
+  },
+  {
+   "name": "Livrée Transavia France (A320neo)",
+   "author": "Devansh1007",
+   "license": "GPL v2",
+   "url": "https://github.com/Devansh1007/FG-A320-Livery",
+   "files": [
+    "modeles/a20n/liv/TVF-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Azul (A320neo)",
+   "author": "Devansh1007",
+   "license": "GPL v2",
+   "url": "https://github.com/Devansh1007/FG-A320-Livery",
+   "files": [
+    "modeles/a20n/liv/AZU-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Air France (A350-900), reportée du 777-300ER",
+   "author": "contributeurs FlightGear (777)",
+   "license": "GPL v2",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "modeles/a359/liv/AFR-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Air India (A350-900), reportée de l’A320neo",
+   "author": "Devansh1007",
+   "license": "GPL v2",
+   "url": "https://github.com/Devansh1007/FG-A320-Livery",
+   "files": [
+    "modeles/a359/liv/AIC-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Virgin Atlantic (A350-1000), reportée du 787-9",
+   "author": "contributeurs FlightGear (787)",
+   "license": "GPL v2",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "modeles/a35k/liv/VIR-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée British Airways (787-10), reportée du 787-9",
+   "author": "Iskender Wang et contributeurs FlightGear (787)",
+   "license": "GPL v2",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "modeles/b78x/liv/BAW-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée ASL Airlines France (737-800), reportée du 737-400",
+   "author": "contributeurs FlightGear (AI/Aircraft/734)",
+   "license": "GPL v2",
+   "url": "https://github.com/robwor/fgdata",
+   "files": [
+    "modeles/b738/liv/FPO-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée SpiceJet (737-800)",
+   "author": "Pilot2938, David Culp, Syd Adams, Innis Cunningham",
+   "license": "GPL v2",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "modeles/b738/liv/SEJ-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Azul (A330neo), reportée de l’A320neo",
+   "author": "Devansh1007",
+   "license": "GPL v2",
+   "url": "https://github.com/Devansh1007/FG-A320-Livery",
+   "files": [
+    "modeles/a333/liv/AZU-1.webp"
+   ]
+  },
+  {
+   "name": "Livrée Azul (ATR 72-600), reportée de l’A320neo",
+   "author": "Devansh1007",
+   "license": "GPL v2",
+   "url": "https://github.com/Devansh1007/FG-A320-Livery",
+   "files": [
+    "modeles/at72/liv/AZU-1.webp"
    ]
   }
  ],
