@@ -385,8 +385,6 @@
  "iss station": "iss station",
  "station chinoise": "chinees station",
  "nasa telescope": "nasa telescoop",
- "Continuer appli fermée": "Doorgaan als de app dicht is",
- "Pour ne rater aucun passage": "Om geen passage te missen",
  "Ma vitrine": "Mijn vitrine",
  "Revoir mes nouveautés (": "Nieuwe vondsten opnieuw bekijken (",
  "Rien ne correspond à ces filtres.": "Niets past bij deze filters.",
@@ -434,7 +432,6 @@
  "Rechercher dans le hangar": "Zoeken in de hangar",
  "Aucun résultat pour « ": "Geen resultaten voor ‘",
  " ». Essaie un modèle (A320) ou une immatriculation.": "’. Probeer een model (A320) of een registratie.",
- "Collection active, même appli fermée": "Verzamelen actief, ook als de app dicht is",
  "Maintenant": "Nu",
  "Matin": "Ochtend",
  "Couchant": "Avond",
@@ -1345,5 +1342,7 @@
  "Une notification quand une version est disponible": "Een melding als er een versie beschikbaar is",
  "Téléchargée en Wi-Fi, installée quand Zénith est fermée": "Gedownload via wifi, geïnstalleerd als Zénith gesloten is",
  "Anciens noms des compagnies": "Oude namen van maatschappijen",
- "vol assuré par {0}": "uitgevoerd door {0}"
+ "vol assuré par {0}": "uitgevoerd door {0}",
+ "Photo en cours de recherche, voici le modèle en attendant": "Nog op zoek naar een foto, hier alvast het model",
+ "Pas de photo pour le moment : voici le modèle 3D": "Nu geen foto: hier is het 3D-model"
 }
