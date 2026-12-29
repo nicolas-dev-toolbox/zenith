@@ -294,7 +294,7 @@ function put(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
 /* bonne livrée si on l'a, sinon l'avion en blanc ; la photo seulement s'il n'existe aucun modèle */
 function mod3(t){return habille(model3d(t.type,t.call)||blanc(t.type),t.type,t.call)}
 function can3d(t){return!!(window.Plane&&t&&!t.rec&&mod3(t))}
-var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];/* la vignette publiée d'abord : prête tout de suite, même angle que le modèle vivant qui suit. Rien n'est dessiné pour rien */var vg=v!=='top'&&vigDe(t);if(vg)return vg;if(PAS+700>Date.now())return GOOD[k]||null;/* on fait défiler : rien de lourd */var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
+var GOOD={};function img3d(t,v){var q=mod3(t),k=v+(t.id||'')+q.file;if(GOOD[k]&&Plane.ciel())return GOOD[k];/* la vignette publiée d'abord : prête tout de suite, même angle que le modèle vivant qui suit. Rien n'est dessiné pour rien */var vg=v!=='top'&&vigDe(t);if(vg)return vg;if(PAS+POSE3D>Date.now())return GOOD[k]||null;/* on fait défiler : rien de lourd */var u=Plane.get(v,q.def,q.file,lightFor(t));if(u)GOOD[k]=u;return u===null?GOOD[k]||null:u}
 function vigDe(t){if(!t||t.rec||!t.type)return'';var a=Col.cie(t);return Hangar.vig(t.type,neutre(t.type,a)&&!MODELS[t.type].x?'BLC':MODELS[t.type]&&MODELS[t.type].x?'':a)}
 function satImg(s){var k=Col.kind(s);if(k==='tiangong'&&!Live.esp().some(function(e){return e.k===k}))k='';return k?'espace/'+k+'-'+(s.p&&s.p.lit?'soleil':'ombre')+'.webp':''}
 /* {src, d3, ph, both} : ce qu'il faut montrer pour cette cible */
@@ -304,7 +304,7 @@ function setPhoto(t,ph){var f=$('ph'),im=$('im'),V=visual(t,ph,cfg.theme==='livr
  vif(t,V.d3&&!(cfg.img==='photo'&&!ph));/* photo choisie et pas encore là : l'image 3D fixe patiente */var u=V.src||'';if(im.dataset.u===u)return;im.dataset.u=u;im.className='';im.dataset.alt=V.alt||'';if(u)im.src=u;else im.removeAttribute('src')}
 /* écran Ciel : le modèle tourne pour de vrai. Les images fixes (carte, autres appareils) passent d'abord ; arrêté dès qu'une autre page s'ouvre */
 var VK='',VP=0,VT=0,PAS=0;
-function vif(t,d3){if(!window.Plane)return;/* on passe d'un appareil à l'autre : l'image suffit, le modèle vivant attend qu'on s'arrête */var pas=PAS+700-Date.now();if(pas>0){if(Plane.ciel()&&VK&&t&&VK.indexOf(t.id||'')!==0){VK='';Plane.stop()}if(!VK){clearTimeout(VT);VT=setTimeout(render,pas+20);return}}var sp=t&&t.rec&&Hangar.fam(Col.kind(t)),q=d3&&t&&big&&$('hg').hidden&&$('set').hidden&&$('po').hidden&&!document.body.classList.contains('aim')&&(t.rec?sp&&!sp.flat&&{def:{x:sp.k,rot:sp.rot},file:''}:mod3(t)),k=q?(t.id||'')+(q.def.x||q.def.m)+q.file:'';
+function vif(t,d3){if(!window.Plane)return;/* on passe d'un appareil à l'autre : l'image suffit, le modèle vivant attend qu'on s'arrête */var pas=PAS+POSE3D-Date.now();if(pas>0){if(Plane.ciel()&&VK&&t&&VK.indexOf(t.id||'')!==0){VK='';Plane.stop()}if(!VK){clearTimeout(VT);VT=setTimeout(render,pas+20);return}}var sp=t&&t.rec&&Hangar.fam(Col.kind(t)),q=d3&&t&&big&&$('hg').hidden&&$('set').hidden&&$('po').hidden&&!document.body.classList.contains('aim')&&(t.rec?sp&&!sp.flat&&{def:{x:sp.k,rot:sp.rot},file:''}:mod3(t)),k=q?(t.id||'')+(q.def.x||q.def.m)+q.file:'';
  if(!q){VK='';if(Plane.ciel())Plane.stop();return}
  if(VK==='!'+k||VK===k&&(!VP||$('viv').firstChild))return;
  if(!Plane.libre()){clearTimeout(VT);VT=setTimeout(render,400);return}
