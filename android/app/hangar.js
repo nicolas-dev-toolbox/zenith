@@ -106,7 +106,7 @@ function pays(a){var c=RARE.a[a]&&RARE.a[a].c;return CIE[a]&&CIE[a][1]||c&&RARE.
 function anom(a){return CIE[a]?CIE[a][0]:AIRLINES[a]||a}
 /* dernier passage de ce type, et sa compagnie si on la connaît : une information sur l'avion, pas une chose à collectionner */
 function vu1(t){var V=Col.all('v'),w={type:t};Object.keys(V).forEach(function(i){if(V[i].type===t&&!(w.l>V[i].l))w=Object.assign({id:i},V[i])});return w}
-function cieDe(w){var a=Col.al(w.call);return a?anom(a):''}
+function cieDe(w){var a=Col.cie(w);return a?anom(a):''}
 /* même choix que la fiche : la 3D si le type a son modèle ou la livrée croisée, sinon la photo de l'appareil croisé ; la photo d'abord si Photo est choisi */
 /* bonne livrée, sinon avion blanc, sinon rien (photo) */
 function vig3(t,a){var d=MODELS[t];return!d?'':d.x?vig(t):a&&vig(t,a)||(blanc(t)?vig(t,'BLC'):'')}
@@ -116,14 +116,14 @@ function objs(){var o={},L=[];function put(id,n,k){if(!o[id]){o[id]=1;L.push({id
 function fam(k){return Live.esp().find(function(e){return e.k===k})||ESP.find(function(e){return e.k===k})||ESP.find(function(e){return e.k==='satellite'})}
 function rObj(o){var e=Col.get('s',o.id),f=fam(o.k);var rg=e&&GEN(f)&&Satcat.info(o.id),an=rg&&rg.C[0]&&rg.C[0][1]==='lancement'?'lancé en '+rg.C[0][0]+', ':'';/* deux objets du même modèle : l'année de lancement les distingue */return row('obj',o.id+'|'+o.k,o.n.replace(/-/g,'-\u2060'),e?an+fois(e):fus(o.k)||/fus/i.test(f.n)?'Étage de fusée en orbite':o.k==='satellite'?'Satellite':f.s,f.flat?'':'espace/'+f.k+'-soleil.webp',!e,sil('*'),'',0,Jeu.r('s',o.id,o.k))}
 function rang(v){return v.sp?Jeu.r('s',v.id,v.kind):v.type?Jeu.r('t',v.type):1}
-function rVu(v){if(v.sp){var f0=fam(v.kind),b0=ESP.find(function(e){return e.id===v.id});return row('obj',v.id+'|'+v.kind,b0?b0.n:v.name,[f0.flat||/station/i.test(f0.n)?'Station spatiale':fus(v.kind)?'Étage de fusée':v.kind==='hubble'?'Télescope spatial':'Satellite',jour(v.l)+' à '+new Date(v.l).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),v.n>1?v.n+' passages':'',v.d!=null?''+ZENITH.cote(v.d)+'':''].filter(Boolean).join(', '),f0.flat?'':'espace/'+f0.k+'-soleil.webp',false,sil('*'),'',1,rang(v))}var a=Col.al(v.call);var im=vig3(v.type,a);return row('vu',v.id,v.type?nom(v.type):'Type inconnu',[a?anom(a):'',jour(v.l)+' à '+new Date(v.l).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),v.d!=null?''+ZENITH.cote(v.d)+'':'',v.n>1?v.n+' passages':''].filter(Boolean).join(', '),im,false,sil(v.type),im?'':v.pic,1,rang(v))}
+function rVu(v){if(v.sp){var f0=fam(v.kind),b0=ESP.find(function(e){return e.id===v.id});return row('obj',v.id+'|'+v.kind,b0?b0.n:v.name,[f0.flat||/station/i.test(f0.n)?'Station spatiale':fus(v.kind)?'Étage de fusée':v.kind==='hubble'?'Télescope spatial':'Satellite',jour(v.l)+' à '+new Date(v.l).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),v.n>1?v.n+' passages':'',v.d!=null?''+ZENITH.cote(v.d)+'':''].filter(Boolean).join(', '),f0.flat?'':'espace/'+f0.k+'-soleil.webp',false,sil('*'),'',1,rang(v))}var a=Col.cie(v);var im=vig3(v.type,a);return row('vu',v.id,v.type?nom(v.type):'Type inconnu',[a?anom(a):'',jour(v.l)+' à '+new Date(v.l).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),v.d!=null?''+ZENITH.cote(v.d)+'':'',v.n>1?v.n+' passages':''].filter(Boolean).join(', '),im,false,sil(v.type),im?'':v.pic,1,rang(v))}
 /* liste paresseuse : [fonction, argument] ou titre ; rendue par tranches pendant le défilement */
 function part(L,k,f,id){var a=L.filter(function(x){return Col.has(k,id(x))}).sort(function(x,y){return Col.get(k,id(y)).l-Col.get(k,id(x)).l}),b=L.filter(function(x){return!Col.has(k,id(x))});return{a:a.map(function(x){return[f,x]}),b:b.map(function(x){return[f,x]})}}
 var me1=function(x){return x},oid=function(o){return o.id};
 function rows(){var all=q.trim()!=='',o=[],p;function sec(t,L){if(L.length)o=o.concat([t+'<small>'+ZENITH.fr(L.length)+'</small>'],L)}
  if(all){p=part(ALL.filter(function(t){return hit(nom(t)+' '+t+' '+(TYPES[t]||[''])[0]+' '+genre(t))}),'t',rType,me1);sec('Dans mes cartes',p.a);sec('À trouver',p.b);
   p=part(objs().filter(function(x){return hit(x.n+' espace '+(x.k==='satellite'?'satellites':x.k==='fusee'?'fusee':x.k==='iss'?'iss station':x.k==='tiangong'?'station chinoise':'nasa telescope'))}),'s',rObj,oid);if(p.a.length+p.b.length&&/^(iss|station|fus|esp|sat|hub|tel|tia|nasa)/.test(norm(q))){var o2=o;o=[];sec('Espace',p.a.concat(p.b));o=o.concat(o2)}else sec('Espace',p.a.concat(p.b));
-  sec('Passages',vus().filter(function(v){return v.sp?hit(v.name+' '+(fus(v.kind)?'fusee':v.kind)):hit(nom(v.type)+' '+v.type+' '+anom(Col.al(v.call))+' '+v.reg+' '+v.call)}).slice(0,200).map(function(v){return[rVu,v]}));return o}
+  sec('Passages',vus().filter(function(v){return v.sp?hit(v.name+' '+(fus(v.kind)?'fusee':v.kind)):hit(nom(v.type)+' '+v.type+' '+anom(Col.cie(v))+' '+v.reg+' '+v.call)}).slice(0,200).map(function(v){return[rVu,v]}));return o}
  return tab==='defi'?[]:liste()}
 function prog(n){if(q.trim())return'';if(tab==='defi')return niv()+defis();
  return cats()+barre(n)+(tab==='vus'&&neufs().length?'<button class="btn" id="habs" style="margin:12px 0 0">Revoir mes nouveautés ('+neufs().length+')</button>':'')}
@@ -228,7 +228,7 @@ function fiche(o){if(o.sid?!Col.has('s',o.sid):o.lock||o.type&&!Col.has('t',o.ty
    function rate(){if(mien){mien=false;enc--}if(parti){if(pi>=P.length&&!enc)rien()}else suite()}
    P[pi++]().then(function(p){if(my!==tok||vu)return;var i=new Image();i.alt=ttl;i.referrerPolicy='no-referrer';i.onload=function(){if(my!==tok||vu)return;vu=true;clearTimeout(mort);clearTimeout(tm);v.insertBefore(i,v.firstChild);pret();o.vue1=p.src;if($('hfx'))$('hfx').hidden=false;$('hm').textContent='';var b=document.createElement('button');b.className='hc';b.textContent=p.cr||'Photo';b.onclick=function(){if(p.link)N.open(p.link)};v.appendChild(b)};i.onerror=function(){if(p.alt&&i.src!==p.alt){i.src=p.alt;return}rate()};i.src=p.src}).catch(rate)})()}
  h.scrollTop=o.y||0}
-function compagnie(a){tok++;window.Plane&&window.Plane.stop();var c=CIE[a]||[anom(a),pays(a),''],T=typesOf(a),h=$('hg'),V=vus().filter(function(v){return Col.al(v.call)===a}),L=LIVERY[a];h.className='page';
+function compagnie(a){tok++;window.Plane&&window.Plane.stop();var c=CIE[a]||[anom(a),pays(a),''],T=typesOf(a),h=$('hg'),V=vus().filter(function(v){return Col.cie(v)===a}),L=LIVERY[a];h.className='page';
  h.innerHTML='<div class="hd" style="padding-left:8px;justify-content:flex-start"><button class="ic" id="hb" aria-label="Retour">'+B+'</button></div><div><h2><span class="big" id="hh"></span></h2><p class="su">'+E([c[1],'code '+a].filter(Boolean).join(', '))+'</p>'+(c[2]?'<button class="btn main" data-u="https://www.'+E(c[2])+'">Aller sur '+E(c[2])+'</button>':'<button class="btn main" data-u="https://www.google.com/search?q='+encodeURIComponent(c[0]+' compagnie aérienne')+'">Chercher '+E(c[0])+'</button>')+'</div><div class="gr">'
  +(T.length?'<h3>Sa flotte en 3D</h3>'+T.map(function(t){var e=Col.get('p',a+'-'+t);return row('ct',a+'|'+t,nom(t),e?fois(e):'Pas encore croisé',vig(t,a),!e,sil(t))}).join(''):'<p class="vide" style="grid-column:1/-1">Pas encore de livrée 3D pour cette compagnie. Ses avions s\u2019affichent en blanc.</p>')
  +(V.length?'<h3>Ses passages</h3>'+V.slice(0,40).map(rVu).join(''):'')+'</div>';title('hh',c[0]);$('hb').onclick=back;h.scrollTop=0}
@@ -236,7 +236,7 @@ function compagnie(a){tok++;window.Plane&&window.Plane.stop();var c=CIE[a]||[ano
 function dur(m){return m<60?m+'\u00a0min':m<1440?Math.round(m/60)+'\u00a0h':Math.round(m/1440)+(m<2160?' jour':' jours')}
 function rAbs(e){var h=new Date(e.t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}),j=new Date(e.t).toDateString()!==new Date().toDateString()?jour(e.t)+', ':'';
  if(e.sp){var f=fam(e.kind);return row('obj',e.id+'|'+e.kind,e.name==='ISS'?'Station spatiale internationale':e.name,j+h+', à '+ZENITH.fr(e.alt/1000)+' km d\u2019altitude'+(e.d!=null?', '+ZENITH.cote(e.d)+'':''),f.flat?'':'espace/'+f.k+'-soleil.webp',false,sil('*'),'',1,Jeu.r('s',e.id,e.kind))}
- var a=Col.al(e.call),im=vig3(e.type,a),v=Col.get('v',e.id)||{};return row('vu',e.id,e.type?nom(e.type):'Type inconnu',[a?anom(a):'',j+h,e.alt?ZENITH.fr(Math.round(e.alt/10)*10)+' m d\u2019altitude':'',e.d!=null?''+ZENITH.cote(e.d)+'':''].filter(Boolean).join(', '),im,false,sil(e.type),im?'':v.pic,1,rang(e))}
+ var a=Col.cie(e),im=vig3(e.type,a),v=Col.get('v',e.id)||{};return row('vu',e.id,e.type?nom(e.type):'Type inconnu',[a?anom(a):'',j+h,e.alt?ZENITH.fr(Math.round(e.alt/10)*10)+' m d\u2019altitude':'',e.d!=null?''+ZENITH.cote(e.d)+'':''].filter(Boolean).join(', '),im,false,sil(e.type),im?'':v.pic,1,rang(e))}
 function neufs(){return ZENITH.abs().l.filter(function(e){return e.nt})}
 function coupe(){var g=ZENITH.abs().i.gap;return g>=15?'<div class="bx" style="margin-top:14px"><p class="txt">La veille a été coupée '+dur(g)+' : il peut manquer des passages. Mets la batterie sur «\u00a0Sans restriction\u00a0» pour Zénith.</p><button class="btn" id="habat">Régler la batterie</button></div>':''}
 /* nouveautés de la dernière absence, et rien d'autre : les passages déjà connus sont dans le Journal */
@@ -251,7 +251,7 @@ function faux(o,t,mode,u){var V=Col.all('v');if(mode==='3d')Live.refuse(t);else{
 /* photos d'une fiche, de la plus fidèle à la plus générale : la même que sur la carte (l'appareil croisé), puis la compagnie, puis le modèle. Livrée choisie à la main : jamais la photo d'une autre compagnie sans le dire */
 function photosFi(o,t,cie){var T=TYPES[t],g=GLO[t],c=cie&&anom(cie),id=o.plane&&o.plane.id,V=Col.all('v'),R=[],non=function(){return Promise.reject()},mm=c?'Même modèle, autre compagnie':'Photo';
  if(o.photo&&!o.photo.none&&(o.photo.ex||!o.type||!neutre(t,cie))&&!Refus.non(o.photo.src))R.push(function(){return Promise.resolve(o.photo)});
- var L=Object.keys(V).filter(function(i){return id?i===id:V[i].type===t&&(!o.livree||Col.al(V[i].call)===cie)}).sort(function(a,b){return(Col.al(V[b].call)===cie)-(Col.al(V[a].call)===cie)||!!V[b].pic-!!V[a].pic||V[b].l-V[a].l}).slice(0,3);
+ var L=Object.keys(V).filter(function(i){return id?i===id:V[i].type===t&&(!o.livree||Col.cie(V[i])===cie)}).sort(function(a,b){return(Col.cie(V[b])===cie)-(Col.cie(V[a])===cie)||!!V[b].pic-!!V[a].pic||V[b].l-V[a].l}).slice(0,3);
  L.forEach(function(i){R.push(function(){return V[i].pic?Promise.resolve({src:V[i].pic,cr:V[i].cr||'Planespotters',link:V[i].link}):spot(i)})});
  R.push(function(){return c&&T?ZENITH.commons(c,T[0],'',t):non()},function(){return ZENITH.phototype(t,mm)},function(){return ZENITH.wiki(T&&T[1],mm,t)},function(){return ZENITH.exact(t,mm)},function(){return ZENITH.wikiq(t,mm)},function(){return g?ZENITH.commons(g.f,g.n,mm,t):non()});return R}
 function spot(id){return/^[0-9a-f]{6}$/.test(id||'')?ZENITH.get('https://api.planespotters.net/pub/photos/hex/'+id).then(function(j){var f=(j.photos||[]).find(function(f){return!Refus.non((f.thumbnail_large||f.thumbnail).src)&&Media.photo(f.link,(Col.get('v',id)||{}).type,null,(Col.get('v',id)||{}).reg)});if(!f)throw 0;var u=(f.thumbnail_large||f.thumbnail).src,cr='© '+f.photographer+', Planespotters';Col.pic(id,u,cr,f.link);return{src:u,cr:cr,link:f.link}}):Promise.reject()}
@@ -425,15 +425,15 @@ function open(o){if(o.tab)tab=o.tab;$('toast').classList.remove('show');$('hg').
  else if(o.rev)push({k:'rev',direct:1,only:o.only});
  else if(o.sat){push({esp:Col.kind(o.sat),sid:o.sat.id,nm:o.sat.name==='ISS'?'':o.sat.name,direct:1})}
  else if(o.obj)push({esp:o.obj.kind,sid:o.obj.id,nm:o.obj.name,direct:1});
- else if(o.vu){var w=Col.get('v',o.vu),ab=Jeu.file().length>0;if(ab)st.push({k:'rev',away:1,direct:1});push({type:w.type,cie:Col.al(w.call),plane:{id:o.vu,call:w.call,reg:w.reg,track:200},photo:w.pic?{src:w.pic,cr:w.cr||'',link:w.link||''}:null,direct:ab?0:1})}
+ else if(o.vu){var w=Col.get('v',o.vu),ab=Jeu.file().length>0;if(ab)st.push({k:'rev',away:1,direct:1});push({type:w.type,cie:Col.cie(w),plane:{id:o.vu,call:w.call,reg:w.reg,track:200},photo:w.pic?{src:w.pic,cr:w.cr||'',link:w.link||''}:null,direct:ab?0:1})}
   else if(o.vit)push({k:'vit',direct:1});
  else if(o.cie)push({k:'cie',a:o.cie,direct:1});
- else if(o.plane){var p=o.plane,a=Col.al(p.call);push({type:p.type,cie:a,plane:{id:p.id,call:p.call,reg:p.reg,track:p.track},photo:o.photo,direct:1})}
+ else if(o.plane){var p=o.plane,a=Col.cie(p);push({type:p.type,cie:a,plane:{id:p.id,call:p.call,reg:p.reg,track:p.track},photo:o.photo,direct:1})}
  else list()}
 $('hg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset,s=st[st.length-1];
  if(d.ca){var ca=d.ca.split('|'),cz={k:ca[0],id:ca[1],z:Jeu.r(ca[0],ca[1])};push({k:'rev',solo:1,L:[cz],i:0});return}
  if(d.go==='type')push({type:d.v});else if(d.go==='cie')push({k:'cie',a:d.v});else if(d.go==='obj'){var y=d.v.split('|'),ob=objs().find(function(z){return z.id===y[0]});push({esp:y[1],sid:y[0],nm:ob&&ob.n})}else if(d.go==='ct'){var z=d.v.split('|');push(Col.has('p',z[0]+'-'+z[1])?{type:z[1],cie:z[0]}:{type:z[1],cie:z[0],lock:1})}
- else if(d.go==='vu'){var v=Col.get('v',d.v);push({type:v.type,cie:Col.al(v.call),plane:{id:d.v,call:v.call,reg:v.reg,track:200},photo:v.pic?{src:v.pic,cr:v.cr||'',link:v.link||''}:null})}
+ else if(d.go==='vu'){var v=Col.get('v',d.v);push({type:v.type,cie:Col.cie(v),plane:{id:d.v,call:v.call,reg:v.reg,track:200},photo:v.pic?{src:v.pic,cr:v.cr||'',link:v.link||''}:null})}
  else if(d.u)N.open(d.u);else if(d.w)N.open('https://'+LG+'.wikipedia.org/w/index.php?search='+encodeURIComponent(d.w.replace(/_/g,' ')));else if(d.ci)push({k:'cie',a:d.ci});
  else if(d.c&&s){s.cie=d.c;s.plane=null;s.photo=null;s.livree=1;s.y=$('hg').scrollTop;fiche(s)}else if(d.l&&s){if(LUE.some(function(z){return z[0]===d.l}))lue=d.l;else lum=d.l;s.y=$('hg').scrollTop;fiche(s)}else if(d.st!=null&&s&&s.type){var G=Col.game();(G.st=G.st||{})[s.type]=d.st;Col.save();vib('0,10');s.y=$('hg').scrollTop;fiche(s)}else if(d.m&&s){s.mode=d.m;s.y=$('hg').scrollTop;fiche(s)}});
 /* retour en haut dès qu'on a défilé */

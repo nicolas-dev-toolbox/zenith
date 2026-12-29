@@ -395,6 +395,7 @@ public class Watch extends Service {
             double[] pe = p == null ? null : Store.enKm(lat, lon, p[7], p[8]); if (p != null) { p[0] = pe[0]; p[1] = pe[1]; } // l'utilisateur a pu bouger
             double[] vc = Plan.allure(p, en[0], en[1], vu, a.optDouble("gs", -1), a.optDouble("track", a.optDouble("true_heading", -1)));
             double gs = vc[0], tr = vc[1]; boolean flou = vc[2] > 0; if (!flou) { a.put("gs", gs); a.put("track", tr); }
+            if (!sol && type.length() > 0 && !Names.possible(this, type, flou ? 0 : gs, alt)) { type = ""; a.remove("t"); }
             double[] o = {en[0], en[1], gs, tr, alt, vu, sol ? 1 : 0, la, lo, vc[2], annonce && !sol && possible(cfg, type) ? 1 : 0, seen.containsKey(hex) && now - seen.get(hex) < 3600000 ? 1 : 0}; prev.put(hex, o);
             boolean sonde = hex.startsWith("so-"); if (!sonde) zone.add(o); vus.add(hex); double d = Math.hypot(en[0], en[1]);
             if (sol) continue;
@@ -407,8 +408,8 @@ public class Watch extends Service {
             double fwd = dans && !flou ? Store.cpa(en[0], en[1], gs, tr) : seg;
             Long s = seen.get(hex); seen.put(hex, now); o[Plan.DEJA] = 1; passeAt = now;
             if (s != null && now - s < 3600000) { Store.closer(this, hex, seg, fwd); continue; }
-            alt = haut; if (type.length() == 0) { type = identifie(hex, a); savoir(hex, a); }
-            boolean[] fresh = Store.fresh(this, type, Names.code(call));
+            alt = haut; if (type.length() == 0) { type = identifie(hex, a); if (!Names.possible(this, type, flou ? 0 : gs, alt)) { type = ""; a.remove("t"); } savoir(hex, a); }
+            boolean[] fresh = Store.fresh(this, type, Names.sure(this, type, call));
             Store.caught(hex, type, call, a.optString("r"), alt, quand, Math.min(seg, fwd));
             boolean nu = fresh[0]; double km = Math.min(seg, fwd);
             Notif.note(this, Names.type(this, type), nu, Names.rare(this, type, ""));
@@ -455,7 +456,7 @@ public class Watch extends Service {
             }
         } catch (Exception e) { /* pas de photo */ }
         int ra = Names.rare(this, code, "");
-        String[] w = words(type, Names.airline(this, Names.code(call)), fresh, route, Math.round(altM / 10) * 10, Math.round(a.optDouble("gs", 0) * 1.852), a.optString("r"), ra);
+        String[] w = words(type, Names.airline(this, Names.sure(this, code, call)), fresh, route, Math.round(altM / 10) * 10, Math.round(a.optDouble("gs", 0) * 1.852), a.optString("r"), ra);
         w[1] = near(ecart) + " " + w[1];
         channels(this);
         Notification.Builder b = builder(this, canal(this, ra)).setColor(COUL[ra]).setContentTitle(w[0]).setContentText(w[1]).setSubText(w[2]).setAutoCancel(true).setShowWhen(true)

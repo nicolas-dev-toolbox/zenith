@@ -42,6 +42,22 @@ class Names {
     }
     /** Immatriculation envoyée comme numéro de vol : ce n'est pas une compagnie. Même règle que vraiVol (app.js). */
     static String vol(String c, String r) { return c.matches("[A-Z]{3}\\d.*") && r.indexOf('-') > 0 && r.replace("-", "").equals(c) ? r : c; }
+    /** Même règle que cieSure et typePossible (models.js) : une compagnie n'est écrite et comptée que si elle va avec le modèle ; un modèle n'est cru que s'il peut voler ainsi. */
+    private static Map<String, Integer> lignes; private static Map<String, String> moteurs;
+    static Map<String, Integer> parseLignes(String s) { Map<String, Integer> m = new HashMap<String, Integer>(); for (String z : s.split("`")[3].split(" ")) { java.util.regex.Matcher q = java.util.regex.Pattern.compile("(\\w{3})[1-6]\\D*(\\d+)").matcher(z); if (q.matches()) m.put(q.group(1), Integer.valueOf(q.group(2))); } return m; }
+    static Map<String, String> parseMoteurs(String g) { Map<String, String> m = new HashMap<String, String>(); for (String l : g.substring(g.indexOf('`') + 1, g.lastIndexOf('`')).split("\n")) { String[] v = l.split("\\|"); if (v.length > 3 && v[3].length() > 0) m.put(v[0], v[3].substring(0, 1)); } return m; }
+    static boolean sure(String t, String a, String cat, String moteur, int n) {
+        if (a.length() == 0 || t.length() == 0 || (a + " " + t).matches("LOG BN2P|RYR LJ45|SVA (GL|F9|FA|H25|C)\\w*|KAL [A-Z]\\w*")) return true;
+        if (n >= 600 || a.matches("MAY|LDA|CLH|EWE|FBU")) return cat.length() == 0 || cat.indexOf('L') >= 0;
+        return !(n >= 100 && moteur.equals("P") && !t.matches("BN2P|TRIS|C402|C404|P212|PA31"));
+    }
+    static boolean possible(String moteur, double kt, double m) { return moteur.equals("P") ? !(kt > 400 || m > 10700) : !moteur.equals("H") || !(kt > 230 || m > 7600); }
+    private static synchronized String moteur(Context c, String t) { try { if (moteurs == null) moteurs = parseMoteurs(text(c, "glossaire.js")); String s = moteurs.get(t); return s == null ? "" : s; } catch (Exception e) { return ""; } }
+    /** Code de la compagnie d'un vol, vide si elle ne va pas avec le modèle. */
+    static synchronized String sure(Context c, String type, String call) {
+        String a = code(call); try { if (lignes == null) lignes = parseLignes(text(c, "rarete.js")); Integer n = lignes.get(a); return sure(type, a, cats(c, type), moteur(c, type), n == null ? 0 : n) ? a : ""; } catch (Exception e) { return a; }
+    }
+    static boolean possible(Context c, String type, double kt, double m) { return possible(moteur(c, type), kt, m); }
     static String code(String call) { return call.matches("[A-Z]{3}\\d.*") ? call.substring(0, 3) : ""; }
     static synchronized String airline(Context c, String code) {
         try { if (cies == null) { String s = text(c, "airlines.js"); cies = new JSONObject(s.substring(s.indexOf('{'), s.lastIndexOf('}') + 1)); } return cies.optString(code, ""); } catch (Exception e) { return ""; }

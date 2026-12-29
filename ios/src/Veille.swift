@@ -177,6 +177,7 @@ final class Veille {
             let en = Plan.enKm(lat, lon, la, lo), vu = Double(now) - 1000 * (nb(a["seen_pos"]) ?? 0)
             if let q = p { let x = Plan.enKm(lat, lon, q.la, q.lo); p!.e = x.0; p!.n = x.1 } // l'utilisateur a pu bouger
             let vc = Plan.allure(&p, en.0, en.1, vu, nb(a["gs"]) ?? -1, nb(a["track"]) ?? nb(a["true_heading"]) ?? -1); if !vc.2 { a["gs"] = vc.0; a["track"] = vc.1 }
+            if !sol, !type.isEmpty, !Noms.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }
             let recentVu = vus[hex].map { now - $0 < 3600000 } ?? false
             var o = Plan.Obs(e: en.0, n: en.1, gs: vc.0, tr: vc.1, alt: alt, t: vu, sol: sol, la: la, lo: lo, flou: vc.2, annonce: annonce && !sol && possible(cfg, type), deja: recentVu)
             defer { avantO[hex] = o }
@@ -188,7 +189,7 @@ final class Veille {
             if seg > Plan.RAYON { if !sonde { zone.append(o) }; continue }
             let fwd = dans && !vc.2 ? Plan.cpa(o) : seg; vus[hex] = now; o.deja = true; passeAt = now; if !sonde { zone.append(o) }
             if recentVu { Journal.plusPres(hex, seg, fwd); continue }
-            alt = haut; if type.isEmpty { type = await identifie(hex, &a); savoir(hex, &a) }
+            alt = haut; if type.isEmpty { type = await identifie(hex, &a); if !Noms.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }; savoir(hex, &a) }
             let nu = Journal.nouveau(type), km = min(seg, fwd); Journal.capte(hex, type, call, txt(a["r"]), alt, quand, km); Annonces.note(Noms.type(type), nu, Noms.rare(type))
             if Veille.visible || now - quand > 300000 || !Annonces.avion(cfg, type, nu, km) { continue }
             Annonces.compte(); await dit(a, type, call, alt, nu, km)
@@ -205,7 +206,7 @@ final class Veille {
 
     static func ecart(_ km: Double) -> String { var m = km * 1000; m = m < 1000 ? (m / 10).rounded() * 10 : (m / 50).rounded() * 50; return m < 150 ? Lang.t("Pile au-dessus de toi.") : Lang.f("Passe {0} m à côté de toi.", Lang.nombre(Int(m))) }
     private func dit(_ a: Fiche, _ code: String, _ call: String, _ alt: Double, _ nu: Bool, _ km: Double) async {
-        let hex = txt(a["hex"]), n = Noms.type(code), type = n.isEmpty ? (code.isEmpty ? Lang.t("Appareil inconnu") : code) : n, gs = nb(a["gs"]) ?? 0, ra = Noms.rare(code), cie = Noms.compagnie(Noms.code(call)), reg = txt(a["r"])
+        let hex = txt(a["hex"]), n = Noms.type(code), type = n.isEmpty ? (code.isEmpty ? Lang.t("Appareil inconnu") : code) : n, gs = nb(a["gs"]) ?? 0, ra = Noms.rare(code), cie = Noms.compagnie(Noms.sure(code, call)), reg = txt(a["r"])
         let route = await Route.texte(call, nb(a["lat"]) ?? 0, nb(a["lon"]) ?? 0, nb(a["track"]) ?? 0, gs, alt, (nb(a["baro_rate"]) ?? 0) * 0.3048 / 60)
         var photo: Data?, credit = ""
         if !hex.hasPrefix("so-"), let d = try? await Api.get("https://api.planespotters.net/pub/photos/hex/" + hex), let f = ((lisJSON(d) as? Fiche)?["photos"] as? [Fiche])?.first(where: { Media.photo(txt($0["link"]), code) }), let s = (f["thumbnail_large"] as? Fiche)?["src"] as? String, URL(string: s)?.host?.hasSuffix(".plnspttrs.net") == true {

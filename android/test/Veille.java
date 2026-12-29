@@ -51,6 +51,11 @@ public class Veille {
         String[] w = Watch.words("Airbus A319", "Volotea", new boolean[] {true, true}, "Lyon vers Ajaccio", 11160, 887, "EC-NDG"); System.out.println(String.join(" | ", w)); ok("nouveau", w[0].equals("Nouveau ! Airbus A319, Volotea") && w[1].contains("Lyon vers Ajaccio. À 11") && w[1].endsWith("m, 887 km/h."));
         Map<String, Integer> ra = Names.parseRare(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarete.js")), "UTF-8"));
         ok("rareté", ra.size() > 8000 && ra.get("tA320") == 1 && ra.get("tA388") == 2 && ra.get("tC172") == 2 && ra.get("aRYR") == 1 && ra.get("aAAL") == 1);
+        String rr = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/rarete.js")), "UTF-8"), gg = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x[0] + "/glossaire.js")), "UTF-8");
+        Map<String, Integer> ln = Names.parseLignes(rr); Map<String, String> mt = Names.parseMoteurs(gg), ct = Names.parseCats(rr, gg); StringBuilder cs = new StringBuilder();
+        for (String z : "EJU DA42,EJU A320,AFR EC45,AFR GLF6,RYR LJ45,RYR C172,LOG BN2P,KAP C402,GRL EC25,DLH A400,FDX C208,TVF B738,WIA DHC6,AUR C172".split(",")) { String[] v = z.split(" "); Integer n = ln.get(v[0]); String k = ct.get(v[1]), o = mt.get(v[1]); cs.append(Names.sure(v[1], v[0], k == null ? "" : k, o == null ? "" : o, n == null ? 0 : n) ? 1 : 0); }
+        ok("compagnie et modèle vont ensemble " + cs, cs.toString().equals("01001011101110"));
+        ok("modèle impossible à cette allure", !Names.possible("P", 450, 11000) && !Names.possible("H", 90, 11000) && Names.possible("P", 180, 5000) && Names.possible("J", 480, 12000));
         ok("passage au plus près", Math.abs(Store.cpa(-5, 0.2, 400, 90) - 0.2) < 0.01 && Store.cpa(5, 0, 400, 90) > 4.9 && Math.abs(Store.cpa(0, -8, 300, 0)) < 0.01);
         ok("écart annoncé", Watch.near(0.04).equals("Pile au-dessus de toi.") && Watch.near(0.846).equals("Passe 850 m à côté de toi."));
         double[] q0 = {0, -20, 450, 0, 11000, 0, 0, 0, 0, 1}, q1 = Plan.allure(q0, 10, -10, 60000, -1, -1), q2 = Plan.allure(null, 30, 0, 0, -1, -1), q3 = Plan.allure(q0, 10, -10, 60000, 430, 200);
