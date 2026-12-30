@@ -54,6 +54,20 @@ const launch = () =>
     ],
   });
 
+/* A picture of sky, served as the photo of any aircraft. Drawn once: a busy machine sometimes refuses a screenshot. */
+let sky;
+async function skyPhoto(ctx) {
+  for (let left = 5; !sky; left--) {
+    const page = await ctx.newPage();
+    await page.setContent('<body style="margin:0;background:linear-gradient(#7fb3e0,#cfe6f5)">');
+    sky = await page.screenshot({ type: 'jpeg' }).catch((e) => {
+      if (!left) throw e;
+    });
+    await page.close();
+  }
+  return sky;
+}
+
 /* report(name, passed): called for each check. run: receives the functions of the app that were used (impact.js). */
 async function session(browser, report, run) {
   const ctx = await browser.newContext({
@@ -66,10 +80,7 @@ async function session(browser, report, run) {
     /* What a check may change: ground(path) draws a map image. */
     images = { ground: null };
 
-  const page = await ctx.newPage();
-  await page.setContent('<body style="margin:0;background:linear-gradient(#7fb3e0,#cfe6f5)">');
-  const photo = await page.screenshot({ type: 'jpeg' });
-  await page.close();
+  const photo = await skyPhoto(ctx);
 
   await ctx.route('**/*', (route) => {
     const { host, pathname } = new URL(route.request().url());
@@ -112,7 +123,8 @@ async function session(browser, report, run) {
     for (const q of ctx.pages()) await q.close();
     await ctx.close();
   };
-  const snap = (q, name) => q.screenshot({ path: '/tmp/ui-' + name + '.png' });
+  /* To look at, never a check: a picture refused by the machine is not a failure. */
+  const snap = (q, name) => q.screenshot({ path: '/tmp/ui-' + name + '.png' }).catch(() => {});
 
   return { ctx, openPage, snap, ok, bad, images, catalogue, layoutFaults, overlaps, close };
 }
