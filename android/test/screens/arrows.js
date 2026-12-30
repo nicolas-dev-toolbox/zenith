@@ -47,7 +47,7 @@ module.exports = {
         await w(330);
         const im = document.getElementById('im');
         o.im.push(
-          (/vignettes/.test(im.src) && im.complete && im.naturalWidth > 0) ||
+          (/thumbnails/.test(im.src) && im.complete && im.naturalWidth > 0) ||
             im.src.slice(0, 60) + im.complete + im.naturalWidth + document.getElementById('sub').textContent,
         );
         o.viv.push(!document.querySelector('#viv canvas'));

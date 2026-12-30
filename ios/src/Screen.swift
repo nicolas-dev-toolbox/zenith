@@ -164,7 +164,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
     func webView(_ w: WKWebView, start t: WKURLSchemeTask) {
         let id = ObjectIdentifier(t); jobs.insert(id); let u = t.request.url!; var p = u.path; if p == "/" || p.isEmpty { p = "/index.html"; Lang.initiated(); Notices.prepare() }; let q = String(p.dropFirst())
         Task.detached(priority: .userInitiated) {
-            var d = Models3D.openTarget(q); if d == nil && q.hasPrefix("modeles/") { d = try? await Models3D.atlas(String(q.dropFirst(8))) } else if d == nil && !q.contains("..") { d = Lang.openTarget(q) }
+            var d = Models3D.openTarget(q); if d == nil && q.hasPrefix("airliners/") { d = try? await Models3D.atlas(String(q.dropFirst("airliners/".count))) } else if d == nil && !q.contains("..") { d = Lang.openTarget(q) }
             let x = d; if x == nil { Walkthrough.note("missing", q) }
             await MainActor.run {
                 guard self.jobs.remove(id) != nil else { return }

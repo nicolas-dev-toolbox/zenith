@@ -6,7 +6,7 @@ export const state = {
   query: '',
   chosenLight: 'now',
   drawToken: 0,
-  chosenSpaceLight: 'orbite',
+  chosenSpaceLight: 'orbit',
   /* Shock waves and embers, more numerous with the level. */
   gyroOn: 0,
   /* Dark picture under the clock and battery: they turn white, then get their colour back when scrolling down. */

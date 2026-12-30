@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Moves a free livery from one airliner model to another (same airline, other type): fuselage and fin, to scale, windows and doors of the target aircraft kept.
-   python3 -I tools/transfer_paint.py <source.glb> <source paint> <blank source> <target.glb> <blank target> <output.webp> [milieu=0.5] [dy=0] [dx=0] [moteurs=r,g,b] [saumons=r,g,b,height] [ventre=1] [mat=livery,mat2]
-milieu: share of the length where the frame of the nose gives way to that of the tail (where the paint is plain); dy, dx: offset in metres on the target; ventre=0, dessus=0: bottom, top left blank;
-moteurs: colour of the cowlings (only if they are in the livery image); saumons: colour above this height (m) at the wing tip; efface=x0,x1,y0,y1 (repeatable, metres from the nose and the axis, source aircraft): mark not to be moved (registration).
-S.R= S.yc= D.R= D.yc= …: imposes a measure read wrongly; net=1: removes from the source fuselage everything grey or black (only if its title is in colour). titre=x0,x1,y0,y1,X,Y,f: takes this piece of the source side (metres from the nose and the axis), erases it, and lays it X from the nose, Y above the axis, enlarged f times; an 8th number only keeps the darker points (repeatable).
-hublots=3: darkens the windows that are too pale in the blank image. zones=1: displays the measures found. Always look at the result with tools/livery-sheet.js, next to a photo.
+   python3 -I tools/transfer_paint.py <source.glb> <source paint> <blank source> <target.glb> <blank target> <output.webp> [middle=0.5] [dy=0] [dx=0] [engines=r,g,b] [tips=r,g,b,height] [belly=1] [mat=livery,mat2]
+middle: share of the length where the frame of the nose gives way to that of the tail (where the paint is plain); dy, dx: offset in metres on the target; belly=0, top=0: bottom, top left blank;
+engines: colour of the cowlings (only if they are in the livery image); tips: colour above this height (m) at the wing tip; erase=x0,x1,y0,y1 (repeatable, metres from the nose and the axis, source aircraft): mark not to be moved (registration).
+S.R= S.yc= D.R= D.yc= …: imposes a measure read wrongly; clean=1: removes from the source fuselage everything grey or black (only if its title is in colour). title=x0,x1,y0,y1,X,Y,f: takes this piece of the source side (metres from the nose and the axis), erases it, and lays it X from the nose, Y above the axis, enlarged f times; an 8th number only keeps the darker points (repeatable).
+windows=3: darkens the windows that are too pale in the blank image. zones=1: displays the measures found. Always look at the result with tools/livery-sheet.js, next to a photo.
 """
 
 import sys, json, struct, os
@@ -202,7 +202,7 @@ def main():
     I = np.asarray(lit(ps), float)
     V = np.asarray(lit(vs).resize((I.shape[1], I.shape[0]), Image.LANCZOS), float)
     # the paint without windows, doors or joints: whatever is dark on the blank aircraft is taken from the nearest neighbour
-    tr = V.min(-1) < np.percentile(V.min(-1), 60) - float(o.get("seuil", 55))
+    tr = V.min(-1) < np.percentile(V.min(-1), 60) - float(o.get("threshold", 55))
     tr = nd.binary_dilation(tr, iterations=max(1, I.shape[1] // 1000))
     big = nd.binary_opening(tr, iterations=I.shape[1] // 40)
     tr &= ~big
@@ -223,15 +223,15 @@ def main():
         & ~(S["d"] & (np.abs(N[:, 2]) > 0.8) & (Ts[..., 1].mean(1) > S["yt"]))
     )
     views = {}
-    ex = [tuple(map(float, v.split(","))) for q, v in O if q == "efface"] + [
-        tuple(map(float, v.split(",")[:4])) for q, v in O if q == "titre"
+    ex = [tuple(map(float, v.split(","))) for q, v in O if q == "erase"] + [
+        tuple(map(float, v.split(",")[:4])) for q, v in O if q == "title"
     ]
     raw = {}
     for label, ax, sg in (("g", 2, 1), ("d", 2, -1), ("b", 1, -1), ("h", 1, 1)):
         m = f & (N[:, ax] * sg > 0.05) if (N[f][:, ax] * sg > 0).sum() > 0 else f
         t = Ts[m]
         h = (S["yc"] + 2 * S["R"] - t[..., 1]) * Z if ax == 2 else (t[..., 2] + 2 * S["R"]) * Z
-        p = np.stack([(S["nez"] - t[..., 0]) * Z, h], -1)
+        p = np.stack([(S["nose"] - t[..., 0]) * Z, h], -1)
         r = weave(p, Us[m], Wp, Hp, t[..., ax] * sg)
         g = ~np.isnan(r[..., 0])
         im = np.full(r.shape[:2] + (3,), 244.0)
@@ -244,7 +244,7 @@ def main():
                 yb = int((2 * S["R"] - c) * Z)
                 im[ya:yb, int(a * Z) : int(b * Z)] = im[ya:yb, int(a * Z) - 3 : int(a * Z) - 2]
         if (
-            "net" in o
+            "clean" in o
         ):  # grey and black of the fuselage: windows, doors, hatches and technical marks of the source aircraft
             x = (im.max(-1) - im.min(-1) < 0.22 * im.max(-1)) & (im.max(-1) < 200) & g
             x = nd.binary_dilation(x, iterations=3)
@@ -252,7 +252,7 @@ def main():
         q = nd.distance_transform_edt(~g, return_distances=False, return_indices=True)
         views[label] = im[q[0], q[1]]
     for q, v in O:  # the title often runs over the top: it is taken whole from the sides
-        if q == "titre":
+        if q == "title":
             a, b = [int(float(w) * Z) for w in v.split(",")[:2]]
             views["h"][:, a:b] = views["h"][:, max(a - 9, 0) : max(a - 9, 0) + 1]
     Ys, As, Bs = edges(Ts, S)
@@ -274,7 +274,7 @@ def main():
         im[g] = ech(I, r[g][:, 0], r[g][:, 1])
         q = nd.distance_transform_edt(~g, return_distances=False, return_indices=True)
         der[c] = im[q[0], q[1]]
-    if "vues" in o:
+    if "views" in o:
         Image.fromarray(
             np.concatenate(
                 [
@@ -283,9 +283,9 @@ def main():
             )
             .clip(0, 255)
             .astype("uint8")
-        ).save(o["vues"])
+        ).save(o["views"])
         Image.fromarray(np.concatenate([der["g"], der["d"]], 1).clip(0, 255).astype("uint8")).save(
-            o["vues"].replace(".", "_d.")
+            o["views"].replace(".", "_d.")
         )
     # target
     E = lit(vd)
@@ -299,14 +299,14 @@ def main():
         (np.abs(Td[..., 2]).max(1) < 0.55)
         & (Td[..., 1].max(1) > D["yt"] + 0.3)
         & (Td[..., 1].min(1) > D["yt"] - 0.9 * D["R"])
-        & (Td[..., 0].mean(1) < D["nez"] - 0.62 * D["L"])
+        & (Td[..., 0].mean(1) < D["nose"] - 0.62 * D["L"])
     ] = 2
-    mi = float(o.get("milieu", 0.5))
+    mi = float(o.get("middle", 0.5))
     dx = float(o.get("dx", 0))
     dy = float(o.get("dy", 0))
     xk = S["L"]
-    Fs = S["nez"] - As[0]
-    Fd = D["nez"] - Ad[0]  # distances from the nose to the foot of the fin
+    Fs = S["nose"] - As[0]
+    Fd = D["nose"] - Ad[0]  # distances from the nose to the foot of the fin
 
     def xs(d):
         a = mi * Fd
@@ -326,7 +326,7 @@ def main():
     R[..., 6] = np.round(R[..., 6])
     out_ = E.copy()
     blD = np.median(E[E.min(-1) > 200], 0)
-    om = np.clip(E / blD, 0, 1) ** float(o.get("hublots", 1))
+    om = np.clip(E / blD, 0, 1) ** float(o.get("windows", 1))
 
     def place(m, c):
         out_[m] = np.clip(
@@ -339,7 +339,7 @@ def main():
 
     m = R[..., 6] == 1
     P = R[m]
-    d = xs(D["nez"] - P[:, 0] - dx)
+    d = xs(D["nose"] - P[:, 0] - dx)
     y = (P[:, 1] - D["yc"] - dy) * k
     z = P[:, 2] * k
     sgn = np.where(P[:, 2] >= 0, 0, 1)
@@ -351,19 +351,19 @@ def main():
         [nd.map_coordinates(V_[..., q], [a, b], order=1, mode="nearest") for q in range(3)], -1
     )
     cot = np.where(sgn[:, None] == 0, sa(views["g"], cy, cx), sa(views["d"], cy, cx))
-    low = sa(views["b"], cz, cx) if o.get("ventre") != "0" else np.full_like(cot, 244.0)
-    height0 = sa(views["h"], cz, cx) if o.get("dessus") != "0" else np.full_like(cot, 244.0)
+    low = sa(views["b"], cz, cx) if o.get("belly") != "0" else np.full_like(cot, 244.0)
+    height0 = sa(views["h"], cz, cx) if o.get("top") != "0" else np.full_like(cot, 244.0)
     r = np.abs(P[:, 2]) / D["R"]
     w = np.clip((r - 0.42) / 0.12, 0, 1)[:, None]
     c = np.where((y < 0)[:, None], low * (1 - w) + cot * w, height0 * (1 - w) + cot * w)
     place(m, c)
     for q, v in O:
-        if q != "titre":
+        if q != "title":
             continue
         a, b, c0, c1, xt, yt, f, sl = (list(map(float, v.split(","))) + [215])[:8]
         m = R[..., 6] == 1
         P = R[m]
-        d = D["nez"] - P[:, 0]
+        d = D["nose"] - P[:, 0]
         y = P[:, 1] - D["yc"]
         u = (d - xt) / f
         w = (y - yt) / f
@@ -389,17 +389,17 @@ def main():
     Y = np.clip((1.05 - v) / 1.1 * 1000, 0, 999)
     place(m, np.where((P[:, 5] >= 0)[:, None], sa(der["g"], Y, X), sa(der["d"], Y, X)))
     zz = np.abs(R[..., 2])
-    if "moteurs" in o:
-        c = np.array(o["moteurs"].split(","), float)
+    if "engines" in o:
+        c = np.array(o["engines"].split(","), float)
         m = (
             (R[..., 6] == 0)
             & (zz > D["R"] * 1.4)
             & (zz < D["R"] * 5.2)
-            & (R[..., 1] < D["yc"] - D["R"] * float(o.get("mbas", 0.85)))
+            & (R[..., 1] < D["yc"] - D["R"] * float(o.get("enginelow", 0.85)))
         )
         place(m, np.broadcast_to(c, (m.sum(), 3)))
-    if "saumons" in o:
-        c = list(map(float, o["saumons"].split(",")))
+    if "tips" in o:
+        c = list(map(float, o["tips"].split(",")))
         m = (R[..., 6] == 0) & (zz > zz[~np.isnan(zz)].max() * 0.93) & (R[..., 1] > D["yc"] + c[3])
         place(m, np.broadcast_to(np.array(c[:3]), (m.sum(), 3)))
     g = ~np.isnan(R[..., 0])

@@ -3,7 +3,7 @@
 #   bash release.sh "v1.02" [subjects concerned: node test/screens.js list]
 set -e
 cd "$(dirname "$0")"; M="$1"; shift; T=$(date +%s)
-export MODELES=${MODELES:-$PWD/.cache/modeles}
+export AIRLINERS=${AIRLINERS:-$PWD/.cache/airliners}
 [ -z "$(npm root -g 2>/dev/null)" ] || export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 bash tools/site.sh
 node tools/changelog.js

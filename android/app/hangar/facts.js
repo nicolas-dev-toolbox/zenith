@@ -8,7 +8,7 @@ import { airlineOf, fullTitle, seenOnce } from './world.js';
 
 /* Object without a record of its own: its figures come from the registry, never from the sample 3D model. */
 export function isGeneric(e) {
-  return e.k === 'fusee' || e.k === 'satellite' || !!e.g;
+  return e.k === 'rocketstage' || e.k === 'satellite' || !!e.g;
 }
 
 /* Registry figures, then those of the stage or satellite itself (never those of a sample model). */
@@ -17,7 +17,7 @@ export function figures(e, rg) {
 }
 
 export function rocketFamily(k) {
-  return /^fus/.test(k || '');
+  return /^roc/.test(k || '');
 }
 
 export function explain(e) {

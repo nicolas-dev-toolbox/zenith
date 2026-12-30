@@ -44,7 +44,7 @@ ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included
 android/test/         checks: screens/ (one file per subject), app/ (fake phone and services), watch, models
 android/tools/        generators and modelling tools; bundle.js gathers main/ and hangar/, model-page.js renders a model
-catalogue.json x3d/ modeles/ espace/ vignettes/   published 3D models: see MODELS.md
+catalogue.json x3d/ airliners/ space/ thumbnails/   published 3D models: see MODELS.md
 docs/                 web page (GitHub Pages), in English, also opened by friend links
 resources/            example of a scheduled task for an AI agent that adds models
 ```
@@ -65,9 +65,9 @@ resources/            example of a scheduled task for an AI agent that adds mode
 
 These names are stored on phones or read live by apps already installed. Renaming them would lose cards or break old versions, so do not touch them without a migration.
 
-- Published folders and their contents: `modeles/`, `espace/`, `vignettes/`, `catalogue.json` (keys, and names in French translated by the app), material names inside the 3D files (`peint`, `verre`).
+- Material names inside the 3D files (`peint`, `verre`): changing them would make every phone download every model again.
+- `old-names.js`: the French names used before 1.38, read once on the phones that still have them.
 - Storage keys: `potes`, `ouvert`, `regl`, `satVu`, `zn.non`…, settings (`theme: 'affiche'`, `majAuto`, `neuf`, `jours`…), fields of the collection, notification ids and channels.
-- Options of the modelling tools in Python (`efface=`, `blanc=1`…): each file explains its own.
 
 ## Which checks to run
 
@@ -83,6 +83,7 @@ A change is delivered after the checks it concerns, not after all of them. Whate
 | code outside a function, a new function | those that execute the rest of the file |
 | `.css`, `.html` | layout, themes, large map, icons |
 | `languages/` | general pass, in two languages |
+| published folders, `catalogue.json` | `node test/paths.js`, `node test/catalogue.js`: page, Java and Swift read the same names |
 | `src/` (Java) | `test/watch.sh`, always; `test/watch-compare.sh` for a refactoring of the watch: same readings through the old and the new code, same result expected line by line |
 | `ios/` | nothing here: the `iOS` workflow builds it |
 

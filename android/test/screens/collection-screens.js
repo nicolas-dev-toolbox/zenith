@@ -109,7 +109,7 @@ module.exports = {
           h.A === 0 &&
           h.q,
       );
-      const C = require('fs').readFileSync(__dirname + '/../../modeles/catalogue.json', 'utf8');
+      const C = require('fs').readFileSync(__dirname + '/../../published/catalogue.json', 'utf8');
       if (JSON.parse(C).hist) {
         const r = await b.evaluate(async (c) => {
           const n = Col.count('v'),
@@ -248,7 +248,7 @@ module.exports = {
     await q.waitForTimeout(600);
     ok('scenery: 8 moods', (await q.locator('#hu button').count()) === 8);
     await snap(q, 'decor');
-    await q.evaluate(() => document.querySelector('#hu [data-l=orage]').click());
+    await q.evaluate(() => document.querySelector('#hu [data-l=storm]').click());
     await q.waitForTimeout(3500);
     ok('storm displayed', (await q.locator('#hv canvas').count()) === 1);
     await snap(q, 'decor2');
@@ -406,7 +406,7 @@ module.exports = {
       );
       ok(
         'small cards: the 3D when it exists, never a photo without a caption ' + im,
-        /^vignettes/.test(im[0]) && !/x\.test/.test(im),
+        /^thumbnails/.test(im[0]) && !/x\.test/.test(im),
       );
       {
         await q.evaluate(() => {
@@ -660,24 +660,24 @@ module.exports = {
       await snap(q, 'dl');
       const a = await q.evaluate(() => {
         const e = document.getElementById('lvp');
-        return [e && !e.hidden && e.textContent, /fusee-soleil/.test(document.getElementById('hg').innerHTML)];
+        return [e && !e.hidden && e.textContent, /rocketstage-sun/.test(document.getElementById('hg').innerHTML)];
       });
       ok('models: progress ' + a, /40 sur 204/.test(a[0]));
       await q.evaluate((c) => {
         __m.av = [204, 204, 0];
         __m.don(c);
-        __models('neuf');
+        __models('new');
       }, c);
       await q.waitForTimeout(900);
       await snap(q, 'dl2');
       const z = await q.evaluate(() => [
         document.getElementById('lvp').hidden,
-        /fuszenit-soleil/.test(document.getElementById('hg').innerHTML),
+        /roczenit-sun/.test(document.getElementById('hg').innerHTML),
         Col.get('s', 'sat:22220').kind,
         Col.get('s', 'sat:22220').name,
         /lancé en 1992, croisé une fois/.test(document.getElementById('hg').textContent),
       ]);
-      ok('models: visible at once ' + z, z.join() === 'true,true,fuszenit,Étage de fusée Zenit-2,true');
+      ok('models: visible at once ' + z, z.join() === 'true,true,roczenit,Étage de fusée Zenit-2,true');
       await q.close();
     }
     /* notification centre: earlier settings taken over, rules, screen */

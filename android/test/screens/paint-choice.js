@@ -12,7 +12,7 @@ module.exports = {
     ok(
       "peinture d'office",
       await q.evaluate(
-        () => styleOf('FA7X').k === 'azur' && Hangar.pimg({ id: 'FA7X', k: 't' }).endsWith('FA7X_azur.webp'),
+        () => styleOf('FA7X').k === 'azure' && Hangar.pimg({ id: 'FA7X', k: 't' }).endsWith('FA7X_azure.webp'),
       ),
     );
     await q.evaluate(() => Hangar.open({ vu: 'fa0001' }));
@@ -24,13 +24,13 @@ module.exports = {
           await q.evaluate(() => document.getElementById('hg').innerText.slice(0, 300) + JSON.stringify(Plane.state())),
         ),
       );
-    await q.locator('[data-st=anthracite]').click();
+    await q.locator('[data-st=charcoal]').click();
     await q.waitForTimeout(400);
     await q.waitForSelector('#hv canvas', { timeout: 20000 });
     await q.waitForTimeout(1500);
     ok(
       'paint chosen and kept',
-      await q.evaluate(() => Col.game().st.FA7X === 'anthracite' && styleOf('FA7X').k === 'anthracite'),
+      await q.evaluate(() => Col.game().st.FA7X === 'charcoal' && styleOf('FA7X').k === 'charcoal'),
     );
     await q.locator('#hst').scrollIntoViewIfNeeded();
     await snap(q, 'peinture2');

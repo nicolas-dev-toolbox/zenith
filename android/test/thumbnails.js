@@ -7,7 +7,7 @@ const LOT = process.argv.includes('--batch'),
   CAT = readCatalogue();
 (async () => {
   const { page: p, close } = await openModelPage({ data: true, atlaspop: process.argv[2] });
-  const out = LOT ? PUBLISHED + '/vignettes' : APP + '/vignettes';
+  const out = LOT ? PUBLISHED + '/thumbnails' : APP + '/thumbnails';
   fs.mkdirSync(out, { recursive: true });
   const types = shippedTypes();
   const shot = (t, c) =>
@@ -60,7 +60,7 @@ const LOT = process.argv.includes('--batch'),
       t === 'A318'
         ? []
         : pref[t]
-            .filter((a) => a !== 'BLC' && !fs.existsSync(APP + '/vignettes/' + a + '-' + t + '.webp'))
+            .filter((a) => a !== 'BLC' && !fs.existsSync(APP + '/thumbnails/' + a + '-' + t + '.webp'))
             .map((a) => [t, a]),
     )
     .sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]));
@@ -71,6 +71,6 @@ const LOT = process.argv.includes('--batch'),
     if (u) n++;
     else console.log('failure', a, t);
   }
-  console.log(n, 'vignettes');
+  console.log(n, 'thumbnails');
   await close();
 })();

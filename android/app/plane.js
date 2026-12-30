@@ -140,7 +140,7 @@ function glow() {
 }
 const modelLoader = new GLTFLoader(),
   textureLoader = new T.TextureLoader(),
-  BASE = 'modeles/';
+  BASE = 'airliners/';
 /* In-flight pose: gear up, flaps and airbrakes in (FlightGear animations, every control at 0). */
 function val(text) {
   let hash = 0;
@@ -1264,7 +1264,7 @@ function stepScenery(view, now, elapsed) {
     view.slow = view.slow * 0.95 + (now - view.me.av > 25 ? 0.05 : 0);
     if (view.slow > 0.55 && view.pixelRatio > 1) {
       view.pixelRatio = view.pixelRatio > 1.5 ? 1.5 : view.pixelRatio > 1.2 ? 1.2 : 1;
-      view.built.dc.U.pas.value = Math.max(12, view.built.dc.U.pas.value - 4);
+      view.built.dc.U.steps.value = Math.max(12, view.built.dc.U.steps.value - 4);
       view.slow = 0;
       view.width = 0;
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Model of atlaspop-models (model.glb, nose towards +x) to an .ac read by ac2glb.py: to show in white (x3d) an airliner without a current livery.
-  python3 -I tools/glb2ac.py <model folder> <output folder> [livery=file.webp] [sans=regex of nodes]
-Writes <output>/m.ac and its .png images (white paint: tools/livery.py ... blanc=1), then: ac2glb.py <output> m.ac <x3d.glb> long= env=
+  python3 -I tools/glb2ac.py <model folder> <output folder> [livery=file.webp] [without=regex of nodes]
+Writes <output>/m.ac and its .png images (white paint: tools/livery.py ... white=1), then: ac2glb.py <output> m.ac <x3d.glb> length= span=
 The "gear" node (gear down) is always removed."""
 
 import json, sys, struct, os, re, numpy as np
@@ -76,7 +76,7 @@ def va(i, M):
     n = J["nodes"][i]
     M = M @ mat(n)
     label = n.get("name") or "n%d" % i
-    if label == "gear" or "sans" in A and re.search(A["sans"], label):
+    if label == "gear" or "without" in A and re.search(A["without"], label):
         return
     if "mesh" in n:
         for k, p in enumerate(J["meshes"][n["mesh"]]["primitives"]):

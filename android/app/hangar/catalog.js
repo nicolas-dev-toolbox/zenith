@@ -32,7 +32,7 @@ export var SPACE_OBJECTS = [
     rot: [0.3, 0.4, 1.05],
   },
   {
-    k: 'fusee',
+    k: 'rocketstage',
     n: 'Rocket stage',
     s: 'Example 3D model: an Agena stage',
     w: 'RM-81_Agena',

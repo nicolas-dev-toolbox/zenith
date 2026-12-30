@@ -19,7 +19,7 @@ module.exports = {
         .filter((b) => /B738|DR40/.test(b.dataset.v))
         .map((b) => (b.querySelector('img') || { getAttribute() {} }).getAttribute('src'));
     });
-    ok('cards in 3D despite "Photo" on the Sky ' + R, R.length === 2 && R.every((s) => /^vignettes/.test(s)));
+    ok('cards in 3D despite "Photo" on the Sky ' + R, R.length === 2 && R.every((s) => /^thumbnails/.test(s)));
     await q.close();
   },
 };

@@ -848,7 +848,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     try {
       java.io.InputStream lv = LiveModels.open(this, p.substring(1));
       if (lv != null) return new WebResourceResponse(mimeOf(p), null, lv);
-      if (p.startsWith("/modeles/")) return new WebResourceResponse(mimeOf(p), null, Api.model(this, p.substring(9)));
+      if (p.startsWith("/airliners/")) return new WebResourceResponse(
+        mimeOf(p),
+        null,
+        Api.model(this, p.substring("/airliners/".length()))
+      );
       if (p.equals("/")) {
         p = "/index.html";
         Lang.init(this);

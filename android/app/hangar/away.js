@@ -34,7 +34,7 @@ function awayRow(pass) {
         ZENITH.fr(pass.alt / 1000) +
         ' km up' +
         (pass.d != null ? ', ' + ZENITH.sideText(pass.d) + '' : ''),
-      f.flat ? '' : 'espace/' + f.k + '-soleil.webp',
+      f.flat ? '' : 'space/' + f.k + '-sun.webp',
       false,
       silhouette('*'),
       '',

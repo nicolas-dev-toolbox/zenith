@@ -1,6 +1,6 @@
 // Styles of an aircraft without an airline (private, air ambulance, police, army…), with the real rendering of the app. From android/:
 //   node tools/paint.js template <TYPE> <output.png>         the three strips to paint, with the aircraft below: see MODELS.md
-//   node tools/paint.js place <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../vignettes/<TYPE>_<k>.webp
+//   node tools/paint.js place <TYPE> <k> <drawing.svg|png>   writes ../x3d/<TYPE>_<k>.webp and ../thumbnails/<TYPE>_<k>.webp
 //   node tools/paint.js sheet <output.jpg> <TYPE_k> [...]   3/4 front, 3/4 rear, left side, right side, top, night: one line per style (ZOOM=2: twice as large)
 const path = require('path'),
   { PUBLISHED, openModelPage, writeImage } = require('./model-page'),
@@ -119,8 +119,8 @@ const path = require('path'),
       },
       [t, k],
     );
-    writeImage(PUBLISHED + '/vignettes/' + t + '_' + k + '.webp', v);
-    console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' Ko');
+    writeImage(PUBLISHED + '/thumbnails/' + t + '_' + k + '.webp', v);
+    console.log(t + '_' + k, Math.round((u.length * 0.75) / 1024) + ' kB');
     return close();
   }
   if (mode === 'sheet') {

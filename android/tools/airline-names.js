@@ -6,7 +6,11 @@ const vm = require('vm'),
 vm.createContext(w);
 for (const f of ['airlines', 'data']) vm.runInContext(fs.readFileSync(R + 'app/' + f + '.js', 'utf8'), w);
 const A = vm.runInContext('AIRLINES', w),
-  D = Object.assign({}, vm.runInContext('CIE', w), JSON.parse(fs.readFileSync(R + '../catalogue.json', 'utf8')).cie),
+  D = Object.assign(
+    {},
+    vm.runInContext('CIE', w),
+    JSON.parse(fs.readFileSync(R + '../catalogue.json', 'utf8')).airlines,
+  ),
   L = Object.keys(D).filter((k) => A[k] !== D[k][0]);
 if (process.argv[2] === '--check') {
   vm.runInContext(['rarity', 'models'].map((f) => fs.readFileSync(R + 'app/' + f + '.js', 'utf8')).join('\n'), w);

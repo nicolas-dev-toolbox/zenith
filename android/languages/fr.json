@@ -1494,5 +1494,72 @@
   "to": "vers",
   "/^(S|s)ame model, Wikipedia$/": "/^(M|m)ême modèle, Wikipédia$/",
   "This page cannot be opened": "Impossible d’ouvrir cette page"
- }
+ },
+ "catalogue": {},
+ "patterns": [
+  [
+   "(\\d) to (\\d)",
+   "$1 à $2"
+  ],
+  [
+   "^Rocket stage (.+)$",
+   "Étage de fusée $1"
+  ],
+  [
+   "^Upper stage of the (.+?) rocket, with the small Idefix satellite$",
+   "Étage supérieur de la fusée $1, avec le petit satellite Idefix"
+  ],
+  [
+   "^Upper stage of the (.+) rocket$",
+   "Étage supérieur de la fusée $1"
+  ],
+  [
+   "^about (\\d.*)$",
+   "$1 environ"
+  ],
+  [
+   "^Helicopter ",
+   "Hélicoptère "
+  ],
+  [
+   "^(BlueBird), 2nd generation$",
+   "$1, 2e génération"
+  ],
+  [
+   "Long March",
+   "Longue Marche"
+  ],
+  [
+   "Soyuz",
+   "Soyouz"
+  ],
+  [
+   "Molniya",
+   "Molnia"
+  ],
+  [
+   "Tsyklon",
+   "Tsiklon"
+  ],
+  [
+   "\\(India\\)",
+   "(Inde)"
+  ],
+  [
+   "(\\d+) soldiers",
+   "$1 soldats"
+  ],
+  [
+   "^Cargo, or ",
+   "Fret, ou "
+  ],
+  [
+   "(\\d),(\\d{3})(?=\\D|$)",
+   "$1 $2"
+  ],
+  [
+   "(\\d)\\.(\\d)",
+   "$1,$2"
+  ]
+ ]
 }

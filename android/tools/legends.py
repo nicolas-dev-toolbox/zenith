@@ -130,7 +130,7 @@ class Glb:
             t = np.array(q.get("translation", [0, 0, 0]))
             m += [np.array(a["min"]) + t, np.array(a["max"]) + t]
         m = np.array(m)
-        print(f, [round(float(x), 2) for x in m.max(0) - m.min(0)], len(s.B) // 1024, "ko")
+        print(f, [round(float(x), 2) for x in m.max(0) - m.min(0)], len(s.B) // 1024, "kB")
 
 
 ss = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))

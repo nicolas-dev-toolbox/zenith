@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.38',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Everything is now named in English behind the scenes: folders, files, catalogue and paints. Your cards, your chosen paints and the models already downloaded are kept',
+        'In every language but French, figures are written the way that language writes them, and “Airliner” is translated',
+      ],
+      fr: [
+        'Tout est maintenant nommé en anglais en coulisses : dossiers, fichiers, catalogue et peintures. Tes cartes, tes peintures choisies et les modèles déjà téléchargés sont conservés',
+        'Dans les autres langues, les chiffres suivent l’usage du pays et « Avion de ligne » est traduit',
+      ],
+      es: [
+        'Todo tiene ahora nombre en inglés entre bastidores: carpetas, archivos, catálogo y pinturas. Tus cartas, las pinturas elegidas y los modelos ya descargados se conservan',
+        'Las cifras se escriben según el uso del idioma y «Avión de línea» está traducido',
+      ],
+      de: [
+        'Hinter den Kulissen ist jetzt alles auf Englisch benannt: Ordner, Dateien, Katalog und Lackierungen. Deine Karten, gewählten Lackierungen und schon geladenen Modelle bleiben erhalten',
+        'Zahlen folgen der Schreibweise der Sprache, und „Verkehrsflugzeug“ ist übersetzt',
+      ],
+      it: [
+        'Dietro le quinte ora tutto ha un nome in inglese: cartelle, file, catalogo e verniciature. Le tue carte, le verniciature scelte e i modelli già scaricati restano',
+        'Le cifre seguono l’uso della lingua e «Aereo di linea» è tradotto',
+      ],
+      pt: [
+        'Nos bastidores, tudo tem agora nome em inglês: pastas, ficheiros, catálogo e pinturas. As tuas cartas, as pinturas escolhidas e os modelos já transferidos mantêm-se',
+        'Os números seguem o uso do idioma e «Avião comercial» está traduzido',
+      ],
+      nl: [
+        'Achter de schermen heeft alles nu een Engelse naam: mappen, bestanden, catalogus en kleurstellingen. Je kaarten, gekozen kleurstellingen en al gedownloade modellen blijven behouden',
+        'Getallen volgen de schrijfwijze van de taal en ‘Lijnvliegtuig’ is vertaald',
+      ],
+    },
+  },
+  {
     version: '1.37',
     date: '2026-12-30',
     notes: {

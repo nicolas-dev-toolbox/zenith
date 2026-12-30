@@ -22,7 +22,7 @@ const readFile = (ref, f) => {
   try {
     return JSON.parse(
       ref
-        ? git('show', ref + ':' + (/^modeles\//.test(f) ? f.slice(8) : 'android/' + f))
+        ? git('show', ref + ':' + (/^published\//.test(f) ? f.slice('published/'.length) : 'android/' + f))
         : fs.readFileSync(path.join(D, f), 'utf8'),
     );
   } catch (e) {
@@ -36,8 +36,8 @@ const keys = (c) =>
       ? []
       : [
           ...Object.keys(c.types || {}).filter((t) => !c.types[t].near),
-          ...Object.keys(c.liv || {}).flatMap((m) => Object.keys(c.liv[m]).map((a) => m + '/' + a)),
-          ...(c.esp || []).map((e) => 'esp/' + e.k),
+          ...Object.keys(c.liveries || {}).flatMap((m) => Object.keys(c.liveries[m]).map((a) => m + '/' + a)),
+          ...(c.space || []).map((e) => 'space/' + e.k),
         ],
   );
 const app = (() => {
@@ -85,7 +85,7 @@ const push = (msg, runIt) => {
 };
 if (cmd === 'free') {
   git('fetch', '-q', 'origin', 'main');
-  const cat = keys(readFile('origin/main', 'modeles/catalogue.json')),
+  const cat = keys(readFile('origin/main', 'published/catalogue.json')),
     res = lively(readFile('origin/main', 'reservations.json'));
   arg.forEach((k) => console.log(k, !ok(k) ? 'invalid key' : statusText(k, '', cat, res) || 'free'));
 } else if (cmd === 'reserve') {
@@ -96,7 +96,7 @@ if (cmd === 'free') {
   }
   let taken = [];
   push('Reserve ' + me, (res) => {
-    const cat = keys(readFile('origin/main', 'modeles/catalogue.json'));
+    const cat = keys(readFile('origin/main', 'published/catalogue.json'));
     taken = k.filter((x, i) => {
       const e = statusText(x, me, cat, res);
       if (e) console.log('REFUSED', x, e);
@@ -116,9 +116,9 @@ if (cmd === 'free') {
   const me = arg[0] || '';
   git('fetch', '-q', 'origin', 'main');
   const base = git('merge-base', 'HEAD', 'origin/main'),
-    b = keys(readFile(base, 'modeles/catalogue.json')),
-    o = keys(readFile('origin/main', 'modeles/catalogue.json')),
-    C = readFile('', 'modeles/catalogue.json'),
+    b = keys(readFile(base, 'published/catalogue.json')),
+    o = keys(readFile('origin/main', 'published/catalogue.json')),
+    C = readFile('', 'published/catalogue.json'),
     res = lively(readFile('origin/main', 'reservations.json')),
     own = res.find((e) => e.passage === me);
   let bad = 0;

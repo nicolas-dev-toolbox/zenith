@@ -158,4 +158,4 @@ open(O, "wb").write(
     + struct.pack("<II", len(b), 0x4E4942)
     + b
 )
-print(len(b) // 1024, "ko")
+print(len(b) // 1024, "kB")

@@ -4,7 +4,7 @@
   follow the airline, in the free strip at the bottom of the image (y from 0.775 to 0.895);
 - 787-9 and 787-10: hull with facets replaced by that of the 787-8, stretched;
 - 787-8: the front of the fin was missing (one could see through), taken from the 787-9 of the same author.
-  python3 -I tools/derive787.py <atlas> modeles/modeles        writes b788, b789 and b78x (model.glb)"""
+  python3 -I tools/derive787.py <atlas> published/airliners        writes b788, b789 and b78x (model.glb)"""
 
 import struct, json, sys, os, numpy as np
 

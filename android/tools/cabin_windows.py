@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Windows half sunk in the hull (e190 and e195 of atlaspop): brings them out by a few centimetres.
-python3 -I tools/cabin_windows.py <input model.glb> <output model.glb> [cm=4] [avant=13]   touches the parts in dark glass, behind x=avant (m)
+python3 -I tools/cabin_windows.py <input model.glb> <output model.glb> [cm=4] [front=13]   touches the parts in dark glass, behind x=avant (m)
 """
 
 import struct, json, sys, os, numpy as np
@@ -8,7 +8,7 @@ import struct, json, sys, os, numpy as np
 i, o = sys.argv[1:3]
 O = dict(a.split("=") for a in sys.argv[3:])
 cm = float(O.get("cm", 4)) / 100
-av = float(O.get("avant", 13))
+av = float(O.get("front", 13))
 B = open(i, "rb").read()
 n = struct.unpack("<I", B[12:16])[0]
 J = json.loads(B[20 : 20 + n])

@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.38 (2026-12-30)
+
+- Everything is now named in English behind the scenes: folders, files, catalogue and paints. Your cards, your chosen paints and the models already downloaded are kept
+- In every language but French, figures are written the way that language writes them, and “Airliner” is translated
+
 ## 1.37 (2026-12-30)
 
 - Only one livery is ever ticked on an aircraft page: two airlines with the same colours could be ticked together

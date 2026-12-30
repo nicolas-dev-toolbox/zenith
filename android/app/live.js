@@ -1,10 +1,11 @@
 /* Models added without reinstalling: catalogue of the repository, merged over the one of the app.
-   types {code: {x|m, real, p, rot, near}}, liv {model: {airline: number}}, fleet {airline: [codes]}, spec, cie, esp [{re, k, n, s, w, spec, rot}], files {path: {sha, n}} */
+   types {code: {x|m, real, p, rot, near}}, liveries {model: {airline: number}}, fleet {airline: [codes]}, spec, airlines, space [{re, k, n, s, w, spec, rot}], files {path: {sha, n}} */
 var Live = (function () {
   var cat = null,
     appliedAt = 0,
     busy = false,
     state = '',
+    outdated = false,
     thumbnail = {},
     esp = [];
   function apply(j) {
@@ -15,14 +16,20 @@ var Live = (function () {
       return false;
     }
     if (!content || !content.files) return false;
-    if (LG !== 'fr') {
-      Object.keys(content.cie || {}).forEach(function (a) {
-        content.cie[a][1] = TD(content.cie[a][1]);
+    /* Catalogue of an app older than 1.38: other folders and names. The next one is on its way, its files are already on the phone. */
+    if (!content.liveries) {
+      outdated = true;
+      return false;
+    }
+    if (LG === 'fr') Object.assign(DICO, content.fr);
+    if (LG !== 'en') {
+      Object.keys(content.airlines || {}).forEach(function (a) {
+        content.airlines[a][1] = TD(content.airlines[a][1]);
       });
       Object.keys(content.spec || {}).forEach(function (t) {
         content.spec[t][0] = TD(String(content.spec[t][0]));
       });
-      (content.esp || []).forEach(function (e) {
+      (content.space || []).forEach(function (e) {
         e.n = TD(e.n);
         e.s = TD(e.s);
         (e.spec || []).forEach(function (q) {
@@ -34,8 +41,8 @@ var Live = (function () {
     Object.keys(content.types || {}).forEach(function (t) {
       MODELS[t] = content.types[t];
     });
-    Object.keys(content.liv || {}).forEach(function (m) {
-      LIV[m] = Object.assign(LIV[m] || {}, content.liv[m]);
+    Object.keys(content.liveries || {}).forEach(function (m) {
+      LIV[m] = Object.assign(LIV[m] || {}, content.liveries[m]);
     });
     LIV.a320 = LIV.a20n;
     Object.keys(content.fleet || {}).forEach(function (a) {
@@ -45,15 +52,15 @@ var Live = (function () {
       });
     });
     Object.assign(SPEC, content.spec || {});
-    Object.keys(content.cie || {}).forEach(function (a) {
-      CIE[a] = content.cie[a];
+    Object.keys(content.airlines || {}).forEach(function (a) {
+      CIE[a] = content.airlines[a];
       AIRLINES[a] = CIE[a][0];
     });
     STYLES = content.styles || {};
-    esp = content.esp || [];
+    esp = content.space || [];
     thumbnail = {};
     Object.keys(content.files).forEach(function (f) {
-      var m = /^vignettes\/(.+)\.webp$/.exec(f);
+      var m = /^thumbnails\/(.+)\.webp$/.exec(f);
       if (m) thumbnail[m[1]] = 1;
     });
     cat = content;
@@ -67,15 +74,15 @@ var Live = (function () {
     Object.keys(after.types || {}).forEach(function (t) {
       if (!(before.types || {})[t]) news.push(typeName(t));
     });
-    Object.keys(after.liv || {}).forEach(function (m) {
-      Object.keys(after.liv[m]).forEach(function (c) {
-        if (!((before.liv || {})[m] || {})[c] && news.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
+    Object.keys(after.liveries || {}).forEach(function (m) {
+      Object.keys(after.liveries[m]).forEach(function (c) {
+        if (!((before.liveries || {})[m] || {})[c] && news.indexOf('livery ' + (CIE[c] || [c])[0]) < 0)
           news.push('livery ' + (CIE[c] || [c])[0]);
       });
     });
-    (after.esp || []).forEach(function (e) {
+    (after.space || []).forEach(function (e) {
       if (
-        !(before.esp || []).some(function (z) {
+        !(before.space || []).some(function (z) {
           return z.k === e.k;
         })
       )
@@ -95,7 +102,7 @@ var Live = (function () {
   window.__models = function (result) {
     busy = false;
     latest = null;
-    if (result === 'reseau' || /^http-5/.test(result)) {
+    if (result === 'network' || /^http-5/.test(result)) {
       clearTimeout(restart);
       if (polls++ < 8)
         restart = setTimeout(function () {
@@ -104,16 +111,17 @@ var Live = (function () {
     } else polls = 0;
     state = result;
     appliedAt = Date.now();
-    if (result === 'neuf') {
+    if (result === 'new') {
       var old = cat;
       if (apply(N.getModels())) {
         var d = diff(old, cat);
-        if (d.length)
+        if (d.length && !outdated)
           ZENITH.toast(
             (d.length > 1 ? d.length + ' new 3D models: ' : 'New in 3D: ') +
               d.slice(0, 3).join(', ') +
               (d.length > 3 ? '\u2026' : ''),
           );
+        outdated = false;
         Col.regroup(Satcat.rawText);
         ZENITH.redraw();
         ZENITH.catchUp();
@@ -121,7 +129,7 @@ var Live = (function () {
     }
     var h = document.getElementById('lvp');
     if (h) h.hidden = true;
-    if (result === 'neuf' && window.Hangar && Hangar.refresh) Hangar.refresh();
+    if (result === 'new' && window.Hangar && Hangar.refresh) Hangar.refresh();
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   };
@@ -168,10 +176,10 @@ var Live = (function () {
   function text() {
     var n = cat
         ? Object.keys(cat.types || {}).length +
-          Object.keys(cat.liv || {}).reduce(function (t, m) {
-            return t + Object.keys(cat.liv[m]).length;
+          Object.keys(cat.liveries || {}).reduce(function (t, m) {
+            return t + Object.keys(cat.liveries[m]).length;
           }, 0) +
-          (cat.esp || []).length
+          (cat.space || []).length
         : 0,
       b = cat
         ? 'Catalogue of ' +
@@ -186,7 +194,7 @@ var Live = (function () {
       : b +
           (state === 'http-404'
             ? 'The online catalogue is unavailable. Models already received are kept.'
-            : state === 'reseau' || /^http/.test(state)
+            : state === 'network' || /^http/.test(state)
               ? 'Could not check, will try again later.'
               : state
                 ? 'Up to date.'

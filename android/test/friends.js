@@ -3,8 +3,8 @@ const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
   A = process.env.APPLI || path.join(__dirname, '../build/assets'),
-  M = path.join(__dirname, '../modeles'),
-  K = path.join(__dirname, '../.cache/modeles');
+  M = path.join(__dirname, '../published'),
+  K = path.join(__dirname, '../.cache/airliners');
 let wrongOnes = 0;
 const ok = (n, v) => {
   console.log(v ? 'ok' : 'FAILED', n);

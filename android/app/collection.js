@@ -21,9 +21,11 @@ var Col = (function () {
         });
         Object.keys(data.s).forEach(function (i) {
           data.s[i].name = TN(data.s[i].name);
+          if (data.s[i].kind) data.s[i].kind = OldNames.kind(data.s[i].kind);
         });
         data.r = o.r;
         data.g = o.g || {};
+        OldNames.paints(data.g.st);
         byRarity();
       } catch (e) {}
   }
@@ -296,7 +298,7 @@ var Col = (function () {
           : s.name === 'Tiangong station'
             ? 'tiangong'
             : /R\/B|DEB/.test(s.raw || '')
-              ? 'fusee'
+              ? 'rocketstage'
               : 'satellite';
   }
   function space(s, t, d) {

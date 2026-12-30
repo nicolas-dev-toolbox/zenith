@@ -49,7 +49,7 @@ function satImg(s) {
     })
   )
     k = '';
-  return k ? 'espace/' + k + '-' + (s.p && s.p.lit ? 'soleil' : 'ombre') + '.webp' : '';
+  return k ? 'space/' + k + '-' + (s.p && s.p.lit ? 'sun' : 'shade') + '.webp' : '';
 }
 
 /* {src, d3, ph, both}: what to show for this target. */

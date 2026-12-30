@@ -2,7 +2,7 @@
 
 import json, os
 
-p = os.path.join(os.path.dirname(__file__), "../modeles/catalogue.json")
+p = os.path.join(os.path.dirname(__file__), "../published/catalogue.json")
 C = json.load(open(p, encoding="utf8"))
 h = C.pop("hist", None)
 s = json.dumps(C, ensure_ascii=False, indent=1)

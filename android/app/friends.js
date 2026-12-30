@@ -157,8 +157,8 @@ var Friends = (function () {
             n: +c[0] || 1,
             j: +c[1] || 0,
             nm: TN(String(c[2] || '').slice(0, 60)),
-            kd: /^[a-z0-9]{1,20}$/i.test(c[3]) ? c[3] : 'satellite',
-            z: Game.r('s', i, c[3]),
+            kd: /^[a-z0-9]{1,20}$/i.test(c[3]) ? OldNames.kind(c[3]) : 'satellite',
+            z: Game.r('s', i, OldNames.kind(c[3])),
           }),
         );
     });

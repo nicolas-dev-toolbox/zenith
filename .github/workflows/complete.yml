@@ -31,5 +31,5 @@ jobs:
           git init -q /tmp/atlaspop && cd /tmp/atlaspop
           git fetch -q --depth 1 https://github.com/Angel-Informatico/atlaspop-models "$commit" && git checkout -q FETCH_HEAD
         working-directory: android
-      - run: MODELES=/tmp/atlaspop NODE_PATH=$(npm root -g) node test/screens.js all --part=${{ matrix.part }}/12
+      - run: AIRLINERS=/tmp/atlaspop NODE_PATH=$(npm root -g) node test/screens.js all --part=${{ matrix.part }}/12
         working-directory: android

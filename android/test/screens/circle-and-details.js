@@ -85,7 +85,7 @@ module.exports = {
     await q.mouse.move(290, 230, { steps: 5 });
     await q.mouse.up();
     ok('the 3D turns', Math.abs((await q.evaluate(() => Plane.state())).yaw - y0.yaw) > 0.3);
-    for (const l of ['pluie', 'nuit']) {
+    for (const l of ['rain', 'night']) {
       await q.locator('[data-l=' + l + ']').click();
       await q.waitForTimeout(1200);
     }

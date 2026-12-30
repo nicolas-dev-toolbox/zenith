@@ -3,7 +3,7 @@ const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
   A = path.join(__dirname, '../build/assets'),
-  M = path.join(__dirname, '../modeles'),
+  M = path.join(__dirname, '../published'),
   O = path.join(__dirname, '../../docs/img');
 fs.mkdirSync(O, { recursive: true });
 const LG = process.env.APP_LANG || 'en',
@@ -147,13 +147,13 @@ fs.mkdirSync(W, { recursive: true });
       const u = new URL(r.request().url());
       if (u.host !== 'zenith.local') return r.abort();
       const n = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname),
-        C = process.env.MODELES || path.join(__dirname, '../.cache/modeles'),
+        C = process.env.AIRLINERS || path.join(__dirname, '../.cache/airliners'),
         L = [
           (LG === 'en' ? A : A + '/' + LG) + '/' + n,
           A + '/' + n,
           M + '/' + n,
-          path.join(C, n.replace(/^.modeles./, '')),
-          path.join(M, n.replace(/^.modeles./, '')),
+          path.join(C, n.replace(/^.airliners./, '')),
+          path.join(M, n.replace(/^.airliners./, '')),
           path.join(__dirname, '../..', n),
         ];
       const f = L.find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
@@ -208,12 +208,12 @@ fs.mkdirSync(W, { recursive: true });
     const pl = (t, c) => ({ plane: { id: '', type: t, call: c, reg: '', track: 200 } }),
       S = [];
     for (const [o, l, n] of [
-      [{ sat: { id: 'sat:25544', name: 'ISS', raw: 'ISS (ZARYA)' } }, 'orbite', 'f1'],
-      [{ sat: { id: 'sat:25544', name: 'ISS', raw: 'ISS (ZARYA)' } }, 'aurore', 'f2'],
-      [pl('B77W', 'AFR66AB'), 'soir', 'f3'],
-      [pl('RFAL', ''), 'orage', 'f4'],
-      [pl('EC35', ''), 'matin', 'f5'],
-      [pl('A20N', 'EZY12AB'), 'jour', 'f6'],
+      [{ sat: { id: 'sat:25544', name: 'ISS', raw: 'ISS (ZARYA)' } }, 'orbit', 'f1'],
+      [{ sat: { id: 'sat:25544', name: 'ISS', raw: 'ISS (ZARYA)' } }, 'aurora', 'f2'],
+      [pl('B77W', 'AFR66AB'), 'sunset', 'f3'],
+      [pl('RFAL', ''), 'storm', 'f4'],
+      [pl('EC35', ''), 'morning', 'f5'],
+      [pl('A20N', 'EZY12AB'), 'day', 'f6'],
     ])
       await view(o, l, n);
     await q.close();

@@ -1,5 +1,5 @@
 """Paint patterns for light aircraft, laid on the true shapes by brush.py. Each pattern returns a Paint.
-  from paint_patterns import * ; comma(Aircraft(folder,'RV7'),'#fff','#c00','#222').write_out('paints/RV7_rouge.svg')
+  from paint_patterns import * ; comma(Aircraft(folder,'RV7'),'#fff','#c00','#222').write_out('paints/RV7_red.svg')
 c0 background colour, c1 main colour, c2 stripe or accent"""
 
 from brush import Aircraft, Paint
@@ -359,8 +359,8 @@ def h_military(a, c0, c1, c2=None, **k):
     p.camo([c1] + k.get("cs", []), k.get("g", 3), k.get("t", a.L / 7), h=False)
     if c2:
         p.below([(-0.05, 0.82), (0.5, 0.84), (0.7, 1.1), (1.1, 1.1)], c2)
-    if k.get("flancs"):
-        p.rect_h(0, 1, 0, 1, k["flancs"])  # gear fairings sticking out of the fuselage
+    if k.get("flanks"):
+        p.rect_h(0, 1, 0, 1, k["flanks"])  # gear fairings sticking out of the fuselage
     return p
 
 
@@ -370,27 +370,27 @@ def huni(a, c0, c1, c2, **k):
     p.poly([(-0.05, -1), (0.08, -1), (0.05, 2), (-0.05, 2)], c1)
     p.poly([(0.72, -4), (0.78, -4), (0.78, 5), (0.72, 5)], c2)
     p.tailfin(c1, 0.55, 2, -1, 2)
-    if k.get("flancs"):
-        p.rect_h(0, 1, 0, 1, k["flancs"])
+    if k.get("flanks"):
+        p.rect_h(0, 1, 0, 1, k["flanks"])
     return p
 
 
 # ── airliners and freighters: invented paint, no airline ──
 def _l(a, c0, k):
-    p = Paint(a, c0, wing=k.get("aile", "#d9dde0"))
+    p = Paint(a, c0, wing=k.get("wing", "#d9dde0"))
     p.tailplane(k.get("emp", "#e6e8ea"))
     return p
 
 
 def _fin(p, c, k):
     """wing tips, engines and middle of the stabiliser"""
-    if k.get("mot", 1):
+    if k.get("word", 1):
         p.nacelles(c, k.get("mn", 0.012))
-        p.engines(c, k.get("m0", 0), k.get("m1", 0.55)) if k.get("mot", 1) == 1 else None
-    if k.get("bout", 0.955) < 1:
-        p.tip(k.get("bout", 0.955), c)
+        p.engines(c, k.get("m0", 0), k.get("m1", 0.55)) if k.get("word", 1) == 1 else None
+    if k.get("tip", 0.955) < 1:
+        p.tip(k.get("tip", 0.955), c)
     else:
-        p.rect_h(0.45, 0.80, k["bout"] - 1, 1, c)
+        p.rect_h(0.45, 0.80, k["tip"] - 1, 1, c)
     if k.get("T"):
         p.tailplane(c)
     p.blend(c if k.get("T") else k.get("emp", "#e6e8ea"))
@@ -457,7 +457,7 @@ def l_chevrons(a, c0, c1, c2, **k):
         x = 0.11 + i * 0.045
         p.poly([(x, -0.6), (x + 0.024, -0.6), (x + 0.055, 0.5), (x + 0.024, 1.6), (x, 1.6), (x + 0.031, 0.5)], c)
     p.tailfin(c2, 0.34, 0.46, slope=0.10).tailfin(c0, 0.50, 0.55, slope=0.10)
-    p.below([(0.0, 0.90), (0.5, 0.92), (0.8, 0.86), (1, 0.80)], k.get("ventre", "#cfd4d8"))
+    p.below([(0.0, 0.90), (0.5, 0.92), (0.8, 0.86), (1, 0.80)], k.get("belly", "#cfd4d8"))
     return _fin(p, c1, k)
 
 
@@ -492,15 +492,15 @@ def l_livery(a, c0, c1, c2, **k):
 
 # ── military and old aircraft: ribbon, twin fins, radome, rows of windows, wheels ──
 def ribbon(a, c0, c1, c2, **k):
-    p = Paint(a, c0, wing=k.get("aile", "#d3d8db"))
+    p = Paint(a, c0, wing=k.get("wing", "#d3d8db"))
     L = [(0, 0.62), (0.2, 0.60), (0.6, 0.58), (0.85, 0.36), (1, -0.2)]
     p.below(L, c1).stripe(L, 0.022 * a.Ht, c2)
     p.tailfin(c1, 0.0, 1).tailfin(c2, 0.70, 0.76).tailfin(c0, 0.76, 0.88)
     p.tip(0.94, c1)
     p.tailplane(k.get("emp", c0))
     p.blend(k.get("emp", c0))
-    if k.get("nac"):
-        p.nacelles(k["nac"], 0)
+    if k.get("nacelles"):
+        p.nacelles(k["nacelles"], 0)
     if k.get("fins"):
         p.rect_h(*k["fins"], c1)
     return p

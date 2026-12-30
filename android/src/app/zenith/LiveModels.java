@@ -20,7 +20,7 @@ class LiveModels {
 
   static boolean okPath(String p) {
     return (
-      p.matches("(x3d|espace|vignettes|modeles/[a-z0-9]{3,5}(/tex|/liv)?)/[A-Za-z0-9_.-]{1,60}\\.(glb|webp)") &&
+      p.matches("(x3d|space|thumbnails|airliners/[a-z0-9]{3,5}(/tex|/liv)?)/[A-Za-z0-9_.-]{1,60}\\.(glb|webp)") &&
       !p.contains("..")
     );
   }
@@ -32,7 +32,7 @@ class LiveModels {
   }
 
   private static byte[] fetch(Context c, String path, boolean doh) throws Exception {
-    return readEntry(Settings.s(c, "modeles", "") + path, "", doh);
+    return readEntry(Settings.s(c, "models", "") + path, "", doh);
   }
 
   private static byte[] readEntry(String url, String key, boolean doh) throws Exception {
@@ -48,7 +48,7 @@ class LiveModels {
       }
       int code = h.getResponseCode();
       if (code != 200) throw new Api.Http(code);
-      if (h.getContentLength() > MAX) throw new Exception("trop gros");
+      if (h.getContentLength() > MAX) throw new Exception("too large");
       return Api.read(h.getInputStream());
     } finally {
       h.disconnect();
@@ -78,7 +78,7 @@ class LiveModels {
       } finally {
         o.close();
       }
-      if (!t.renameTo(f)) throw new Exception("ecriture");
+      if (!t.renameTo(f)) throw new Exception("write");
     } finally {
       t.delete();
     }
@@ -136,7 +136,7 @@ class LiveModels {
     }
   }
 
-  /** Everything is downloaded and checked before the new catalogue is activated. Returns "neuf", "ok" or an error. */
+  /** Everything is downloaded and checked before the new catalogue is activated. Returns "new", "ok" or an error. */
   static String sync(final Context c) {
     synchronized (ONE) {
       try {
@@ -192,12 +192,12 @@ class LiveModels {
         }
         File[] all = dir(c).listFiles();
         if (all != null) for (File x : all) if (!used.contains(x.getName())) x.delete();
-        return "neuf";
+        return "new";
       } catch (Api.Http e) {
         return "http-" + e.code;
       } catch (Exception e) {
-        android.util.Log.w("Zenith", "modeles", e);
-        return "reseau";
+        android.util.Log.w("Zenith", "models", e);
+        return "network";
       } finally {
         totalBytes = 0;
       }

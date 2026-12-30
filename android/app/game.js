@@ -27,12 +27,12 @@ var Game = (function () {
     [38, 'Master of the sky'],
     [50, 'Legend'],
   ];
-  var ESPR = { iss: 6, tiangong: 5, hubble: 5, fusee: 1, satellite: 2 };
+  var ESPR = { iss: 6, tiangong: 5, hubble: 5, rocketstage: 1, satellite: 2 };
   function rarityOf(k, id, kind) {
     if (k === 's') {
       var e = Col.get('s', id);
       kind = kind || (e && e.kind);
-      return ESPR[kind] || (/fus/i.test(kind || '') ? 1 : 2);
+      return ESPR[kind] || (/^roc/.test(kind || '') ? 1 : 2);
     }
     var z = RARE[k][id];
     return z ? z.r : k === 't' ? 1 : 4;

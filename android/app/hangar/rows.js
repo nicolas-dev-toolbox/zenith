@@ -90,12 +90,12 @@ export function objectRow(object) {
     object.n.replace(/-/g, '-\u2060'),
     entry
       ? an + times(entry)
-      : rocketFamily(object.k) || /fus/i.test(f.n)
+      : rocketFamily(object.k)
         ? 'Rocket stage in orbit'
         : object.k === 'satellite'
           ? 'Satellite'
           : f.s,
-    f.flat ? '' : 'espace/' + f.k + '-soleil.webp',
+    f.flat ? '' : 'space/' + f.k + '-sun.webp',
     !entry,
     silhouette('*'),
     '',
@@ -132,7 +132,7 @@ export function seenRow(pass) {
       ]
         .filter(Boolean)
         .join(', '),
-      family.flat ? '' : 'espace/' + family.k + '-soleil.webp',
+      family.flat ? '' : 'space/' + family.k + '-sun.webp',
       false,
       silhouette('*'),
       '',

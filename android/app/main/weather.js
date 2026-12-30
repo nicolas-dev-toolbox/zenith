@@ -50,8 +50,8 @@ export function weather() {
       WEATHER.rain = c.precipitation > 0.05 || (w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95;
       if (WEATHER.rain) WEATHER.cloud = Math.max(0.75, n);
       WEATHER.txt = WEATHER.rain ? 'Rain' : n > 0.8 ? 'Overcast' : n > 0.4 ? 'Cloudy' : 'Clear';
-      WEATHER.orage = w >= 95;
-      if (WEATHER.orage) WEATHER.txt = 'Storm';
+      WEATHER.storm = w >= 95;
+      if (WEATHER.storm) WEATHER.txt = 'Storm';
       WEATHER.ok = 1;
       render();
     })
@@ -73,7 +73,7 @@ export function lightFor(t) {
     az: Sky.norm(s.az - (t.track || 0)),
     cloud: WEATHER.cloud,
     rain: WEATHER.rain,
-    orage: WEATHER.orage,
+    storm: WEATHER.storm,
     am: new Date().getHours() < 12,
   };
 }

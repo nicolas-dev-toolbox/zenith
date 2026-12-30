@@ -12,7 +12,7 @@ export function silhouetteOf(c) {
 export function placeholderImage(c) {
   if (c.k === 's') {
     var f = cardFamily(c.kd);
-    return f.flat ? '' : 'espace/' + f.k + '-soleil.webp';
+    return f.flat ? '' : 'space/' + f.k + '-sun.webp';
   }
   var m = MODELS[c.id];
   return !m
