@@ -1862,9 +1862,9 @@ J["JS32"] = js32
 
 # ── helicopters ──
 def helicopter(
-    g, L, top, belly_y, la, pe, rot, light, skids=None, cowling=None, emp=None, tail="fen", exp=2.3, yw=None
+    g, L, top, belly_y, la, pe, rot, light, skids=None, cowling=None, emp=None, tail="fen", exp=2.3, yw=None, phase=25
 ):
-    """rot (z, y, radius, blades, chord); light (z, y, radius, fin height)"""
+    """phase: angle of the first blade; rot (z, y, radius, blades, chord); light (z, y, radius, fin height)"""
     g.hull(L, top, belly_y, la, pe, exp, yw=yw)
     z, y, R, n, c = rot
     if cowling:
@@ -1890,7 +1890,7 @@ def helicopter(
                 "gris2", [(y - 0.12, c * 0.9), (y - 0.02, c * 1.2), (y + 0.10, c * 0.9), (y + 0.16, c * 0.2)], 28, True
             )
         for i in range(n):
-            with g.at((0, y, 0), (0, 25 + i * 360 / n, 0)):
+            with g.at((0, y, 0), (0, phase + i * 360 / n, 0)):
                 g.box("metal", (R * 0.13, 0.07, c * 0.42), (R * 0.085, 0, 0))
                 g.wing(
                     [
@@ -2091,6 +2091,7 @@ def g2ca(g):
         (2.3, 0.60, (0.80, 0.80, 2.3)),
         (4.75, 0.36, 1.35, 0.26, 0),
         exp=2.3,
+        phase=90,
     )
 
 

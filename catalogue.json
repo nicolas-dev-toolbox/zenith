@@ -2808,7 +2808,8 @@
    "JMA": "1"
   },
   "e170": {
-   "ANO": "1"
+   "ANO": "1",
+   "AFR": "1"
   },
   "a20n": {
    "ANZ": "1",
@@ -2840,7 +2841,8 @@
    "ISR": "1",
    "TVF": "1",
    "AZU": "1",
-   "EZY": "2"
+   "EZY": "2",
+   "ITY": "1"
   },
   "b738": {
    "ARG": "1",
@@ -2878,7 +2880,8 @@
    "SNJ": "1",
    "TUA": "1",
    "FPO": "1",
-   "SEJ": "1"
+   "SEJ": "1",
+   "AXB": "1"
   },
   "a332": {
    "GIA": "1",
@@ -3051,7 +3054,8 @@
    "SDM": "1"
   },
   "b78x": {
-   "BAW": "1"
+   "BAW": "1",
+   "SIA": "1"
   }
  },
  "fleet": {
@@ -3114,7 +3118,9 @@
   ],
   "AXB": [
    "A320",
-   "A20N"
+   "A20N",
+   "B738",
+   "B38M"
   ],
   "DRK": [
    "A319",
@@ -3305,7 +3311,8 @@
    "A320"
   ],
   "SIA": [
-   "A359"
+   "A359",
+   "B78X"
   ],
   "SAS": [
    "A359"
@@ -3598,7 +3605,8 @@
    "E75L"
   ],
   "AFR": [
-   "A359"
+   "A359",
+   "E170"
   ],
   "AIC": [
    "A359"
@@ -3614,6 +3622,12 @@
    "B38M"
   ],
   "EZY": [
+   "A319",
+   "A320",
+   "A20N",
+   "A21N"
+  ],
+  "ITY": [
    "A319",
    "A320",
    "A20N",
@@ -6379,6 +6393,11 @@
    "SpiceJet",
    "India",
    "spicejet.com"
+  ],
+  "ITY": [
+   "ITA Airways",
+   "Italy",
+   "ita-airways.com"
   ]
  },
  "space": [
@@ -8037,6 +8056,10 @@
    "sha": "6ba878eb2dc678188afb386470fcd45c1d9eb819707b84b5df5da4b4deea5b94",
    "n": 197498
   },
+  "airliners/a20n/liv/ITY-1.webp": {
+   "sha": "566ed3405829c25c7f1587d08b631c6ab8a31055dbfa68fe28b26791e9bc3583",
+   "n": 143346
+  },
   "airliners/a20n/liv/PAL-1.webp": {
    "sha": "768743c8a50955992f58416a494ef322b56f59421916a751c3170af69fba0020",
    "n": 169168
@@ -8408,6 +8431,10 @@
   "airliners/b738/liv/ASA-1.webp": {
    "sha": "85d489f2be272667ddba0007fa7c89feceb8cce5d0b24b2fccbbdc77ace4531d",
    "n": 143884
+  },
+  "airliners/b738/liv/AXB-1.webp": {
+   "sha": "df76bd0d707959664b1a80ed62f2a4daf0d56ca60a9afc160581b8706c7b485c",
+   "n": 140120
   },
   "airliners/b738/liv/BLC-1.webp": {
    "sha": "a73326571c19f664bf115bc8c6f7ff670f007f87cb39108c6fb06b789faf0047",
@@ -8781,6 +8808,10 @@
    "sha": "c7f6db9f3acc58952c4c1fcb9971e7021548ec497f6f36fe9baa7f613dc825a4",
    "n": 9066
   },
+  "airliners/b78x/liv/SIA-1.webp": {
+   "sha": "1cb24589bf8a1ced254be17e8e52fcf0ef7e7259211fbbf23b54eaf70c0e756a",
+   "n": 92016
+  },
   "airliners/b78x/model.glb": {
    "sha": "5ec110d590dd2841e825b19950f13abadeeea5f1cb5017d22bc4606059e50ba6",
    "n": 1786408
@@ -8904,6 +8935,10 @@
   "airliners/e145/model.glb": {
    "sha": "08b6b5ced23585efc84c1a96b43326beda91d0150bbefcd2e90253d037cb9171",
    "n": 448952
+  },
+  "airliners/e170/liv/AFR-1.webp": {
+   "sha": "0ded073d4d88dd9767d538a57284deadc13f79b715b8685162bc10f9e9d41d87",
+   "n": 128506
   },
   "airliners/e170/liv/BLC-1.webp": {
    "sha": "31d814127e7f6446b47b8f95186f6b7461d670fa73e2a0dad3ee125f6d7aa086",
@@ -9741,6 +9776,10 @@
    "sha": "f313b816b8a4f8d6df0123880b702242bb9320d84d0eee31f6f434288f4baed3",
    "n": 6262
   },
+  "thumbnails/AFR-E170.webp": {
+   "sha": "fa007492246e09c77a25b28a988cca14b561db415658ff3eb5a853d7bfb48d0a",
+   "n": 7142
+  },
   "thumbnails/AHK-A333.webp": {
    "sha": "a453dcec6272092677a0541ac12edbc0b2fc7ffd9a959160ac58fff84ef6f9d8",
    "n": 5898
@@ -10256,6 +10295,14 @@
   "thumbnails/AXB-A321.webp": {
    "sha": "d7e5db58ee2a640973970be0150bd7fcd4cd82802c43d594eef04e5393d9534a",
    "n": 7244
+  },
+  "thumbnails/AXB-B38M.webp": {
+   "sha": "72954465a2bdc4f9cd7bfc03c995342a6fc69951b40757a31300ca48ec2a904a",
+   "n": 7140
+  },
+  "thumbnails/AXB-B738.webp": {
+   "sha": "3e59deb675f56565bb239827f711777aad3b7ed327dca4d87694e14ac3058009",
+   "n": 7070
   },
   "thumbnails/AZU-A19N.webp": {
    "sha": "24b548017595dd8b6194be32ba7bfec9b71c2abfcd7ce6ecd71b932522bfcf1f",
@@ -13890,20 +13937,20 @@
    "n": 6104
   },
   "thumbnails/G2CA.webp": {
-   "sha": "4b021b46abdfb86735ada1b867349a589cf05968108c87e7afb3e57da5db2b57",
-   "n": 11844
+   "sha": "4b6af6c3fa5f2fa0354726fdbee6f3393a07f46b2cb60cc51777e9d8fd38d092",
+   "n": 7582
   },
   "thumbnails/G2CA_black.webp": {
-   "sha": "fe7ee154046b34c2f1c230f364098e0b57c08543785f4ceda841bb8ad08157da",
-   "n": 8090
+   "sha": "2c158d970b5694f40cc6951f870bd5560eeea45ca2901b366d17782562768fcf",
+   "n": 7956
   },
   "thumbnails/G2CA_blue.webp": {
-   "sha": "ef4d004f137de454a0a237d0926855c6ea60620c394a4ab7edbda806789c609d",
-   "n": 8342
+   "sha": "cd99d34e25f770ab05d0c3e39113cb09b37cf909972b3c285099e2ffc9d0e5b8",
+   "n": 8046
   },
   "thumbnails/G2CA_red.webp": {
-   "sha": "2122af059632d2b31bd1c90182f51c52ecee6f20e5a6cb125181d76d2101d9c9",
-   "n": 8444
+   "sha": "acc5fe60d4b1304d2fa2b77dc9001f2ec825a3b32286b458639afe4a9866c11b",
+   "n": 8136
   },
   "thumbnails/GA5C.webp": {
    "sha": "fbdc905ca5663f543dba4eaeb13b4639ca2d462e16c7366f9909684518a44320",
@@ -14592,6 +14639,30 @@
   "thumbnails/ISR-A321.webp": {
    "sha": "02b6e907f2a33a3bbab3cdb40af661df2195f1adffd481276a154aac69f46522",
    "n": 6974
+  },
+  "thumbnails/ITY-A19N.webp": {
+   "sha": "9e376a2a539cd1fc815269911e5aaab25401c925be6a3f212b56bf866fa5366c",
+   "n": 7186
+  },
+  "thumbnails/ITY-A20N.webp": {
+   "sha": "0d8dcfd1e87b8246ef548f91d2d3b9642e8153350db3cf24f8e9aa6b4293ec55",
+   "n": 7134
+  },
+  "thumbnails/ITY-A21N.webp": {
+   "sha": "891da8ee0414f34e03af33fc9ac181c2bae5a221b5ecea8a2962f34091ba8805",
+   "n": 6930
+  },
+  "thumbnails/ITY-A319.webp": {
+   "sha": "274fbfd1dfc366dd618dbe325be96f3974241dda4d7f14e62c6e4d1ea0d0e5c0",
+   "n": 7144
+  },
+  "thumbnails/ITY-A320.webp": {
+   "sha": "60999118204fadf2662c9f041542e19b6400e2647bdbac2eac28248b18a4ce90",
+   "n": 7112
+  },
+  "thumbnails/ITY-A321.webp": {
+   "sha": "663e33e3b96670e3adc735b064f12176465a0fbd2fa2260259cfb97c7ff3b3b7",
+   "n": 6906
   },
   "thumbnails/J3.webp": {
    "sha": "ada31161f2a3cc1ff4ff2134338d7fee91c9faa687da76ac71dc933125ca19ff",
@@ -15474,20 +15545,20 @@
    "n": 6690
   },
   "thumbnails/MU2.webp": {
-   "sha": "f49d31723817431f631035dd0277fb238b619d46634bc4ea3285b507dbab4d60",
-   "n": 6022
+   "sha": "a78c438b07c41f8f1c10bf78c36bf9fed0ebe490778a08d4fd5056af3fe87355",
+   "n": 5834
   },
   "thumbnails/MU2_grey.webp": {
-   "sha": "993ca863ad54ae735621e67b0a40d41331f59ae1853c2721ef0849d8eb1f50e5",
-   "n": 6546
+   "sha": "15889d7e4e5c009eb7cc4befbf8e1d7abefb57f9001b37030e07296852b3c02b",
+   "n": 6414
   },
   "thumbnails/MU2_navy.webp": {
-   "sha": "1054c9bd778c445d8210497f02dab4f0304b232396974992a739c24286553db8",
-   "n": 7074
+   "sha": "eb05034f6b675febafea14454e256a3ab6fc27cd33b082bc72484d06a98fd02c",
+   "n": 6860
   },
   "thumbnails/MU2_orange.webp": {
-   "sha": "2450eefadf3d5f50209d8a5342982bf5df767f94b278e824111377a9c7993343",
-   "n": 7780
+   "sha": "8df7fc7ede0d1a89cf16d60b8cfa1002ae292131bada46be0e1f0873c49feaa0",
+   "n": 7654
   },
   "thumbnails/NAVI.webp": {
    "sha": "18bf8da2439a8c684ec1cd0de09fa61b22fe0451a70b00b71715690e068d1543",
@@ -16804,6 +16875,10 @@
   "thumbnails/SIA-B77L.webp": {
    "sha": "a8ec8776077134aa3177f2c21e48f0cff0ad967ad0e83acbc6e006a4d614e5e6",
    "n": 6508
+  },
+  "thumbnails/SIA-B78X.webp": {
+   "sha": "2b3039d1739cda1dfdbee97554a54a1a55e33d3f331b5e0c50e4e3c55d4574ee",
+   "n": 6528
   },
   "thumbnails/SKU-A19N.webp": {
    "sha": "6770d44432e2a4183bf92182b03fe753a4bf7da4bbe57c23c035d281e362fd41",
@@ -22286,8 +22361,8 @@
    "n": 1249856
   },
   "x3d/dg2ca.glb": {
-   "sha": "e3d1371009a7e8657d4865745291edfe7ad226382e7e1a869d29c0e1d7897212",
-   "n": 832320
+   "sha": "5d8d6cafbc85018b84db73a84e4d71cd7158a5c974b7688001f3d2ebfcd1821f",
+   "n": 832328
   },
   "x3d/dga5c.glb": {
    "sha": "5c03006a4765f2f9f6113b7925e58a02ec38534786cea748f4452eba15ad9624",
@@ -22422,8 +22497,8 @@
    "n": 1189500
   },
   "x3d/dmu2.glb": {
-   "sha": "e598cf47c546fb3055863c17fdf673715d908ed4fa50623b681c894e338d221e",
-   "n": 1334460
+   "sha": "fdbc621f90aebf5d87ae6dc90ee8266043e07bd40c7c87ed79f2df636e70b2aa",
+   "n": 1328536
   },
   "x3d/dp3.glb": {
    "sha": "15c99e36acd21ad1bbdd9813f91e54ad3821e9323fcad124cd9dfa2b5ac3ce7f",
@@ -28577,6 +28652,42 @@
    "url": "https://github.com/Angel-Informatico/atlaspop-models",
    "files": [
     "airliners/a20n/liv/EZY-2.webp"
+   ]
+  },
+  {
+   "name": "ITA Airways livery of the A320 family",
+   "author": "Zénith (tools/paint_livery.py), on the white hull of the FlightGear A320 family",
+   "license": "GPL v2+",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "airliners/a20n/liv/ITY-1.webp"
+   ]
+  },
+  {
+   "name": "Singapore Airlines livery of the 787-10",
+   "author": "FlightGear contributors (777), moved by Zénith",
+   "license": "GPL v2+",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "airliners/b78x/liv/SIA-1.webp"
+   ]
+  },
+  {
+   "name": "Air India Express livery of the 737-800 and 737 MAX 8",
+   "author": "FlightGear contributors (A320 family), moved by Zénith",
+   "license": "GPL v2+",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "airliners/b738/liv/AXB-1.webp"
+   ]
+  },
+  {
+   "name": "Air France Hop livery of the E170",
+   "author": "FlightGear contributors (A320 family), moved by Zénith",
+   "license": "GPL v2+",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "airliners/e170/liv/AFR-1.webp"
    ]
   }
  ],

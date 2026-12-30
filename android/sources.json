@@ -2211,7 +2211,8 @@
   "michalfudali/requiem-aircraft": "data/aircraft/aircraft.sqlite3: 1,030 aircraft, cruise speed and range with sources, motor gliders included",
   "CHA0S-CORP/SkySpy": "web/src/components/v2/screens/airframes/airframesData.js: 200 types (dimensions, cruise speed kt, range NM, first flight), to cross-check",
   "trylinux/AirplaneFinder": "data/aircraft_types/*.json: dimensions, MAXIMUM speed and range from Wikipedia",
-  "LauYeeYu/Touchdown": "packages/refdata/data/type_specs.json (dimensions, cruise speed, range, seats per type) and type_wikidata.json (first flight)"
+  "LauYeeYu/Touchdown": "packages/refdata/data/type_specs.json (dimensions, cruise speed, range, seats per type) and type_wikidata.json (first flight)",
+  "photos of airlines": "transavia320-code/spotter.github (named by registration), balancedmedia2025-del/flyingturbo-images, DavidPcpUser/imagens-aeronaves (Azul), flightsenses/flight-senses and efimovnikita/luaw-aircraft-photos (named by type)"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -2363,7 +2364,13 @@
   "FSE AT72": "nothing",
   "CLG AT75": "nothing",
   "TLJ E145": "nothing",
-  "REU B788": "only the old livery of the 777s"
+  "REU B788": "only the old livery of the 777s",
+  "ACA BCS3": "transfer from a20n/ACA-1 very good, but the cowlings of the bcs3 model are not in the livery image: white instead of black",
+  "AZU E195": "the right side of the e195 image smears the title of the A320 and A330 paints; photos in DavidPcpUser/imagens-aeronaves (PR-AXE)",
+  "IGO AT72": "transfer good, no photo of the fin of the ATR, nacelles blue on the aircraft",
+  "TRA A21N": "same paint as a20n/TVF, but cowlings white instead of green and only a distant photo (PH-YHP)",
+  "NOS B789": "three photos (aeroguesser Boeing 787 Dreamliner A1, spotter.github EI-XIN, EI-NUA), no paint: to be drawn, mark of the fin to be traced",
+  "CCA B737": "the photo called Boeing 737 None A13 shows a 737-800"
  },
  "paints": {
   "note": "paints to choose from (tools/shapes.js then tools/brush.py). A real scheme is compared with the textures of two independent FlightGear repositories: the web search only returns titles. Field \"b\" very low (0.003 to 0.06) to cover the old markings; separate windows are not touched.",
@@ -3764,6 +3771,86 @@
   "AS50": {
    "photo": "aeroguesser/Aircraft-Library: Eurocopter AS350 Écureuil H2.jpg",
    "checked": "model drawn again on 29/12/2026 from this photo: round bubble, two side windows, lower window, narrow cowling, conical boom, tall fin and ventral fin, three blades, two-blade tail rotor on the right: all match"
+  },
+  "RV7": {
+   "photo": "aeroguesser/Aircraft-Library : Van's RV-7 None NAB1.jpg",
+   "checked": "side-by-side bubble canopy, rectangular low wing, short spatted main gear and tailwheel, tapered fin: compared, all match"
+  },
+  "H60": {
+   "photo": "aviatlas/t-air assets/photos : sikorsky-uh-60m.webp",
+   "checked": "four blades, long low cabin, fixed main wheels and tail wheel, swept fin with a canted tail rotor on the right, low stabiliser: compared, all match"
+  },
+  "A139": {
+   "photo": "aviatlas/t-air assets/photos : leonardo-aw139.webp",
+   "checked": "five blades, tall cowling, pointed nose, large side windows, sponsons, swept fin carrying the tail rotor, low stabiliser: compared, all match"
+  },
+  "GLEX": {
+   "photo": "efimovnikita/luaw-aircraft-photos : GLEX.jpg",
+   "checked": "long fuselage with a row of windows, engines on the rear fuselage, high stabiliser, swept wing with winglets: compared, all match"
+  },
+  "GLF4": {
+   "photo": "efimovnikita/luaw-aircraft-photos : GLF4.jpg",
+   "checked": "six oval windows a side, rear engines, high stabiliser, winglets, long nose: compared, all match"
+  },
+  "GLF5": {
+   "photo": "efimovnikita/luaw-aircraft-photos : GLF5.jpg",
+   "checked": "longer row of oval windows, rear engines, high stabiliser, winglets: compared, all match"
+  },
+  "GLF6": {
+   "photo": "efimovnikita/luaw-aircraft-photos : GLF6.jpg",
+   "checked": "long fuselage with large oval windows, rear engines, high stabiliser, tall winglets: compared, all match"
+  },
+  "F2TH": {
+   "photo": "efimovnikita/luaw-aircraft-photos : F2TH.jpg",
+   "checked": "two rear engines, stabiliser halfway up the fin, row of close windows, pointed nose, winglets: compared, all match"
+  },
+  "FA7X": {
+   "photo": "efimovnikita/luaw-aircraft-photos : FA7X.jpg",
+   "checked": "three rear engines, dorsal intake at the foot of the fin, stabiliser halfway up, winglets, long row of windows: compared, all match"
+  },
+  "C25C": {
+   "photo": "efimovnikita/luaw-aircraft-photos : C25C.jpg",
+   "checked": "rounded nose, row of oval windows, rear engines, high stabiliser, slightly swept wing: compared, all match"
+  },
+  "C68A": {
+   "photo": "efimovnikita/luaw-aircraft-photos : C68A.jpg",
+   "checked": "wide fuselage, rear engines, stabiliser on the lower part of the fin, swept wing with winglets: compared, all match"
+  },
+  "DA62": {
+   "photo": "aeroguesser/Aircraft-Library : Diamond DA62 None G12.jpg",
+   "checked": "bubble canopy with rear windows, two engines on a long wing with winglets, slim tail, high stabiliser: compared, all match"
+  },
+  "BE77": {
+   "photo": "aeroguesser/Aircraft-Library : Beechcraft 77 Skipper G8.jfif",
+   "checked": "low wing, wide glazed cabin sloping to the rear, high stabiliser on a swept fin, fixed tricycle gear: compared, all match"
+  },
+  "BE60": {
+   "photo": "aeroguesser/Aircraft-Library : Beechcraft B60 Duke G5.jpg",
+   "checked": "long nose, three cabin windows, large swept fin with a fillet, two engines on the wing, low stabiliser: compared, all match (the winglets of the photo are a later conversion)"
+  },
+  "PC24": {
+   "photo": "aeroguesser/Aircraft-Library : Pilatus PC-24 None NP7.jpg",
+   "checked": "rear engines, high stabiliser, pointed nose, oval windows, straight wing with winglets: compared, all match"
+  },
+  "P180": {
+   "photo": "aeroguesser/Aircraft-Library : Piaggio P.180 Avanti G13.webp",
+   "checked": "small front wing on the nose, wing far back with two pusher propellers, high stabiliser, wide drop-shaped cabin: compared, all match"
+  },
+  "S76": {
+   "photo": "aeroguesser/Aircraft-Library : Sikorsky S-76 None NH10_R18.jpg",
+   "checked": "four blades, long pointed nose, slim boom, swept fin carrying the tail rotor, low stabiliser, wheels up: compared, all match"
+  },
+  "B105": {
+   "photo": "aeroguesser/Aircraft-Library : MBB Bo_105 None H5.jpeg",
+   "checked": "short round cabin with large glazing, four blades, high boom, end plates on the stabiliser, skids: compared, all match"
+  },
+  "C404": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 404 Titan G3.jpg",
+   "checked": "long nose, row of square windows, long straight wing without tip tanks, two engines, swept fin with a fillet: compared, all match"
+  },
+  "MU2": {
+   "photo": "aeroguesser/Aircraft-Library : Mitsubishi MU-2 None G (N718EE)",
+   "checked": "high wing with tip tanks, turbines under the wing, gear fairings, tall swept fin; corrected on 30/12/2026: four spaced square windows instead of seven small ones, wing, engines and gear fairings put back in their place"
   }
  },
  "liveries_compared": {
@@ -3868,6 +3955,52 @@
    "photos": [
     "DavidPcpUser/imagens-aeronaves PR-AKA.jpeg, PR-AQA.jpeg"
    ]
+  },
+  "a20n/ITY": {
+   "state": "done",
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/paint_livery.py ITY",
+   "photos": [
+    "transavia320-code/spotter.github EI-IMN.JPG (A319), EI-HJD.JPG (A320neo), EI-TEA.JPG"
+   ],
+   "confirmed": [
+    "airlinegeeks.com, Livery of the Week: ITA Airways dazzling blue design",
+    "onemileatatime.com, ITA Airways livery"
+   ],
+   "note": "green, white and red band around the tail cone and along the trailing edge of the fin, title seen on the belly and on the side; small mark of the cowlings not drawn"
+  },
+  "b78x/SIA": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors (777)",
+   "settings": "tools/transfer_paint.py from b773/SIA-2: erase=54.8,59.5,-1.12,-0.6 erase=0.5,4.7,-0.4,0.9 (registration)",
+   "photos": [
+    "flightsenses/flight-senses 787.jpg (9V-SCA)"
+   ]
+  },
+  "b738/AXB": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors (A320 family)",
+   "settings": "tools/transfer_paint.py from a20n/AXB-1: middle=0.7 engines=236,112,38 enginelow=0.2 clean=1, fin lightened by 15 %",
+   "photos": [
+    "balancedmedia2025-del/flyingturbo-images air-india-express-boeing-737-8-airport.jpg, air-india-express-boeing-737-8-takeoff.jpg"
+   ],
+   "note": "the b738 model keeps its winglets white (not in the livery image), orange on the aircraft"
+  },
+  "e170/AFR": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors (A320 family)",
+   "settings": "tools/transfer_paint.py from a20n/AFR-1: middle=0.7 clean=1 cabin=1 tips=22,34,66,1.2 title=5.8,13.4,0.8,1.9,4.7,0.72,0.78, then HOP in red under the title",
+   "photos": [
+    "transavia320-code/spotter.github F-HBXG.png"
+   ]
   }
  },
  "to_redo": {
@@ -3877,6 +4010,7 @@
   "NH90": "drawing of tools/helicopters.py still too round compared with the photos (hull with edges)",
   "A169": "number of tail rotor blades unreadable on the photos seen",
   "YK42 YK40 DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo",
-  "C206 AA5 BE23 PA38 AC11 HUSK PA25 C188 BL8 S108 LA4 SS2P C320 COL3 PAY3 SBR1 HA4T BE65 EC20 H269 EN28": "photos seen and dimensions found, the year of the first flight is missing from a readable source"
+  "C206 AA5 BE23 PA38 AC11 HUSK PA25 C188 BL8 S108 LA4 SS2P C320 COL3 PAY3 SBR1 HA4T BE65 EC20 H269 EN28": "photos seen and dimensions found, the year of the first flight is missing from a readable source",
+  "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none"
  }
 }

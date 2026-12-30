@@ -4,6 +4,7 @@
 middle: share of the length where the frame of the nose gives way to that of the tail (where the paint is plain); dy, dx: offset in metres on the target; belly=0, top=0: bottom, top left blank;
 engines: colour of the cowlings (only if they are in the livery image); tips: colour above this height (m) at the wing tip; erase=x0,x1,y0,y1 (repeatable, metres from the nose and the axis, source aircraft): mark not to be moved (registration).
 S.R= S.yc= D.R= D.yc= …: imposes a measure read wrongly; clean=1: removes from the source fuselage everything grey or black (only if its title is in colour). title=x0,x1,y0,y1,X,Y,f: takes this piece of the source side (metres from the nose and the axis), erases it, and lays it X from the nose, Y above the axis, enlarged f times; an 8th number only keeps the darker points (repeatable).
+cabin=1: paints the cabin windows of the target into the livery, when the model has them half sunk in the hull (e170).
 windows=3: darkens the windows that are too pale in the blank image. zones=1: displays the measures found. Always look at the result with tools/livery-sheet.js, next to a photo.
 """
 
@@ -154,6 +155,34 @@ def weave(P2, V, W, H, Z=None):
         s[k] = z[k]
         out[y0 : y1 + 1, x0 : x1 + 1][k] = v[k]
     return out
+
+
+def cabin_windows(f):
+    """centres of the cabin windows: small separate pieces in translucent black, [(x, y, side)]"""
+    b = open(f, "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j = json.loads(b[20 : 20 + n])
+    glass = [
+        m
+        for m in j["materials"]
+        if 0 < m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[3] < 0.6
+        and max(m["pbrMetallicRoughness"]["baseColorFactor"][:3]) == 0
+    ]
+    for m in j["materials"]:
+        m["name"] = "glass" if m in glass else ""
+    s = json.dumps(j).encode()
+    s += b" " * (-len(s) % 4)
+    q = f"/tmp/glass{os.getpid()}.glb"
+    open(q, "wb").write(b[:12] + struct.pack("<I", len(s)) + b"JSON" + s + b[20 + n :])
+    T, _ = load_file(q, ["glass"])
+    os.remove(q)
+    c = T.mean(1)
+    o = []
+    for sg in (1, -1):
+        xs = np.sort(c[c[:, 2] * sg > 0.5, 0])
+        for g in np.split(xs, np.nonzero(np.diff(xs) > 0.25)[0] + 1):
+            o.append((g.mean(), np.median(c[:, 1]), sg))
+    return o
 
 
 def lit(f):
@@ -388,6 +417,12 @@ def main():
     X = np.clip((w * 0.9 + 0.05) * 1000, 0, 999)
     Y = np.clip((1.05 - v) / 1.1 * 1000, 0, 999)
     place(m, np.where((P[:, 5] >= 0)[:, None], sa(der["g"], Y, X), sa(der["d"], Y, X)))
+    if "cabin" in o:
+        for x, y, sg in cabin_windows(dst):
+            m = (R[..., 6] == 1) & (R[..., 2] * sg > 0)
+            r = (np.abs(R[..., 0] - x) / 0.15) ** 2.6 + (np.abs(R[..., 1] - y) / 0.22) ** 2.6
+            out_[m & (r < 1.35)] = (176, 180, 186)
+            out_[m & (r < 1)] = (24, 27, 33)
     zz = np.abs(R[..., 2])
     if "engines" in o:
         c = np.array(o["engines"].split(","), float)
@@ -415,4 +450,5 @@ def main():
     print(out, im.size, os.path.getsize(out) // 1024, "Ko")
 
 
-main()
+if __name__ == "__main__":
+    main()

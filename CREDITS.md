@@ -26,7 +26,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Air Corsica, AT76 / AT75 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT7 |
 | Air Europa, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Air Europa, B789 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
+| Air France Hop livery of the E170 | FlightGear contributors (A320 family), moved by Zénith | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Air France livery (A350-900), carried over from the 777-300ER | contributors FlightGear (777) | GPL v2 | https://github.com/Angel-Informatico/atlaspop-models |
+| Air India Express livery of the 737-800 and 737 MAX 8 | FlightGear contributors (A320 family), moved by Zénith | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Air India livery (A350-900), carried over from the A320neo | Devansh1007 | GPL v2 | https://github.com/Devansh1007/FG-A320-Livery |
 | Air Mauritius, A332 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A332 |
 | Air Mauritius, A339 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/339 |
@@ -266,6 +268,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Iraqi Airways, B738 / B38M livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Iraqi Airways, CRJ9 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9 |
 | Israir, A320 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
+| ITA Airways livery of the A320 family | Zénith (tools/paint_livery.py), on the white hull of the FlightGear A320 family | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Jambojet, DH8D livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4 |
 | Japan Airlines, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Japan Airlines, B788 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
@@ -399,6 +402,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Sikorsky S-64 Skycrane | Emmanuel Baranger, Heiko Schulz, Wayne Bragg | GPL-2.0 | https://github.com/FGMEMBERS/AirCrane |
 | Sikorsky S-76C | Syd Adams, Maik Justus | GPL-2.0 | https://github.com/FGMEMBERS/Sikorsky-76C |
 | Sikorsky UH-60 Black Hawk (rotor set to its real size for Zénith) | Emmanuel Baranger (3D), Detlef Faber, Gary Brown (paint) | GPL v2 | https://github.com/FGMEMBERS/UH-60 |
+| Singapore Airlines livery of the 787-10 | FlightGear contributors (777), moved by Zénith | GPL v2+ | https://github.com/Angel-Informatico/atlaspop-models |
 | Singapore Airlines, A359 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350 |
 | SkyUp Airlines, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Smartwings, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
@@ -476,6 +480,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a20n/liv/HVN-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/IAW-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/ISR-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/a20n/liv/ITY-1.webp` | GPL v2+ | Zénith (tools/paint_livery.py), on the white hull of the FlightGear A320 family |
 | `airliners/a20n/liv/PAL-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/RBA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/SDM-1.webp` | GPL-2.0 | Brett Harrison |
@@ -565,6 +570,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b738/liv/AEA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/ANA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/ASA-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/b738/liv/AXB-1.webp` | GPL v2+ | FlightGear contributors (A320 family), moved by Zénith |
 | `airliners/b738/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/b738/liv/BRU-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/CAI-1.webp` | GPL-2.0 | Brett Harrison |
@@ -658,6 +664,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b789/model.glb` | GPL v2+ | Iskender Wang and contributors, via atlaspop-models |
 | `airliners/b78x/liv/BAW-1.webp` | GPL v2 | Iskender Wang and contributors FlightGear (787) |
 | `airliners/b78x/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
+| `airliners/b78x/liv/SIA-1.webp` | GPL v2+ | FlightGear contributors (777), moved by Zénith |
 | `airliners/b78x/model.glb` | GPL v2+ | Iskender Wang and contributors, via atlaspop-models |
 | `airliners/bcs1/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/bcs1/liv/SWR-1.webp` | GPL v2 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |
@@ -689,6 +696,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/e145/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/e145/liv/PDT-1.webp` | GPL v2 | Emmanuel Baranger, Gary Brown, Jonathan Redpath |
 | `airliners/e145/model.glb` | GPL v2 | Emmanuel Baranger, Gary Brown, Jonathan Redpath |
+| `airliners/e170/liv/AFR-1.webp` | GPL v2+ | FlightGear contributors (A320 family), moved by Zénith |
 | `airliners/e170/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/e175/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/e175/liv/BRU-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
