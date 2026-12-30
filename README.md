@@ -7,7 +7,7 @@ Planes, helicopters, satellites, rocket stages, weather balloons, shooting stars
 
 <p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
-<p align="center"><img src="docs/img/demo.webp" alt="Zénith in forty seconds: an Airbus passes, its pack is torn open, the Space Station comes out, then a weather balloon, a fireball, a comet, an asteroid, the world map, the friends, the five themes and the album" width="88%"></p>
+<p align="center"><img src="docs/img/demo.webp" alt="Zénith in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is torn open, then two airlines, a helicopter, the Space Station, a weather balloon, the friends, the world map, the five themes and the album" width="88%"></p>
 
 ---
 

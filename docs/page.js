@@ -63,7 +63,7 @@
         })
         .join('') +
       '</div></section>' +
-      '<section class="se"><video class="film" src="img/demo.mp4" poster="img/demo.jpg" width="880" height="640" autoplay muted loop playsinline controls aria-label="The app in forty seconds: an Airbus passes, its pack is opened, then the Space Station, a balloon, a fireball, a comet, an asteroid, the world map, the friends and the five themes"></video></section>' +
+      '<section class="se"><video class="film" src="img/demo.mp4" poster="img/demo.jpg" width="880" height="640" autoplay muted loop playsinline controls aria-label="The app in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is opened, then two airlines, a helicopter, the Space Station, a weather balloon, the friends, the world map and the five themes"></video></section>' +
       '<section class="se du">' +
       te('s2', 'The sky screen: a plane and its route') +
       '<div><h2>You live your day, Zénith looks up</h2><p>The app watches a 25 km circle around you, even when it is closed. It tells you which plane is passing, where it comes from, where it goes, and which way to look.</p><p>No random draws, nothing to buy: to get a card, the aircraft has to come by.</p></div></section>' +

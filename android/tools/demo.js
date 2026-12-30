@@ -5,7 +5,7 @@ const fs = require('fs'),
   path = require('path'),
   { execFileSync } = require('child_process'),
   { launch, session } = require('../test/app/harness'),
-  { relief, neutralRoute } = require('./invented-place');
+  { relief, neutralRoute, aimFinder } = require('./invented-place');
 const OUT = path.join(__dirname, '../../docs/img'),
   WORK = '/tmp/demo',
   SHOTS = '/tmp/shots/en',
@@ -50,25 +50,16 @@ async function newCards(q) {
     [
       ['A20N', 'EZY12AB', 4],
       ['EC35', '', 1],
+      ['RFAL', '', 9],
     ].forEach(([type, call, d], i) => Col.plane({ id: 'n' + i, type, call, reg: '', alt: 3000, d }, now));
-    Col.space({ id: 'sat:25544', name: 'ISS', raw: 'ISS (ZARYA)' }, now, 3);
     Col.game().q = [
       { k: 't', id: 'A20N' },
       { k: 't', id: 'EC35' },
-      { k: 's', id: 'sat:25544' },
+      { k: 't', id: 'RFAL' },
     ];
     Hangar.open({ rev: 1 });
   });
   await q.waitForSelector('#pq');
-}
-
-async function detail(q) {
-  await q.evaluate(() => {
-    Col.plane({ id: 'n0', type: 'A20N', call: 'EZY12AB', reg: '', alt: 3000, d: 4 }, Date.now());
-    Col.game().q = [];
-    Hangar.open({ vu: 'n0' });
-  });
-  await q.waitForTimeout(6000);
 }
 
 /* The page of an object of the sky, once its 3D model is there. */
@@ -94,13 +85,23 @@ async function modelReady(q) {
   await q.waitForTimeout(4000);
 }
 
-async function balloon(q) {
-  await q.evaluate(() => {
-    Col.plane({ id: 'b', type: 'RS41', call: '', reg: '', alt: 18000, d: 6 }, Date.now());
-    Col.game().q = [];
-    Hangar.open({ vu: 'b' });
-  });
+/* The page of an aircraft that has just passed. */
+const aircraftPage = (type, call, alt) => async (q) => {
+  await q.evaluate(
+    ([type, call, alt]) => {
+      Col.plane({ id: 'seen', type, call, reg: '', alt, d: 4 }, Date.now());
+      Col.game().q = [];
+      Hangar.open({ vu: 'seen' });
+    },
+    [type, call, alt],
+  );
   await modelReady(q);
+};
+
+async function finder(q) {
+  await aimFinder(q, '39c4a1');
+  await q.evaluate(() => __aside());
+  await q.waitForTimeout(100);
 }
 
 async function album(q) {
@@ -142,6 +143,7 @@ const tap = (id) => (q) => q.evaluate((id) => document.getElementById(id).click(
 /* Each scene: what to prepare, how long it is filmed, and what the finger does meanwhile [second, action]. */
 const SCENES = {
   sky: { seconds: 3, text: 'Something flies over you', prepare: (q) => q.waitForTimeout(3000) },
+  finder: { seconds: 3.2, text: 'Point your phone to find it', prepare: finder },
   pack: {
     seconds: 8.6,
     text: 'You get its card',
@@ -153,38 +155,32 @@ const SCENES = {
       [5, tap('rn')],
     ],
   },
-  model: { seconds: 2.8, slow: 40, text: 'Planes in their real colours, in 3D', prepare: detail },
-  station: {
-    seconds: 2.6,
+  easyjet: {
+    seconds: 2.2,
     slow: 40,
-    text: 'The Space Station, satellites, rocket stages',
+    text: 'In the colours of the airline that flew',
+    prepare: aircraftPage('A20N', 'EZY12AB', 3000),
+  },
+  emirates: {
+    seconds: 2.4,
+    slow: 40,
+    text: 'In the colours of the airline that flew',
+    prepare: aircraftPage('B77W', 'UAE73', 9000),
+  },
+  helicopter: { seconds: 2.4, slow: 40, text: 'Helicopters too', prepare: aircraftPage('EC35', '', 600) },
+  station: {
+    seconds: 2.4,
+    slow: 40,
+    text: 'Even the Space Station',
     prepare: objectPage('sat:25544', 'iss', 'ISS'),
   },
-  balloon: { seconds: 2.2, slow: 40, text: 'Weather balloons', prepare: balloon },
-  fireball: {
-    seconds: 2.2,
-    slow: 40,
-    text: 'Shooting stars and fireballs',
-    prepare: objectPage('met:BIG', 'fireball', 'Fireball', { v: 34, m: -6, h: [96, 41], el: 47 }),
-  },
-  comet: {
-    seconds: 2,
-    slow: 40,
-    text: 'Comets',
-    prepare: objectPage('com:2026K1', 'greatcomet', 'C/2026 K1', { km: 81e6, m: 4.2, el: 31 }),
-  },
-  asteroid: {
-    seconds: 2.2,
-    slow: 40,
-    text: 'Asteroids closer than the Moon',
-    prepare: objectPage('ast:2026GX3', 'asteroid', '2026 GX3', { km: 143200, v: 9.4, s: [40, 90], el: 52 }),
-  },
-  map: { text: 'A world map that fills up', stills: ['logbook-world', 'logbook-country', 'logbook-stamps'], each: 1.1 },
+  balloon: { seconds: 2, slow: 40, text: 'And weather balloons', prepare: aircraftPage('RS41', '', 18000) },
   friends: {
     text: 'Friends, forecasts and relays, without a server',
     stills: ['ui-p-accueil', 'ui-p-ami', 'ui-p-cmp', 'ui-p-forecast-ready'],
     each: 1.1,
   },
+  map: { text: 'A world map that fills up', stills: ['logbook-world', 'logbook-country', 'logbook-stamps'], each: 1.1 },
   themes: { text: 'Five looks', stills: ['th1', 'th2', 'th3', 'th4', 'th5'], each: 0.8 },
   album: { seconds: 3.2, text: 'No luck, nothing to buy', prepare: album, moves: [[0.3, slide]] },
 };

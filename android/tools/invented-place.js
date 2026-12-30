@@ -95,4 +95,59 @@ function neutralRoute() {
   });
 }
 
-module.exports = { relief, neutralRoute };
+/* A sky for the finder, behind the marks. */
+const SKY =
+  'radial-gradient(60% 18% at 30% 30%,rgba(255,255,255,.75),transparent),radial-gradient(70% 14% at 80% 44%,rgba(255,255,255,.6),transparent),radial-gradient(50% 10% at 20% 58%,rgba(255,255,255,.5),transparent),linear-gradient(#2f74c4,#8fc0ea 70%,#cfe3f3)';
+
+/* An aircraft placed high in front of the user, for the finder alone. */
+function placePlane() {
+  const { lat, lon } = __dbg.s.me,
+    plane = {
+      hex: 'fd0001',
+      flight: 'EZY12AB',
+      t: 'A20N',
+      r: '',
+      lat: lat + 0.04,
+      lon,
+      alt_geom: 11000,
+      gs: 300,
+      track: 90,
+      seen_pos: 0,
+    };
+  __dbg.ingest([plane]);
+  __dbg.ingest([plane]);
+  __dbg.collect();
+  Col.game().q = [];
+}
+
+/* The phone points at this aircraft; __aside() turns it away, then it comes back in a second and a half. */
+function pointAt(id) {
+  let since = -1e9;
+  window.__aside = () => (since = performance.now());
+  setInterval(() => {
+    const p = __dbg.planes[id],
+      n = __dbg.nowPos(p),
+      l = Sky.look(__dbg.s.me, n.lat, n.lon, n.alt),
+      left = Math.max(0, 1 - (performance.now() - since) / 1500);
+    __m.az = l.az - 2.5 + 0.6 - 26 * left * left;
+    __m.el = l.el + 0.6 + 7 * left * left;
+  }, 30);
+}
+
+/* The finder held on an aircraft, outdoors and in daylight, over an invented sky. */
+async function aimFinder(q, id) {
+  await q.evaluate(() => {
+    Hangar.close();
+    window.__sun = 30;
+    __m.lux = 9000;
+  });
+  if (!id) await q.evaluate(placePlane);
+  await q.evaluate(pointAt, id || 'fd0001');
+  await q.click('#vis');
+  await q.evaluate((sky) => {
+    document.getElementById('cam').style.opacity = 0;
+    document.getElementById('cv').style.background = sky;
+  }, SKY);
+}
+
+module.exports = { relief, neutralRoute, aimFinder };

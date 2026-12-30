@@ -51,5 +51,5 @@ def film(target, size, options):
 
 
 film(f'{out}/demo.mp4', (1320, 960), ['-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'])
-next(p for name, p in pictures() if name[0] == 'model').resize((880, 640), Image.LANCZOS).save(f'{out}/demo.jpg', quality=84)
+next(p for name, p in pictures() if name[0] == 'easyjet').resize((880, 640), Image.LANCZOS).save(f'{out}/demo.jpg', quality=84)
 film(f'{out}/demo.webp', (880, 640), ['-c:v', 'libwebp_anim', '-quality', '62', '-compression_level', '5', '-loop', '0'])

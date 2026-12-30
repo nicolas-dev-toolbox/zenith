@@ -4,7 +4,8 @@
 const fs = require('fs'),
   path = require('path'),
   { execFileSync } = require('child_process'),
-  { launch, session } = require('../test/app/harness');
+  { launch, session } = require('../test/app/harness'),
+  { aimFinder } = require('./invented-place');
 const [, , SHAPES, EARTH] = process.argv,
   OUT = path.join(__dirname, '../../docs/img'),
   TILES = `
@@ -39,19 +40,16 @@ print(json.dumps(out))
   ];
 
 const FLEET = [
-    ['A320', 'AFR', 26],
-    ['A20N', 'EZY', 45],
-    ['B738', 'RYR', 50],
-    ['EC35', '', 4],
-    ['C172', '', 9],
-    ['B77W', 'UAE', 7],
-    ['RFAL', '', 1],
-    ['E190', 'KLM', 12],
-    ['A21N', 'WZZ', 17],
-  ],
-  /* A sky for the finder, behind the marks. */
-  SKY =
-    'radial-gradient(60% 18% at 30% 30%,rgba(255,255,255,.75),transparent),radial-gradient(70% 14% at 80% 44%,rgba(255,255,255,.6),transparent),radial-gradient(50% 10% at 20% 58%,rgba(255,255,255,.5),transparent),linear-gradient(#2f74c4,#8fc0ea 70%,#cfe3f3)';
+  ['A320', 'AFR', 26],
+  ['A20N', 'EZY', 45],
+  ['B738', 'RYR', 50],
+  ['EC35', '', 4],
+  ['C172', '', 9],
+  ['B77W', 'UAE', 7],
+  ['RFAL', '', 1],
+  ['E190', 'KLM', 12],
+  ['A21N', 'WZZ', 17],
+];
 
 function collection([fleet, places]) {
   const day = 864e5,
@@ -119,43 +117,7 @@ async function logbook(q, shot) {
 }
 
 async function finder(q, shot) {
-  await q.evaluate(() => {
-    Hangar.close();
-    window.__sun = 30;
-    __m.lux = 9000;
-    const { lat, lon } = __dbg.s.me,
-      one = () =>
-        __dbg.ingest([
-          {
-            hex: 'fd0001',
-            flight: 'EZY12AB',
-            t: 'A20N',
-            r: '',
-            lat: lat + 0.04,
-            lon,
-            alt_geom: 11000,
-            gs: 300,
-            track: 90,
-            seen_pos: 0,
-          },
-        ]);
-    one();
-    one();
-    __dbg.collect();
-    Col.game().q = [];
-    setInterval(() => {
-      const p = __dbg.planes.fd0001,
-        n = __dbg.nowPos(p),
-        l = Sky.look(__dbg.s.me, n.lat, n.lon, n.alt);
-      __m.az = l.az - 2.5 + 0.6;
-      __m.el = l.el + 0.6;
-    }, 30);
-  });
-  await q.click('#vis');
-  await q.evaluate((sky) => {
-    document.getElementById('cam').style.opacity = 0;
-    document.getElementById('cv').style.background = sky;
-  }, SKY);
+  await aimFinder(q);
   await q.waitForTimeout(3300);
   await q.evaluate(() => document.getElementById('toast').remove());
   await shot('finder');
