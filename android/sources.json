@@ -3922,6 +3922,34 @@
   "LA25": {
    "photo": "aeroguesser/Aircraft-Library : Lake LA-250 Renegade B2.jpg, NB6.jpg",
    "checked": "boat hull with a step, engine and pusher propeller on a pylon behind the cabin, wing floats, tailplane two thirds up the swept fin, two side windows; gear drawn up: compared, all match"
+  },
+  "AR15": {
+   "photo": "aeroguesser/Aircraft-Library : Aeronca 15AC Sedan GT1.jpg, NGT2.jpg",
+   "checked": "long cowling, two side windows with a rounded rear edge, high wing with rounded tips and one wide strut, wheel spats, tailwheel, large round fin with a fillet: compared, all match"
+  },
+  "BE65": {
+   "photo": "aeroguesser/Aircraft-Library : Beechcraft 65 Queen_Air G1.webp",
+   "checked": "long pointed nose, deep cabin with square windows and a last one behind the door, straight tapered low wing, two three-blade piston engines, swept fin of the A65 with a low tailplane; gear drawn up: compared, all match"
+  },
+  "PAY3": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-42 Cheyenne_IIIA G6.jpg, NG11.jfif",
+   "checked": "long nose, six square windows, turbines far ahead of the wing, wing-tip tanks, tall swept fin with the tailplane on top; gear drawn up: compared, all match"
+  },
+  "EPIC": {
+   "photo": "aeroguesser/Aircraft-Library : Epic E1000 None NG4.jpg",
+   "checked": "tapered nose with two large side exhausts, row of oval windows, long tapered low wing with dihedral, swept fin, low tailplane, five blades; gear up: compared, all match"
+  },
+  "P212": {
+   "photo": "aeroguesser/Aircraft-Library : Tecnam P2012 Traveller NA2.jpg",
+   "checked": "high wing on a deep cabin, two piston engines ahead of the wing, row of rounded windows, long nose, fixed tricycle gear with side fairings, large swept fin with a fillet: compared, all match"
+  },
+  "YK40": {
+   "photo": "aviatlas/t-air assets/photos : yakovlev-yak-40.webp",
+   "checked": "three rear engines with the dorsal intake at the foot of the fin, long unswept wing, round windows, swept fin with the tailplane on top: compared, all match"
+  },
+  "YK42": {
+   "photo": "aviatlas/t-air assets/photos : yakovlev-yak-42d.webp",
+   "checked": "three rear engines with a large dorsal intake, swept low wing, long row of windows, swept fin with the tailplane on top, rounded drooping nose: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4080,11 +4108,11 @@
   "EH10": "drawn then rejected on 29/12/2026: nose and sides too round compared with \"AgustaWestland AW101 Merlin\"",
   "NH90": "drawing of tools/helicopters.py still too round compared with the photos (hull with edges)",
   "A169": "number of tail rotor blades unreadable on the photos seen",
-  "YK42 YK40 DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo",
   "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none",
   "BL8 BE23 C320 PA38 LA4 COL3 EN28": "BL8, BE23 and C320 are drawn in tools/series4.py and compared, not published: range (BL8) or year of the first flight (BE23, C320) not found; the others: photos seen in aeroguesser/Aircraft-Library, year of the first flight missing",
   "C206": "real difference with the published T206 is only the engine: to be drawn with an earlier nose",
-  "SBR1 HA4T": "photos seen in aeroguesser/Aircraft-Library, dimensions found, not drawn yet"
+  "SBR1 HA4T": "photos seen in aeroguesser/Aircraft-Library, dimensions found, not drawn yet",
+  "DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo"
  },
  "drawn_series4": {
   "note": "drawn with tools/series4.py (YK40, YK42: series3.py); sources of the dimensions and of the figures",
@@ -4152,6 +4180,34 @@
    "ZurabC19/Aircraft-Performance-Database",
    "kiseloMlyako/SKYbrary_txt",
    "Kadepic/Provara annee_premier_vol_aeronef.jsonl"
+  ],
+  "AR15": [
+   "ZurabC19/Aircraft-Performance-Database",
+   "LauYeeYu/Touchdown type_wikidata.json"
+  ],
+  "BE65": [
+   "ZurabC19/Aircraft-Performance-Database (A65)",
+   "curiosity-ai/aviation-intelligence-demo aircraft.csv",
+   "pablopacaut17-sudo/cotes-et-routes beechcraft-queen-air"
+  ],
+  "PAY3": [
+   "ZurabC19/Aircraft-Performance-Database (PA-42-720 Cheyenne IIIA)",
+   "curiosity-ai/aviation-intelligence-demo aircraft.csv"
+  ],
+  "EPIC": [
+   "ayaan00787/aviation-encyclopedia database.js"
+  ],
+  "P212": [
+   "LauYeeYu/Touchdown type_specs.json",
+   "landesbergn/tailspot TypeInfo.json (first flight)"
+  ],
+  "YK40": [
+   "LauYeeYu/Touchdown type_wikidata.json",
+   "aviatlas/t-air aircraft.json"
+  ],
+  "YK42": [
+   "aviatlas/t-air aircraft.json",
+   "LauYeeYu/Touchdown type_wikidata.json"
   ]
  }
 }
