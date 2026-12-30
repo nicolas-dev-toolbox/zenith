@@ -73,15 +73,14 @@ function visual(t, ph, v) {
 
 var silhouetteCache = {};
 function silhouetteUrl(ty) {
-  var g = GLO[ty],
-    c = FAM[ty] && FAM[ty].i ? FAM[ty].i : g ? (/[HGV]/.test(g.c) ? 'H' : g.c) : 'J';
+  var c = Hangar.silhouetteKey(ty);
   return (
     silhouetteCache[c] ||
     (silhouetteCache[c] =
       'data:image/svg+xml,' +
       encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -14 240 128"><g transform="rotate(58 50 50)" fill="#fff"><path d="' +
-          (Hangar.SIL[c] || Hangar.SIL.J) +
+          Hangar.SIL[c] +
           '"/></g></svg>',
       ))
   );
