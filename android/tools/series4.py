@@ -758,6 +758,7 @@ def colibri(g):  # EC120: drop-shaped glazed nose, cowling running down to a sli
         None,
         (6.75, 0.24, 2.30, 0.42, 0),
         exp=2.3,
+        phase=90,
     )
     H.skids(g, 1.02, -1.58, 0.72, 3.60, (1.45, 3.05))
     g.wing(
