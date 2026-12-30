@@ -157,8 +157,9 @@ class Names {
     }
   }
 
+  /** ZZZZ, unknown model: too fast for a home-built aircraft, it is looked up by its address. */
   static boolean possible(Context c, String type, double kt, double m) {
-    return possible(engine(c, type), kt, m);
+    return possible(type.equals("ZZZZ") ? "P" : engine(c, type), kt, m);
   }
 
   static String code(String call) {

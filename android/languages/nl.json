@@ -1487,7 +1487,9 @@
   "Unknown aircraft": "Onbekend toestel",
   "At {0} m": "Op {0} m",
   "to": "naar",
-  "This page cannot be opened": "Deze pagina kan niet worden geopend"
+  "This page cannot be opened": "Deze pagina kan niet worden geopend",
+  ", at ¦time": ", om ",
+  ", at ¦altitude": ", op "
  },
  "catalogue": {
   "speed": "snelheid",

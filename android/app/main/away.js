@@ -79,6 +79,8 @@ export function showAwayPasses() {
     };
     if (awayPasses.length) Col.news();
     state.scanFrom = +(cacheRaw('satVu') || 0) || now - 1728e5;
+    /* Version 1.35 moved this date on without having counted anything: once, start again from its release. What is already counted does not count twice. */
+    if (!cacheRaw('satAgain')) state.scanFrom = Math.min(state.scanFrom, Date.parse('2026-12-29T20:40:00Z'));
   }
   markPresence();
   tellNews();

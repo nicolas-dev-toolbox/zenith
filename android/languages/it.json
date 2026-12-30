@@ -1492,7 +1492,9 @@
   "Unknown aircraft": "Velivolo sconosciuto",
   "At {0} m": "A {0} m",
   "to": "a",
-  "This page cannot be opened": "Impossibile aprire questa pagina"
+  "This page cannot be opened": "Impossibile aprire questa pagina",
+  ", at ¦time": ", alle ",
+  ", at ¦altitude": ", a "
  },
  "catalogue": {
   "speed": "velocità",
