@@ -1,0 +1,16 @@
+name: Wrong picture or 3D model
+description: The card shows another aircraft, another airline, or a model that looks wrong
+labels: [picture]
+body:
+  - type: input
+    attributes:
+      label: Name written on the card
+      placeholder: Airbus A320neo, seen with easyJet
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is wrong
+      description: Add a screenshot of the card, and a link to a photo of the real one if you have it.
+    validations:
+      required: true

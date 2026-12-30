@@ -7,6 +7,8 @@ Planes, helicopters, satellites, rocket stages, weather balloons, shooting stars
 
 <p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
+<p align="center"><img src="docs/img/demo.webp" alt="Zénith in twenty seconds: an Airbus passes, its pack is torn open, an Airbus, a helicopter and a Rafale come out, the model turns in 3D, the album scrolls" width="88%"></p>
+
 ---
 
 ## How you play
@@ -125,6 +127,7 @@ Without your own signing key, the script makes a test key. Android refuses to in
 ## Contribute
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change
+- [Report a problem or a wrong picture, suggest an idea](https://github.com/nicolas-dev-toolbox/zenith/issues/new/choose)
 - [MODELS.md](MODELS.md): add a 3D model or a livery
 - [resources/scheduled-task.txt](resources/scheduled-task.txt): a ready-made scheduled task, to have your own AI agent add models to your fork and open pull requests
 - [AGENTS.md](AGENTS.md): full guide for AI assistants (Claude, Gemini, ChatGPT, Copilot), useful to humans too

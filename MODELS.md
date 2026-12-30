@@ -37,7 +37,7 @@ Models published before this rule are being checked: `node tools/reference.js --
 
 - Withdrawn because the shape was too generic, to be redrawn from photos first: CH7A PA11 HUSK C140 M4 PTS2 PUMA B212 B412 NH90 S92 A189 EC75 A119 B505 H160. Their photo is in `photos.js`.
 - Never borrow the model of a neighbour (a C172 for a C152). The 737 MAX, A330neo and 777 variants start from the sister hull and get their own engines, wing tips and span in `VAR` (`plane.js`). AT72 (first ATR 72) still has the later hull, so its photo comes first.
-- `docs/review.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=sans` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
+- `docs/review.html`, on the GitHub Pages site, draws contact sheets to check by eye: `?m=3d` puts each published model beside a photo, `?m=photos` shows the chosen photos, `?m=without` lists the types with nothing yet and proposes photos, most common first (`&p=` page, `&n=` per page, `&c=` choices, `&t=CODE,CODE`, `&q=CODE:free search;CODE:…`). Open every image before adding it to `photos.js`: file names lie (cockpits, wrecks, a bird called Jabiru).
 
 ## Avoid duplicates
 

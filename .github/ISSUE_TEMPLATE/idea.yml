@@ -1,0 +1,10 @@
+name: Idea
+description: Something you would like to see in Zénith
+labels: [idea]
+body:
+  - type: textarea
+    attributes:
+      label: Your idea, and what it would change for you
+      description: "What will not change: no luck, no currency, nothing to buy. A card always comes from a real pass."
+    validations:
+      required: true

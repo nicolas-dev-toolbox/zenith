@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <meta charset="utf-8" /><meta name="robots" content="noindex" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Zénith, contrôle des images</title>
-  <!-- Review by eye. ?m=photos: the chosen photo for each model without 3D. ?m=sans: types with neither 3D nor a chosen photo, with the best one found. ?m=3d: each 3D model beside a photo of the same type. &p= page, &n= per page, &t=CODE,CODE some types. -->
+  /><title>Zénith, review of the pictures</title>
+  <!-- Review by eye. ?m=photos: the chosen photo for each model without 3D. ?m=without: types with neither 3D nor a chosen photo, with the best one found. ?m=3d: each 3D model beside a photo of the same type. &p= page, &n= per page, &t=CODE,CODE some types. -->
   <style>
     body {
       margin: 0;
@@ -22,8 +22,8 @@
       display: block;
     }
   </style>
-  <nav id="n">Chargement</nav>
-  <canvas id="g" role="img" aria-label="planche"></canvas>
+  <nav id="n">Loading</nav>
+  <canvas id="g" role="img" aria-label="contact sheet"></canvas>
   <script>
     (async () => {
       const R = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/main/',
@@ -53,11 +53,11 @@
           }
           await pause(3000 * (k + 1));
         }
-        return { refus: 1 };
+        return { refused: 1 };
       };
       let T,
         h = [];
-      if (m === 'sans') {
+      if (m === 'without') {
         T = Object.keys(RARE.t).filter((t) => GLO[t] && !FAM[t] && n(t) && !PHOTOS[t] && !MODELS[t]);
         const C = await fetch(R + 'catalogue.json').then((r) => r.json());
         T = T.filter((t) => !C.types[t]);
@@ -75,8 +75,8 @@
       const tot = T.length;
       T = T.slice(p * N, p * N + N);
       if (m !== 'photos') {
-        let refus = 0;
-        const K = m === 'sans' ? +Q.get('c') || 3 : 1;
+        let refused = 0;
+        const K = m === 'without' ? +Q.get('c') || 3 : 1;
         const LIBRE = {};
         (Q.get('q') || '')
           .split(';')
@@ -88,7 +88,7 @@
         const un = async (t) => {
           if (LIBRE[t]) {
             const q = await api({ generator: 'search', gsrnamespace: 6, gsrlimit: 12, gsrsearch: LIBRE[t] });
-            if (q.refus) refus++;
+            if (q.refused) refused++;
             return (q.pages || [])
               .sort((a, b) => a.index - b.index)
               .filter(
@@ -107,7 +107,7 @@
             f = g.f.replace(/ \(.*/, '');
           for (const s of ['intitle:"' + w + '" intitle:"' + f + '"', 'intitle:"' + w + '" ' + f, f + ' ' + g.n]) {
             const q = await api({ generator: 'search', gsrnamespace: 6, gsrlimit: 20, gsrsearch: s }).catch(() => ({}));
-            if (q.refus) refus++;
+            if (q.refused) refused++;
             const L = (q.pages || [])
               .sort((a, b) => a.index - b.index)
               .filter(
@@ -131,16 +131,16 @@
             while (suite < T.length) {
               const i = suite++;
               F[i] = await un(T[i]);
-              document.getElementById('n').textContent = 'Recherche ' + i + ' / ' + T.length;
+              document.getElementById('n').textContent = 'Search ' + i + ' / ' + T.length;
               await pause(250);
             }
           }),
         );
         h = T.map((t, i) => ({
           n: t + ' ' + GLO[t].f + ' ' + GLO[t].n,
-          s: F[i][0] ? F[i][0].title.slice(5, 70) : 'AUCUNE PHOTO',
+          s: F[i][0] ? F[i][0].title.slice(5, 70) : 'NO PHOTO',
           i: [
-            m === 'sans'
+            m === 'without'
               ? 0
               : [
                   R + 'thumbnails/' + t + '.webp',
@@ -151,11 +151,11 @@
             ...F[i].map((z) => [z.imageinfo[0].thumburl]),
           ].filter((z) => z !== 0),
         }));
-        if (m === 'sans')
-          h.liste =
+        if (m === 'without')
+          h.list =
             T.map((t, i) => (F[i][0] ? t + '=' + F[i].map((z) => z.title.slice(5)).join(' | ') : ''))
               .filter(Boolean)
-              .join(' ; ') + (refus ? ' REFUS ' + refus : '');
+              .join(' ; ') + (refused ? ' REFUSED ' + refused : '');
       } else {
         const A = {},
           q = [];
@@ -177,13 +177,13 @@
           if (!i) abs.push(t);
           return { n: t + ' ' + GLO[t].f + ' ' + GLO[t].n + (i ? '' : ' ABSENTE'), i: [i && [i.thumburl]] };
         });
-        h.liste = 'absentes ' + abs.length + ' ' + abs.join(' ');
-        document.getElementById('n').textContent = h.liste;
+        h.list = 'absentes ' + abs.length + ' ' + abs.join(' ');
+        document.getElementById('n').textContent = h.list;
       }
       const D = m === '3d',
         W = Math.floor(
           innerWidth /
-            (D || m === 'sans' ? Math.max(1, Math.round(innerWidth / 384)) : Math.max(2, Math.round(innerWidth / 240))),
+            (D || m === 'without' ? Math.max(1, Math.round(innerWidth / 384)) : Math.max(2, Math.round(innerWidth / 240))),
         ),
         L = Math.floor(innerWidth / W),
         H = D ? 190 : 188,
@@ -243,7 +243,7 @@
         }),
       );
       document.getElementById('n').textContent =
-        p * N + 1 + ' à ' + (p * N + T.length) + ' sur ' + tot + (h.liste ? ' : ' + h.liste : '') + ', prêt';
+        p * N + 1 + ' to ' + (p * N + T.length) + ' of ' + tot + (h.list ? ' : ' + h.list : '') + ', ready';
     })().catch((e) => (document.getElementById('n').textContent = 'Erreur : ' + e.message));
   </script>
 </html>

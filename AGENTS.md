@@ -122,7 +122,7 @@ adb install -r zenith.apk
 - Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes the Android file with the version of `AndroidManifest.xml`; `Release iPhone` then adds `Zenith.ipa` when a Mac is free, without ever failing the release. An assistant prepares the version, and starts that workflow only when the owner asked for it. The app is only ever handed over through the releases: never send an APK in a chat.
 - Every version starts with an entry at the top of `app/changelog.js`, in every language, for the user: what changed, not how. `tools/changelog.js` turns it into `CHANGELOG.md`, the release page and the updates page of the app.
 - Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
-- README and web page images: `node tools/captures-play.js` and `node tools/captures.js`, their headers say how. No real place on them.
+- README and web page images: `node tools/captures-play.js` and `node tools/captures.js`; film at the top of both: `node tools/demo.js`. Their headers say how. No real place on them.
 - The page also runs in a desktop browser with a fake bridge: see `test/app/phone.js`, which defines `window.N`, and `test/app/harness.js`.
 
 ## iOS
