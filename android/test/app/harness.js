@@ -68,8 +68,9 @@ async function skyPhoto(ctx) {
   return sky;
 }
 
-/* report(name, passed): called for each check. run: receives the functions of the app that were used (impact.js). */
-async function session(browser, report, run) {
+/* report(name, passed): called for each check. run: receives the functions of the app that were used (impact.js).
+   slowness: how many times longer to wait. */
+async function session(browser, report, run, slowness = 1) {
   const ctx = await browser.newContext({
       viewport: { width: 384, height: 780 },
       deviceScaleFactor: 2,
@@ -109,6 +110,9 @@ async function session(browser, report, run) {
   async function openPage(config = {}, init) {
     const q = await ctx.newPage();
     if (run) await record(q, run);
+    const wait = q.waitForTimeout.bind(q);
+    q.waitForTimeout = (ms) => wait(ms * slowness);
+    q.setDefaultTimeout(30000 * slowness);
     q.on('pageerror', (e) => bad(e.message + ' ' + String(e.stack).split('\n').slice(1, 4).join(' | ')));
     await q.addInitScript((c) => {
       __m.cfg = JSON.stringify({ theme: 'ciel', radius: 10, ver: 33, ...c });

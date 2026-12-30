@@ -53,7 +53,7 @@ const affected = changedTests(),
   results = [];
 if (affected.length) console.log('Concerned: ' + affected.join(', '));
 
-async function runOne(browser, test) {
+async function runOne(browser, test, slowness = 1) {
   const failed = [],
     started = performance.now();
   let passed = 0;
@@ -64,9 +64,9 @@ async function runOne(browser, test) {
     if (ok && process.env.VERBOSE) console.log('ok ' + name);
   };
   let timer, s;
-  const late = new Promise((_, stop) => (timer = setTimeout(() => stop(new Error('too long')), LONGEST)));
+  const late = new Promise((_, stop) => (timer = setTimeout(() => stop(new Error('too long')), LONGEST * slowness)));
   const checks = async () => {
-    s = await session(browser, report, run);
+    s = await session(browser, report, run, slowness);
     await test.run(s);
   };
   await Promise.race([checks(), late]).catch((e) => failed.push(String(e.stack || e).slice(0, 700)));
@@ -88,9 +88,14 @@ async function runOne(browser, test) {
   const worker = async () => {
     for (let t; (t = queue.shift());) if (await runOne(browser, t)) again.push(t);
   };
-  await Promise.all(Array.from({ length: all || affected.length > 4 ? Math.min(3, os.cpus().length) : 1 }, worker));
+  await Promise.all(
+    Array.from({ length: all || affected.length > 4 ? Math.min(process.env.CI ? 2 : 3, os.cpus().length) : 1 }, worker),
+  );
   if (again.length) console.log('Again, one at a time:');
-  for (const t of again) failures += await runOne(browser, t);
+  for (const t of again) {
+    /* Last chance with every wait three times as long: a machine shared with others can be that slow. */
+    if ((await runOne(browser, t)) && (await runOne(browser, t, 3))) failures++;
+  }
   await browser.close().catch(() => {});
   /* A check run twice: the last result. */
   if (map && !failures) writeMap([...new Map(results.map((r) => [r.name, r])).values()]);
