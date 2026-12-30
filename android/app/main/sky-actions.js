@@ -206,6 +206,8 @@ byId('full').onclick = function () {
   } else {
     if (state.mapIsBig) toggle(false);
     state.mapMode = 'route';
+    /* Looking at this aircraft: the next reading must not choose another one, nor bring the circle back. */
+    state.manual = true;
     setTimeout(function () {
       resizeCanvas();
       whole();

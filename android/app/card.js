@@ -597,22 +597,52 @@ var Card = (function () {
     'M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4-17 4v-5l12-9V60L7 70v-8l38-24V24c0-10 1-20 5-20z';
   /* The back tells the climb: the six layers of sky, from the ground to space, engraved around the sun; the aircraft climbs to the tip. */
   function cardBack() {
-    var C = [
-        [430, '#2c3943', '#45545f'],
-        [362, '#0c4a3c', '#1c7a5c'],
-        [298, '#0c3591', '#2768d8'],
-        [236, '#3a1482', '#7a35c9'],
-        [176, '#8a4a00', '#e79b1c'],
-        [118, '#0b0626', '#2a1160'],
-      ],
-      shape = '',
-      i,
-      angle,
-      centerX = 150,
-      centerY = 66,
-      defs = '';
-    C.forEach(function (layer, n) {
-      shape +=
+    var view = {};
+
+    view.C = [
+      [430, '#2c3943', '#45545f'],
+      [362, '#0c4a3c', '#1c7a5c'],
+      [298, '#0c3591', '#2768d8'],
+      [236, '#3a1482', '#7a35c9'],
+      [176, '#8a4a00', '#e79b1c'],
+      [118, '#0b0626', '#2a1160'],
+    ];
+
+    view.shape = '';
+    view.centerX = 150;
+    view.centerY = 66;
+    view.defs = '';
+    engraveRings(view);
+    engraveRays(view);
+    view.shape += '<circle cx="150" cy="66" r="34" fill="#ff8a3c"/><circle cx="150" cy="66" r="26" fill="#ffcf6b"/>';
+    /* Trail then aircraft, climbing. */
+    view.shape +=
+      '<path d="M143 470C141 392 141 330 146 262H154C159 330 159 392 157 470Z" fill="url(#tr)"/><g transform="translate(150 212) scale(1.34) translate(-50 -50)"><path d="' +
+      PLANE_OUTLINE +
+      '" fill="#04102b" opacity=".4" transform="translate(3 6)"/><path d="' +
+      PLANE_OUTLINE +
+      '" fill="#fff6e0"/><path d="M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4z" fill="#f0c67c"/></g>';
+    /* Name plate. */
+    view.shape +=
+      '<path d="M0 334L150 312L300 334V470H0Z" fill="#081b45"/><path d="M0 334L150 312L300 334" fill="none" stroke="url(#f)" stroke-width="3"/><path d="M0 341L150 319L300 341" fill="none" stroke="#ffd98a" stroke-width=".9" opacity=".6"/>';
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><defs><clipPath id="c"><path d="' +
+      OUTLINE +
+      '"/></clipPath>' +
+      view.defs +
+      '<linearGradient id="tr" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="f" x2="1" y2="1"><stop stop-color="#fff0c0"/><stop offset=".3" stop-color="#d8902f"/><stop offset=".5" stop-color="#fff4d2"/><stop offset=".72" stop-color="#c9782a"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient></defs><g clip-path="url(#c)"><rect width="300" height="470" fill="#1c262e"/>' +
+      view.shape +
+      '</g><path d="' +
+      OUTLINE +
+      '" fill="none" stroke="url(#f)" stroke-width="8"/><path d="' +
+      OUTLINE +
+      '" fill="none" stroke="#ffe9bd" stroke-opacity=".5" stroke-width="1" transform="translate(150 235) scale(.945 .966) translate(-150 -235)"/></svg>'
+    );
+  }
+
+  function engraveRings(view) {
+    view.C.forEach(function (layer, n) {
+      view.shape +=
         '<circle cx="150" cy="66" r="' +
         layer[0] +
         '" fill="url(#k' +
@@ -620,7 +650,7 @@ var Card = (function () {
         ')"/><circle cx="150" cy="66" r="' +
         layer[0] +
         '" fill="none" stroke="#ffd98a" stroke-width="1.6" opacity=".85"/>';
-      defs +=
+      view.defs +=
         '<radialGradient id="k' +
         n +
         '" gradientUnits="userSpaceOnUse" cx="150" cy="66" r="' +
@@ -634,65 +664,44 @@ var Card = (function () {
         '"/></radialGradient>';
       /* Altimeter marks, fine engraving. */
       var m = Math.round(layer[0] / 2.6);
-      for (angle = 0; angle < m; angle++) {
-        var a = (Math.PI * angle) / (m - 1),
-          l = angle % 5 ? 4 : 9,
+      for (view.angle = 0; view.angle < m; view.angle++) {
+        var a = (Math.PI * view.angle) / (m - 1),
+          l = view.angle % 5 ? 4 : 9,
           x = Math.cos(a),
           y = Math.sin(a);
-        shape +=
+        view.shape +=
           '<path d="M' +
-          (centerX + x * (layer[0] - 2)).toFixed(1) +
+          (view.centerX + x * (layer[0] - 2)).toFixed(1) +
           ' ' +
-          (centerY + y * (layer[0] - 2)).toFixed(1) +
+          (view.centerY + y * (layer[0] - 2)).toFixed(1) +
           'L' +
-          (centerX + x * (layer[0] - 2 - l)).toFixed(1) +
+          (view.centerX + x * (layer[0] - 2 - l)).toFixed(1) +
           ' ' +
-          (centerY + y * (layer[0] - 2 - l)).toFixed(1) +
+          (view.centerY + y * (layer[0] - 2 - l)).toFixed(1) +
           '" stroke="#ffd98a" stroke-width=".9" opacity=".55"/>';
       }
     });
-    for (i = 0; i < 36; i++) {
-      var a2 = (i * 10 * Math.PI) / 180,
-        l2 = i % 2 ? 66 : 94;
-      shape +=
+  }
+
+  function engraveRays(view) {
+    for (view.i = 0; view.i < 36; view.i++) {
+      var a2 = (view.i * 10 * Math.PI) / 180,
+        l2 = view.i % 2 ? 66 : 94;
+      view.shape +=
         '<path d="M' +
-        (centerX + Math.cos(a2) * 40).toFixed(1) +
+        (view.centerX + Math.cos(a2) * 40).toFixed(1) +
         ' ' +
-        (centerY + Math.sin(a2) * 40).toFixed(1) +
+        (view.centerY + Math.sin(a2) * 40).toFixed(1) +
         'L' +
-        (centerX + Math.cos(a2) * l2).toFixed(1) +
+        (view.centerX + Math.cos(a2) * l2).toFixed(1) +
         ' ' +
-        (centerY + Math.sin(a2) * l2).toFixed(1) +
+        (view.centerY + Math.sin(a2) * l2).toFixed(1) +
         '" stroke="#ffcf6b" stroke-width="' +
-        (i % 2 ? 1.2 : 2.2) +
+        (view.i % 2 ? 1.2 : 2.2) +
         '" stroke-linecap="round" opacity="' +
-        (i % 2 ? 0.5 : 0.85) +
+        (view.i % 2 ? 0.5 : 0.85) +
         '"/>';
     }
-    shape += '<circle cx="150" cy="66" r="34" fill="#ff8a3c"/><circle cx="150" cy="66" r="26" fill="#ffcf6b"/>';
-    /* Trail then aircraft, climbing. */
-    shape +=
-      '<path d="M143 470C141 392 141 330 146 262H154C159 330 159 392 157 470Z" fill="url(#tr)"/><g transform="translate(150 212) scale(1.34) translate(-50 -50)"><path d="' +
-      PLANE_OUTLINE +
-      '" fill="#04102b" opacity=".4" transform="translate(3 6)"/><path d="' +
-      PLANE_OUTLINE +
-      '" fill="#fff6e0"/><path d="M50 4c4 0 5 10 5 20v14l38 24v8L55 60v20l12 9v5l-17-4z" fill="#f0c67c"/></g>';
-    /* Name plate. */
-    shape +=
-      '<path d="M0 334L150 312L300 334V470H0Z" fill="#081b45"/><path d="M0 334L150 312L300 334" fill="none" stroke="url(#f)" stroke-width="3"/><path d="M0 341L150 319L300 341" fill="none" stroke="#ffd98a" stroke-width=".9" opacity=".6"/>';
-    return (
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470"><defs><clipPath id="c"><path d="' +
-      OUTLINE +
-      '"/></clipPath>' +
-      defs +
-      '<linearGradient id="tr" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="f" x2="1" y2="1"><stop stop-color="#fff0c0"/><stop offset=".3" stop-color="#d8902f"/><stop offset=".5" stop-color="#fff4d2"/><stop offset=".72" stop-color="#c9782a"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient></defs><g clip-path="url(#c)"><rect width="300" height="470" fill="#1c262e"/>' +
-      shape +
-      '</g><path d="' +
-      OUTLINE +
-      '" fill="none" stroke="url(#f)" stroke-width="8"/><path d="' +
-      OUTLINE +
-      '" fill="none" stroke="#ffe9bd" stroke-opacity=".5" stroke-width="1" transform="translate(150 235) scale(.945 .966) translate(-150 -235)"/></svg>'
-    );
   }
   function uri(s) {
     return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace(/(\d\.\d*?)0+(?=["\s])/g, '$1')) + '")';
@@ -782,17 +791,22 @@ var Card = (function () {
       var image = new Image();
       image.onerror = resolve;
       image.onload = function () {
+        var view = { sel: sel, variable: variable, resolve: resolve };
+
         var width = Math.round(
-            Math.min(330, innerWidth * 0.82) *
-              Math.min(3, window.devicePixelRatio || 1) *
-              (variable === '--aura' ? 0.6 : 1),
-          ),
-          height = Math.round(
-            ((width * (variable === '--aura' ? 1.6 : 1)) / (variable === '--aura' ? 1.6 : 1)) *
-              (image.naturalHeight / image.naturalWidth || 470 / 300),
-          ),
-          shades = variable === '--dos' ? [0, 0.28, 0.45, 0.58] : [0],
-          results = [];
+          Math.min(330, innerWidth * 0.82) *
+            Math.min(3, window.devicePixelRatio || 1) *
+            (variable === '--aura' ? 0.6 : 1),
+        );
+
+        var height = Math.round(
+          ((width * (variable === '--aura' ? 1.6 : 1)) / (variable === '--aura' ? 1.6 : 1)) *
+            (image.naturalHeight / image.naturalWidth || 470 / 300),
+        );
+
+        var shades = variable === '--dos' ? [0, 0.28, 0.45, 0.58] : [0];
+
+        view.results = [];
         shades.forEach(function (n, j) {
           var c = document.createElement('canvas');
           c.width = width;
@@ -806,46 +820,47 @@ var Card = (function () {
           }
           c.toBlob(
             function (b) {
-              if (b) results[j] = URL.createObjectURL(b);
-              if (++results.n === shades.length) finish();
+              if (b) view.results[j] = URL.createObjectURL(b);
+              if (++view.results.n === shades.length) installPictures(view);
             },
             'image/webp',
             0.92,
           );
         });
-        results.n = 0;
-        function finish() {
-          if (!ST2) {
-            ST2 = document.createElement('style');
-            document.head.appendChild(ST2);
-          }
-          ST2.appendChild(
-            document.createTextNode(
-              variable === '--dos'
-                ? results
-                    .map(function (u, j) {
-                      return u
-                        ? j
-                          ? '.rv .tas.p' + j + '{background-image:url(' + u + ');filter:none}'
-                          : '.rv{--dos:url(' + u + ')}'
-                        : '';
-                    })
-                    .join('')
-                : results[0]
-                  ? (/cv-/.test(sel) ? '.rv ' + sel + sel : '.rv.' + sel.slice(1) + ',.rv ' + sel) +
-                    '{' +
-                    variable +
-                    ':url(' +
-                    results[0] +
-                    ')}'
-                  : '',
-            ),
-          );
-          resolve();
-        }
+        view.results.n = 0;
       };
       image.src = address[2].replace(/\\(["'])/g, '$1');
     }));
+  }
+
+  function installPictures(view) {
+    if (!ST2) {
+      ST2 = document.createElement('style');
+      document.head.appendChild(ST2);
+    }
+    ST2.appendChild(
+      document.createTextNode(
+        view.variable === '--dos'
+          ? view.results
+              .map(function (u, j) {
+                return u
+                  ? j
+                    ? '.rv .tas.p' + j + '{background-image:url(' + u + ');filter:none}'
+                    : '.rv{--dos:url(' + u + ')}'
+                  : '';
+              })
+              .join('')
+          : view.results[0]
+            ? (/cv-/.test(view.sel) ? '.rv ' + view.sel + view.sel : '.rv.' + view.sel.slice(1) + ',.rv ' + view.sel) +
+              '{' +
+              view.variable +
+              ':url(' +
+              view.results[0] +
+              ')}'
+            : '',
+      ),
+    );
+    view.resolve();
   }
   function prepare(L) {
     var P = [['.x', '--dos']];

@@ -233,27 +233,69 @@ function drawHero(X, Y, angle, t) {
 }
 
 export function drawMap() {
+  var view = {};
+
   state.tapTargets = [];
-  var chosen = liveTarget(state.selectedId),
-    satellite = chosen && chosen.rec ? satNow(chosen) : null;
-  /* Default view: my circle; for a satellite, it and me, following it. */
-  /* The sheet of the Sky theme covers the bottom of the map. */ var closest = nearest(),
-    low =
-      cfg.theme === 'ciel' &&
-      !compactMap &&
-      document.body.classList.contains('compact') === false &&
-      !document.body.classList.contains('aim')
-        ? 26
-        : 0;
+  view.chosen = liveTarget(state.selectedId);
+  view.satellite = view.chosen && view.chosen.rec ? satNow(view.chosen) : null;
+
+  aimCamera(view);
+  ctx.fillStyle = '#0c1a1f';
+  ctx.fillRect(0, 0, state.canvasWidth, state.canvasHeight);
+  layerTiles('sat');
+  if (!compactMap) layerTiles('lab');
+  themeWash();
+  view.mine = project(state.position.lat, state.position.lon);
+  view.radius = ((cfg.radius * 1000) / (40075016.7 * Math.cos((state.position.lat * Math.PI) / 180))) * worldSize();
+  if (view.radius > 14 && view.radius < 3 * state.canvasWidth) {
+    ctx.beginPath();
+    ctx.arc(view.mine[0], view.mine[1], view.radius, 0, 7);
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (view.radius > 50)
+      label(cfg.radius + '\u00a0km', view.mine[0] - view.radius * 0.72, view.mine[1] - view.radius * 0.72, {
+        s: 12,
+        b: 1,
+      });
+  }
+  if (view.chosen && !view.chosen.rec) {
+    drawRoute(view);
+  }
+  if (view.satellite) {
+    drawSatelliteTrack(view);
+  }
+  drawPosition(view.mine[0], view.mine[1]);
+  /* Empty sky: radar sweep in the circle, and a mark that beats where the next one will enter. */
+  if (!view.chosen && view.radius > 14 && view.radius < 3 * state.canvasWidth && ctx.createConicGradient) {
+    drawSweep(view);
+  }
+  drawTargets(view);
+  var h = state.tileErrors > 3 && !state.tileLoads ? 'Satellite imagery unavailable, trying again' : state.locErr;
+  if (byId('hint').textContent !== h) byId('hint').textContent = h;
+}
+
+/* Default view: my circle; for a satellite, it and me, following it. */
+/* The sheet of the Sky theme covers the bottom of the map. */
+function aimCamera(view) {
+  view.closest = nearest();
+
+  var low =
+    cfg.theme === 'ciel' &&
+    !compactMap &&
+    document.body.classList.contains('compact') === false &&
+    !document.body.classList.contains('aim')
+      ? 26
+      : 0;
   if (state.mapMode === 'circle') {
     state.cameraGoal = null;
     var rk = cfg.radius,
       rp = Math.max(40, Math.min(state.canvasWidth / 2 - 22, (state.canvasHeight - topInset - low) / 2 - 14)),
       frame =
-        satellite && state.keepScale
+        view.satellite && state.keepScale
           ? frameOf([
               [state.position.lat, state.position.lon],
-              [satellite.lat, satellite.lon],
+              [view.satellite.lat, view.satellite.lon],
             ])
           : {
               x: Sky.wx(state.position.lon),
@@ -263,7 +305,7 @@ export function drawMap() {
               ),
             },
       e0 = zoomJump || still ? 1 : 0.18;
-    if (satellite && state.keepScale)
+    if (view.satellite && state.keepScale)
       frame.y += (compactMap ? 0 : Math.min(34, state.canvasHeight * 0.12)) / (256 * Math.pow(2, frame.z));
     frame.y += low / 2 / (256 * Math.pow(2, frame.z));
     ['x', 'y', 'z'].forEach(function (k) {
@@ -273,7 +315,7 @@ export function drawMap() {
   }
   /* Computed again on every frame: follows the aircraft, the incoming route and the size of the map. */ if (
     state.mapMode === 'route' &&
-    chosen
+    view.chosen
   )
     whole();
   if (state.cameraGoal) {
@@ -288,100 +330,91 @@ export function drawMap() {
       state.cameraGoal = null;
     }
   }
-  ctx.fillStyle = '#0c1a1f';
-  ctx.fillRect(0, 0, state.canvasWidth, state.canvasHeight);
-  layerTiles('sat');
-  if (!compactMap) layerTiles('lab');
-  themeWash();
-  var mine = project(state.position.lat, state.position.lon),
-    radius = ((cfg.radius * 1000) / (40075016.7 * Math.cos((state.position.lat * Math.PI) / 180))) * worldSize();
-  if (radius > 14 && radius < 3 * state.canvasWidth) {
+}
+
+function drawRoute(view) {
+  view.now = nowPos(view.chosen);
+
+  var r = (state.flightDetails[view.chosen.id] || {}).route;
+
+  var I = itinerary(view.chosen, view.now);
+  /* The whole itinerary, always: solid orange = observed route, dotted orange = assumed start, dotted white = what is left. The dots follow the heading at the aircraft: never a false turn. */
+  I.av.forEach(function (l) {
+    stroke(l, ACCENT, 3, [2, 7]);
+  });
+  if (I.ap.length) stroke(I.ap, '#fff', 3, [2, 7]);
+  I.flown.forEach(function (l) {
+    stroke(l, ACCENT, 4);
+  });
+  if (r) {
+    airport(r.o);
+    airport(r.d);
+  }
+}
+
+function drawSatelliteTrack(view) {
+  var T = satTrack(view.chosen),
+    tn = Date.now(),
+    here = [[view.satellite.lat, view.satellite.lon]];
+  stroke(
+    T.filter(function (k) {
+      return k[2] < tn;
+    }).concat(here),
+    ACCENT,
+    4,
+  );
+  stroke(
+    here.concat(
+      T.filter(function (k) {
+        return k[2] > tn;
+      }),
+    ),
+    '#fff',
+    2.5,
+    [2, 7],
+  );
+}
+
+function drawSweep(view) {
+  var seconds = Date.now() / 1e3;
+  if (!still) {
+    var A = (seconds * 0.9) % 6.2832,
+      g = ctx.createConicGradient(A, view.mine[0], view.mine[1]);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.78, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(255,255,255,.34)');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(mine[0], mine[1], radius, 0, 7);
-    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.arc(view.mine[0], view.mine[1], view.radius, 0, 7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(view.mine[0], view.mine[1]);
+    ctx.lineTo(view.mine[0] + Math.cos(A) * view.radius, view.mine[1] + Math.sin(A) * view.radius);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    if (radius > 50) label(cfg.radius + '\u00a0km', mine[0] - radius * 0.72, mine[1] - radius * 0.72, { s: 12, b: 1 });
   }
-  if (chosen && !chosen.rec) {
-    var now = nowPos(chosen),
-      r = (state.flightDetails[chosen.id] || {}).route,
-      I = itinerary(chosen, now);
-    /* The whole itinerary, always: solid orange = observed route, dotted orange = assumed start, dotted white = what is left. The dots follow the heading at the aircraft: never a false turn. */
-    I.av.forEach(function (l) {
-      stroke(l, ACCENT, 3, [2, 7]);
-    });
-    if (I.ap.length) stroke(I.ap, '#fff', 3, [2, 7]);
-    I.flown.forEach(function (l) {
-      stroke(l, ACCENT, 4);
-    });
-    if (r) {
-      airport(r.o);
-      airport(r.d);
-    }
+  if (nextPass.t > Date.now()) {
+    var az = (nextPass.az - 90) / 57.2958,
+      bt = still ? 0.5 : (seconds % 1.2) / 1.2,
+      ex = view.mine[0] + Math.cos(az) * view.radius,
+      ey = view.mine[1] + Math.sin(az) * view.radius;
+    ctx.fillStyle = ACCENT;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 1 - bt;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6 + bt * 20, 0, 7);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-  if (satellite) {
-    var T = satTrack(chosen),
-      tn = Date.now(),
-      here = [[satellite.lat, satellite.lon]];
-    stroke(
-      T.filter(function (k) {
-        return k[2] < tn;
-      }).concat(here),
-      ACCENT,
-      4,
-    );
-    stroke(
-      here.concat(
-        T.filter(function (k) {
-          return k[2] > tn;
-        }),
-      ),
-      '#fff',
-      2.5,
-      [2, 7],
-    );
-  }
-  drawPosition(mine[0], mine[1]);
-  /* Empty sky: radar sweep in the circle, and a mark that beats where the next one will enter. */
-  if (!chosen && radius > 14 && radius < 3 * state.canvasWidth && ctx.createConicGradient) {
-    var seconds = Date.now() / 1e3;
-    if (!still) {
-      var A = (seconds * 0.9) % 6.2832,
-        g = ctx.createConicGradient(A, mine[0], mine[1]);
-      g.addColorStop(0, 'rgba(255,255,255,0)');
-      g.addColorStop(0.78, 'rgba(255,255,255,0)');
-      g.addColorStop(1, 'rgba(255,255,255,.34)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(mine[0], mine[1], radius, 0, 7);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(mine[0], mine[1]);
-      ctx.lineTo(mine[0] + Math.cos(A) * radius, mine[1] + Math.sin(A) * radius);
-      ctx.strokeStyle = 'rgba(255,255,255,.7)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-    if (nextPass.t > Date.now()) {
-      var az = (nextPass.az - 90) / 57.2958,
-        bt = still ? 0.5 : (seconds % 1.2) / 1.2,
-        ex = mine[0] + Math.cos(az) * radius,
-        ey = mine[1] + Math.sin(az) * radius;
-      ctx.fillStyle = ACCENT;
-      ctx.beginPath();
-      ctx.arc(ex, ey, 6, 0, 7);
-      ctx.fill();
-      ctx.strokeStyle = ACCENT;
-      ctx.lineWidth = 2.5;
-      ctx.globalAlpha = 1 - bt;
-      ctx.beginPath();
-      ctx.arc(ex, ey, 6 + bt * 20, 0, 7);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-  }
-  closest.forEach(function (p) {
+}
+
+function drawTargets(view) {
+  view.closest.forEach(function (p) {
     var q = nowPos(p),
       a = project(q.lat, q.lon);
     if (a[0] < -20 || a[1] < -20 || a[0] > state.canvasWidth + 20 || a[1] > state.canvasHeight + 20) return;
@@ -391,7 +424,7 @@ export function drawMap() {
     label(displayName(p) + ', ' + formatNumber(p.lk.d) + '\u00a0km', a[0], a[1] + 20, { s: 11 });
   });
   sorted().forEach(function (p) {
-    if (p === chosen) return;
+    if (p === view.chosen) return;
     var q = nowPos(p),
       a = project(q.lat, q.lon);
     if (a[0] < -20 || a[1] < -20 || a[0] > state.canvasWidth + 20 || a[1] > state.canvasHeight + 20) return;
@@ -400,21 +433,19 @@ export function drawMap() {
   });
   /* Always at its real place: off screen, it is not drawn. */
   state.visibleOnes.forEach(function (v) {
-    var S0 = v === chosen,
-      g = S0 ? satellite : v.p,
+    var S0 = v === view.chosen,
+      g = S0 ? view.satellite : v.p,
       a = project(g.lat, g.lon);
     if (a[0] < -30 || a[1] < -30 || a[0] > state.canvasWidth + 30 || a[1] > state.canvasHeight + 30) return;
     drawSatellite(a[0], a[1], S0 ? 1.2 : 0.9, S0 ? ACCENT : '#fff');
     label(v.name, a[0], a[1] + 26, { b: S0, s: 12 });
     state.tapTargets.push([a[0], a[1], v.id]);
   });
-  if (chosen && !chosen.rec) {
-    var c = project(now.lat, now.lon);
-    var hz = chosen.blur
+  if (view.chosen && !view.chosen.rec) {
+    var c = project(view.now.lat, view.now.lon);
+    var hz = view.chosen.blur
       ? circleAt(c[0], c[1], 9, ACCENT)
-      : drawHero(c[0], c[1], (chosen.track * Math.PI) / 180, chosen);
-    state.tapTargets.push([c[0], c[1], chosen.id]);
+      : drawHero(c[0], c[1], (view.chosen.track * Math.PI) / 180, view.chosen);
+    state.tapTargets.push([c[0], c[1], view.chosen.id]);
   }
-  var h = state.tileErrors > 3 && !state.tileLoads ? 'Satellite imagery unavailable, trying again' : state.locErr;
-  if (byId('hint').textContent !== h) byId('hint').textContent = h;
 }

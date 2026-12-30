@@ -129,11 +129,13 @@ function emptyText() {
 }
 
 export function showList() {
+  var view = {};
+
   window.Plane && window.Plane.stop();
   state.drawToken++;
-  var page = byId('hg');
-  page.className = 'page';
-  page.innerHTML =
+  view.page = byId('hg');
+  view.page.className = 'page';
+  view.page.innerHTML =
     '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
     Game.level(Game.points()).n +
     '</button></div><div id="hnv"></div><p class="txt0" id="lvp" role="status" style="margin:0 0 12px"' +
@@ -148,79 +150,95 @@ export function showList() {
     }).join('') +
     '</div><div id="hl"></div>';
   title('hh', 'Hangar');
-  var groups = [],
-    position = 0,
-    section = 0;
-  function more(n) {
-    var o = '';
-    for (var z = Math.min(groups.length, position + n); position < z; position++)
-      o +=
-        typeof groups[position] === 'string'
-          ? '<h3>' + groups[position] + '</h3>'
-          : groups[position][0](groups[position][1]);
-    if (o) byId('hr').insertAdjacentHTML('beforeend', o);
-  }
-  function refresh() {
-    var k0 = byId('hk');
-    if (k0) section = k0.scrollLeft;
-    var searching = !!state.query.trim();
-    byId('hs').hidden = searching;
-    byId('hs')
-      .querySelectorAll('button')
-      .forEach(function (b) {
-        b.className = b.dataset.t === state.tab ? 'on' : '';
-      });
-    byId('hnv').innerHTML = shortName();
-    groups = listRows();
-    position = 0;
-    var n = groups.filter(function (x) {
-      return typeof x !== 'string';
-    }).length;
-    byId('hl').innerHTML =
-      progressHeader(n) +
-      '<div id="hr" class="gr' +
-      (state.tab === 'vus' && !searching ? ' jr1' : '') +
-      '"></div>' +
-      (n || (state.tab === 'defi' && !searching)
-        ? ''
-        : searching
-          ? '<p class="none-yet">No results for “' +
-            escapeHtml(state.query) +
-            '”. Try a model (A320) or a registration.</p>'
-          : emptyText());
-    more(60);
-    var k = byId('hk');
-    if (k) {
-      k.scrollLeft = section;
-      var b = k.querySelector('.on');
-      if (b && (b.offsetLeft < k.scrollLeft || b.offsetLeft + b.offsetWidth + 20 > k.scrollLeft + k.clientWidth))
-        k.scrollLeft = b.offsetLeft - (k.clientWidth - b.offsetWidth) / 2;
-    }
-  }
-  function showTab(t) {
-    state.tab = t;
-    state.query = '';
-    byId('hq').value = '';
-    refresh();
-    page.scrollTop = 0;
-  }
-  page.onscroll = function () {
-    if (byId('hr') && page.scrollTop + page.clientHeight > page.scrollHeight - 1200) more(60);
-    if (byId('hq')) showList.y = page.scrollTop;
+  view.groups = [];
+  view.position = 0;
+  view.section = 0;
+
+  view.page.onscroll = function () {
+    if (byId('hr') && view.page.scrollTop + view.page.clientHeight > view.page.scrollHeight - 1200) moreRows(view, 60);
+    if (byId('hq')) showList.y = view.page.scrollTop;
   };
   state.update = function () {
-    refresh();
-    page.scrollTop = 0;
+    refreshList(view);
+    view.page.scrollTop = 0;
   };
-  refresh();
-  while (position < groups.length && page.scrollHeight < (showList.y || 0) + page.clientHeight + 200) more(120);
+  refreshList(view);
+  while (
+    view.position < view.groups.length &&
+    view.page.scrollHeight < (showList.y || 0) + view.page.clientHeight + 200
+  )
+    moreRows(view, 120);
+  listClicks(view);
+  byId('hn').onclick = function () {
+    showTab(view, 'defi');
+  };
+  view.page.scrollTop = showList.y || 0;
+}
+
+function moreRows(view, n) {
+  var o = '';
+  for (var z = Math.min(view.groups.length, view.position + n); view.position < z; view.position++)
+    o +=
+      typeof view.groups[view.position] === 'string'
+        ? '<h3>' + view.groups[view.position] + '</h3>'
+        : view.groups[view.position][0](view.groups[view.position][1]);
+  if (o) byId('hr').insertAdjacentHTML('beforeend', o);
+}
+
+function refreshList(view) {
+  var k0 = byId('hk');
+  if (k0) view.section = k0.scrollLeft;
+  var searching = !!state.query.trim();
+  byId('hs').hidden = searching;
+  byId('hs')
+    .querySelectorAll('button')
+    .forEach(function (b) {
+      b.className = b.dataset.t === state.tab ? 'on' : '';
+    });
+  byId('hnv').innerHTML = shortName();
+  view.groups = listRows();
+  view.position = 0;
+  var n = view.groups.filter(function (x) {
+    return typeof x !== 'string';
+  }).length;
+  byId('hl').innerHTML =
+    progressHeader(n) +
+    '<div id="hr" class="gr' +
+    (state.tab === 'vus' && !searching ? ' jr1' : '') +
+    '"></div>' +
+    (n || (state.tab === 'defi' && !searching)
+      ? ''
+      : searching
+        ? '<p class="none-yet">No results for “' +
+          escapeHtml(state.query) +
+          '”. Try a model (A320) or a registration.</p>'
+        : emptyText());
+  moreRows(view, 60);
+  var k = byId('hk');
+  if (k) {
+    k.scrollLeft = view.section;
+    var b = k.querySelector('.on');
+    if (b && (b.offsetLeft < k.scrollLeft || b.offsetLeft + b.offsetWidth + 20 > k.scrollLeft + k.clientWidth))
+      k.scrollLeft = b.offsetLeft - (k.clientWidth - b.offsetWidth) / 2;
+  }
+}
+
+function showTab(view, t) {
+  state.tab = t;
+  state.query = '';
+  byId('hq').value = '';
+  refreshList(view);
+  view.page.scrollTop = 0;
+}
+
+function listClicks(view) {
   byId('hq').oninput = function () {
     state.query = this.value;
-    refresh();
+    refreshList(view);
   };
   byId('hs').onclick = function (e) {
     var b = e.target.closest('button');
-    if (b) showTab(b.dataset.t);
+    if (b) showTab(view, b.dataset.t);
   };
   byId('hl').addEventListener('click', function (event) {
     var g = event.target.closest('[data-g]'),
@@ -232,15 +250,15 @@ export function showList() {
       ['col', 'todo', 'vus'].forEach(function (t) {
         tabFilters[t] = Object.assign(noFilters(), { tri: tabFilters[t].tri });
       });
-      refresh();
+      refreshList(view);
     } else if (x) {
       var f = tabFilters[state.tab],
         k = x.dataset.rx;
       if (k === '*') clearItem();
       else if (k === 'r') f.r.splice(f.r.indexOf(+x.dataset.rv), 1);
       else f[k] = k === 'd3' || k === 'nv' ? false : '';
-      refresh();
-    } else if (moreButton) showTab(moreButton.dataset.vt);
+      refreshList(view);
+    } else if (moreButton) showTab(view, moreButton.dataset.vt);
     else if (event.target.closest('#htr')) sheet('tri');
     else if (event.target.closest('#hft')) sheet('filtre');
     else if (event.target.closest('#hvt')) openPage({ k: 'vit' });
@@ -249,10 +267,6 @@ export function showList() {
   byId('hnv').onclick = function (e) {
     if (e.target.closest('#hr0')) openPage({ k: 'rev' });
   };
-  byId('hn').onclick = function () {
-    showTab('defi');
-  };
-  page.scrollTop = showList.y || 0;
 }
 
 export function title(id, t) {

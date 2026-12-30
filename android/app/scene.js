@@ -96,88 +96,97 @@ var Scene = (function () {
     );
   }
   function svg(S) {
+    var view = {};
+
     if (S.esp) return orbit();
-    var k = palette(S),
-      c = P[k],
-      y = k === 'nuit' ? 242 : k === 'gris' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1),
-      x = 278,
-      o = '',
-      i;
+    var k = palette(S);
+
+    view.c = P[k];
+    view.y = k === 'nuit' ? 242 : k === 'gris' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1);
+    view.x = 278;
+
+    var o = '';
+
+    var i;
     function ci(r, f) {
-      return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>';
+      return '<circle cx="' + view.x + '" cy="' + view.y + '" r="' + r + '" fill="' + f + '"/>';
     }
     o =
       '<rect width="384" height="460" y="-40" fill="' +
-      c[0] +
+      view.c[0] +
       '"/>' +
-      ci(236, c[1]) +
-      ci(158, c[2]) +
-      ci(94, c[3]) +
-      (k === 'gris' ? '' : ci(42, c[4]));
-    if (k === 'nuit')
-      o +=
-        '<path fill="#f3eed3" d="' +
-        [
-          [38, 176],
-          [84, 224],
-          [128, 168],
-          [166, 238],
-          [24, 252],
-          [210, 182],
-          [362, 250],
-        ]
-          .map(function (s) {
-            return (
-              'M' +
-              s[0] +
-              ' ' +
-              (s[1] - 4) +
-              'l1.300 2.700 2.700 1.300-2.700 1.300-1.300 2.700-1.300-2.700-2.700-1.300 2.700-1.300z'
-            );
-          })
-          .join('') +
-        '"/>' +
-        '<circle cx="' +
-        (x - 16) +
-        '" cy="' +
-        (y - 9) +
-        '" r="37" fill="' +
-        c[3] +
-        '"/>';
+      ci(236, view.c[1]) +
+      ci(158, view.c[2]) +
+      ci(94, view.c[3]) +
+      (k === 'gris' ? '' : ci(42, view.c[4]));
+    if (k === 'nuit') o += nightStarsHtml(view);
     if (S.cloud > 0.35)
       o +=
         '<g fill="' +
-        (k === 'nuit' ? c[2] : k === 'gris' ? '#c6cecf' : '#fff') +
+        (k === 'nuit' ? view.c[2] : k === 'gris' ? '#c6cecf' : '#fff') +
         '" opacity=".9"><path d="M-20 196h118a11 11 0 0 0-3-22 26 26 0 0 0-48-9 20 20 0 0 0-33 11H-20zM210 226h118a10 10 0 0 0-2-20 22 22 0 0 0-41-8 18 18 0 0 0-29 10h-46a9 9 0 0 0 0 18z"/></g>';
     /* Distant island, sea, reflection, cliffs. */
     o +=
       '<path fill="' +
-      c[5] +
+      view.c[5] +
       '" d="M96 326l30-15 22 5 26-20 30 12 24-5 40 23z"/><rect y="325" width="384" height="95" fill="' +
-      c[8] +
+      view.c[8] +
       '"/><path fill="' +
-      c[9] +
+      view.c[9] +
       '" d="M214 333h122v3H214zM236 343h92v3h-92zM222 354h70v3h-70zM248 366h60v3h-60zM60 338h54v2H60zM88 352h40v2H88z"/>';
     o +=
       '<path fill="' +
-      c[6] +
+      view.c[6] +
       '" d="M-4 262l26-16 18 12 16-7 20 25 9 26 22 10 12 26H-4zM388 236l-22 12-10 26-20 12-6 28-20 10-10 14h88z"/><path fill="' +
-      c[7] +
+      view.c[7] +
       '" d="M-4 288l20-18 12 24 18-14 8 30 20 4 14 24H-4zM40 258l16-7 20 25-10 6zM388 258l-14 18-4 26-18 12-8 24h44zM336 286l20-12-6 20-12 6z"/>';
     o +=
       '<path fill="#fff" d="M168 341l13-34v34zM184 341v-26l11 26z"/><path fill="' +
-      c[10] +
+      view.c[10] +
       '" d="M162 344h38l-6 7h-26z"/>';
     if (S.rain) {
       o += '<path stroke="#fff" stroke-opacity=".5" stroke-width="1.500" d="';
       for (i = 0; i < 46; i++) o += 'M' + ((i * 83) % 400) + ' ' + ((i * 137) % 400) + 'l-6 24';
       o += '"/>';
     }
-    o += '<path fill="' + c[10] + '" d="M-2 400l60-14 70 8 80-12 84 11 94-9v40H-2z"/>';
+    o += '<path fill="' + view.c[10] + '" d="M-2 400l60-14 70 8 80-12 84 11 94-9v40H-2z"/>';
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 420" preserveAspectRatio="xMidYMax slice">' +
       o +
       '</svg>'
+    );
+  }
+
+  function nightStarsHtml(view) {
+    return (
+      '<path fill="#f3eed3" d="' +
+      [
+        [38, 176],
+        [84, 224],
+        [128, 168],
+        [166, 238],
+        [24, 252],
+        [210, 182],
+        [362, 250],
+      ]
+        .map(function (s) {
+          return (
+            'M' +
+            s[0] +
+            ' ' +
+            (s[1] - 4) +
+            'l1.300 2.700 2.700 1.300-2.700 1.300-1.300 2.700-1.300-2.700-2.700-1.300 2.700-1.300z'
+          );
+        })
+        .join('') +
+      '"/>' +
+      '<circle cx="' +
+      (view.x - 16) +
+      '" cy="' +
+      (view.y - 9) +
+      '" r="37" fill="' +
+      view.c[3] +
+      '"/>'
     );
   }
   return {

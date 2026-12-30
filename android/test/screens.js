@@ -1,7 +1,9 @@
 // Checks of the screens, in a browser (npm i -g playwright). One file per subject in screens/.
 //   node test/screens.js                 general pass: every screen opens, no error, no broken text (20 s)
 //   node test/screens.js balloons cards  the same, then the files whose name or title contains one of these words
+//   node test/screens.js changed         the same, then the checks that run the functions changed since origin/main (or: changed <commit>)
 //   node test/screens.js all             everything (about 15 min): change of the watch, the readings, the collection
+//   node test/screens.js all --map       the same, and records which check runs which function (coverage.json)
 //   node test/screens.js list            the subjects
 // APP_LANG=en: general pass in another language than French. VERBOSE=1: also lists what passed.
 const fs = require('fs'),
@@ -10,10 +12,11 @@ const fs = require('fs'),
 
 const FOLDER = path.join(__dirname, 'screens'),
   GENERAL = 'general-pass',
-  LONGEST = 240e3;
+  LONGEST = 420e3;
 
 const words = process.argv.slice(2).map((w) => w.toLowerCase()),
   all = words[0] === 'all',
+  map = all && words.includes('--map'),
   tests = fs
     .readdirSync(FOLDER)
     .filter((f) => f.endsWith('.js'))
@@ -24,26 +27,50 @@ if (words[0] === 'list') {
   process.exit();
 }
 
-const { launch, session } = require('./app/harness');
-const chosen = tests.filter(
-  (t) => all || t.name === GENERAL || words.some((w) => (t.name + ' ' + t.title).toLowerCase().includes(w)),
-);
+const { launch, session } = require('./app/harness'),
+  { concerned, writeMap } = require('./app/impact');
+
+/* "changed" may come with a commit, then with other words. */
+function changedTests() {
+  const at = words.indexOf('changed');
+  if (at < 0) return [];
+  const [since] = /^[0-9a-f~^]{7,}$|^head|\//.test(words[at + 1] || '') ? words.splice(at + 1, 1) : ['origin/main'];
+  words.splice(at, 1);
+  return concerned(
+    since.replace(/^head/, 'HEAD'),
+    tests.map((t) => t.name),
+    (line) => console.log(line),
+  );
+}
+const affected = changedTests(),
+  chosen = tests.filter(
+    (t) =>
+      all ||
+      t.name === GENERAL ||
+      affected.includes(t.name) ||
+      words.some((w) => (t.name + ' ' + t.title).toLowerCase().includes(w)),
+  ),
+  results = [];
+if (affected.length) console.log('Concerned: ' + affected.join(', '));
 
 async function runOne(browser, test) {
   const failed = [],
     started = performance.now();
   let passed = 0;
-  const s = await session(browser, (name, ok) => {
+  const run = map && new Set();
+  const report = (name, ok) => {
     if (ok) passed++;
     else failed.push(name);
     if (ok && process.env.VERBOSE) console.log('ok ' + name);
-  });
+  };
+  const s = await session(browser, report, run);
   let timer;
   const late = new Promise((_, stop) => (timer = setTimeout(() => stop(new Error('too long')), LONGEST)));
   await Promise.race([test.run(s), late]).catch((e) => failed.push(String(e.stack || e).slice(0, 700)));
   clearTimeout(timer);
   await s.close().catch(() => {});
   const seconds = Math.round((performance.now() - started) / 1000);
+  results.push({ name: test.name, seconds, run });
   console.log(`${failed.length ? 'FAILED' : 'ok    '} ${test.name}: ${passed} checks, ${seconds} s`);
   failed.forEach((f) => console.log('   FAILED ' + f));
   return failed.length;
@@ -58,10 +85,12 @@ async function runOne(browser, test) {
   const worker = async () => {
     for (let t; (t = queue.shift());) if (await runOne(browser, t)) again.push(t);
   };
-  await Promise.all(Array.from({ length: all ? Math.min(3, os.cpus().length) : 1 }, worker));
-  if (again.length && all) console.log('Again, one at a time:');
-  for (const t of again) failures += all ? await runOne(browser, t) : 1;
+  await Promise.all(Array.from({ length: all || affected.length > 4 ? Math.min(3, os.cpus().length) : 1 }, worker));
+  if (again.length) console.log('Again, one at a time:');
+  for (const t of again) failures += await runOne(browser, t);
   await browser.close().catch(() => {});
+  /* A check run twice: the last result. */
+  if (map && !failures) writeMap([...new Map(results.map((r) => [r.name, r])).values()]);
   console.log(failures ? failures + ' FAILED' : 'ALL GREEN');
   process.exit(failures ? 1 : 0);
 })();

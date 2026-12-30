@@ -91,15 +91,19 @@ function aimCue(T, good) {
 }
 
 export function drawAim() {
+  var view = {};
+
   state.tapTargets = [];
   ctx.clearRect(0, 0, state.canvasWidth, state.canvasHeight);
   if (!state.camOn) {
     ctx.fillStyle = '#0c1a1f';
     ctx.fillRect(0, 0, state.canvasWidth, state.canvasHeight);
   }
-  var place = observer(),
-    r = native.rot(),
-    hint = '';
+  view.place = observer();
+
+  var r = native.rot();
+
+  view.hint = '';
   if (r) {
     var a = r.split(',').map(Number);
     state.orientation = a.slice(0, 9);
@@ -109,89 +113,21 @@ export function drawAim() {
     byId('hint').textContent = state.camErr || 'Starting the sensors…';
     return;
   }
-  var f = focalPixels();
-  function toScreen(az, el) {
-    return Sky.project(
-      state.orientation,
-      az - state.declination + cfg.azOff,
-      el + cfg.elOff,
-      f,
-      state.canvasWidth,
-      state.canvasHeight,
-    );
-  }
-  var count = 0;
-  [
-    [LABEL_HALO, 4],
-    ['rgba(255,255,255,.9)', 1.5],
-  ].forEach(function (w) {
-    ctx.strokeStyle = w[0];
-    ctx.lineWidth = w[1];
-    ctx.beginPath();
-    count = 0;
-    for (var i = 0; i <= 360; i += 5) {
-      var h = toScreen(i, 0);
-      if (!h.front || Math.abs(h.x) > 4 * state.canvasWidth) {
-        count = 0;
-        continue;
-      }
-      count ? ctx.lineTo(h.x, h.y) : ctx.moveTo(h.x, h.y);
-      count = 1;
-    }
-    ctx.stroke();
-  });
-  var chosen = liveTarget(state.selectedId),
-    aim = null;
-  function mark(id, az, el, txt, sub, col) {
-    var p = toScreen(az, el),
-      S = id === state.selectedId;
-    if (S) aim = p;
-    if (!p.front || p.x < -30 || p.x > state.canvasWidth + 30 || p.y < -30 || p.y > state.canvasHeight + 30) return;
-    drawBrackets(p.x, p.y, S ? 17 : 6, LABEL_HALO, S ? 6 : 5);
-    drawBrackets(p.x, p.y, S ? 17 : 6, col, S ? 3 : 2);
-    label(txt, p.x, p.y + (S ? 36 : 20), { b: S, s: S ? 15 : 12 });
-    if (S) label(sub, p.x, p.y + 56, { s: 12 });
-    state.tapTargets.push([p.x, p.y, id]);
-  }
-  if (chosen) {
-    ctx.strokeStyle = ACCENT;
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    count = 0;
-    var pts = chosen.rec
-      ? []
-      : chosen.tr.map(function (t) {
-          var l = Sky.look(place, t[0], t[1], t[2]);
-          return [l.az, l.el];
-        });
-    if (chosen.rec && chosen.p) {
-      if (!chosen.pt || Date.now() - chosen.pt.t > 5000) {
-        var L = [];
-        for (var k = -300; k <= 0; k += 15) {
-          var q = Sky.sat(chosen, place, Date.now() + k * 1000);
-          if (q && q.el > 0) L.push([q.az, q.el]);
-        }
-        chosen.pt = { t: Date.now(), l: L };
-      }
-      pts = chosen.pt.l;
-    }
-    pts.forEach(function (t) {
-      var p = toScreen(t[0], t[1]);
-      if (!p.front || Math.abs(p.x) > 3 * state.canvasWidth || Math.abs(p.y) > 3 * state.canvasHeight) {
-        count = 0;
-        return;
-      }
-      count ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
-      count = 1;
-    });
-    ctx.stroke();
+  view.f = focalPixels();
+  view.count = 0;
+  drawGrid(view);
+  view.chosen = liveTarget(state.selectedId);
+  view.aim = null;
+
+  if (view.chosen) {
+    drawAimRoute(view);
   }
   sorted().forEach(function (p) {
     var q = nowPos(p),
-      l = Sky.look(place, q.lat, q.lon, q.alt);
+      l = Sky.look(view.place, q.lat, q.lon, q.alt);
     if (l.el > 1 || p.id === state.selectedId)
-      mark(
+      drawMark(
+        view,
         p.id,
         l.az,
         l.el,
@@ -201,7 +137,8 @@ export function drawAim() {
       );
   });
   state.visibleOnes.forEach(function (v) {
-    mark(
+    drawMark(
+      view,
       v.id,
       v.p.az,
       v.p.el,
@@ -210,14 +147,112 @@ export function drawAim() {
       v.id === state.selectedId ? ACCENT : '#fff',
     );
   });
-  /* The horizon is at eye level, often hidden by trees or walls: write it. */
+
+  drawHorizonAndSun(view);
+
+  findAhead(view);
+  if (!view.chosen && view.ahead) view.aim = view.ahead.g;
+  if (view.chosen && view.chosen.rec && !view.aim && view.chosen.p)
+    view.aim = toScreen(view, view.chosen.p.az, view.chosen.p.el);
+  var good = view.aim && view.aim.off < 6;
+  scope(view.aim, good);
+  aimCue(view.aim, good);
+  if (good && !state.locked) {
+    state.locked = true;
+    native.buzz();
+  }
+  writeAimHint(view);
+}
+
+function drawGrid(view) {
+  [
+    [LABEL_HALO, 4],
+    ['rgba(255,255,255,.9)', 1.5],
+  ].forEach(function (w) {
+    ctx.strokeStyle = w[0];
+    ctx.lineWidth = w[1];
+    ctx.beginPath();
+    view.count = 0;
+    for (var i = 0; i <= 360; i += 5) {
+      var h = toScreen(view, i, 0);
+      if (!h.front || Math.abs(h.x) > 4 * state.canvasWidth) {
+        view.count = 0;
+        continue;
+      }
+      view.count ? ctx.lineTo(h.x, h.y) : ctx.moveTo(h.x, h.y);
+      view.count = 1;
+    }
+    ctx.stroke();
+  });
+}
+
+function drawMark(view, id, az, el, txt, sub, col) {
+  var p = toScreen(view, az, el),
+    S = id === state.selectedId;
+  if (S) view.aim = p;
+  if (!p.front || p.x < -30 || p.x > state.canvasWidth + 30 || p.y < -30 || p.y > state.canvasHeight + 30) return;
+  drawBrackets(p.x, p.y, S ? 17 : 6, LABEL_HALO, S ? 6 : 5);
+  drawBrackets(p.x, p.y, S ? 17 : 6, col, S ? 3 : 2);
+  label(txt, p.x, p.y + (S ? 36 : 20), { b: S, s: S ? 15 : 12 });
+  if (S) label(sub, p.x, p.y + 56, { s: 12 });
+  state.tapTargets.push([p.x, p.y, id]);
+}
+
+function toScreen(view, az, el) {
+  return Sky.project(
+    state.orientation,
+    az - state.declination + cfg.azOff,
+    el + cfg.elOff,
+    view.f,
+    state.canvasWidth,
+    state.canvasHeight,
+  );
+}
+
+function drawAimRoute(view) {
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  view.count = 0;
+  var pts = view.chosen.rec
+    ? []
+    : view.chosen.tr.map(function (t) {
+        var l = Sky.look(view.place, t[0], t[1], t[2]);
+        return [l.az, l.el];
+      });
+  if (view.chosen.rec && view.chosen.p) {
+    if (!view.chosen.pt || Date.now() - view.chosen.pt.t > 5000) {
+      var L = [];
+      for (var k = -300; k <= 0; k += 15) {
+        var q = Sky.sat(view.chosen, view.place, Date.now() + k * 1000);
+        if (q && q.el > 0) L.push([q.az, q.el]);
+      }
+      view.chosen.pt = { t: Date.now(), l: L };
+    }
+    pts = view.chosen.pt.l;
+  }
+  pts.forEach(function (t) {
+    var p = toScreen(view, t[0], t[1]);
+    if (!p.front || Math.abs(p.x) > 3 * state.canvasWidth || Math.abs(p.y) > 3 * state.canvasHeight) {
+      view.count = 0;
+      return;
+    }
+    view.count ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+    view.count = 1;
+  });
+  ctx.stroke();
+}
+
+/* The horizon is at eye level, often hidden by trees or walls: write it. */
+function drawHorizonAndSun(view) {
   var ce = Sky.aim(state.orientation),
-    hz = toScreen(ce.az + state.declination - cfg.azOff, 0);
+    hz = toScreen(view, ce.az + state.declination - cfg.azOff, 0);
   if (hz.front && hz.y > 90 && hz.y < state.canvasHeight - 14) label('Horizon', 34, hz.y - 14, { s: 12 });
   /* The Sun is a check: if it is not in its place, the compass is off. */
   var su = sunNow();
   if (su.alt > 1) {
-    var sp = toScreen(su.az, su.alt);
+    var sp = toScreen(view, su.az, su.alt);
     if (sp.front && sp.x > -20 && sp.x < state.canvasWidth + 20 && sp.y > -20 && sp.y < state.canvasHeight + 20) {
       [
         [LABEL_HALO, 6],
@@ -232,14 +267,18 @@ export function drawAim() {
       label('Sun', sp.x, sp.y + 28, { s: 12 });
     }
   }
-  /* Outside the circle: still help to find it, without counting it. */
-  var AU = around(),
-    ahead = null;
+}
+
+/* Outside the circle: still help to find it, without counting it. */
+function findAhead(view) {
+  var AU = around();
+
+  view.ahead = null;
   AU.forEach(function (p) {
     var q = nowPos(p),
-      l = Sky.look(place, q.lat, q.lon, q.alt),
-      g = toScreen(l.az, l.el);
-    if (!ahead || g.off < ahead.g.off) ahead = { p: p, g: g, l: l };
+      l = Sky.look(view.place, q.lat, q.lon, q.alt),
+      g = toScreen(view, l.az, l.el);
+    if (!view.ahead || g.off < view.ahead.g.off) view.ahead = { p: p, g: g, l: l };
     if (!g.front || g.x < -30 || g.x > state.canvasWidth + 30 || g.y < -30 || g.y > state.canvasHeight + 30) return;
     ctx.globalAlpha = 0.8;
     drawBrackets(g.x, g.y, 9, LABEL_HALO, 5);
@@ -248,28 +287,22 @@ export function drawAim() {
     label(displayName(p), g.x, g.y + 24, { b: 1, s: 13 });
     label('¦to' + formatNumber(l.d) + ' km, outside your circle', g.x, g.y + 42, { s: 12 });
   });
-  if (!chosen && ahead) aim = ahead.g;
-  if (chosen && chosen.rec && !aim && chosen.p) aim = toScreen(chosen.p.az, chosen.p.el);
-  var good = aim && aim.off < 6;
-  scope(aim, good);
-  aimCue(aim, good);
-  if (good && !state.locked) {
-    state.locked = true;
-    native.buzz();
-  }
-  if (aim && aim.off > 9) state.locked = false;
-  if (state.camErr) hint = state.camErr;
+}
+
+function writeAimHint(view) {
+  if (view.aim && view.aim.off > 9) state.locked = false;
+  if (state.camErr) view.hint = state.camErr;
   else if (state.aligned)
-    hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
-  else if (state.accuracy < 2) hint = 'Compass inaccurate: draw figure eights with the phone';
-  else if (!chosen)
-    hint = ahead
-      ? displayName(ahead.p) +
+    view.hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
+  else if (state.accuracy < 2) view.hint = 'Compass inaccurate: draw figure eights with the phone';
+  else if (!view.chosen)
+    view.hint = view.ahead
+      ? displayName(view.ahead.p) +
         ' in sight, at ' +
-        formatNumber(ahead.l.d) +
+        formatNumber(view.ahead.l.d) +
         ' km. It will count if it enters your circle.'
       : 'Nothing in sight for now';
-  if (byId('hint').textContent !== hint) byId('hint').textContent = hint;
+  if (byId('hint').textContent !== view.hint) byId('hint').textContent = view.hint;
 }
 
 function camStart() {

@@ -4,7 +4,8 @@ const fs = require('fs'),
   { chromium } = require('playwright'),
   phone = require('./phone'),
   { OFFSET, shiftClock } = require('./clock'),
-  { layoutFaults, overlaps } = require('./layout');
+  { layoutFaults, overlaps } = require('./layout'),
+  { record } = require('./impact');
 
 const ROOT = path.join(__dirname, '../..'),
   BUILT = process.env.APPLI || path.join(ROOT, 'build/assets'),
@@ -53,8 +54,8 @@ const launch = () =>
     ],
   });
 
-/* report(name, passed): called for each check. */
-async function session(browser, report) {
+/* report(name, passed): called for each check. run: receives the functions of the app that were used (impact.js). */
+async function session(browser, report, run) {
   const ctx = await browser.newContext({
       viewport: { width: 384, height: 780 },
       deviceScaleFactor: 2,
@@ -96,6 +97,7 @@ async function session(browser, report) {
   /* config: settings of the app (withCards: let the new cards open by themselves); init: runs in the page before the app. */
   async function openPage(config = {}, init) {
     const q = await ctx.newPage();
+    if (run) await record(q, run);
     q.on('pageerror', (e) => bad(e.message + ' ' + String(e.stack).split('\n').slice(1, 4).join(' | ')));
     await q.addInitScript((c) => {
       __m.cfg = JSON.stringify({ theme: 'ciel', radius: 10, ver: 33, ...c });
@@ -106,9 +108,13 @@ async function session(browser, report) {
     await q.waitForTimeout(1500);
     return q;
   }
+  const close = async () => {
+    for (const q of ctx.pages()) await q.close();
+    await ctx.close();
+  };
   const snap = (q, name) => q.screenshot({ path: '/tmp/ui-' + name + '.png' });
 
-  return { ctx, openPage, snap, ok, bad, images, catalogue, layoutFaults, overlaps, close: () => ctx.close() };
+  return { ctx, openPage, snap, ok, bad, images, catalogue, layoutFaults, overlaps, close };
 }
 
 shiftClock(OFFSET);

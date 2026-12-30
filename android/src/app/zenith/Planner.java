@@ -22,11 +22,11 @@ class Planner {
 
   /**
    * Seconds before the next reading. A cruising aircraft is predictable: seen before and after, its pass is rebuilt, no need to follow it. Come back sooner only for what cannot be predicted.
-   * zone = radius read (km); cap = longest delay at this hour (Rhythm); pas = shortest delay wanted for a low aircraft, longer when only limited services are left;
+   * zone = radius read (km); cap = longest delay at this hour (Rhythm); shortest = shortest delay wanted for a low aircraft, longer when only limited services are left;
    * o[AN] = 1 if this pass can give a notification: the only case where the exact moment is aimed at; o[DEJA] = 1 if its pass is already counted.
    * Tuned on real traffic of 23 and 24 December 2026.
    */
-  static double next(Collection<double[]> L, double r, double zone, double cap, double pas) {
+  static double next(Collection<double[]> L, double r, double zone, double cap, double shortest) {
     double best = Math.min((zone - r) / 0.28, cap); // Nothing faster than 0.28 km/s can arrive from the edge of the zone before this delay.
     for (double[] o : L) {
       double d = Math.hypot(o[E], o[N]),
@@ -37,11 +37,11 @@ class Planner {
       }
       if (o.length > COUNTED && o[COUNTED] > 0 && d > Store.CLOSE_KM) continue; // Already counted: nothing more to learn from it.
       if (d <= p) {
-        if (o[SOL] == 0 && o[ALT] < 5000 && d <= Store.CLOSE_KM) best = Math.min(best, pas);
+        if (o[SOL] == 0 && o[ALT] < 5000 && d <= Store.CLOSE_KM) best = Math.min(best, shortest);
         continue;
       } // Low and very close: it can turn, refine the distance.
       if (o[SOL] > 0) continue; // On the ground: if it takes off, its route will be traced back.
-      if (o[ALT] < 5000 && d < 60 && o[GS] > 20) best = Math.min(best, Math.max(pas, reach(o, p) + 12)); // Low: it is manoeuvring.
+      if (o[ALT] < 5000 && d < 60 && o[GS] > 20) best = Math.min(best, Math.max(shortest, reach(o, p) + 12)); // Low: it is manoeuvring.
     }
     return Math.max(15, best);
   }

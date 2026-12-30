@@ -16,7 +16,7 @@ var queue = {};
 function thread() {
   if (!passWorker)
     passWorker = Promise.all(
-      ['satellite.min.js', 'sky.js'].map(function (f) {
+      ['satellite.min.js', 'sky.js', 'passes-worker.js'].map(function (f) {
         return fetch(f).then(function (r) {
           if (!r.ok) throw 0;
           return r.text();
@@ -24,16 +24,7 @@ function thread() {
       }),
     ).then(function (T) {
       var worker = new Worker(
-        URL.createObjectURL(
-          new Blob(
-            [
-              'var window=self;' +
-                T.join('\n') +
-                ';onmessage=function(e){var m=e.data,R=[];m.s.forEach(function(r){try{Sky.survols(r,m.o,m.a,m.b,m.r).forEach(function(c){R.push([r.id,c])})}catch(x){}});postMessage({n:m.n,R:R})}',
-            ],
-            { type: 'text/javascript' },
-          ),
-        ),
+        URL.createObjectURL(new Blob(['var window=self;' + T.join('\n')], { type: 'text/javascript' })),
       );
       worker.onmessage = function (e) {
         var f = queue[e.data.n];

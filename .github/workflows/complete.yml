@@ -1,0 +1,30 @@
+name: Complete pass
+# Every screen check, after each change of the app. Targeted checks are enough to deliver (android/check.sh); this one catches what they cannot see.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '!android/paints/**', '!android/sources.json', '!android/reservations.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: complete
+  cancel-in-progress: true
+jobs:
+  screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo timedatectl set-timezone Europe/Paris
+      - run: npm i -g playwright && npx playwright install --with-deps chromium
+      - run: bash assets.sh build/assets
+        working-directory: android
+      # Every airliner, not only those shipped in the app.
+      - run: |
+          commit=$(grep -o '[0-9a-f]\{40\}' fetch-models.sh | head -1)
+          git init -q /tmp/atlaspop && cd /tmp/atlaspop
+          git fetch -q --depth 1 https://github.com/Angel-Informatico/atlaspop-models "$commit" && git checkout -q FETCH_HEAD
+        working-directory: android
+      - run: MODELES=/tmp/atlaspop NODE_PATH=$(npm root -g) node test/screens.js all
+        working-directory: android

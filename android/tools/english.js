@@ -19,6 +19,7 @@ const FRENCH = new Set(
   peut phrase place pluie plein pneu poids porte portee pose prend prete prix proche profil prochain propre quand quitte quoi rang rarete rattrapage rayon rayons
   recherche recu reglage reglages regle regles releve relance reprise reseau reste retour reveil revele roue rouge sans sauf sauve semaine serie service seuil seul
   signe soir soleil sonde sondes sortie source suite suivant sur tache taille temps tete texte titre toujours toucher tour tourne tous tout toutes trace train
+  premier premiere lancement utilisateur dans pour sont mais donc jamais puis seulement comme peut leur chaque depuis
   trajet trop trouve une unique utilise valeur vert vide vie vignette vignettes ville villes viseur vitesse vitre vitres vitrine voile voir vol vrai vue zone`
     .split(/\s+/)
     .filter(Boolean),

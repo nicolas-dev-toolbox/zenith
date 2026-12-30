@@ -150,7 +150,7 @@ module.exports = {
     await q.evaluate(() => {
       hg.scrollTop = hg.scrollHeight;
     });
-    await q.waitForTimeout(300);
+    await q.waitForFunction((n) => document.querySelectorAll('.hr').length > n, n0, { timeout: 5000 }).catch(() => {});
     ok('endless scrolling', (await q.locator('.hr').count()) > n0);
     await q.evaluate(() => {
       hg.scrollTop = 0;

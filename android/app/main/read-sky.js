@@ -38,102 +38,111 @@ var ctrlAt = Date.now() - 24e4;
 var emptyAt = 0;
 function readSky(here) {
   return new Promise(function (resolve, reject) {
+    var reading = { here: here, resolve: resolve, reject: reject };
+
     if (state.serviceIndex && Date.now() - state.sourceAnswerAt > 9e5) state.serviceIndex = 0;
-    var count = RADAR.length,
-      first = state.serviceIndex,
-      tries = 0,
-      att = 0,
-      finished = false,
-      better = null,
-      isGood = null,
-      blanks = 0,
-      rep = 0,
-      err,
-      whole = Date.now() - state.thinAt > 6e4,
-      ctrl = Date.now() - ctrlAt > 3e5,
-      dec = ctrl ? state.turnAround++ % (count - 1) : 0,
-      timer;
-    function keep(i) {
-      if (i === state.serviceIndex) return;
-      state.serviceIndex = i;
-      state.sourceAnswerAt = Date.now();
-      try {
-        localStorage.setItem('src2', JSON.stringify([i, state.sourceAnswerAt]));
-      } catch (e) {}
-    }
-    function finish() {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      clearTimeout(limit);
-      if (isGood) {
-        keep(isGood.i);
-        state.thinAt = 0;
-        STATUS = { n: isGood.n, rep: rep };
-        return resolve(isGood.L);
-      }
-      if (better) {
-        state.thinAt = Date.now();
-        STATUS = { n: airborne(better), rep: rep };
-        return resolve(better);
-      }
-      if (blanks) {
-        if (blanks > 1) {
-          emptyAt = Date.now();
-          STATUS = { n: 0, rep: blanks };
-        } else if (Date.now() - emptyAt > 3e5 || !STATUS.rep || STATUS.n) STATUS = { n: 0, rep: blanks };
-        return resolve([]);
-      }
-      reject(err);
-    }
-    var limit = setTimeout(finish, 13e3);
-    function tryNext() {
-      clearTimeout(timer);
-      if (finished) return;
-      if (tries >= count) {
-        if (!att) finish();
-        return;
-      }
-      var index = tries ? (first + 1 + ((tries - 1 + dec) % (count - 1))) % count : first;
-      tries++;
-      att++;
-      timer = setTimeout(tryNext, 2500);
-      httpGetJson(RADAR[index](here))
-        .then(function (j) {
-          if (finished) return;
-          var list = parse(j),
-            doubtful;
-          att--;
-          rep++;
-          doubtful = airborne(list);
-          if (!doubtful) {
-            blanks++;
-            return isGood || blanks > 2 || Date.now() - emptyAt < 18e4 ? finish() : tryNext();
-          }
-          if (isThinReading(list)) {
-            better = better ? merge(better, list) : list;
-            return isGood || !whole ? finish() : tryNext();
-          }
-          if (!isGood) {
-            isGood = { L: list, n: doubtful, i: index };
-            if (!ctrl || rep > 1) return finish();
-            ctrlAt = Date.now();
-            return tryNext();
-          }
-          if (doubtful > isGood.n * 1.3 + 2) isGood = { L: union(list, isGood.L), n: doubtful, i: index };
-          else isGood.L = union(isGood.L, list);
-          finish();
-        })
-        .catch(function (e) {
-          att--;
-          if (err == null || e !== -1) err = e;
-          if (finished) return;
-          if (better && !whole) finish();
-          else tryNext();
-        });
-    }
-    tryNext();
+    reading.count = RADAR.length;
+    reading.first = state.serviceIndex;
+    reading.tries = 0;
+    reading.att = 0;
+    reading.finished = false;
+    reading.better = null;
+    reading.isGood = null;
+    reading.blanks = 0;
+    reading.rep = 0;
+    reading.whole = Date.now() - state.thinAt > 6e4;
+    reading.ctrl = Date.now() - ctrlAt > 3e5;
+    reading.dec = reading.ctrl ? state.turnAround++ % (reading.count - 1) : 0;
+    reading.limit = setTimeout(endReading.bind(null, reading), 13e3);
+
+    trySource(reading);
   });
+}
+
+function keepSource(reading, i) {
+  if (i === state.serviceIndex) return;
+  state.serviceIndex = i;
+  state.sourceAnswerAt = Date.now();
+  try {
+    localStorage.setItem('src2', JSON.stringify([i, state.sourceAnswerAt]));
+  } catch (e) {}
+}
+
+function endReading(reading) {
+  if (reading.finished) return;
+  reading.finished = true;
+  clearTimeout(reading.timer);
+  clearTimeout(reading.limit);
+  if (reading.isGood) {
+    keepSource(reading, reading.isGood.i);
+    state.thinAt = 0;
+    STATUS = { n: reading.isGood.n, rep: reading.rep };
+    return reading.resolve(reading.isGood.L);
+  }
+  if (reading.better) {
+    state.thinAt = Date.now();
+    STATUS = { n: airborne(reading.better), rep: reading.rep };
+    return reading.resolve(reading.better);
+  }
+  if (reading.blanks) {
+    if (reading.blanks > 1) {
+      emptyAt = Date.now();
+      STATUS = { n: 0, rep: reading.blanks };
+    } else if (Date.now() - emptyAt > 3e5 || !STATUS.rep || STATUS.n) STATUS = { n: 0, rep: reading.blanks };
+    return reading.resolve([]);
+  }
+  reading.reject(reading.err);
+}
+
+function trySource(reading) {
+  clearTimeout(reading.timer);
+  if (reading.finished) return;
+  if (reading.tries >= reading.count) {
+    if (!reading.att) endReading(reading);
+    return;
+  }
+  var index = reading.tries
+    ? (reading.first + 1 + ((reading.tries - 1 + reading.dec) % (reading.count - 1))) % reading.count
+    : reading.first;
+  reading.tries++;
+  reading.att++;
+  reading.timer = setTimeout(trySource.bind(null, reading), 2500);
+  httpGetJson(RADAR[index](reading.here))
+    .then(function (j) {
+      if (reading.finished) return;
+      var list = parse(j),
+        doubtful;
+      reading.att--;
+      reading.rep++;
+      doubtful = airborne(list);
+      if (!doubtful) {
+        reading.blanks++;
+        return reading.isGood || reading.blanks > 2 || Date.now() - emptyAt < 18e4
+          ? endReading(reading)
+          : trySource(reading);
+      }
+      if (isThinReading(list)) {
+        reading.better = reading.better ? merge(reading.better, list) : list;
+        return reading.isGood || !reading.whole ? endReading(reading) : trySource(reading);
+      }
+      if (!reading.isGood) {
+        reading.isGood = { L: list, n: doubtful, i: index };
+        if (!reading.ctrl || reading.rep > 1) return endReading(reading);
+        ctrlAt = Date.now();
+        return trySource(reading);
+      }
+      if (doubtful > reading.isGood.n * 1.3 + 2)
+        reading.isGood = { L: union(list, reading.isGood.L), n: doubtful, i: index };
+      else reading.isGood.L = union(reading.isGood.L, list);
+      endReading(reading);
+    })
+    .catch(function (e) {
+      reading.att--;
+      if (reading.err == null || e !== -1) reading.err = e;
+      if (reading.finished) return;
+      if (reading.better && !reading.whole) endReading(reading);
+      else trySource(reading);
+    });
 }
 
 /* No service sees everything: while the app is open, a second one, in turn among those with a large budget, is read every 20 s. */

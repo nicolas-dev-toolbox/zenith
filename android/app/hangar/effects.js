@@ -150,12 +150,18 @@ export function sparkles(canvas, count, level) {
 }
 
 export function finish(pack) {
-  var page = byId('hg'),
-    p = Game.points(),
-    levelBefore = Game.level(p - pack.x),
-    levelAfter = Game.level(p),
-    cards = pack.all.slice().reverse();
-  var trophies = Game.tropha();
+  var view = {};
+
+  var page = byId('hg');
+
+  var p = Game.points();
+
+  var levelBefore = Game.level(p - pack.x);
+
+  var levelAfter = Game.level(p);
+
+  view.cards = pack.all.slice().reverse();
+  view.trophies = Game.tropha();
   page.className = 'page';
   page.innerHTML =
     '<canvas id="rp" class="pl"></canvas><div class="hd"><h2><span class="big" id="hh"></span></h2></div>' +
@@ -166,7 +172,7 @@ export function finish(pack) {
         '.</p>'
       : '<p class="su">' +
         (function () {
-          var d = cards.length;
+          var d = view.cards.length;
           return (
             d +
             (d > 1 ? ' discoveries' : ' discovery') +
@@ -179,63 +185,11 @@ export function finish(pack) {
     '<div id="hnv">' +
     levelName() +
     '</div>' +
-    (trophies.length
-      ? '<h3>' +
-        (trophies.length > 1 ? 'Trophies won' : 'Trophy won') +
-        '</h3>' +
-        trophies
-          .map(function (trophy) {
-            var challenge =
-                trophy.d &&
-                Game.CHALLENGES.find(function (z) {
-                  return z.id === trophy.d;
-                }),
-              set =
-                trophy.s &&
-                Game.SETS.find(function (z) {
-                  return z.id === trophy.s;
-                });
-            return (
-              '<div class="tr0">' +
-              trophyRow(challenge ? trophy.l : 6) +
-              '<span><b>' +
-              escapeHtml(challenge ? challenge.n : set.n) +
-              '</b><small>' +
-              (challenge
-                ? Game.PAL[trophy.l - 1] +
-                  ', ' +
-                  ZENITH.fr(challenge.pal[trophy.l - 1]) +
-                  ' ' +
-                  singular(challenge.d, challenge.pal[trophy.l - 1]) +
-                  ', +' +
-                  Game.reward(challenge, trophy.l - 1) +
-                  ' points'
-                : 'Series complete, +' + set.x + ' points') +
-              '</small></span></div>'
-            );
-          })
-          .join('')
+    (view.trophies.length
+      ? '<h3>' + (view.trophies.length > 1 ? 'Trophies won' : 'Trophy won') + '</h3>' + wonTrophiesHtml(view)
       : '') +
     '<div class="gr" style="margin-top:14px">' +
-    cards
-      .filter(function (x, i) {
-        return (
-          cards.findIndex(function (y) {
-            return y.k === x.k && y.id === x.id;
-          }) === i
-        );
-      })
-      .slice(0, 60)
-      .map(function (x) {
-        return x.k === 't'
-          ? typeRow(x.id)
-          : objectRow(
-              spaceCatalogue().find(function (z) {
-                return z.id === x.id;
-              }) || { id: x.id, n: discoveryName(x), k: 'satellite' },
-            );
-      })
-      .join('') +
+    newCardsHtml(view) +
     '</div><button class="btn main" id="rn" style="margin-top:22px">Continue</button>';
   title('hh', ZENITH.fr(pack.x) + ' points');
   if (byId('habat'))
@@ -254,4 +208,61 @@ export function finish(pack) {
     showList();
   };
   page.scrollTop = 0;
+}
+
+function wonTrophiesHtml(view) {
+  return view.trophies
+    .map(function (trophy) {
+      var challenge =
+          trophy.d &&
+          Game.CHALLENGES.find(function (z) {
+            return z.id === trophy.d;
+          }),
+        set =
+          trophy.s &&
+          Game.SETS.find(function (z) {
+            return z.id === trophy.s;
+          });
+      return (
+        '<div class="tr0">' +
+        trophyRow(challenge ? trophy.l : 6) +
+        '<span><b>' +
+        escapeHtml(challenge ? challenge.n : set.n) +
+        '</b><small>' +
+        (challenge
+          ? Game.PAL[trophy.l - 1] +
+            ', ' +
+            ZENITH.fr(challenge.pal[trophy.l - 1]) +
+            ' ' +
+            singular(challenge.d, challenge.pal[trophy.l - 1]) +
+            ', +' +
+            Game.reward(challenge, trophy.l - 1) +
+            ' points'
+          : 'Series complete, +' + set.x + ' points') +
+        '</small></span></div>'
+      );
+    })
+    .join('');
+}
+
+function newCardsHtml(view) {
+  return view.cards
+    .filter(function (x, i) {
+      return (
+        view.cards.findIndex(function (y) {
+          return y.k === x.k && y.id === x.id;
+        }) === i
+      );
+    })
+    .slice(0, 60)
+    .map(function (x) {
+      return x.k === 't'
+        ? typeRow(x.id)
+        : objectRow(
+            spaceCatalogue().find(function (z) {
+              return z.id === x.id;
+            }) || { id: x.id, n: discoveryName(x), k: 'satellite' },
+          );
+    })
+    .join('');
 }

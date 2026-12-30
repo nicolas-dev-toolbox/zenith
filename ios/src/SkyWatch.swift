@@ -175,7 +175,7 @@ final class SkyWatch {
             let landed = SkyWatch.onGround(a), hex = txt(a["hex"]); var p = earlierObs[hex]; learn(hex, &a)
             var type = txt(a["t"]); let flight = txt(a["flight"]).trimmingCharacters(in: .whitespaces), imm = txt(a["r"]); let call = imm.contains("-") && flight.dropFirst(3).first?.isNumber == true && imm.replacingOccurrences(of: "-", with: "") == flight ? imm : flight; var alt = landed ? 0 : (nb(a["alt_geom"]) ?? nb(a["alt_baro"]) ?? 0) * 0.3048
             let en = Planner.toKm(lat, lon, la, lo), vu = Double(now) - 1000 * (nb(a["seen_pos"]) ?? 0)
-            if let q = p { let x = Planner.toKm(lat, lon, q.la, q.lo); p!.e = x.0; p!.n = x.1 } // l'utilisateur a pu bouger
+            if let q = p { let x = Planner.toKm(lat, lon, q.la, q.lo); p!.e = x.0; p!.n = x.1 } // the user may have moved
             let vc = Planner.speedAndTrack(&p, en.0, en.1, vu, nb(a["gs"]) ?? -1, nb(a["track"]) ?? nb(a["true_heading"]) ?? -1); if !vc.2 { a["gs"] = vc.0; a["track"] = vc.1 }
             if !landed, !type.isEmpty, !AircraftNames.possible(type, vc.2 ? 0 : vc.0, alt) { type = ""; a["t"] = nil }
             let recentlySeen = seenSet[hex].map { now - $0 < 3600000 } ?? false

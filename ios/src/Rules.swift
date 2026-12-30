@@ -15,15 +15,15 @@ enum Planner {
         let v = vit(o), c = v.0 * v.0 + v.1 * v.1, t = c > 0 ? Swift.max(0, min(max, -(o.e * v.0 + o.n * v.1) / c)) : 0
         return hypot(o.e + v.0 * t, o.n + v.1 * t)
     }
-    static func nextTime(_ L: [Obs], _ r: Double, _ zone: Double, _ cap: Double, _ pas: Double) -> Double {
+    static func nextTime(_ L: [Obs], _ r: Double, _ zone: Double, _ cap: Double, _ shortest: Double) -> Double {
         var best = min((zone - r) / 0.28, cap)
         for o in L {
             let d = hypot(o.e, o.n)
             if o.announces && !o.landed && d > CLOSE_KM { let t = input(o, CLOSE_KM * 0.97); if t >= 0 { best = min(best, max(15, t + 4)) } }
             if o.deja && d > CLOSE_KM { continue }
-            if d <= RADIUS { if !o.landed && o.alt < 5000 && d <= CLOSE_KM { best = min(best, pas) }; continue }
+            if d <= RADIUS { if !o.landed && o.alt < 5000 && d <= CLOSE_KM { best = min(best, shortest) }; continue }
             if o.landed { continue }
-            if o.alt < 5000 && d < 60 && o.gs > 20 { best = min(best, max(pas, reached(o, RADIUS) + 12)) }
+            if o.alt < 5000 && d < 60 && o.gs > 20 { best = min(best, max(shortest, reached(o, RADIUS) + 12)) }
         }
         return max(15, best)
     }

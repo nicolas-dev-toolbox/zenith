@@ -16,55 +16,11 @@ var LiveView = (function () {
    * @param {function(boolean)=} host.onLive    called when the model appears (true) or leaves (false)
    */
   function create(host) {
-    var target = null; // {key, load, wait}
-    var status = 'idle'; // idle, loading, live, failed
-    var timer = 0;
+    var player = { host: host };
 
-    function setStatus(next) {
-      var wasLive = status === 'live';
-      status = next;
-      if (host.onLive && wasLive !== (next === 'live')) host.onLive(next === 'live');
-    }
-
-    function schedule(ms) {
-      clearTimeout(timer);
-      if (target && target.wait !== false) timer = setTimeout(attempt, ms);
-    }
-
-    function attempt() {
-      if (!target || status !== 'idle' || !host.isAlive()) return;
-      if (host.isReady()) start();
-      else schedule(RETRY_MS);
-    }
-
-    function start() {
-      var current = target;
-      var view = window.Plane && current.load();
-      clearTimeout(timer);
-      if (!view) return;
-      setStatus('loading');
-      Plane.live(host.box(), view.def, view.file, view.light, view.options).then(
-        function (shown) {
-          if (current !== target) return;
-          setStatus(shown ? 'live' : 'idle');
-          if (!shown) schedule(RETRY_MS);
-        },
-        function () {
-          if (current === target) setStatus('failed');
-        },
-      );
-    }
-
-    /** Frees the 3D engine, only if it is drawing in our box. */
-    function release() {
-      if (window.Plane && Plane.box() === host.box()) Plane.stop();
-    }
-
-    /** Another view took the engine: the picture is back, the model returns after a calm. */
-    function lost() {
-      setStatus('idle');
-      schedule(CALM_MS);
-    }
+    player.target = null; // {key, load, wait}
+    player.status = 'idle'; // idle, loading, live, failed
+    player.timer = 0;
 
     return {
       /**
@@ -74,30 +30,76 @@ var LiveView = (function () {
        * @param {(number|false)=} wait  milliseconds before starting (default: the calm), false to start only on request
        */
       show: function (key, load, wait) {
-        if (target && target.key === key) {
-          target.load = load;
-          if (status === 'live' && !host.box().querySelector('canvas')) lost();
+        if (player.target && player.target.key === key) {
+          player.target.load = load;
+          if (player.status === 'live' && !player.host.box().querySelector('canvas')) lost(player);
           return;
         }
-        release();
-        target = { key: key, load: load, wait: wait };
-        setStatus('idle');
-        schedule(wait || CALM_MS);
+        release(player);
+        player.target = { key: key, load: load, wait: wait };
+        setStatus(player, 'idle');
+        schedule(player, wait || CALM_MS);
       },
       /** Starts at once. Returns false when there is nothing to start. */
       startNow: function () {
-        if (!target || status === 'live' || status === 'loading') return false;
-        start();
+        if (!player.target || player.status === 'live' || player.status === 'loading') return false;
+        startLive(player);
         return true;
       },
       hide: function () {
-        clearTimeout(timer);
-        release();
-        target = null;
-        setStatus('idle');
+        clearTimeout(player.timer);
+        release(player);
+        player.target = null;
+        setStatus(player, 'idle');
       },
-      lost: lost,
+      lost: lost.bind(null, player),
     };
+  }
+
+  function startLive(player) {
+    var current = player.target;
+    var view = window.Plane && current.load();
+    clearTimeout(player.timer);
+    if (!view) return;
+    setStatus(player, 'loading');
+    Plane.live(player.host.box(), view.def, view.file, view.light, view.options).then(
+      function (shown) {
+        if (current !== player.target) return;
+        setStatus(player, shown ? 'live' : 'idle');
+        if (!shown) schedule(player, RETRY_MS);
+      },
+      function () {
+        if (current === player.target) setStatus(player, 'failed');
+      },
+    );
+  }
+
+  function schedule(player, ms) {
+    clearTimeout(player.timer);
+    if (player.target && player.target.wait !== false) player.timer = setTimeout(attempt.bind(null, player), ms);
+  }
+
+  function attempt(player) {
+    if (!player.target || player.status !== 'idle' || !player.host.isAlive()) return;
+    if (player.host.isReady()) startLive(player);
+    else schedule(player, RETRY_MS);
+  }
+
+  /** Frees the 3D engine, only if it is drawing in our box. */
+  function release(player) {
+    if (window.Plane && Plane.box() === player.host.box()) Plane.stop();
+  }
+
+  /** Another view took the engine: the picture is back, the model returns after a calm. */
+  function lost(player) {
+    setStatus(player, 'idle');
+    schedule(player, CALM_MS);
+  }
+
+  function setStatus(player, next) {
+    var wasLive = player.status === 'live';
+    player.status = next;
+    if (player.host.onLive && wasLive !== (next === 'live')) player.host.onLive(next === 'live');
   }
 
   return { CALM_MS: CALM_MS, create: create };
