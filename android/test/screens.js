@@ -63,12 +63,15 @@ async function runOne(browser, test) {
     else failed.push(name);
     if (ok && process.env.VERBOSE) console.log('ok ' + name);
   };
-  const s = await session(browser, report, run);
-  let timer;
+  let timer, s;
   const late = new Promise((_, stop) => (timer = setTimeout(() => stop(new Error('too long')), LONGEST)));
-  await Promise.race([test.run(s), late]).catch((e) => failed.push(String(e.stack || e).slice(0, 700)));
+  const checks = async () => {
+    s = await session(browser, report, run);
+    await test.run(s);
+  };
+  await Promise.race([checks(), late]).catch((e) => failed.push(String(e.stack || e).slice(0, 700)));
   clearTimeout(timer);
-  await s.close().catch(() => {});
+  if (s) await s.close().catch(() => {});
   const seconds = Math.round((performance.now() - started) / 1000);
   results.push({ name: test.name, seconds, run });
   console.log(`${failed.length ? 'FAILED' : 'ok    '} ${test.name}: ${passed} checks, ${seconds} s`);
