@@ -3890,6 +3890,38 @@
   "YK52": {
    "photo": "aviatlas/t-air assets/photos : yakovlev-yak-52.webp",
    "checked": "nine-cylinder radial in a round cowling with shutters, long framed canopy for two, tapered low wing, wheels that stay visible, rounded fin: compared, all match"
+  },
+  "PA25": {
+   "photo": "aeroguesser/Aircraft-Library : Piper PA-25 Pawnee GT4.jpg, NGT4.jfif",
+   "checked": "long nose sloping up to a tall cab with a small rear window, faired headrest, V struts above the low wing, rounded wing tips and tail, tailwheel: compared, all match"
+  },
+  "C188": {
+   "photo": "aeroguesser/Aircraft-Library : Cessna 188 AG_series GT3.jpg, NGT3.jpg",
+   "checked": "low wing with the tapered panels and dihedral of a Cessna, struts above the wing, tall cab with a sloping rear window, straight tall fin, tailwheel on a spring: compared, all match"
+  },
+  "SS2P": {
+   "photo": "aeroguesser/Aircraft-Library : Ayres S-2R Thrush GT3.jfif, NGT3.jfif",
+   "checked": "exposed nine-cylinder radial with two blades, long hopper, tall cab with a faired turtle deck, straight wide wing with square tips, tall fin, braced tailplane, tailwheel: compared, all match"
+  },
+  "EC20": {
+   "photo": "aeroguesser/Aircraft-Library : Airbus_Helicopters EC-120 Colibri H3.jpg, NH3.webp",
+   "checked": "drop-shaped glazed nose, humped cowling with a side inlet, slim boom with a small tailplane, shrouded tail rotor, tall swept upper fin and lower fin, three blades, skids: compared, all match"
+  },
+  "H269": {
+   "photo": "aeroguesser/Aircraft-Library : Schweizer S300 None VH2.avif, NVH2.png",
+   "checked": "glazed bubble with an oval door, exposed engine and steel tube frame, thin tube boom held by struts, three blades on a tall mast, small slanted stabiliser, skids: compared, all match"
+  },
+  "GA8": {
+   "photo": "nugggy/plane-spotter app/src/main/assets/photos : airvan.jpg (GA8 VH-XGA)",
+   "checked": "long box fuselage, row of square windows, single wide strut, straight wing with square tips, pointed cowling, fixed tricycle gear, swept fin with a dorsal ridge: compared, all match"
+  },
+  "P208": {
+   "photo": "nugggy/plane-spotter app/src/main/assets/photos : p2008.jpg (P2008JC G-RFCB)",
+   "checked": "short rounded fuselage, single strut, wing tapered outboard, spatted tricycle gear, swept fin with a fillet, rectangular all-moving tailplane: compared, all match"
+  },
+  "LA25": {
+   "photo": "aeroguesser/Aircraft-Library : Lake LA-250 Renegade B2.jpg, NB6.jpg",
+   "checked": "boat hull with a step, engine and pusher propeller on a pylon behind the cabin, wing floats, tailplane two thirds up the swept fin, two side windows; gear drawn up: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4088,6 +4120,38 @@
   "YK52": [
    "CHA0S-CORP/SkySpy airframesData.js",
    "aviatlas/t-air aircraft.json"
+  ],
+  "PA25": [
+   "awslabs/graphrag-toolkit wiki-aircraft-md/1236583 (AG-3 prototype of 1954)"
+  ],
+  "C188": [
+   "ZurabC19/Aircraft-Performance-Database (A188 Ag Wagon)",
+   "curiosity-ai/aviation-intelligence-demo aircraft.csv"
+  ],
+  "SS2P": [
+   "awslabs/graphrag-toolkit wiki-aircraft-md/1224619",
+   "ZurabC19/Aircraft-Performance-Database (S-2R-1340)"
+  ],
+  "EC20": [
+   "kiseloMlyako/SKYbrary_txt",
+   "curiosity-ai/aviation-intelligence-demo aircraft.csv"
+  ],
+  "H269": [
+   "ayaan00787/aviation-encyclopedia database.js",
+   "curiosity-ai/aviation-intelligence-demo aircraft.csv"
+  ],
+  "GA8": [
+   "nugggy/plane-spotter part7.json",
+   "CHA0S-CORP/SkySpy airframesData.js"
+  ],
+  "P208": [
+   "nugggy/plane-spotter part7.json",
+   "ayaan00787/aviation-encyclopedia database.js"
+  ],
+  "LA25": [
+   "ZurabC19/Aircraft-Performance-Database",
+   "kiseloMlyako/SKYbrary_txt",
+   "Kadepic/Provara annee_premier_vol_aeronef.jsonl"
   ]
  }
 }
