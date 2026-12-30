@@ -2212,7 +2212,14 @@
   "CHA0S-CORP/SkySpy": "web/src/components/v2/screens/airframes/airframesData.js: 200 types (dimensions, cruise speed kt, range NM, first flight), to cross-check",
   "trylinux/AirplaneFinder": "data/aircraft_types/*.json: dimensions, MAXIMUM speed and range from Wikipedia",
   "LauYeeYu/Touchdown": "packages/refdata/data/type_specs.json (dimensions, cruise speed, range, seats per type) and type_wikidata.json (first flight)",
-  "photos of airlines": "transavia320-code/spotter.github (named by registration), balancedmedia2025-del/flyingturbo-images, DavidPcpUser/imagens-aeronaves (Azul), flightsenses/flight-senses and efimovnikita/luaw-aircraft-photos (named by type)"
+  "photos of airlines": "transavia320-code/spotter.github (named by registration), balancedmedia2025-del/flyingturbo-images, DavidPcpUser/imagens-aeronaves (Azul), flightsenses/flight-senses and efimovnikita/luaw-aircraft-photos (named by type)",
+  "aeroguesser/Aircraft-Library": "about 1,170 photos whose file names give the exact type: the best place to look at a reference photo with git only",
+  "nugggy/plane-spotter photos": "app/src/main/assets/photos/*.jpg: 144 checked photos (Commons), CREDITS.md",
+  "aviatlas/t-air photos": "assets/photos/*.webp: 620 photos named by type",
+  "curiosity-ai/aviation-intelligence-demo": "data/reference/aircraft.csv: 1,285 types with the year of the first flight",
+  "Kadepic/Provara": "datasets/lecteur/annee_premier_vol_aeronef.jsonl: 1,447 years of first flight",
+  "landesbergn/tailspot": "ios/Tailspot/Tailspot/TypeInfo.json: first flight and length by ICAO code",
+  "pablopacaut17-sudo/cotes-et-routes": "f/*.html: French Wikipedia articles on aircraft"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -3851,6 +3858,38 @@
   "MU2": {
    "photo": "aeroguesser/Aircraft-Library : Mitsubishi MU-2 None G (N718EE)",
    "checked": "high wing with tip tanks, turbines under the wing, gear fairings, tall swept fin; corrected on 30/12/2026: four spaced square windows instead of seven small ones, wing, engines and gear fairings put back in their place"
+  },
+  "C152": {
+   "photo": "nugggy/plane-spotter app/src/main/assets/photos : c152.jpg (Cessna 152 G-BRNE)",
+   "checked": "single strut, door window and wrap-around rear window, swept fin with a fillet, tricycle gear without spats, two-blade propeller, wing tapered at the tips: compared, all match"
+  },
+  "R66": {
+   "photo": "aviatlas/t-air assets/photos : robinson-r66.webp",
+   "checked": "teardrop cabin with a front and a rear door, wedge-shaped rear body, very tall mast fairing, thin straight boom, two blades, tail rotor on the left with its guard, skids: compared, all match"
+  },
+  "H500": {
+   "photo": "aviatlas/t-air assets/photos : mcdonnell-md-500.webp",
+   "checked": "egg-shaped cabin with two rounded side windows, five blades on a short mast, boom from the top of the egg, T-shaped tail with small end plates, faired legs on skids: compared, all match"
+  },
+  "AA5": {
+   "photo": "aeroguesser/Aircraft-Library : Grumman_American AA-5 Traveller NG5.jpg",
+   "checked": "straight low wing with square tips, one large side window behind the windshield frame, fixed tricycle gear on leaf legs, almost straight fin, flat rear fuselage: compared, all match"
+  },
+  "S108": {
+   "photo": "aeroguesser/Aircraft-Library : Stinson 108 None NGT1.jpg",
+   "checked": "rounded cabin with two side windows, V struts, spatted wheels, tailwheel, very tall fin of the 108-3 with a straight leading edge and a long fillet, rounded wing tips: compared, all match"
+  },
+  "HUSK": {
+   "photo": "aeroguesser/Aircraft-Library : Aviat A-1C Husky GT1.jpg, Aviat A1 Husky NGT2.webp, GT2.jpg",
+   "checked": "tapered cowling and pointed spinner, tandem cabin glazed behind the wing, V struts, square wing tips, very large tyres, broad rounded fin: compared, all match"
+  },
+  "AC11": {
+   "photo": "aeroguesser/Aircraft-Library : Rockwell Commander_112 None NG5.jpg",
+   "checked": "wide cabin with two side windows, tapered low wing, swept fin with a fillet, tailplane a third of the way up the fin, two-blade propeller; gear drawn up: compared, all match"
+  },
+  "YK52": {
+   "photo": "aviatlas/t-air assets/photos : yakovlev-yak-52.webp",
+   "checked": "nine-cylinder radial in a round cowling with shutters, long framed canopy for two, tapered low wing, wheels that stay visible, rounded fin: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4010,7 +4049,45 @@
   "NH90": "drawing of tools/helicopters.py still too round compared with the photos (hull with edges)",
   "A169": "number of tail rotor blades unreadable on the photos seen",
   "YK42 YK40 DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo",
-  "C206 AA5 BE23 PA38 AC11 HUSK PA25 C188 BL8 S108 LA4 SS2P C320 COL3 PAY3 SBR1 HA4T BE65 EC20 H269 EN28": "photos seen and dimensions found, the year of the first flight is missing from a readable source",
-  "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none"
+  "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none",
+  "BL8 BE23 C320 PA38 LA4 COL3 EN28": "BL8, BE23 and C320 are drawn in tools/series4.py and compared, not published: range (BL8) or year of the first flight (BE23, C320) not found; the others: photos seen in aeroguesser/Aircraft-Library, year of the first flight missing",
+  "C206": "real difference with the published T206 is only the engine: to be drawn with an earlier nose",
+  "SBR1 HA4T": "photos seen in aeroguesser/Aircraft-Library, dimensions found, not drawn yet"
+ },
+ "drawn_series4": {
+  "note": "drawn with tools/series4.py (YK40, YK42: series3.py); sources of the dimensions and of the figures",
+  "C152": [
+   "nugggy/plane-spotter part7.json",
+   "awslabs/graphrag-toolkit wiki-aircraft-md/306162"
+  ],
+  "R66": [
+   "CHA0S-CORP/SkySpy airframesData.js",
+   "ayaan00787/aviation-encyclopedia database.js"
+  ],
+  "H500": [
+   "CHA0S-CORP/SkySpy airframesData.js",
+   "ayaan00787/aviation-encyclopedia database.js"
+  ],
+  "AA5": [
+   "awslabs/graphrag-toolkit wiki-aircraft-md/1886360",
+   "ZurabC19/Aircraft-Performance-Database (AA5 Traveler)",
+   "pablopacaut17-sudo/cotes-et-routes grumman-american-aa-5 (first flight)"
+  ],
+  "S108": [
+   "awslabs/graphrag-toolkit wiki-aircraft-md/1242958",
+   "ZurabC19/Aircraft-Performance-Database (108-3)",
+   "bigai-nlco/RAM Convair.txt (first flight)"
+  ],
+  "HUSK": [
+   "awslabs/graphrag-toolkit wiki-aircraft-md/3879469"
+  ],
+  "AC11": [
+   "ZurabC19/Aircraft-Performance-Database",
+   "CHA0S-CORP/SkySpy airframesData.js"
+  ],
+  "YK52": [
+   "CHA0S-CORP/SkySpy airframesData.js",
+   "aviatlas/t-air aircraft.json"
+  ]
  }
 }

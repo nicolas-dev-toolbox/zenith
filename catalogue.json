@@ -2753,6 +2753,62 @@
     20.88,
     17.17
    ]
+  },
+  "C152": {
+   "x": "dc152",
+   "real": [
+    7.34,
+    10.16
+   ]
+  },
+  "R66": {
+   "x": "dr66",
+   "real": [
+    8.99,
+    10.06
+   ]
+  },
+  "H500": {
+   "x": "dh500",
+   "real": [
+    9.4,
+    8.05
+   ]
+  },
+  "AA5": {
+   "x": "daa5",
+   "real": [
+    6.71,
+    9.6
+   ]
+  },
+  "S108": {
+   "x": "ds108",
+   "real": [
+    7.67,
+    10.36
+   ]
+  },
+  "HUSK": {
+   "x": "dhusk",
+   "real": [
+    6.88,
+    10.82
+   ]
+  },
+  "AC11": {
+   "x": "dac11",
+   "real": [
+    7.6,
+    9.98
+   ]
+  },
+  "YK52": {
+   "x": "dyk52",
+   "real": [
+    7.75,
+    9.3
+   ]
   }
  },
  "liveries": {
@@ -5986,6 +6042,48 @@
    280,
    998,
    1998
+  ],
+  "C152": [
+   "2",
+   198,
+   768,
+   1976
+  ],
+  "R66": [
+   "5",
+   204,
+   648,
+   2007
+  ],
+  "H500": [
+   "5",
+   248,
+   430,
+   1963
+  ],
+  "AA5": [
+   "4",
+   226,
+   932,
+   1970
+  ],
+  "S108": [
+   "4",
+   195,
+   800,
+   1944
+  ],
+  "AC11": [
+   "4",
+   263,
+   1352,
+   1970
+  ],
+  "YK52": [
+   "2",
+   204,
+   550,
+   1976
   ]
  },
  "airlines": {
@@ -9596,6 +9694,22 @@
    "sha": "68ece7318a2bade990dd91348fe5dbdc4336a888f6025892307561760b276021",
    "n": 8200
   },
+  "thumbnails/AA5.webp": {
+   "sha": "8d5804ee8d84a4c38c4517bf5aaedd19c2d464b51dfd372ccb8452b0f34323c6",
+   "n": 5820
+  },
+  "thumbnails/AA5_blue.webp": {
+   "sha": "37fbbf221316843d692ec02257e67333ae9961489de93b008d24146781e065c8",
+   "n": 7086
+  },
+  "thumbnails/AA5_red.webp": {
+   "sha": "b3459a71e198343c19d80f687f6b573c60aba3b3d89c3da00d041d2d3150994b",
+   "n": 7346
+  },
+  "thumbnails/AA5_tiger.webp": {
+   "sha": "988a297d9e91fdded8949b3ede80a43d6e97ffc25f5f497bc11c2985379b6f55",
+   "n": 7348
+  },
   "thumbnails/AAL-A19N.webp": {
    "sha": "5512f72e02f0e0200519acb893b91f85e1799d5ac535ebbb442b6f1406719d1e",
    "n": 7234
@@ -9631,6 +9745,22 @@
   "thumbnails/AAL-E190.webp": {
    "sha": "0ddf289a9a60b9be1b7c96ab9c125201da047f726d9c3a11f79cf202005607d5",
    "n": 7012
+  },
+  "thumbnails/AC11.webp": {
+   "sha": "36813fb56e9dc9eb06469293663021169e985f9301731e8381d33c6c316b0729",
+   "n": 5134
+  },
+  "thumbnails/AC11_brown.webp": {
+   "sha": "bcfc6d8a60e07b64ef57fe91cb628b52308c869ab05cdfeb58e4185ba6a8f9ce",
+   "n": 6528
+  },
+  "thumbnails/AC11_burgundy.webp": {
+   "sha": "aab817765386a05482f77db9b87dd7a5fb328e6f3c4fc4974b3ebcdbd4a1173d",
+   "n": 5930
+  },
+  "thumbnails/AC11_navy.webp": {
+   "sha": "b584734d5bcbc3c2e991e99e2d9708ef93b2d4aa470c9f2dd1344f85f5c1e466",
+   "n": 6296
   },
   "thumbnails/AC50.webp": {
    "sha": "b1f461884e625fb4753ebb31af3d41081aa08f5fd4644159b0fdc7f116e3c9ba",
@@ -11227,6 +11357,22 @@
   "thumbnails/C150_school.webp": {
    "sha": "7df5b293802720c165d60055c7c6c3db5152c035c9047847d2583d7bb8800e6f",
    "n": 7256
+  },
+  "thumbnails/C152.webp": {
+   "sha": "19e38055402813549f8e63706fbced05d180787a1c0acbd1362caf18d00c8783",
+   "n": 6296
+  },
+  "thumbnails/C152_orange.webp": {
+   "sha": "c812264acd45d5da493d2427fd433ab378d029e7ccea450f404b17a9d4904aad",
+   "n": 7538
+  },
+  "thumbnails/C152_red.webp": {
+   "sha": "97a6c091105f488d8990c7668a1a0ac5673f3f41d48390ee405df919c37420ec",
+   "n": 7922
+  },
+  "thumbnails/C152_teal.webp": {
+   "sha": "e8dde5afd8856f792283f9be0f891211c39a4da9ef359807bf774c968109e0d5",
+   "n": 7462
   },
   "thumbnails/C160.webp": {
    "sha": "3b5e4cc11a758483c5d7c5f8d22683de97af842a4c1d1125557326e8c8cfe4c8",
@@ -14260,6 +14406,22 @@
    "sha": "93ebd7149ff9d588d3c9165a14ce277f3a30caf619e6eaaafe91e77e79d1b582",
    "n": 5300
   },
+  "thumbnails/H500.webp": {
+   "sha": "e80467a335284f0b201434171477db74ca24c71a8dc2df526b89839af5dcc463",
+   "n": 7448
+  },
+  "thumbnails/H500_blue.webp": {
+   "sha": "2eb30ee8dc3cfbaea0045a99359e48c593d5c8d6bae04c4cefa304458b6dc5df",
+   "n": 8176
+  },
+  "thumbnails/H500_olive.webp": {
+   "sha": "af65c13ac1116cf79ad246ba301aae7aa52c63e1519c969728062bb9175d670e",
+   "n": 7296
+  },
+  "thumbnails/H500_yellow.webp": {
+   "sha": "8dc3bae0dba33570100b434dfcfb004553eaf00244a81d45f8364040be817ee2",
+   "n": 8044
+  },
   "thumbnails/H53S.webp": {
    "sha": "f9ff41e4e5232a68f4cee58d828b879c3ccc97378da014ec7054f298ce3a03da",
    "n": 9226
@@ -14387,6 +14549,22 @@
   "thumbnails/HURI_splinter.webp": {
    "sha": "8ddedb31755c38314870583d50979ac81da89c5636d33db42f4cc2e9336e714d",
    "n": 5984
+  },
+  "thumbnails/HUSK.webp": {
+   "sha": "d9bea67a22947772dda702c7ac733a757b20ba31cd89cd12b262b65537ffd024",
+   "n": 5968
+  },
+  "thumbnails/HUSK_blue.webp": {
+   "sha": "a29757f6b9ae55c20b462ecb9b67e028c583219676629032292d729d3943f0b5",
+   "n": 6940
+  },
+  "thumbnails/HUSK_grey.webp": {
+   "sha": "236987632c1f7c1eaab1cc544833c5f96c1a66ae876ad61b20fc1c283eb73674",
+   "n": 6220
+  },
+  "thumbnails/HUSK_yellow.webp": {
+   "sha": "1f5f77c65befe24243c5d87f7e4961579447d4c6c93512f583361b02395b8628",
+   "n": 6944
   },
   "thumbnails/HVN-A19N.webp": {
    "sha": "c22f08b8fdf4a0b8c9b3612708a67ea3753d3bb708a167ee336e2467329cd9f1",
@@ -16336,6 +16514,22 @@
    "sha": "9f388739b746f10b0e91641339df6c5c99e112a5f2d2c3a27ef8ac7b646e8541",
    "n": 9940
   },
+  "thumbnails/R66.webp": {
+   "sha": "e4551d62e2b7b240ed484e7e582e84f1878fe36005c0a0fcf158df557e08ce46",
+   "n": 6680
+  },
+  "thumbnails/R66_blue.webp": {
+   "sha": "fa124675eb85dd51c1b0a879d537133fbf4d8f44dfb2661fd3b4925532f11c0e",
+   "n": 7488
+  },
+  "thumbnails/R66_red.webp": {
+   "sha": "d9751651cbd80444a31440e3a91bd4c7d65e22df6e4608cc6e04f367a62d3096",
+   "n": 7242
+  },
+  "thumbnails/R66_silver.webp": {
+   "sha": "bd580a2ca4664024116cf495923e48620b777e4ccd8aae3cfc5ca6e2b2dcf409",
+   "n": 7324
+  },
   "thumbnails/RALL.webp": {
    "sha": "86153f6f318e01f9b51f76da84c72673eafde28324542e9731eac4f9feb80b2e",
    "n": 7570
@@ -16535,6 +16729,22 @@
   "thumbnails/RWD-DH8D.webp": {
    "sha": "0f65774f17f6da2fbc9be3d276ce084f59544128a001b57718d97d8bcf5e3729",
    "n": 8122
+  },
+  "thumbnails/S108.webp": {
+   "sha": "69d37abe837702ecb2e6f3f84f164e96a8c2526bdb770a6f59556e21f4bdcb54",
+   "n": 6788
+  },
+  "thumbnails/S108_cream.webp": {
+   "sha": "7ca8b51169673d30f67cd40157fde0e1471e077efcf3fa76def997fa0ccbb0a6",
+   "n": 8084
+  },
+  "thumbnails/S108_navy.webp": {
+   "sha": "e8d1d0bc0c9470eb35dba0c22f208b47d3aefda8cb754ab0121502f48b1a62ec",
+   "n": 7648
+  },
+  "thumbnails/S108_silver.webp": {
+   "sha": "f030556d80d836a989ebe505cdecbfcff1345aac04bf8342e9a82cca4140786c",
+   "n": 7670
   },
   "thumbnails/S22T.webp": {
    "sha": "f9b4cd88d4b1381b04b7c05cb8cc09a5996adde7a7337e9ed4cbc647ff119ea5",
@@ -17868,6 +18078,22 @@
    "sha": "621adf3f6de414e6b78cdb8b746d399d205552272cae3361623cc77649ab5fe0",
    "n": 7478
   },
+  "thumbnails/YK52.webp": {
+   "sha": "749010013769bf2b62747e3e74b5200b03d45ab926aaf62d9b73d007d6d2270c",
+   "n": 6100
+  },
+  "thumbnails/YK52_grey.webp": {
+   "sha": "88fd7caa6c95a1168ff810b336913de2584b597b5f348d52aad822c374e1a290",
+   "n": 6496
+  },
+  "thumbnails/YK52_rays.webp": {
+   "sha": "e20867b005da51481839326ee596c55b59c9e3dd74768b908eb21f41c8570936",
+   "n": 8342
+  },
+  "thumbnails/YK52_red.webp": {
+   "sha": "64e4be41f9648b9bab80b5fd1eeca07c0c61eac093779ff0fb516ab1efdfb450",
+   "n": 8144
+  },
   "thumbnails/YS11.webp": {
    "sha": "6bc3ab8f35f9e5ad2390df615b619bfbe9fd6208e195b6d18f0b7a7616a39611",
    "n": 6776
@@ -18027,6 +18253,30 @@
   "x3d/AA1_orange.webp": {
    "sha": "c806e4f456bfe78c6333a08e7868c4a0678544908aa16bdcc5819d04f28171a0",
    "n": 24290
+  },
+  "x3d/AA5_blue.webp": {
+   "sha": "46a75314459d2d80a08b4b96376c22be73a408c0769f71a42b11d960dbacce30",
+   "n": 25076
+  },
+  "x3d/AA5_red.webp": {
+   "sha": "e16b25fe4bf203f038dc740cfd2f5ee6cafcdca4633444b6bd491e360e352d55",
+   "n": 23698
+  },
+  "x3d/AA5_tiger.webp": {
+   "sha": "90adfb5b81a806b364e1bab0276a3524716031efa2e955949645bc788421aa03",
+   "n": 28038
+  },
+  "x3d/AC11_brown.webp": {
+   "sha": "c6404d5a67a0b03be80195535d0357717ceec646eb159e3ee24024d7b3b4ceda",
+   "n": 21562
+  },
+  "x3d/AC11_burgundy.webp": {
+   "sha": "42cf06c2a66df70caf8726476485f304b44b9554b083a0bba5df1d00fffc9d5b",
+   "n": 13210
+  },
+  "x3d/AC11_navy.webp": {
+   "sha": "0aa75824839496336cf50fc8a7de2cdfa8401832e5d362612eb2f5762db5616c",
+   "n": 22790
   },
   "x3d/AC50_burgundy.webp": {
    "sha": "b8270ad90018ff1679046f9a0bb42ccc34a82ab2f4c2674d223ae098924f329a",
@@ -18615,6 +18865,18 @@
   "x3d/C150_school.webp": {
    "sha": "f63c3c976d24d423cd00e1e4ea7d7ef2cdc5e15b119773bda2cd47b003013d27",
    "n": 18008
+  },
+  "x3d/C152_orange.webp": {
+   "sha": "5e2d7289b4c6ce54e81981814d0d9eff49c6823e5b5d7b1f9d605c51d960c680",
+   "n": 17268
+  },
+  "x3d/C152_red.webp": {
+   "sha": "fd299bbbd0451b8e776e44e87622ed8e89985c2250fd372846a1b60beabca0bc",
+   "n": 27820
+  },
+  "x3d/C152_teal.webp": {
+   "sha": "175f37459e13e516ce362428aa18dd5c6a31f9d9d2ef7bf6a884f0ac824a58ca",
+   "n": 22104
   },
   "x3d/C160_desert.webp": {
    "sha": "92894c7e6ab7917f4f1b8300f686644c26db171c6b9316eed339f1134fa747df",
@@ -20208,6 +20470,18 @@
    "sha": "1bf1b3f5972ebb3d23a83d5b858a17eee2e434b1e0bb9376013b4ccdd59dc133",
    "n": 6780
   },
+  "x3d/H500_blue.webp": {
+   "sha": "d70388eb848270310003349c72918f2f12a991b425aa66dd6c819d0b6faaa28d",
+   "n": 25932
+  },
+  "x3d/H500_olive.webp": {
+   "sha": "9c8a5626d18bd358c03b71ba788661e5ec6a94723f5904760e995252c3b2a5e9",
+   "n": 11626
+  },
+  "x3d/H500_yellow.webp": {
+   "sha": "6884f7e8ce559dd04b11a29840237156e510200b3776bc6ab38319497b5443bd",
+   "n": 27384
+  },
   "x3d/H53S_olive.webp": {
    "sha": "7c56be01de7abb8deb8ac3e5c1c249be67a5278eb1da59805b988a9aea42f1c8",
    "n": 10970
@@ -20295,6 +20569,18 @@
   "x3d/HURI_splinter.webp": {
    "sha": "80756e1553863374fa9c9d8d829f24ca81bf801e3876da757d65fcc741f7faf7",
    "n": 13066
+  },
+  "x3d/HUSK_blue.webp": {
+   "sha": "a528e39c11a3e97aaedc9896425ed1bbc87ca89953f211e6ae4a2c5c38f5f424",
+   "n": 15982
+  },
+  "x3d/HUSK_grey.webp": {
+   "sha": "c88ab3212008d9c00a976358675d8e9ac41df28b6bf6d9747345d2b1ed564074",
+   "n": 16074
+  },
+  "x3d/HUSK_yellow.webp": {
+   "sha": "8b011edf8f02c3e08fff0c1f8157b1ed3a9c48775be3f9c109f763fc6570226b",
+   "n": 11836
   },
   "x3d/IL18_glacier.webp": {
    "sha": "d0774941641f3c1e9f5f6cf11d725be534b156ecc0dcd3a6d097c2ed2b99b179",
@@ -21148,6 +21434,18 @@
    "sha": "1bbd08ea2dbedb1510eedc5cc28bef3a35dc36090efe987ed16914055d1821b8",
    "n": 19422
   },
+  "x3d/R66_blue.webp": {
+   "sha": "86a1283d09c8dafe6318db022a9fac503bc7d8c97466f60de961d420ef6a4e37",
+   "n": 20758
+  },
+  "x3d/R66_red.webp": {
+   "sha": "b17de7f932b10397d5ebad1d071337be5fb44dafcb6c784d513faa2a20a9dd34",
+   "n": 13436
+  },
+  "x3d/R66_silver.webp": {
+   "sha": "34e3436f6bee3956a902119ec06099067db34163a2ed418f716c8c3182a1133a",
+   "n": 15922
+  },
   "x3d/RALL_blue.webp": {
    "sha": "b765a3fdd65e105ae2af230496711a61decd5dc5b5fd8be578e61219555f977d",
    "n": 13930
@@ -21199,6 +21497,18 @@
   "x3d/RV9_red.webp": {
    "sha": "fef781d203ab42e4666bf3dde45ad8f88558050855d6a0a013a2db6fad2cb7f0",
    "n": 16972
+  },
+  "x3d/S108_cream.webp": {
+   "sha": "74eca8c69fd76f722bf454d867f1a013097fe3065101ffc6fe162d89d019017c",
+   "n": 22734
+  },
+  "x3d/S108_navy.webp": {
+   "sha": "f642122e42c27430db4684ba0e8511b58067fdc0e3105714d0edea1aed76759a",
+   "n": 18088
+  },
+  "x3d/S108_silver.webp": {
+   "sha": "34553d907259613b2911399fe9eb4ea89830add823ea737e6c04be89a014e3aa",
+   "n": 13978
   },
   "x3d/S22T_horizon.webp": {
    "sha": "0d650d9df9510f2050505ff8d3fabc5cfbf946a54347c511249f3d7d5b1ed968",
@@ -21648,6 +21958,18 @@
    "sha": "98a677ff082a9cb351a9dafb20f83f63d2b4837a8d4faa5b1359fe2a8d35a8d8",
    "n": 39878
   },
+  "x3d/YK52_grey.webp": {
+   "sha": "ae40c912cc5bae3fefeb73e4518165bcdb55d63ef5bc653f0821dd3471fa134c",
+   "n": 11776
+  },
+  "x3d/YK52_rays.webp": {
+   "sha": "b21767143d417f122001f4a977c1e43ec2b11a53c85b9f2f80f0e6e7c90bcfa5",
+   "n": 43662
+  },
+  "x3d/YK52_red.webp": {
+   "sha": "49a729dbef571413ab5c1a338b3b9ac87449725eb748c96c16ed36bb42727392",
+   "n": 20518
+  },
   "x3d/YS11_coral.webp": {
    "sha": "2dd2d6cf103adba6208d5cd2ddff73bd0218b71fffc26f643ca0de4e14e9ec0b",
    "n": 16406
@@ -22024,6 +22346,14 @@
    "sha": "2f35ded46cc6b628b1c5cdcd844a072536f3e16800813435c4cafb858d6f09e3",
    "n": 429684
   },
+  "x3d/daa5.glb": {
+   "sha": "d6da9b1e93c17701bfc35953bab8e572dd9ba81a206036caa296d761b94e4d10",
+   "n": 1239892
+  },
+  "x3d/dac11.glb": {
+   "sha": "bc926f744c75a3cab1eeefefa0fd33a868dd7772ab4bd4edb8d0d6f5c78d16d9",
+   "n": 1083740
+  },
   "x3d/daj27.glb": {
    "sha": "8aef654a95674344d165c5e0c7fe2991479d1ff11fe845f3b6910d5a4206987a",
    "n": 1525116
@@ -22091,6 +22421,10 @@
   "x3d/dc10.glb": {
    "sha": "9f8ba6b53118824b63d30d5af6565da4b332ffe547a86b652db806f244fc2a52",
    "n": 466760
+  },
+  "x3d/dc152.glb": {
+   "sha": "d2f9bc7f40e6b7181b17102ecbea947dd229574dc17d11f7f2898b28fe983ae5",
+   "n": 1240920
   },
   "x3d/dc162.glb": {
    "sha": "e154f71de8f0736df1eb19e7b938fa44a2e4bc3530e946a2b4c4e1080f45731d",
@@ -22392,6 +22726,10 @@
    "sha": "508b8ed4fe7f989ca428db99231d7f49b3d6ccd9b1750c6882bb1085d7a2f6e2",
    "n": 1246256
   },
+  "x3d/dh500.glb": {
+   "sha": "768dbb0ffb4c448803eef61979709068b64e84143abb9bcd0fc4f6068824c5db",
+   "n": 911040
+  },
   "x3d/dh82.glb": {
    "sha": "43734c096d76abbc4956736f819a3c91f78115883f97cfeec4ab9fc79837643b",
    "n": 263916
@@ -22431,6 +22769,10 @@
   "x3d/dhdjt.glb": {
    "sha": "b5897b45e80ca5c415ff79c9e70e81188faee4c4f369a2c5463527cada3f36ff",
    "n": 1264544
+  },
+  "x3d/dhusk.glb": {
+   "sha": "d0fd97dcb2c6ff81e2830645bccf6466e84c27f4e8872d8be3182d7dc6b5f741",
+   "n": 1543280
   },
   "x3d/dil18.glb": {
    "sha": "6797a68cc1d8ef62af819f603f5033ae5dde47e8ed7470ee56fa9db57a39e790",
@@ -22544,6 +22886,10 @@
    "sha": "af555912b443fa3e44d83534fc2cdd09b70690f1be522ecd8cc3800d7ab2ffe2",
    "n": 837384
   },
+  "x3d/dr66.glb": {
+   "sha": "4581c033777e184d4141d6eb90f72a8f6f0dfc4231cf795607da7b5030390611",
+   "n": 732380
+  },
   "x3d/drv10.glb": {
    "sha": "8fd8229a5eb32b48d73ff2597cf72570a4661498b0a28e5dad6d7cff1d8c21dd",
    "n": 1339152
@@ -22559,6 +22905,10 @@
   "x3d/drv9.glb": {
    "sha": "ed593bb7230a0ae1d69f2008dcbd97d51bf2a43a56cffcb9e219c48add8e88ee",
    "n": 1332532
+  },
+  "x3d/ds108.glb": {
+   "sha": "0aae5c3561692bec792d69c2bbc7078c743f7192844ff87a01bc2eb105f6e659",
+   "n": 1630696
   },
   "x3d/ds92.glb": {
    "sha": "0338b9ac85ed7bc8b45acaff6b875d32da722599cd7fe738795afb9827142a1d",
@@ -22615,6 +22965,10 @@
   "x3d/dwt9.glb": {
    "sha": "b12d4a5c014fed6afdd04975a9db7feffc7c2a91896b1a190aeeeea1f83aa49b",
    "n": 1067100
+  },
+  "x3d/dyk52.glb": {
+   "sha": "939c3fcdaca7f3c5bccc1da5593a5e47f4a8f7db1418d3ef48a37772fed9b89c",
+   "n": 1543004
   },
   "x3d/e120.glb": {
    "sha": "bc3023fae6a43352e679cd4cc24681d7570269524187a6c4934d084cf2a1dfab",
@@ -26013,7 +26367,7 @@
   },
   {
    "name": "Aircraft and helicopters drawn for Zénith",
-   "author": "Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py)",
+   "author": "Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py)",
    "license": "CC0-1.0 (original work)",
    "url": "https://github.com/nicolas-dev-toolbox/zenith",
    "files": [
@@ -26149,7 +26503,15 @@
     "x3d/dtbm9.glb",
     "x3d/dtoba.glb",
     "x3d/dtuca.glb",
-    "x3d/dwt9.glb"
+    "x3d/dwt9.glb",
+    "x3d/dc152.glb",
+    "x3d/dr66.glb",
+    "x3d/dh500.glb",
+    "x3d/daa5.glb",
+    "x3d/ds108.glb",
+    "x3d/dhusk.glb",
+    "x3d/dac11.glb",
+    "x3d/dyk52.glb"
    ]
   },
   {
@@ -28528,7 +28890,31 @@
     "x3d/YS11_coral.webp",
     "x3d/YS11_fir.webp",
     "x3d/ZERO_grey.webp",
-    "x3d/ZERO_green.webp"
+    "x3d/ZERO_green.webp",
+    "x3d/C152_orange.webp",
+    "x3d/C152_teal.webp",
+    "x3d/C152_red.webp",
+    "x3d/R66_red.webp",
+    "x3d/R66_blue.webp",
+    "x3d/R66_silver.webp",
+    "x3d/H500_yellow.webp",
+    "x3d/H500_olive.webp",
+    "x3d/H500_blue.webp",
+    "x3d/AA5_tiger.webp",
+    "x3d/AA5_blue.webp",
+    "x3d/AA5_red.webp",
+    "x3d/S108_silver.webp",
+    "x3d/S108_navy.webp",
+    "x3d/S108_cream.webp",
+    "x3d/HUSK_yellow.webp",
+    "x3d/HUSK_grey.webp",
+    "x3d/HUSK_blue.webp",
+    "x3d/AC11_brown.webp",
+    "x3d/AC11_navy.webp",
+    "x3d/AC11_burgundy.webp",
+    "x3d/YK52_red.webp",
+    "x3d/YK52_grey.webp",
+    "x3d/YK52_rays.webp"
    ]
   },
   {
@@ -35816,6 +36202,174 @@
     "n": "Red, white and blue",
     "fr": "Rouge, blanc et bleu",
     "l": 1.32
+   }
+  ],
+  "C152": [
+   {
+    "k": "orange",
+    "n": "White, orange and brown",
+    "fr": "Blanc, orange et brun",
+    "d": 1,
+    "l": 0.58
+   },
+   {
+    "k": "teal",
+    "n": "White and teal",
+    "fr": "Blanc et bleu canard",
+    "l": 0.58
+   },
+   {
+    "k": "red",
+    "n": "White and red, trainer",
+    "fr": "Blanc et rouge école",
+    "l": 0.58
+   }
+  ],
+  "R66": [
+   {
+    "k": "red",
+    "n": "Burgundy and cream",
+    "fr": "Bordeaux et crème",
+    "d": 1,
+    "l": 0.76
+   },
+   {
+    "k": "blue",
+    "n": "White and azure",
+    "fr": "Blanc et azur",
+    "l": 0.76
+   },
+   {
+    "k": "silver",
+    "n": "Silver and gold",
+    "fr": "Argent et or",
+    "l": 0.76
+   }
+  ],
+  "H500": [
+   {
+    "k": "yellow",
+    "n": "Yellow and black",
+    "fr": "Jaune et noir",
+    "d": 1,
+    "l": 0.82
+   },
+   {
+    "k": "olive",
+    "n": "Dark olive",
+    "fr": "Olive sombre",
+    "l": 0.82
+   },
+   {
+    "k": "blue",
+    "n": "White, blue and red",
+    "fr": "Blanc, bleu et rouge",
+    "l": 0.82
+   }
+  ],
+  "AA5": [
+   {
+    "k": "tiger",
+    "n": "White, orange and black",
+    "fr": "Blanc, orange et noir",
+    "d": 1,
+    "l": 0.6
+   },
+   {
+    "k": "blue",
+    "n": "White and sky blue",
+    "fr": "Blanc et bleu ciel",
+    "l": 0.6
+   },
+   {
+    "k": "red",
+    "n": "White, red and black",
+    "fr": "Blanc, rouge et noir",
+    "l": 0.6
+   }
+  ],
+  "S108": [
+   {
+    "k": "silver",
+    "n": "Silver and maroon",
+    "fr": "Argent et bordeaux",
+    "d": 1,
+    "l": 0.6
+   },
+   {
+    "k": "navy",
+    "n": "Navy and red",
+    "fr": "Bleu nuit et rouge",
+    "l": 0.6
+   },
+   {
+    "k": "cream",
+    "n": "Cream and brown",
+    "fr": "Crème et brun",
+    "l": 0.6
+   }
+  ],
+  "HUSK": [
+   {
+    "k": "yellow",
+    "n": "Yellow and black",
+    "fr": "Jaune et noir",
+    "d": 1,
+    "l": 0.46
+   },
+   {
+    "k": "grey",
+    "n": "White, grey and orange",
+    "fr": "Blanc, gris et orange",
+    "l": 0.46
+   },
+   {
+    "k": "blue",
+    "n": "Royal blue and white",
+    "fr": "Bleu roi et blanc",
+    "l": 0.46
+   }
+  ],
+  "AC11": [
+   {
+    "k": "brown",
+    "n": "White, orange and brown",
+    "fr": "Blanc, orange et brun",
+    "d": 1,
+    "l": 0.68
+   },
+   {
+    "k": "navy",
+    "n": "White, navy and gold",
+    "fr": "Blanc, bleu nuit et or",
+    "l": 0.68
+   },
+   {
+    "k": "burgundy",
+    "n": "Pearl grey and burgundy",
+    "fr": "Gris perle et bordeaux",
+    "l": 0.68
+   }
+  ],
+  "YK52": [
+   {
+    "k": "red",
+    "n": "Red, yellow and white",
+    "fr": "Rouge, jaune et blanc",
+    "d": 1,
+    "l": 0.62
+   },
+   {
+    "k": "grey",
+    "n": "Two-tone grey, blue belly",
+    "fr": "Deux gris, ventre bleu",
+    "l": 0.62
+   },
+   {
+    "k": "rays",
+    "n": "White with blue rays",
+    "fr": "Blanc à rayons bleus",
+    "l": 0.62
    }
   ]
  },
