@@ -5,32 +5,46 @@ var CHANGELOG = [
     date: '2026-12-30',
     notes: {
       en: [
+        'The passes of the Station and satellites are computed in advance again: version 1.35 had broken their alerts and the catch-up of those missed',
         'A weather balloon keeps its name above 10,700 m and gives its card: before, the highest ones stayed unidentified',
         'The code is split into small files, one per subject: nothing else changes on screen',
+        '“Show the route” stays on screen: the map went back to the circle by itself after a few seconds',
       ],
       fr: [
+        'Les passages de la Station et des satellites sont de nouveau calculés à l’avance : la 1.35 avait cassé leurs alertes et le rattrapage de ceux manqués',
         'Un ballon-sonde garde son nom au-dessus de 10 700 m et donne sa carte : avant, les plus hauts restaient non identifiés',
         'Le code est découpé en petits fichiers, un par sujet : rien d’autre ne change à l’écran',
+        '« Voir le trajet » reste affiché : la carte revenait toute seule au cercle après quelques secondes',
       ],
       es: [
+        'Los pasos de la Estación y de los satélites vuelven a calcularse por adelantado: la 1.35 había roto sus avisos y la recuperación de los perdidos',
         'Un globo sonda conserva su nombre por encima de 10 700 m y da su carta: antes, los más altos quedaban sin identificar',
         'El código está dividido en archivos pequeños, uno por tema: nada más cambia en pantalla',
+        '«Ver la ruta» se queda en pantalla: el mapa volvía solo al círculo tras unos segundos',
       ],
       de: [
+        'Die Überflüge der Station und der Satelliten werden wieder im Voraus berechnet: Version 1.35 hatte ihre Meldungen und das Nachholen verpasster Überflüge kaputt gemacht',
         'Ein Wetterballon behält über 10.700 m seinen Namen und gibt seine Karte: vorher blieben die höchsten unbekannt',
         'Der Code ist in kleine Dateien aufgeteilt, eine pro Thema: sonst ändert sich auf dem Bildschirm nichts',
+        '„Route zeigen“ bleibt auf dem Bildschirm: die Karte sprang nach ein paar Sekunden von selbst zum Kreis zurück',
       ],
       it: [
+        'I passaggi della Stazione e dei satelliti sono di nuovo calcolati in anticipo: la 1.35 aveva rotto gli avvisi e il recupero di quelli persi',
         'Un pallone sonda mantiene il suo nome sopra i 10.700 m e dà la sua carta: prima i più alti restavano non identificati',
         'Il codice è diviso in piccoli file, uno per argomento: sullo schermo non cambia altro',
+        '«Vedi la rotta» resta sullo schermo: la mappa tornava da sola al cerchio dopo qualche secondo',
       ],
       pt: [
+        'As passagens da Estação e dos satélites voltam a ser calculadas com antecedência: a 1.35 tinha estragado os alertas e a recuperação das perdidas',
         'Um balão meteorológico mantém o seu nome acima dos 10 700 m e dá a sua carta: antes, os mais altos ficavam por identificar',
         'O código está dividido em ficheiros pequenos, um por tema: nada mais muda no ecrã',
+        '«Ver a rota» fica no ecrã: o mapa voltava sozinho ao círculo ao fim de alguns segundos',
       ],
       nl: [
+        'De passages van het Station en de satellieten worden weer vooraf berekend: 1.35 had hun meldingen en het inhalen van gemiste passages kapotgemaakt',
         'Een weerballon houdt zijn naam boven 10.700 m en geeft zijn kaart: voorheen bleven de hoogste onbekend',
         'De code is opgedeeld in kleine bestanden, één per onderwerp: verder verandert er niets op het scherm',
+        '‘Toon de route’ blijft op het scherm: de kaart ging na een paar seconden vanzelf terug naar de cirkel',
       ],
     },
   },

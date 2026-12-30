@@ -46,106 +46,26 @@ export function openSettingsPage(p) {
 }
 
 export function settings() {
-  var health = JSON.parse(native.health()),
-    panel = byId('set'),
-    any = cfg.alerts || cfg.issAlerts || cfg.collect,
-    lacking = missing(health),
-    html = '';
-  panel.hidden = false;
-  if (!state.settingsPage)
-    html =
-      (native.updateState ? Updates.notices(iconFor('updates'), CHEVRON) : '') +
-      (lacking
-        ? '<button class="notice" data-pg="watch">' +
-          iconFor('ko') +
-          '<span><b>Zénith may miss some passes</b><small>' +
-          (lacking > 1 ? lacking + ' permissions are missing' : 'One permission is missing') +
-          ' to work when the app is closed.</small></span>' +
-          CHEVRON +
-          '</button>'
-        : '') +
-      '<h3>Appearance</h3><div id="ths">' +
-      THEMES.map(function (t, i) {
-        return (
-          '<button data-th="' +
-          t[0] +
-          '" class="' +
-          (cfg.theme === t[0] ? 'on' : '') +
-          '" aria-pressed="' +
-          (cfg.theme === t[0]) +
-          '"><img alt="" src="th' +
-          (i + 1) +
-          '.webp">' +
-          t[1] +
-          '</button>'
-        );
-      }).join('') +
-      '</div>' +
-      '<div class="bx grl"><div class="ln du"><span><b>Aircraft image</b></span>' +
-      chips('img', [
-        ['3d', '3D'],
-        ['photo', 'Photo'],
-      ]) +
-      '</div>' +
-      settingsRow('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatic, {0}', languageName(LG))) +
-      '</div>' +
-      '<h3>Passes</h3><div class="bx grl">' +
-      settingsRow('notif', Alerts.resume()) +
-      settingsRow(
-        'watch',
-        !any
-          ? 'Zénith stops when you close it'
-          : lacking
-            ? lacking > 1
-              ? lacking + ' permissions are missing'
-              : 'One permission is missing'
-            : 'Zénith is watching, everything is allowed',
-        lacking,
-      ) +
-      '</div>' +
-      '<h3>App</h3><div class="bx grl">' +
-      (native.updateState ? settingsRow('updates', Updates.resume(), Updates.isNew()) : '') +
-      settingsRow('models', 'Updated automatically') +
-      settingsRow('help', 'Finder and simulated aircraft') +
-      settingsRow('services', native.services ? serviceCount() : '') +
-      settingsRow('copyInfo', 'For when you change phones') +
-      settingsRow('sources', 'Sources, authors and software') +
-      settingsRow('life', 'Free, non-commercial, no account') +
-      '</div>';
+  var view = {};
+
+  view.health = JSON.parse(native.health());
+  view.panel = byId('set');
+  view.any = cfg.alerts || cfg.issAlerts || cfg.collect;
+  view.lacking = missing(view.health);
+
+  var html = '';
+  view.panel.hidden = false;
+  if (!state.settingsPage) html = homePageHtml(view);
   else if (state.settingsPage === 'notif')
     html =
       Alerts.page() +
-      (any && native.hideOngoing
+      (view.any && native.hideOngoing
         ? '<h3>Permanent notification</h3><p class="txt0">Android requires Zénith to show “Zénith is watching” while the app is closed. To hide it, tap the button, then turn off “Watch in progress”. Alerts keep coming.</p><div class="bx grl">' +
           actionRow('s5', 'Hide “Zénith is watching”') +
           '</div>'
         : '');
   else if (state.settingsPage === 'custom') html = Alerts.custom();
-  else if (state.settingsPage === 'watch')
-    html =
-      '<div class="bx grl">' +
-      switchRow('collect', 'Fill my collection', 'Zénith counts everything that passes, silently, day and night') +
-      '</div>' +
-      (any
-        ? '<h3>Permissions</h3><div class="bx grl">' +
-          permissionRow(health.notif, 's1', 'Notifications', 'Without it, no alerts', 'Allowed') +
-          (native.ios
-            ? ''
-            : permissionRow(health.battery, 's2', 'Battery', 'Samsung may stop the watch', 'Unrestricted')) +
-          permissionRow(health.always, 's4', 'Location', 'Choose “Allow all the time”', 'Always allowed') +
-          '</div>' +
-          (native.ios
-            ? '<p class="txt0">Leave Zénith in the background. If you close it by swiping it up, iOS stops the watch.</p>'
-            : '') +
-          (cfg.alerts || cfg.collect
-            ? '<h3>Battery</h3><p class="txt0">' +
-              power() +
-              '</p>' +
-              (native.ios
-                ? ''
-                : '<div class="bx grl">' + actionRow('s6', 'Exact usage', 'In the Android settings') + '</div>')
-            : '')
-        : '');
+  else if (state.settingsPage === 'watch') html = watchPageHtml(view);
   else if (state.settingsPage === 'updates') html = Updates.page(actionRow, switchRow, permissionRow);
   else if (state.settingsPage === 'models')
     html =
@@ -173,39 +93,11 @@ export function settings() {
       actionRow('cpe', 'Save a copy') +
       actionRow('cpr', 'Restore a copy', 'Replaces what is in the app') +
       '</div>';
-  else if (state.settingsPage === 'language')
-    html =
-      '<div class="bx grl lgs">' +
-      [['', 'Automatic', languageName(native.phoneLanguage ? native.phoneLanguage() : 'fr')]]
-        .concat(
-          LANGS.map(function (l) {
-            return [l[0], l[1], ''];
-          }),
-        )
-        .map(function (l) {
-          var a = (cfg.lang || '') === l[0];
-          return (
-            '<button class="ln" role="radio" aria-checked="' +
-            a +
-            '" data-k="lang" data-n="' +
-            l[0] +
-            '"><span><b lang="' +
-            l[0] +
-            '">' +
-            l[1] +
-            '</b>' +
-            (l[2] ? '<small>' + PHR('Same as the phone: {0}', l[2]) + '</small>' : '') +
-            '</span>' +
-            (a ? iconFor('ok') : '') +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div>';
+  else if (state.settingsPage === 'language') html = languagePageHtml(view);
   else if (state.settingsPage === 'life') html = Credits.life();
   else if (state.settingsPage === 'licence') html = '<p class="txt0 lict" id="lict"></p>';
   else html = Credits.page();
-  panel.innerHTML =
+  view.panel.innerHTML =
     '<div class="hd">' +
     (state.settingsPage
       ? '<button class="ic" id="sb" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>'
@@ -223,6 +115,138 @@ export function settings() {
     state.settingsPage ? PAGES[state.settingsPage][0] : 'Settings',
     Object.assign({ cut: state.settingsPage ? 56 : 0 }, F0, state.settingsPage ? { px: 26, top: 28 } : {}),
   );
+  keepThemeScroll(view);
+  paint();
+
+  backupClicks(view);
+  serviceClicks(view);
+  permissionClicks(view);
+}
+
+function homePageHtml(view) {
+  return (
+    (native.updateState ? Updates.notices(iconFor('updates'), CHEVRON) : '') +
+    (view.lacking
+      ? '<button class="notice" data-pg="watch">' +
+        iconFor('ko') +
+        '<span><b>Zénith may miss some passes</b><small>' +
+        (view.lacking > 1 ? view.lacking + ' permissions are missing' : 'One permission is missing') +
+        ' to work when the app is closed.</small></span>' +
+        CHEVRON +
+        '</button>'
+      : '') +
+    '<h3>Appearance</h3><div id="ths">' +
+    THEMES.map(function (t, i) {
+      return (
+        '<button data-th="' +
+        t[0] +
+        '" class="' +
+        (cfg.theme === t[0] ? 'on' : '') +
+        '" aria-pressed="' +
+        (cfg.theme === t[0]) +
+        '"><img alt="" src="th' +
+        (i + 1) +
+        '.webp">' +
+        t[1] +
+        '</button>'
+      );
+    }).join('') +
+    '</div>' +
+    '<div class="bx grl"><div class="ln du"><span><b>Aircraft image</b></span>' +
+    chips('img', [
+      ['3d', '3D'],
+      ['photo', 'Photo'],
+    ]) +
+    '</div>' +
+    settingsRow('language', cfg.lang ? languageName(cfg.lang) : PHR('Automatic, {0}', languageName(LG))) +
+    '</div>' +
+    '<h3>Passes</h3><div class="bx grl">' +
+    settingsRow('notif', Alerts.resume()) +
+    settingsRow(
+      'watch',
+      !view.any
+        ? 'Zénith stops when you close it'
+        : view.lacking
+          ? view.lacking > 1
+            ? view.lacking + ' permissions are missing'
+            : 'One permission is missing'
+          : 'Zénith is watching, everything is allowed',
+      view.lacking,
+    ) +
+    '</div>' +
+    '<h3>App</h3><div class="bx grl">' +
+    (native.updateState ? settingsRow('updates', Updates.resume(), Updates.isNew()) : '') +
+    settingsRow('models', 'Updated automatically') +
+    settingsRow('help', 'Finder and simulated aircraft') +
+    settingsRow('services', native.services ? serviceCount() : '') +
+    settingsRow('copyInfo', 'For when you change phones') +
+    settingsRow('sources', 'Sources, authors and software') +
+    settingsRow('life', 'Free, non-commercial, no account') +
+    '</div>'
+  );
+}
+
+function watchPageHtml(view) {
+  return (
+    '<div class="bx grl">' +
+    switchRow('collect', 'Fill my collection', 'Zénith counts everything that passes, silently, day and night') +
+    '</div>' +
+    (view.any
+      ? '<h3>Permissions</h3><div class="bx grl">' +
+        permissionRow(view.health.notif, 's1', 'Notifications', 'Without it, no alerts', 'Allowed') +
+        (native.ios
+          ? ''
+          : permissionRow(view.health.battery, 's2', 'Battery', 'Samsung may stop the watch', 'Unrestricted')) +
+        permissionRow(view.health.always, 's4', 'Location', 'Choose “Allow all the time”', 'Always allowed') +
+        '</div>' +
+        (native.ios
+          ? '<p class="txt0">Leave Zénith in the background. If you close it by swiping it up, iOS stops the watch.</p>'
+          : '') +
+        (cfg.alerts || cfg.collect
+          ? '<h3>Battery</h3><p class="txt0">' +
+            power() +
+            '</p>' +
+            (native.ios
+              ? ''
+              : '<div class="bx grl">' + actionRow('s6', 'Exact usage', 'In the Android settings') + '</div>')
+          : '')
+      : '')
+  );
+}
+
+function languagePageHtml(view) {
+  return (
+    '<div class="bx grl lgs">' +
+    [['', 'Automatic', languageName(native.phoneLanguage ? native.phoneLanguage() : 'fr')]]
+      .concat(
+        LANGS.map(function (l) {
+          return [l[0], l[1], ''];
+        }),
+      )
+      .map(function (l) {
+        var a = (cfg.lang || '') === l[0];
+        return (
+          '<button class="ln" role="radio" aria-checked="' +
+          a +
+          '" data-k="lang" data-n="' +
+          l[0] +
+          '"><span><b lang="' +
+          l[0] +
+          '">' +
+          l[1] +
+          '</b>' +
+          (l[2] ? '<small>' + PHR('Same as the phone: {0}', l[2]) + '</small>' : '') +
+          '</span>' +
+          (a ? iconFor('ok') : '') +
+          '</button>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
+}
+
+function keepThemeScroll(view) {
   if (byId('ths')) {
     var tx = themeScroll;
     if (tx == null) {
@@ -236,20 +260,23 @@ export function settings() {
     byId('ths').onclick = function (e) {
       var b = e.target.closest('[data-th]');
       if (b) {
-        var y = panel.scrollTop;
+        var y = view.panel.scrollTop;
         setTheme(b.dataset.th);
-        panel.scrollTop = y;
+        view.panel.scrollTop = y;
       }
     };
   }
-  paint();
-  function onClick(i, f) {
-    if (byId(i)) byId(i).onclick = f;
-  }
-  onClick('sb', function () {
+}
+
+function onClick(view, i, f) {
+  if (byId(i)) byId(i).onclick = f;
+}
+
+function backupClicks(view) {
+  onClick(view, 'sb', function () {
     openSettingsPage(PAGES[state.settingsPage][1]);
   });
-  onClick('cpe', function () {
+  onClick(view, 'cpe', function () {
     Col.save && Col.save();
     var o = {};
     pageMemory.forEach(function (k) {
@@ -258,21 +285,24 @@ export function settings() {
     });
     native.saveBackup(JSON.stringify(o));
   });
-  onClick('cpr', function () {
+  onClick(view, 'cpr', function () {
     native.openBackup();
   });
-  onClick('svt', testServ);
-  onClick('lvr', function () {
+}
+
+function serviceClicks(view) {
+  onClick(view, 'svt', testServ);
+  onClick(view, 'lvr', function () {
     Rejected.empty();
     toast('Images restored');
     setTimeout(function () {
       location.reload();
     }, 900);
   });
-  onClick('svo', function () {
+  onClick(view, 'svo', function () {
     native.open('https://flyitalyadsb.com/data/api/');
   });
-  onClick('svk', function () {
+  onClick(view, 'svk', function () {
     var v = byId('svi').value.trim();
     if (!/^\S{12,200}$/.test(v)) {
       toast('That does not look like a key');
@@ -286,37 +316,40 @@ export function settings() {
     settings();
     testServ();
   });
-  onClick('svx', function () {
+  onClick(view, 'svx', function () {
     native.setFi('');
     settings();
     toast('Key removed');
   });
-  onClick('lvc', function () {
+  onClick(view, 'lvc', function () {
     Live.check(true);
   });
-  Updates.clicks(onClick);
-  onClick('s1', function () {
+  Updates.clicks(onClick.bind(null, view));
+}
+
+function permissionClicks(view) {
+  onClick(view, 's1', function () {
     native.askNotif ? native.askNotif() : native.appSettings();
   });
-  onClick('s2', function () {
+  onClick(view, 's2', function () {
     native.askBattery();
   });
-  onClick('s5', function () {
+  onClick(view, 's5', function () {
     native.hideOngoing();
   });
-  onClick('s6', function () {
+  onClick(view, 's6', function () {
     toast('Tap “Battery”');
     native.appSettings();
   });
-  onClick('s4', function () {
+  onClick(view, 's4', function () {
     native.askAlways();
   });
-  onClick('s7', function () {
+  onClick(view, 's7', function () {
     cfg.azOff = cfg.elOff = 0;
     saveSettings(false);
     toast('Adjustment undone');
   });
-  onClick('s8', function () {
+  onClick(view, 's8', function () {
     state.demoMode = !state.demoMode;
     state.planes = {};
     state.flightDetails = {};

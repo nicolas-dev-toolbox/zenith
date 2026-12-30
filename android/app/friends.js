@@ -513,22 +513,29 @@ var Friends = (function () {
     );
   }
   function welcome() {
+    var view = {};
+
     var p = byId('po');
     if (!me.n && !me.L.length) return firstSteps();
-    var others = friends(),
-      mine = me.n ? [self()] : [],
-      ranking = mine
-        .concat(others)
-        .map(function (a) {
-          return { a: a, s: pointsOf(week(list(a.d))) };
-        })
-        .sort(function (x, y) {
-          return y.s - x.s;
-        }),
-      pending = requests(),
-      cheered = cheersAt(),
-      news = feed().slice(0, 40),
-      U = {};
+    var others = friends();
+
+    var mine = me.n ? [self()] : [];
+
+    var ranking = mine
+      .concat(others)
+      .map(function (a) {
+        return { a: a, s: pointsOf(week(list(a.d))) };
+      })
+      .sort(function (x, y) {
+        return y.s - x.s;
+      });
+
+    view.pending = requests();
+    view.cheered = cheersAt();
+
+    var news = feed().slice(0, 40);
+
+    var U = {};
     mine.concat(others).forEach(function (a) {
       list(a.d).forEach(function (c) {
         U[key(c)] = 1;
@@ -541,23 +548,7 @@ var Friends = (function () {
         : '<button class="notice" data-act="debut"><span><b>Create your nickname</b><small>So your friends can see your cards too.</small></span>' +
           CHV +
           '</button>') +
-      pending
-        .map(function (q) {
-          return (
-            '<div class="bx dmd"><b>' +
-            PHR('{0} follows you', escapeHtml(q.n)) +
-            '</b><div class="wr"><button class="on" data-yes="' +
-            q.p +
-            '">' +
-            'Follow back' +
-            '</button><button data-non="' +
-            q.p +
-            '">' +
-            'Ignore' +
-            '</button></div></div>'
-          );
-        })
-        .join('') +
+      pendingHtml(view) +
       friendWindow() +
       (others.length
         ? '<h3>This week</h3><div class="bx grl">' +
@@ -573,27 +564,7 @@ var Friends = (function () {
           '<div class="un1"><b>Add your first friend</b><p>Send them your link, or show them your code. Your finds will then arrive on their own.</p>' +
           pillChoice('lien', 'Add', 1) +
           '</div>') +
-      (cheered.length
-        ? '<h3>Cheers received</h3><div class="bx grl">' +
-          cheered
-            .slice(0, 5)
-            .map(function (b) {
-              var c = myCard(b.k);
-              return c
-                ? '<button class="ln" data-mine="' +
-                    escapeHtml(b.k) +
-                    '">' +
-                    crest(c) +
-                    '<span><b>' +
-                    PHR('{0} says well done', escapeHtml(b.n)) +
-                    '</b><small>' +
-                    escapeHtml(Hangar.shortTitle(c)) +
-                    '</small></span></button>'
-                : '';
-            })
-            .join('') +
-          '</div>'
-        : '') +
+      (view.cheered.length ? '<h3>Cheers received</h3><div class="bx grl">' + cheersHtml(view) + '</div>' : '') +
       (news.length
         ? '<h3>The feed</h3>' + perDay(news)
         : others.length
@@ -609,6 +580,46 @@ var Friends = (function () {
     received.vub = Date.now();
     saveRequests();
     badge();
+  }
+
+  function pendingHtml(view) {
+    return view.pending
+      .map(function (q) {
+        return (
+          '<div class="bx dmd"><b>' +
+          PHR('{0} follows you', escapeHtml(q.n)) +
+          '</b><div class="wr"><button class="on" data-yes="' +
+          q.p +
+          '">' +
+          'Follow back' +
+          '</button><button data-non="' +
+          q.p +
+          '">' +
+          'Ignore' +
+          '</button></div></div>'
+        );
+      })
+      .join('');
+  }
+
+  function cheersHtml(view) {
+    return view.cheered
+      .slice(0, 5)
+      .map(function (b) {
+        var c = myCard(b.k);
+        return c
+          ? '<button class="ln" data-mine="' +
+              escapeHtml(b.k) +
+              '">' +
+              crest(c) +
+              '<span><b>' +
+              PHR('{0} says well done', escapeHtml(b.n)) +
+              '</b><small>' +
+              escapeHtml(Hangar.shortTitle(c)) +
+              '</small></span></button>'
+          : '';
+      })
+      .join('');
   }
   function myCard(k) {
     return me.n
@@ -767,52 +778,45 @@ var Friends = (function () {
   }
   var VIEW = 'vit';
   function friendPage(s) {
-    var friend = s.p
+    var view = {};
+
+    view.friend = s.p
       ? friends().filter(function (x) {
           return x.p === s.p;
         })[0]
       : self();
-    if (!friend) {
+    if (!view.friend) {
       pageStack = [];
       return welcome();
     }
-    var cards = list(friend.d),
-      level = Game.level((friend.d && +friend.d.pt) || 0),
-      isMine = friend.isMe;
-    if (!friend.d)
+    view.cards = list(view.friend.d);
+    view.level = Game.level((view.friend.d && +view.friend.d.pt) || 0);
+    view.isMine = view.friend.isMe;
+    if (!view.friend.d)
       return place(
-        friend.n,
+        view.friend.n,
         1,
         '<p class="txt0">' +
           (enc
             ? 'Looking for their profile…'
             : 'Their profile has not arrived yet. It will come as soon as their phone has sent it.') +
           '</p><div class="wr"><button data-removed="' +
-          friend.p +
+          view.friend.p +
           '">Unfollow</button></div>',
       );
-    var showcase = (friend.d.vt || [])
-        .map(function (k) {
-          return cards.filter(function (c) {
-            return key(c) === k;
-          })[0];
-        })
-        .filter(Boolean),
-      openView = isMine ? 'vit' : VIEW,
-      html =
-        '<div class="pfl">' +
-        (isMine ? '<button class="pfb" data-act="avc" aria-label="Choose my profile picture">' : '') +
-        crest(beacon(friend.d), friend.n) +
-        (isMine
-          ? '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button>'
-          : '') +
-        '<span class="nt1"><b>' +
-        PHR('{0}, level {1}', escapeHtml(level.rank), level.n) +
-        '</b><small>' +
-        PHR('{0} cards, {1} points', formatNumber(cards.length), formatNumber(+friend.d.pt || 0)) +
-        '</small></span></div>';
-    if (!isMine)
-      html +=
+    view.showcase = (view.friend.d.vt || [])
+      .map(function (k) {
+        return view.cards.filter(function (c) {
+          return key(c) === k;
+        })[0];
+      })
+      .filter(Boolean);
+
+    var openView = view.isMine ? 'vit' : VIEW;
+
+    view.html = profileHeaderHtml(view);
+    if (!view.isMine)
+      view.html +=
         '<div class="opt pog">' +
         [
           ['vit', 'Showcase'],
@@ -826,46 +830,68 @@ var Friends = (function () {
           })
           .join('') +
         '</div>';
-    if (openView === 'vit')
-      html +=
-        '<div class="vgr">' +
-        showcase
-          .map(function (c) {
-            return '<div class="vpl">' + cardCompare(friend, c) + '</div>';
-          })
-          .join('') +
-        '</div>' +
-        (isMine
-          ? ''
-          : '<h3>Latest finds</h3><div class="gr g3">' +
-            cards
-              .slice()
-              .sort(mergeRecent)
-              .slice(0, 6)
-              .map(function (c) {
-                return cardCompare(friend, c, whenText(c.j));
-              })
-              .join('') +
-            '</div>');
+    if (openView === 'vit') windowTabHtml(view);
     else if (openView === 'tout')
-      html +=
+      view.html +=
         '<div class="gr g3">' +
-        cards
+        view.cards
           .sort(rare)
           .slice(0, 120)
           .map(function (c) {
-            return cardCompare(friend, c);
+            return cardCompare(view.friend, c);
           })
           .join('') +
         '</div>';
-    else html += compare(friend, cards);
-    if (!isMine) html += '<div class="wr fin1"><button data-removed="' + friend.p + '">Unfollow</button></div>';
+    else view.html += compare(view.friend, view.cards);
+    if (!view.isMine)
+      view.html += '<div class="wr fin1"><button data-removed="' + view.friend.p + '">Unfollow</button></div>';
     place(
-      friend.n,
+      view.friend.n,
       1,
-      html,
-      isMine ? iconButton('mont', 'mvit', 'Show off my showcase') + iconButton('reg', 'reg', 'Profile settings') : '',
+      view.html,
+      view.isMine
+        ? iconButton('mont', 'mvit', 'Show off my showcase') + iconButton('reg', 'reg', 'Profile settings')
+        : '',
     );
+  }
+
+  function profileHeaderHtml(view) {
+    return (
+      '<div class="pfl">' +
+      (view.isMine ? '<button class="pfb" data-act="avc" aria-label="Choose my profile picture">' : '') +
+      crest(beacon(view.friend.d), view.friend.n) +
+      (view.isMine
+        ? '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button>'
+        : '') +
+      '<span class="nt1"><b>' +
+      PHR('{0}, level {1}', escapeHtml(view.level.rank), view.level.n) +
+      '</b><small>' +
+      PHR('{0} cards, {1} points', formatNumber(view.cards.length), formatNumber(+view.friend.d.pt || 0)) +
+      '</small></span></div>'
+    );
+  }
+
+  function windowTabHtml(view) {
+    return (view.html +=
+      '<div class="vgr">' +
+      view.showcase
+        .map(function (c) {
+          return '<div class="vpl">' + cardCompare(view.friend, c) + '</div>';
+        })
+        .join('') +
+      '</div>' +
+      (view.isMine
+        ? ''
+        : '<h3>Latest finds</h3><div class="gr g3">' +
+          view.cards
+            .slice()
+            .sort(mergeRecent)
+            .slice(0, 6)
+            .map(function (c) {
+              return cardCompare(view.friend, c, whenText(c.j));
+            })
+            .join('') +
+          '</div>'));
   }
   function pickPicture() {
     function line(a, t, s) {
@@ -953,28 +979,7 @@ var Friends = (function () {
       if (c.j < d.j) myPoints++;
       else if (d.j < c.j) theirPoints++;
     });
-    function bar(t, left, right, z) {
-      var m = Math.max(1, left + right);
-      return (
-        '<div class="du1 z' +
-        (z || 0) +
-        '"><b class="' +
-        (left > right ? 'gg' : '') +
-        '">' +
-        formatNumber(left) +
-        '</b><span><small>' +
-        t +
-        '</small><i><u style="flex:' +
-        (left || 0.02) +
-        '"></u><u style="flex:' +
-        (right || 0.02) +
-        '"></u></i></span><b class="' +
-        (right > left ? 'gg' : '') +
-        '">' +
-        formatNumber(right) +
-        '</b></div>'
-      );
-    }
+
     var html =
       '<div class="qduo"><span>' +
       crest(beacon(profile()), me.n || 'Me') +
@@ -985,39 +990,64 @@ var Friends = (function () {
       '<b>' +
       escapeHtml(friend.n) +
       '</b></span></div>' +
-      bar('Cards', mine.length, theirs.length) +
-      bar('Points', Game.points(), +friend.d.pt || 0);
+      compareBar('Cards', mine.length, theirs.length) +
+      compareBar('Points', Game.points(), +friend.d.pt || 0);
     for (var z = 6; z > 1; z--) {
       var f = function (c) {
           return c.z === z;
         },
         x = mine.filter(f).length,
         y = theirs.filter(f).length;
-      if (x + y) html += bar(Game.NIV[z].n, x, y, z);
+      if (x + y) html += compareBar(Game.NIV[z].n, x, y, z);
     }
-    html += bar('Got first', myPoints, theirPoints);
-    function block(t, Q, q) {
-      return (
-        '<h3>' +
-        t +
-        '<small class="nbr">' +
-        formatNumber(Q.length) +
-        '</small></h3>' +
-        (Q.length
-          ? '<div class="gr g3">' +
-            Q.slice(0, 12)
-              .map(function (c) {
-                return cardCompare(q, c);
-              })
-              .join('') +
-            '</div>'
-          : '<p class="nt">None.</p>')
-      );
-    }
+    html += compareBar('Got first', myPoints, theirPoints);
+
     return (
       html +
-      block(PHR('{0} has it, you don’t', escapeHtml(friend.n)), lui, friend) +
-      block('Only you have it', alone, { p: '' })
+      compareBlock(PHR('{0} has it, you don’t', escapeHtml(friend.n)), lui, friend) +
+      compareBlock('Only you have it', alone, { p: '' })
+    );
+  }
+
+  function compareBar(t, left, right, z) {
+    var m = Math.max(1, left + right);
+    return (
+      '<div class="du1 z' +
+      (z || 0) +
+      '"><b class="' +
+      (left > right ? 'gg' : '') +
+      '">' +
+      formatNumber(left) +
+      '</b><span><small>' +
+      t +
+      '</small><i><u style="flex:' +
+      (left || 0.02) +
+      '"></u><u style="flex:' +
+      (right || 0.02) +
+      '"></u></i></span><b class="' +
+      (right > left ? 'gg' : '') +
+      '">' +
+      formatNumber(right) +
+      '</b></div>'
+    );
+  }
+
+  function compareBlock(t, Q, q) {
+    return (
+      '<h3>' +
+      t +
+      '<small class="nbr">' +
+      formatNumber(Q.length) +
+      '</small></h3>' +
+      (Q.length
+        ? '<div class="gr g3">' +
+          Q.slice(0, 12)
+            .map(function (c) {
+              return cardCompare(q, c);
+            })
+            .join('') +
+          '</div>'
+        : '<p class="nt">None.</p>')
     );
   }
   /* A friend's card, full size. */
@@ -1259,109 +1289,127 @@ var Friends = (function () {
     append(readLink(t));
   }
   byId('po').addEventListener('click', function (v) {
-    var button = v.target.closest('button,.qfi,.vac');
-    if (!button) return;
-    var data = button.dataset;
-    if (data.br) {
-      var friend = me.L.filter(function (x) {
-        return x.p === data.br;
-      })[0];
-      if (!friend) return;
-      me.b = me.b || {};
-      var B = (me.b[friend.p] = me.b[friend.p] || {});
-      if (B[data.bk]) delete B[data.bk];
-      else B[data.bk] = Date.now();
-      keep();
-      button.classList.toggle('on', !!B[data.bk]);
-      button.setAttribute('aria-pressed', !!B[data.bk]);
-      if (button.classList.contains('brg'))
-        button.querySelector('span').textContent = B[data.bk] ? 'Cheer sent' : 'Well done';
-      if (B[data.bk] && N.vibe) N.vibe('0,14,40,20');
-      clearTimeout(friend.x);
-      friend.x = setTimeout(function () {
-        delete friend.x;
-        word(friend);
-      }, 1500);
-      return;
+    var view = {};
+
+    view.button = v.target.closest('button,.qfi,.vac');
+    if (!view.button) return;
+    view.data = view.button.dataset;
+    if (view.data.br) {
+      return toggleCheer(view);
     }
-    if (data.act === 'lien') goTo({ k: 'lien' });
-    else if (data.act === 'reg') goTo({ k: 'reg' });
-    else if (data.act === 'debut' || data.act === 'nom') {
+    if (view.data.act === 'lien') goTo({ k: 'lien' });
+    else if (view.data.act === 'reg') goTo({ k: 'reg' });
+    else if (view.data.act === 'debut' || view.data.act === 'nom') {
       goTo({ k: 'debut' });
       if (me.n) byId('pn').value = me.n;
-    } else if (data.act === 'avc') goTo({ k: 'avc' });
-    else if (data.av) {
-      me.av = data.av;
+    } else if (view.data.act === 'avc') goTo({ k: 'avc' });
+    else if (view.data.av) {
+      me.av = view.data.av;
       me.h = '';
       keep();
       if (N.vibe) N.vibe('0,14');
       back();
       publishProfile(true);
-    } else if (data.act === 'mvit') revealWindow();
-    else if (data.act === 'chg') {
+    } else if (view.data.act === 'mvit') revealWindow();
+    else if (view.data.act === 'chg') {
       close();
       Hangar.open({ vit: 1 });
-    } else if (data.act === 'nlien') {
-      if (!onClick(button, 'Tap again: the old link will stop working')) return;
-      var K0 = me.K;
-      me.K = Relays.b64(Relays.randomBytes(16));
-      me.h = '';
-      keep();
-      publishProfile(true);
-      me.L.forEach(word);
-      ZENITH.toast('New link ready. The friends you follow receive it on their own.');
-    } else if (data.act === 'fin') {
-      if (!onClick(button, 'Tap again to delete')) return;
-      Relays.publish(Relays.signEvent(me.sk, [['d', 'zenith']], '')).catch(function () {});
-      me.L.forEach(function (a) {
-        Relays.publish(
-          Relays.signEvent(
-            me.sk,
-            [
-              ['d', 'zenith-' + a.p.slice(0, 32)],
-              ['p', a.p],
-            ],
-            '',
-          ),
-        ).catch(function () {});
-      });
-      me = { L: me.L };
-      keep();
-      pageStack = [];
-      show();
-      ZENITH.toast('Profile deleted');
-    } else if (data.yes) {
-      var q = received.r[data.yes];
-      append({ p: data.yes, K: q.K, n: q.n });
-    } else if (data.non) {
-      me.non = (me.non || []).concat(data.non);
-      delete received.r[data.non];
+    } else if (view.data.act === 'nlien') {
+      return renewLink(view);
+    } else if (view.data.act === 'fin') {
+      return deleteProfile(view);
+    } else if (view.data.yes) {
+      var q = received.r[view.data.yes];
+      append({ p: view.data.yes, K: q.K, n: q.n });
+    } else if (view.data.non) {
+      me.non = (me.non || []).concat(view.data.non);
+      delete received.r[view.data.non];
       keep();
       saveRequests();
       show();
-    } else if (data.removed) {
-      if (!onClick(button, 'Tap again to unfollow')) return;
-      me.L = me.L.filter(function (a) {
-        return a.p !== data.removed;
-      });
-      delete received.p[data.removed];
-      keep();
-      saveRequests();
-      pageStack = [];
+    } else if (view.data.removed) {
+      return unfollow(view);
+    } else if (view.data.view) {
+      VIEW = view.data.view;
       show();
-    } else if (data.view) {
-      VIEW = data.view;
-      show();
-    } else if (data.present) {
-      var k = data.present.split('|');
+    } else if (view.data.present) {
+      var k = view.data.present.split('|');
       reveal(k[0], k[1]);
-    } else if (data.mine) goTo({ k: 'carte', p: '', c: data.mine });
-    else if (data.friend !== undefined) goTo({ k: 'friend', p: data.friend });
+    } else if (view.data.mine) goTo({ k: 'carte', p: '', c: view.data.mine });
+    else if (view.data.friend !== undefined) goTo({ k: 'friend', p: view.data.friend });
     else {
-      var f = button.closest('.qfi');
+      var f = view.button.closest('.qfi');
       if (f) goTo({ k: 'carte', p: f.dataset.cp, c: f.dataset.ck });
     }
   });
+
+  function toggleCheer(view) {
+    var friend = me.L.filter(function (x) {
+      return x.p === view.data.br;
+    })[0];
+    if (!friend) return;
+    me.b = me.b || {};
+    var B = (me.b[friend.p] = me.b[friend.p] || {});
+    if (B[view.data.bk]) delete B[view.data.bk];
+    else B[view.data.bk] = Date.now();
+    keep();
+    view.button.classList.toggle('on', !!B[view.data.bk]);
+    view.button.setAttribute('aria-pressed', !!B[view.data.bk]);
+    if (view.button.classList.contains('brg'))
+      view.button.querySelector('span').textContent = B[view.data.bk] ? 'Cheer sent' : 'Well done';
+    if (B[view.data.bk] && N.vibe) N.vibe('0,14,40,20');
+    clearTimeout(friend.x);
+    friend.x = setTimeout(function () {
+      delete friend.x;
+      word(friend);
+    }, 1500);
+    return;
+  }
+
+  function renewLink(view) {
+    if (!onClick(view.button, 'Tap again: the old link will stop working')) return;
+    var K0 = me.K;
+    me.K = Relays.b64(Relays.randomBytes(16));
+    me.h = '';
+    keep();
+    publishProfile(true);
+    me.L.forEach(word);
+    ZENITH.toast('New link ready. The friends you follow receive it on their own.');
+  }
+
+  function deleteProfile(view) {
+    if (!onClick(view.button, 'Tap again to delete')) return;
+    Relays.publish(Relays.signEvent(me.sk, [['d', 'zenith']], '')).catch(function () {});
+    me.L.forEach(function (a) {
+      Relays.publish(
+        Relays.signEvent(
+          me.sk,
+          [
+            ['d', 'zenith-' + a.p.slice(0, 32)],
+            ['p', a.p],
+          ],
+          '',
+        ),
+      ).catch(function () {});
+    });
+    me = { L: me.L };
+    keep();
+    pageStack = [];
+    show();
+    ZENITH.toast('Profile deleted');
+  }
+
+  function unfollow(view) {
+    if (!onClick(view.button, 'Tap again to unfollow')) return;
+    me.L = me.L.filter(function (a) {
+      return a.p !== view.data.removed;
+    });
+    delete received.p[view.data.removed];
+    keep();
+    saveRequests();
+    pageStack = [];
+    show();
+  }
   function onClick(b, t) {
     if (b.dataset.armed) return true;
     b.dataset.armed = 1;

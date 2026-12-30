@@ -128,40 +128,13 @@ function tints(light) {
   return o;
 }
 export async function decor(light, sun, space) {
-  const N = await tex(),
-    colors = tints(light),
-    night = space ? 0 : 1 - Math.max(0, Math.min(1, (light.el + 9) / 7)),
-    overcast = Math.max(0, Math.min(1, (light.cloud - 0.55) / 0.35));
-  const uniforms = {
-    iP: { value: new T.Matrix4() },
-    cR: { value: new T.Matrix3() },
-    N: { value: N },
-    t: { value: 40 + Math.random() * 400 },
-    S: { value: sun.clone().normalize() },
-    Lu: { value: new T.Vector3(-0.56, 0.115, -0.8).normalize() },
-    zen: { value: colors[0] },
-    hor: { value: colors[1] },
-    hso: { value: colors[2] },
-    lit: { value: colors[3] },
-    shade: { value: colors[4] },
-    sol: { value: colors[5] },
-    cov: {
-      value: light.orage
-        ? 0.74
-        : light.rain
-          ? 0.7
-          : Math.max(0.36, Math.min(0.72, 0.4 + 0.34 * light.cloud + (light.am ? 0.16 : 0) - (night > 0.5 ? 0.05 : 0))),
-    },
-    skyAmount: { value: light.rain ? 1 : overcast },
-    nightAmount: { value: night },
-    lin: { value: 0 },
-    lightning: { value: 0 },
-    ecP: { value: new T.Vector3(1, 0.1, 0) },
-    rainAmount: { value: light.rain ? 1 : 0 },
-    esp: { value: space ? light.esp || 1 : 0 },
-    pas: { value: 22 },
-    brume: { value: light.rain ? 2.4 : light.am ? 1.9 : 1 + overcast * 0.5 },
-  };
+  var view = { light: light, sun: sun, space: space };
+
+  view.N = await tex();
+  view.colors = tints(view.light);
+  view.night = view.space ? 0 : 1 - Math.max(0, Math.min(1, (view.light.el + 9) / 7));
+  view.overcast = Math.max(0, Math.min(1, (view.light.cloud - 0.55) / 0.35));
+  const uniforms = cloudUniforms(view);
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const dome = new T.Mesh(
@@ -200,7 +173,7 @@ export async function decor(light, sun, space) {
     },
     progress(dt, fixed) {
       if (!fixed) uniforms.t.value += dt;
-      if (light.orage && !fixed) {
+      if (view.light.orage && !fixed) {
         pro -= dt;
         if (pro < 0) {
           pro = 2.6 + Math.random() * 5;
@@ -222,5 +195,44 @@ export async function decor(light, sun, space) {
       geo.dispose();
       dome.material.dispose();
     },
+  };
+}
+
+function cloudUniforms(view) {
+  return {
+    iP: { value: new T.Matrix4() },
+    cR: { value: new T.Matrix3() },
+    N: { value: view.N },
+    t: { value: 40 + Math.random() * 400 },
+    S: { value: view.sun.clone().normalize() },
+    Lu: { value: new T.Vector3(-0.56, 0.115, -0.8).normalize() },
+    zen: { value: view.colors[0] },
+    hor: { value: view.colors[1] },
+    hso: { value: view.colors[2] },
+    lit: { value: view.colors[3] },
+    shade: { value: view.colors[4] },
+    sol: { value: view.colors[5] },
+    cov: {
+      value: view.light.orage
+        ? 0.74
+        : view.light.rain
+          ? 0.7
+          : Math.max(
+              0.36,
+              Math.min(
+                0.72,
+                0.4 + 0.34 * view.light.cloud + (view.light.am ? 0.16 : 0) - (view.night > 0.5 ? 0.05 : 0),
+              ),
+            ),
+    },
+    skyAmount: { value: view.light.rain ? 1 : view.overcast },
+    nightAmount: { value: view.night },
+    lin: { value: 0 },
+    lightning: { value: 0 },
+    ecP: { value: new T.Vector3(1, 0.1, 0) },
+    rainAmount: { value: view.light.rain ? 1 : 0 },
+    esp: { value: view.space ? view.light.esp || 1 : 0 },
+    pas: { value: 22 },
+    brume: { value: view.light.rain ? 2.4 : view.light.am ? 1.9 : 1 + view.overcast * 0.5 },
   };
 }

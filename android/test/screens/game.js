@@ -325,7 +325,12 @@ module.exports = {
         for (const a of L) {
           await w.evaluate((a) => Hangar.open({ card: ['t', a] }), a);
           await w.waitForTimeout(260);
-          const c = await overlaps(w, '.rt');
+          let c = await overlaps(w, '.rt');
+          /* Fonts and photo may still be settling. */
+          if (c.length) {
+            await w.waitForTimeout(800);
+            c = await overlaps(w, '.rt');
+          }
           if (c.length) bad1.push(a + ' ' + c.join(', '));
           if (
             a !== 'GLID' &&

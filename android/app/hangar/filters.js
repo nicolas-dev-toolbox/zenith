@@ -138,107 +138,120 @@ export function passesFilters(f, except) {
 }
 
 export function listOf() {
-  var openTab = state.tab,
-    filters = tabFilters[openTab],
-    items = baseItems(openTab, state.category).filter(passesFilters(filters)),
-    groups = [];
-  if (openTab === 'vus') {
-    var today = new Date().toDateString(),
-      yesterday = new Date(Date.now() - 864e5).toDateString(),
-      jr = '';
-    if (filters.tri === 'anc') items.reverse();
-    if (filters.tri === 'rare')
-      items.sort(function (a, b) {
-        return rankOf(b) - rankOf(a) || b.l - a.l;
-      });
-    if (filters.tri === 'pres')
-      items.sort(function (a, b) {
-        return (a.d == null ? 999 : a.d) - (b.d == null ? 999 : b.d);
-      });
-    items.forEach(function (v) {
-      if (!filters.tri || filters.tri === 'anc') {
-        var j = new Date(v.l).toDateString();
-        if (j !== jr) {
-          jr = j;
-          groups.push(j === today ? 'Today' : j === yesterday ? 'Yesterday' : shortDay(v.l));
-        }
-      }
-      groups.push([seenRow, v]);
-    });
-    return groups;
+  var view = {};
+
+  view.openTab = state.tab;
+  view.filters = tabFilters[view.openTab];
+  view.items = baseItems(view.openTab, state.category).filter(passesFilters(view.filters));
+  view.groups = [];
+  if (view.openTab === 'vus') {
+    return journalGroups(view);
   }
   var nameOf = function (x) {
-      return typeof x === 'string' ? shownName(x) : x.n;
-    },
-    flying = function (x) {
-      var c = RARE.t[x];
-      return c ? c.n : 0;
-    },
-    Z = {};
-  items.forEach(function (x) {
+    return typeof x === 'string' ? shownName(x) : x.n;
+  };
+
+  view.flying = function (x) {
+    var c = RARE.t[x];
+    return c ? c.n : 0;
+  };
+
+  var Z = {};
+  view.items.forEach(function (x) {
     Z[idOf(x)] = rarityOf(x);
   });
-  var stat = function (x) {
-      return Z[idOf(x)];
-    },
-    byName = function (x, y) {
-      return nameOf(x).localeCompare(nameOf(y), 'fr', { numeric: true });
-    };
-  if (filters.tri === 'rare' || (openTab === 'todo' && !filters.tri)) {
-    var rec =
-      openTab === 'col'
-        ? function (x, y) {
-            return ownedEntry(y).l - ownedEntry(x).l;
-          }
-        : function (x, y) {
-            return flying(y) - flying(x);
-          };
-    items.sort(function (x, y) {
-      return (
-        (filters.tri === 'rare' ? stat(y) - stat(x) : stat(x) - stat(y)) ||
-        (filters.tri === 'rare' ? (y.k === 'iss') - (x.k === 'iss') : 0) ||
-        rec(x, y) ||
-        0
-      );
-    });
-    var c0 = 0;
-    items.forEach(function (item) {
-      if (stat(item) !== c0) {
-        c0 = stat(item);
-        groups.push(
-          Game.NIV[c0].n +
-            '<small>' +
-            ZENITH.fr(
-              items.filter(function (y) {
-                return stat(y) === c0;
-              }).length,
-            ) +
-            (openTab === 'todo' ? ' to find' : '') +
-            '</small>',
-        );
-      }
-      groups.push([itemRow, item]);
-    });
-    return groups;
+  view.stat = function (x) {
+    return Z[idOf(x)];
+  };
+
+  var byName = function (x, y) {
+    return nameOf(x).localeCompare(nameOf(y), 'fr', { numeric: true });
+  };
+  if (view.filters.tri === 'rare' || (view.openTab === 'todo' && !view.filters.tri)) {
+    return rarityGroups(view);
   }
-  if (filters.tri === 'nom') items.sort(byName);
-  else if (filters.tri === 'n')
-    items.sort(function (x, y) {
+  if (view.filters.tri === 'nom') view.items.sort(byName);
+  else if (view.filters.tri === 'n')
+    view.items.sort(function (x, y) {
       return ownedEntry(y).n - ownedEntry(x).n || ownedEntry(y).l - ownedEntry(x).l;
     });
-  else if (filters.tri === 'pres')
-    items.sort(function (x, y) {
+  else if (view.filters.tri === 'pres')
+    view.items.sort(function (x, y) {
       var a = ownedEntry(x).d,
         b = ownedEntry(y).d;
       return (a == null ? 999 : a) - (b == null ? 999 : b);
     });
   else
-    items.sort(function (x, y) {
+    view.items.sort(function (x, y) {
       return ownedEntry(y).l - ownedEntry(x).l;
     });
-  return items.map(function (x) {
+  return view.items.map(function (x) {
     return [itemRow, x];
   });
+}
+
+function journalGroups(view) {
+  var today = new Date().toDateString(),
+    yesterday = new Date(Date.now() - 864e5).toDateString(),
+    jr = '';
+  if (view.filters.tri === 'anc') view.items.reverse();
+  if (view.filters.tri === 'rare')
+    view.items.sort(function (a, b) {
+      return rankOf(b) - rankOf(a) || b.l - a.l;
+    });
+  if (view.filters.tri === 'pres')
+    view.items.sort(function (a, b) {
+      return (a.d == null ? 999 : a.d) - (b.d == null ? 999 : b.d);
+    });
+  view.items.forEach(function (v) {
+    if (!view.filters.tri || view.filters.tri === 'anc') {
+      var j = new Date(v.l).toDateString();
+      if (j !== jr) {
+        jr = j;
+        view.groups.push(j === today ? 'Today' : j === yesterday ? 'Yesterday' : shortDay(v.l));
+      }
+    }
+    view.groups.push([seenRow, v]);
+  });
+  return view.groups;
+}
+
+function rarityGroups(view) {
+  var rec =
+    view.openTab === 'col'
+      ? function (x, y) {
+          return ownedEntry(y).l - ownedEntry(x).l;
+        }
+      : function (x, y) {
+          return view.flying(y) - view.flying(x);
+        };
+  view.items.sort(function (x, y) {
+    return (
+      (view.filters.tri === 'rare' ? view.stat(y) - view.stat(x) : view.stat(x) - view.stat(y)) ||
+      (view.filters.tri === 'rare' ? (y.k === 'iss') - (x.k === 'iss') : 0) ||
+      rec(x, y) ||
+      0
+    );
+  });
+  var c0 = 0;
+  view.items.forEach(function (item) {
+    if (view.stat(item) !== c0) {
+      c0 = view.stat(item);
+      view.groups.push(
+        Game.NIV[c0].n +
+          '<small>' +
+          ZENITH.fr(
+            view.items.filter(function (y) {
+              return view.stat(y) === c0;
+            }).length,
+          ) +
+          (view.openTab === 'todo' ? ' to find' : '') +
+          '</small>',
+      );
+    }
+    view.groups.push([itemRow, item]);
+  });
+  return view.groups;
 }
 
 /* The categories, shared by the three tabs; the number is that of the open tab. */

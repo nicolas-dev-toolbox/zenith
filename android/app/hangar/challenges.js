@@ -100,9 +100,13 @@ function seriesHeader() {
 }
 
 export function challenges() {
-  var notices = Game.notices(),
-    daysLeft = Math.max(1, Math.ceil((notices.s + 6048e5 - Date.now()) / 864e5)),
-    G = Col.game();
+  var view = {};
+
+  view.notices = Game.notices();
+
+  var daysLeft = Math.max(1, Math.ceil((view.notices.s + 6048e5 - Date.now()) / 864e5));
+
+  var G = Col.game();
   var best = [];
   ['t', 's'].forEach(function (k) {
     var L = Col.all(k);
@@ -136,122 +140,138 @@ export function challenges() {
     '<h3>Today’s missions<small>+' +
     Game.VAULT +
     ' points if all are done</small></h3>' +
-    Game.missions()
-      .map(function (mission) {
-        return (
-          '<div class="df tf' +
-          (mission.ok ? ' ok' : '') +
-          '"><i class="ck' +
-          (mission.ok ? ' on' : '') +
-          '"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19 7"/></svg></i><div><div class="dt"><b>' +
-          escapeHtml(mission.n) +
-          '</b><span>' +
-          mission.v +
-          ' of ¦out of' +
-          mission.m +
-          '</span></div>' +
-          gauge(mission.v, mission.m) +
-          '<small>' +
-          (mission.ok ? 'Done, +' : '+') +
-          Game.MPT +
-          ' points</small></div></div>'
-        );
-      })
-      .join('') +
+    missionsHtml(view) +
     '<div class="gr"><h3>Wanted<small>ends in ' +
     daysLeft +
     (daysLeft > 1 ? ' days' : ' day') +
     '</small></h3>' +
-    notices.L.map(function (c) {
-      var i = c[1],
-        ok = !!c[2];
-      return cardRow(
-        'type',
-        i,
-        shownName(i),
-        ok ? 'Found, +' + Game.bonus(c) + ' points' : 'Bounty: ' + Game.bonus(c) + ' points',
-        thumbnailFor(i),
-        !ok,
-        silhouette(i),
-        '',
-        1,
-        Game.r('t', i),
-      );
-    }).join('') +
+    wantedHtml(view) +
     '</div><h3>Series to complete</h3>' +
-    Game.SETS.map(function (s) {
-      return {
-        s: s,
-        h: s.L.filter(function (i) {
-          return Col.has(s.k, i);
-        }).length,
-      };
-    })
-      .sort(function (a, b) {
-        return ((b.h / b.s.L.length) % 1) - ((a.h / a.s.L.length) % 1);
-      })
-      .map(function (group) {
-        var set = group.s,
-          total = set.L.length;
-        return (
-          '<div class="df' +
-          (group.h === total ? ' ok' : '') +
-          '"><div class="dt"><b>' +
-          escapeHtml(set.n) +
-          '</b><span>' +
-          group.h +
-          ' of ¦out of' +
-          total +
-          '</span></div>' +
-          gauge(group.h, total) +
-          '<div class="wr mi">' +
-          set.L.map(function (i) {
-            return (
-              '<button data-go="type" data-v="' +
-              i +
-              '" class="' +
-              (Col.has(set.k, i) ? 'on' : '') +
-              '">' +
-              escapeHtml(shorten(i)) +
-              '</button>'
-            );
-          }).join('') +
-          '</div><small>' +
-          (group.h === total ? 'Series complete, +' + set.x + ' points' : set.x + ' points once complete') +
-          '</small></div>'
-        );
-      })
-      .join('') +
+    setsHtml(view) +
     '<h3>Trophies</h3>' +
-    Game.CHALLENGES.map(function (challenge) {
-      var value = Game.val(challenge),
-        stepsDone = Game.isDone(challenge),
-        steps = challenge.pal.length,
-        goal = challenge.pal[Math.min(stepsDone, steps - 1)];
+    trophiesHtml(view)
+  );
+}
+
+function missionsHtml(view) {
+  return Game.missions()
+    .map(function (mission) {
       return (
         '<div class="df tf' +
-        (stepsDone === steps ? ' ok' : '') +
-        '">' +
-        trophyRow(stepsDone) +
-        '<div><div class="dt"><b>' +
-        escapeHtml(challenge.n) +
+        (mission.ok ? ' ok' : '') +
+        '"><i class="ck' +
+        (mission.ok ? ' on' : '') +
+        '"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19 7"/></svg></i><div><div class="dt"><b>' +
+        escapeHtml(mission.n) +
         '</b><span>' +
-        (stepsDone ? Game.PAL[stepsDone - 1] : 'To earn') +
-        '</span></div>' +
-        gauge(value, goal) +
-        '<small>' +
-        ZENITH.fr(value) +
+        mission.v +
         ' of ¦out of' +
-        ZENITH.fr(goal) +
-        ' ' +
-        escapeHtml(singular(challenge.d, goal)) +
-        (stepsDone === steps
-          ? ', complete'
-          : ', ' + Game.PAL[stepsDone].toLowerCase() + ': +' + Game.reward(challenge, stepsDone) + ' points') +
-        '</small></div></div>'
+        mission.m +
+        '</span></div>' +
+        gauge(mission.v, mission.m) +
+        '<small>' +
+        (mission.ok ? 'Done, +' : '+') +
+        Game.MPT +
+        ' points</small></div></div>'
       );
-    }).join('')
-  );
+    })
+    .join('');
+}
+
+function wantedHtml(view) {
+  return view.notices.L.map(function (c) {
+    var i = c[1],
+      ok = !!c[2];
+    return cardRow(
+      'type',
+      i,
+      shownName(i),
+      ok ? 'Found, +' + Game.bonus(c) + ' points' : 'Bounty: ' + Game.bonus(c) + ' points',
+      thumbnailFor(i),
+      !ok,
+      silhouette(i),
+      '',
+      1,
+      Game.r('t', i),
+    );
+  }).join('');
+}
+
+function setsHtml(view) {
+  return Game.SETS.map(function (s) {
+    return {
+      s: s,
+      h: s.L.filter(function (i) {
+        return Col.has(s.k, i);
+      }).length,
+    };
+  })
+    .sort(function (a, b) {
+      return ((b.h / b.s.L.length) % 1) - ((a.h / a.s.L.length) % 1);
+    })
+    .map(function (group) {
+      var set = group.s,
+        total = set.L.length;
+      return (
+        '<div class="df' +
+        (group.h === total ? ' ok' : '') +
+        '"><div class="dt"><b>' +
+        escapeHtml(set.n) +
+        '</b><span>' +
+        group.h +
+        ' of ¦out of' +
+        total +
+        '</span></div>' +
+        gauge(group.h, total) +
+        '<div class="wr mi">' +
+        set.L.map(function (i) {
+          return (
+            '<button data-go="type" data-v="' +
+            i +
+            '" class="' +
+            (Col.has(set.k, i) ? 'on' : '') +
+            '">' +
+            escapeHtml(shorten(i)) +
+            '</button>'
+          );
+        }).join('') +
+        '</div><small>' +
+        (group.h === total ? 'Series complete, +' + set.x + ' points' : set.x + ' points once complete') +
+        '</small></div>'
+      );
+    })
+    .join('');
+}
+
+function trophiesHtml(view) {
+  return Game.CHALLENGES.map(function (challenge) {
+    var value = Game.val(challenge),
+      stepsDone = Game.isDone(challenge),
+      steps = challenge.pal.length,
+      goal = challenge.pal[Math.min(stepsDone, steps - 1)];
+    return (
+      '<div class="df tf' +
+      (stepsDone === steps ? ' ok' : '') +
+      '">' +
+      trophyRow(stepsDone) +
+      '<div><div class="dt"><b>' +
+      escapeHtml(challenge.n) +
+      '</b><span>' +
+      (stepsDone ? Game.PAL[stepsDone - 1] : 'To earn') +
+      '</span></div>' +
+      gauge(value, goal) +
+      '<small>' +
+      ZENITH.fr(value) +
+      ' of ¦out of' +
+      ZENITH.fr(goal) +
+      ' ' +
+      escapeHtml(singular(challenge.d, goal)) +
+      (stepsDone === steps
+        ? ', complete'
+        : ', ' + Game.PAL[stepsDone].toLowerCase() + ': +' + Game.reward(challenge, stepsDone) + ' points') +
+      '</small></div></div>'
+    );
+  }).join('');
 }
 
 function shorten(t) {

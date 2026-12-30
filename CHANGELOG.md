@@ -4,8 +4,10 @@ Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
 ## 1.36 (2026-12-30)
 
+- The passes of the Station and satellites are computed in advance again: version 1.35 had broken their alerts and the catch-up of those missed
 - A weather balloon keeps its name above 10,700 m and gives its card: before, the highest ones stayed unidentified
 - The code is split into small files, one per subject: nothing else changes on screen
+- “Show the route” stays on screen: the map went back to the circle by itself after a few seconds
 
 ## 1.35 (2026-12-29)
 

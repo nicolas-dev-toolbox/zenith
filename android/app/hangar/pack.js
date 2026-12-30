@@ -8,9 +8,11 @@ import { revealCards } from './reveal.js';
 import { state } from './state.js';
 
 export function openPack(pack) {
+  var view = { pack: pack };
+
   var page = byId('hg'),
-    n = pack.all.length,
-    level = pack.L[pack.L.length - 1].z,
+    n = view.pack.all.length,
+    level = view.pack.L[view.pack.L.length - 1].z,
     token = state.drawToken;
   page.className = 'page rv pk z' + level;
   page.innerHTML =
@@ -22,94 +24,104 @@ export function openPack(pack) {
     ' cards</small></span></button><p class="pi">Tear the top with your finger</p></div>';
   drawRays(page, level);
   Card.prepare(
-    pack.L.map(function (x) {
+    view.pack.L.map(function (x) {
       var c = /cv-\S+/.exec(cardLook(x.k, x.id, x.ed));
       return { z: x.z, c: c && c[0] };
     }),
   );
-  pack.L.forEach(function (x) {
+  view.pack.L.forEach(function (x) {
     var d = document.createElement('i');
     d.innerHTML = visualOf(x);
     var im = d.querySelector('img');
     if (im && im.decode) {
-      (pack.im = pack.im || []).push(im);
+      (view.pack.im = view.pack.im || []).push(im);
       im.decode().catch(function () {});
     }
   });
   byId('rs').onclick = goBack;
   byId('pq').onclick = function () {
-    if (pack.pq || byId('pq').dataset.non) return;
-    pack.pq = 1;
+    if (view.pack.pq || byId('pq').dataset.non) return;
+    view.pack.pq = 1;
     page.classList.add('opening');
     vibrate('0,20,60,30,40,60');
     sparkles(byId('rp'), 30 + level * 12, level);
     setTimeout(
       function () {
-        if (token === state.drawToken) revealCards(pack);
+        if (token === state.drawToken) revealCards(view.pack);
       },
       reducedMotion() ? 0 : 480,
     );
   };
   page.scrollTop = 0;
   /* The strip comes off under the finger, either way; a simple tap opens too. */
-  var wrapper = byId('pq'),
-    drag = null,
-    tornAt = 0,
-    pa = wrapper.querySelector('.pa'),
-    pc = wrapper.querySelector('.pc');
-  wrapper.style.touchAction = 'none';
-  function place(f, g) {
-    var a = (f * 100).toFixed(1) + '%';
-    wrapper.style.setProperty('--df', a);
-    wrapper.style.setProperty('--rf', ((1 - f) * 100).toFixed(1) + '%');
-    pc.style.transformOrigin = (g ? 100 - f * 100 : f * 100).toFixed(1) + '% 100%';
-    pc.style.transform =
-      'rotate(' + ((g ? 1 : -1) * f * -22).toFixed(1) + 'deg) translateY(' + (-f * 7).toFixed(1) + 'px)';
-    wrapper.classList.toggle('gau', !!g);
-    wrapper.classList.toggle('dech', f > 0);
-  }
-  wrapper.addEventListener('pointerdown', function (e) {
-    if (pack.pq) return;
-    drag = { id: e.pointerId, x: e.clientX, on: false };
-    tornAt = 0;
+  view.wrapper = byId('pq');
+  view.drag = null;
+  view.tornAt = 0;
+
+  var pa = view.wrapper.querySelector('.pa');
+
+  view.pc = view.wrapper.querySelector('.pc');
+  view.wrapper.style.touchAction = 'none';
+
+  pullStrip(view);
+
+  view.wrapper.addEventListener('pointerup', releasePack.bind(null, view));
+  view.wrapper.addEventListener('pointercancel', releasePack.bind(null, view));
+}
+
+function placeStrip(view, f, g) {
+  var a = (f * 100).toFixed(1) + '%';
+  view.wrapper.style.setProperty('--df', a);
+  view.wrapper.style.setProperty('--rf', ((1 - f) * 100).toFixed(1) + '%');
+  view.pc.style.transformOrigin = (g ? 100 - f * 100 : f * 100).toFixed(1) + '% 100%';
+  view.pc.style.transform =
+    'rotate(' + ((g ? 1 : -1) * f * -22).toFixed(1) + 'deg) translateY(' + (-f * 7).toFixed(1) + 'px)';
+  view.wrapper.classList.toggle('gau', !!g);
+  view.wrapper.classList.toggle('dech', f > 0);
+}
+
+function releasePack(view, e) {
+  if (!view.drag || e.pointerId !== view.drag.id) return;
+  var d = view.drag;
+  view.drag = null;
+  if (!d.on) return;
+  if (d.f > 0.55 && e.type === 'pointerup') return byId('pq').onclick();
+  placeStrip(view, 0);
+  view.wrapper.style.animation = '';
+  view.wrapper.dataset.non = '1';
+  setTimeout(function () {
+    delete view.wrapper.dataset.non;
+  }, 60);
+}
+
+function pullStrip(view) {
+  view.wrapper.addEventListener('pointerdown', function (e) {
+    if (view.pack.pq) return;
+    view.drag = { id: e.pointerId, x: e.clientX, on: false };
+    view.tornAt = 0;
   });
-  wrapper.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id || pack.pq) return;
-    var dx = e.clientX - drag.x;
-    if (!drag.on) {
+  view.wrapper.addEventListener('pointermove', function (e) {
+    if (!view.drag || e.pointerId !== view.drag.id || view.pack.pq) return;
+    var dx = e.clientX - view.drag.x;
+    if (!view.drag.on) {
       if (Math.abs(dx) < 8) return;
-      drag.on = true;
-      drag.g = dx < 0;
-      wrapper.style.animation = 'none';
+      view.drag.on = true;
+      view.drag.g = dx < 0;
+      view.wrapper.style.animation = 'none';
       try {
-        wrapper.setPointerCapture(drag.id);
+        view.wrapper.setPointerCapture(view.drag.id);
       } catch (x) {}
     }
-    var f = (drag.f = Math.max(0, Math.min(1, (drag.g ? -dx : dx) / (wrapper.offsetWidth * 0.78))));
-    place(f, drag.g);
+    var f = (view.drag.f = Math.max(0, Math.min(1, (view.drag.g ? -dx : dx) / (view.wrapper.offsetWidth * 0.78))));
+    placeStrip(view, f, view.drag.g);
     var k = Math.floor(f * 9);
-    if (k > tornAt) {
-      tornAt = k;
+    if (k > view.tornAt) {
+      view.tornAt = k;
       vibrate('0,' + (6 + k));
     }
     if (f >= 1) {
-      drag = null;
+      view.drag = null;
       byId('pq').onclick();
     }
   });
-  function releasePack(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var d = drag;
-    drag = null;
-    if (!d.on) return;
-    if (d.f > 0.55 && e.type === 'pointerup') return byId('pq').onclick();
-    place(0);
-    wrapper.style.animation = '';
-    wrapper.dataset.non = '1';
-    setTimeout(function () {
-      delete wrapper.dataset.non;
-    }, 60);
-  }
-  wrapper.addEventListener('pointerup', releasePack);
-  wrapper.addEventListener('pointercancel', releasePack);
 }

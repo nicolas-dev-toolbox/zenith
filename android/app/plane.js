@@ -218,19 +218,23 @@ const VAR = {
   b77l: { a: [28.4, 1.95, 1.7] },
 };
 function variant(o, n) {
-  const variant = VAR[n];
+  var view = {};
+
+  view.variant = VAR[n];
   o.updateMatrixWorld(true);
-  let tailZ = 0;
-  const point = new T.Vector3(),
-    q = new T.Vector3(),
-    L = [];
+  view.tailZ = 0;
+  view.point = new T.Vector3();
+
+  const q = new T.Vector3();
+
+  const L = [];
   o.traverse((m) => {
     if (m.isMesh) L.push(m);
   });
   L.forEach((m) => {
     const P = m.geometry.attributes.position;
     for (let i = 0; i < P.count; i++)
-      tailZ = Math.max(tailZ, Math.abs(point.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).z));
+      view.tailZ = Math.max(view.tailZ, Math.abs(view.point.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).z));
   });
   L.forEach((m) => {
     const geometry = (m.geometry = m.geometry.clone()),
@@ -240,87 +244,95 @@ function variant(o, n) {
     if (P.array.constructor !== Float32Array) {
       const F = new Float32Array(P.count * 3);
       for (let i = 0; i < P.count; i++) {
-        point.fromBufferAttribute(P, i);
-        point.toArray(F, i * 3);
+        view.point.fromBufferAttribute(P, i);
+        view.point.toArray(F, i * 3);
       }
       geometry.setAttribute('position', new T.BufferAttribute(F, 3));
     }
     const positions = geometry.attributes.position;
     /* Lower blade: the original winglet, copied then turned downwards, shorter. */
-    if (variant.split && geometry.index) {
-      const indices = [...geometry.index.array],
-        kept = [];
-      for (let i = 0; i < indices.length; i += 3) {
-        let k = 1;
-        for (let j = 0; j < 3; j++) {
-          point.fromBufferAttribute(positions, indices[i + j]).applyMatrix4(toWorld);
-          if (Math.abs(point.z) < tailZ - 0.75 || point.y < variant.split) k = 0;
-        }
-        if (k) kept.push(indices[i], indices[i + 2], indices[i + 1]);
-      }
-      if (kept.length) {
-        const cuts = new Map(),
-          attributeNames = Object.keys(geometry.attributes),
-          added = {};
-        attributeNames.forEach((a) => (added[a] = [...geometry.attributes[a].array]));
-        let n0 = positions.count;
-        kept.forEach((i) => {
-          if (cuts.has(i)) return;
-          cuts.set(i, n0++);
-          attributeNames.forEach((a) => {
-            const b = geometry.attributes[a],
-              z = b.itemSize;
-            for (let j = 0; j < z; j++) added[a].push(b.array[i * z + j]);
-          });
-          point.fromBufferAttribute(positions, i).applyMatrix4(toWorld);
-          const h = point.y - variant.split;
-          point.y = variant.split - 0.02 - h * 0.42;
-          point.x += h * 0.18;
-          point.z -= Math.sign(point.z) * h * 0.02;
-          point.applyMatrix4(toLocal);
-          added.position.splice(added.position.length - 3, 3, point.x, point.y, point.z);
-        });
-        attributeNames.forEach((a) => {
-          const b = geometry.attributes[a];
-          geometry.setAttribute(a, new T.BufferAttribute(new b.array.constructor(added[a]), b.itemSize, b.normalized));
-        });
-        geometry.setIndex(indices.concat(kept.map((i) => cuts.get(i))));
-        const nn = geometry.attributes.normal;
-        if (nn) cuts.forEach((j) => nn.setY(j, -nn.getY(j)));
-      }
+    if (view.variant.split && geometry.index) {
+      splitWinglet(view, geometry, toWorld, toLocal, positions);
     }
     const vertices = geometry.attributes.position;
-    for (let vertex = 0; vertex < vertices.count; vertex++) {
-      point.fromBufferAttribute(vertices, vertex).applyMatrix4(toWorld);
-      const side = Math.sign(point.z) || 1,
-        z = Math.abs(point.z);
-      let changed = 0;
-      if (variant.e) {
-        const [ez, ey, er, x0, x1] = variant.e,
-          d = Math.hypot(z - ez, point.y - ey);
-        if (d < er * 1.14 && point.x > x0 && point.x < x1 + 0.4) {
-          const w = T.MathUtils.smoothstep(point.x, x0, x0 + (x1 - x0) * 0.35);
-          point.z = side * (ez + (z - ez) * (1 + (variant.k - 1) * w));
-          point.y = ey + (point.y - ey) * (1 + (variant.k - 1) * w) + variant.dy * w;
-          point.x += variant.dx * w;
-          changed = 1;
-        }
-      }
-      if (variant.a && z > variant.a[0]) {
-        const w = (z - variant.a[0]) / (tailZ - variant.a[0]);
-        point.z += side * variant.a[1] * w;
-        point.x -= variant.a[2] * w * w;
-        changed = 1;
-      }
-      if (changed) {
-        point.applyMatrix4(toLocal);
-        vertices.setXYZ(vertex, point.x, point.y, point.z);
-      }
-    }
+    shapeWing(view, toWorld, toLocal, vertices);
     vertices.needsUpdate = true;
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
   });
+}
+
+function splitWinglet(view, geometry, toWorld, toLocal, positions) {
+  const indices = [...geometry.index.array],
+    kept = [];
+  for (let i = 0; i < indices.length; i += 3) {
+    let k = 1;
+    for (let j = 0; j < 3; j++) {
+      view.point.fromBufferAttribute(positions, indices[i + j]).applyMatrix4(toWorld);
+      if (Math.abs(view.point.z) < view.tailZ - 0.75 || view.point.y < view.variant.split) k = 0;
+    }
+    if (k) kept.push(indices[i], indices[i + 2], indices[i + 1]);
+  }
+  if (kept.length) {
+    const cuts = new Map(),
+      attributeNames = Object.keys(geometry.attributes),
+      added = {};
+    attributeNames.forEach((a) => (added[a] = [...geometry.attributes[a].array]));
+    let n0 = positions.count;
+    kept.forEach((i) => {
+      if (cuts.has(i)) return;
+      cuts.set(i, n0++);
+      attributeNames.forEach((a) => {
+        const b = geometry.attributes[a],
+          z = b.itemSize;
+        for (let j = 0; j < z; j++) added[a].push(b.array[i * z + j]);
+      });
+      view.point.fromBufferAttribute(positions, i).applyMatrix4(toWorld);
+      const h = view.point.y - view.variant.split;
+      view.point.y = view.variant.split - 0.02 - h * 0.42;
+      view.point.x += h * 0.18;
+      view.point.z -= Math.sign(view.point.z) * h * 0.02;
+      view.point.applyMatrix4(toLocal);
+      added.position.splice(added.position.length - 3, 3, view.point.x, view.point.y, view.point.z);
+    });
+    attributeNames.forEach((a) => {
+      const b = geometry.attributes[a];
+      geometry.setAttribute(a, new T.BufferAttribute(new b.array.constructor(added[a]), b.itemSize, b.normalized));
+    });
+    geometry.setIndex(indices.concat(kept.map((i) => cuts.get(i))));
+    const nn = geometry.attributes.normal;
+    if (nn) cuts.forEach((j) => nn.setY(j, -nn.getY(j)));
+  }
+}
+
+function shapeWing(view, toWorld, toLocal, vertices) {
+  for (let vertex = 0; vertex < vertices.count; vertex++) {
+    view.point.fromBufferAttribute(vertices, vertex).applyMatrix4(toWorld);
+    const side = Math.sign(view.point.z) || 1,
+      z = Math.abs(view.point.z);
+    let changed = 0;
+    if (view.variant.e) {
+      const [ez, ey, er, x0, x1] = view.variant.e,
+        d = Math.hypot(z - ez, view.point.y - ey);
+      if (d < er * 1.14 && view.point.x > x0 && view.point.x < x1 + 0.4) {
+        const w = T.MathUtils.smoothstep(view.point.x, x0, x0 + (x1 - x0) * 0.35);
+        view.point.z = side * (ez + (z - ez) * (1 + (view.variant.k - 1) * w));
+        view.point.y = ey + (view.point.y - ey) * (1 + (view.variant.k - 1) * w) + view.variant.dy * w;
+        view.point.x += view.variant.dx * w;
+        changed = 1;
+      }
+    }
+    if (view.variant.a && z > view.variant.a[0]) {
+      const w = (z - view.variant.a[0]) / (view.tailZ - view.variant.a[0]);
+      view.point.z += side * view.variant.a[1] * w;
+      view.point.x -= view.variant.a[2] * w * w;
+      changed = 1;
+    }
+    if (changed) {
+      view.point.applyMatrix4(toLocal);
+      vertices.setXYZ(vertex, view.point.x, view.point.y, view.point.z);
+    }
+  }
 }
 function free(o) {
   o.traverse((m) => {
@@ -655,22 +667,99 @@ async function dressing(def, model, old) {
   return texture;
 }
 async function build(def, file, weather, opt) {
-  weather = weather || { el: 35, az: 60, cloud: 0.1, rain: false };
-  const loaded = await model(def);
-  let tex = null;
-  const old = [];
-  const mood = light(weather);
-  if (file) {
-    tex = await textureLoader.loadAsync(BASE + def.m + '/liv/' + file);
-    tex = clean(tex, def);
-    tex.flipY = false;
-    tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 8;
-    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  var view = { file: file, weather: weather };
+
+  view.weather = view.weather || { el: 35, az: 60, cloud: 0.1, rain: false };
+  view.loaded = await model(def);
+  view.tex = null;
+  view.old = [];
+  view.mood = light(view.weather);
+  if (view.file) {
+    view.tex = await textureLoader.loadAsync(BASE + def.m + '/liv/' + view.file);
+    view.tex = clean(view.tex, def);
+    view.tex.flipY = false;
+    view.tex.colorSpace = T.SRGBColorSpace;
+    view.tex.anisotropy = 8;
+    view.tex.wrapS = view.tex.wrapT = T.RepeatWrapping;
   }
-  loaded.o.traverse((m) => {
+  textureModel(view);
+  const dressed = def.st && (await dressing(def, view.loaded, view.old));
+  placeInScene(view);
+  let decoration = null;
+  if (opt && opt.decor)
+    try {
+      decoration = await decor(
+        view.weather,
+        view.weather.sol
+          ? new T.Vector3(...view.weather.sol)
+          : view.weather.el < 1 && !opt.space
+            ? new T.Vector3(Math.cos(view.ar), Math.sin((view.weather.el * Math.PI) / 180), Math.sin(view.ar))
+            : view.dir0,
+        !!opt.space,
+      );
+      view.scene.add(decoration.m);
+    } catch (e) {
+      console.warn('scenery', e && e.message);
+    }
+  let rt0;
+  if (decoration) {
+    rt0 = decoration.reflets(renderer);
+    view.scene.add(decoration.m);
+  } else rt0 = sky(view.mood, view.weather, view.dir0);
+  view.scene.environment = rt0.texture;
+  view.scene.environmentIntensity = 0.55 + 0.55 * view.mood.day + 0.25 * view.weather.cloud * view.mood.day;
+  addSun(view);
+  renderer.toneMappingExposure = view.mood.expo;
+  /* Lights: red on the left, green on the right, white at the back. */
+  view.lamps = [];
+  if (view.mood.night > 0.05 || view.weather.rain || view.weather.cloud > 0.85) {
+    addLamps(view);
+  }
+  return {
+    s: view.scene,
+    M: view.loaded,
+    c: view.center,
+    z: view.size,
+    R: view.radius,
+    K: view.mood,
+    dc: decoration,
+    d: view.sunLight,
+    end() {
+      if (decoration) decoration.fin();
+      view.old.forEach((q) => {
+        q[0].material.dispose();
+        q[0].material = q[1];
+      });
+      if (view.tex) view.tex.dispose();
+      if (dressed) dressed.dispose();
+      view.lamps.forEach((q) => q.material.dispose());
+      rt0.dispose();
+      if (view.sunLight.shadow.map) view.sunLight.shadow.map.dispose();
+      view.scene.remove(view.loaded.o);
+      view.sunLight.dispose();
+    },
+  };
+}
+
+function placeInScene(view) {
+  view.scene = new T.Scene();
+  view.center = view.loaded.box.getCenter(new T.Vector3());
+
+  view.size = view.loaded.box.getSize(new T.Vector3());
+
+  view.radius = Math.max(view.size.x, view.size.z);
+  view.scene.add(view.loaded.o);
+  const er = (Math.max(4, view.weather.el) * Math.PI) / 180;
+
+  view.ar = (view.weather.az * Math.PI) / 180;
+
+  view.dir0 = new T.Vector3(Math.cos(view.ar) * Math.cos(er), Math.sin(er), Math.sin(view.ar) * Math.cos(er));
+}
+
+function textureModel(view) {
+  view.loaded.o.traverse((m) => {
     if (!m.isMesh) return;
-    const lv = file && m.material.name === 'livery';
+    const lv = view.file && m.material.name === 'livery';
     if (
       lv ||
       (!/^e:/.test(m.material.name) /* Rockets and satellites: they keep their metal and relief. */ &&
@@ -678,139 +767,85 @@ async function build(def, file, weather, opt) {
         !m.material.transparent &&
         m.material.name !== 'verre')
     ) {
-      old.push([m, m.material]);
-      paint(m, mood);
-      if (lv) m.material.map = tex;
+      view.old.push([m, m.material]);
+      paint(m, view.mood);
+      if (lv) m.material.map = view.tex;
     }
   });
-  const dressed = def.st && (await dressing(def, loaded, old));
-  const scene = new T.Scene(),
-    center = loaded.box.getCenter(new T.Vector3()),
-    size = loaded.box.getSize(new T.Vector3()),
-    radius = Math.max(size.x, size.z);
-  scene.add(loaded.o);
-  const er = (Math.max(4, weather.el) * Math.PI) / 180,
-    ar = (weather.az * Math.PI) / 180,
-    dir0 = new T.Vector3(Math.cos(ar) * Math.cos(er), Math.sin(er), Math.sin(ar) * Math.cos(er));
-  let decoration = null;
-  if (opt && opt.decor)
-    try {
-      decoration = await decor(
-        weather,
-        weather.sol
-          ? new T.Vector3(...weather.sol)
-          : weather.el < 1 && !opt.space
-            ? new T.Vector3(Math.cos(ar), Math.sin((weather.el * Math.PI) / 180), Math.sin(ar))
-            : dir0,
-        !!opt.space,
-      );
-      scene.add(decoration.m);
-    } catch (e) {
-      console.warn('scenery', e && e.message);
-    }
-  let rt0;
-  if (decoration) {
-    rt0 = decoration.reflets(renderer);
-    scene.add(decoration.m);
-  } else rt0 = sky(mood, weather, dir0);
-  scene.environment = rt0.texture;
-  scene.environmentIntensity = 0.55 + 0.55 * mood.day + 0.25 * weather.cloud * mood.day;
-  const sunny = mood.sun >= mood.moon,
-    sunLight = new T.DirectionalLight(sunny ? mood.sunC : '#9db4ff', sunny ? mood.sun : mood.moon);
-  sunLight.position
-    .copy(sunny ? dir0 : new T.Vector3(0.4, 0.8, 0.45))
-    .multiplyScalar(radius * 1.6)
-    .add(center);
-  sunLight.target.position.copy(center);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.radius = 2 + 7 * weather.cloud;
-  Object.assign(sunLight.shadow.camera, {
-    left: -radius * 0.8,
-    right: radius * 0.8,
-    top: radius * 0.8,
-    bottom: -radius * 0.8,
-    far: radius * 4,
+}
+
+function addSun(view) {
+  const sunny = view.mood.sun >= view.mood.moon;
+
+  view.sunLight = new T.DirectionalLight(sunny ? view.mood.sunC : '#9db4ff', sunny ? view.mood.sun : view.mood.moon);
+  view.sunLight.position
+    .copy(sunny ? view.dir0 : new T.Vector3(0.4, 0.8, 0.45))
+    .multiplyScalar(view.radius * 1.6)
+    .add(view.center);
+  view.sunLight.target.position.copy(view.center);
+  view.sunLight.castShadow = true;
+  view.sunLight.shadow.mapSize.set(2048, 2048);
+  view.sunLight.shadow.radius = 2 + 7 * view.weather.cloud;
+  Object.assign(view.sunLight.shadow.camera, {
+    left: -view.radius * 0.8,
+    right: view.radius * 0.8,
+    top: view.radius * 0.8,
+    bottom: -view.radius * 0.8,
+    far: view.radius * 4,
   });
-  sunLight.shadow.bias = -0.0006;
-  sunLight.shadow.normalBias = radius * 0.0013;
-  scene.add(
-    sunLight,
-    sunLight.target,
+  view.sunLight.shadow.bias = -0.0006;
+  view.sunLight.shadow.normalBias = view.radius * 0.0013;
+  view.scene.add(
+    view.sunLight,
+    view.sunLight.target,
     new T.HemisphereLight(
-      mood.top.clone().lerp(mood.hor, 0.5).lerp(new T.Color('#ffffff'), 0.35),
-      mood.ground,
-      mood.amb * 1.35,
+      view.mood.top.clone().lerp(view.mood.hor, 0.5).lerp(new T.Color('#ffffff'), 0.35),
+      view.mood.ground,
+      view.mood.amb * 1.35,
     ),
   );
-  renderer.toneMappingExposure = mood.expo;
-  /* Lights: red on the left, green on the right, white at the back. */
-  const lamps = [];
-  if (mood.night > 0.05 || weather.rain || weather.cloud > 0.85) {
-    const B = loaded.box,
-      nightLevel = Math.max(0.35, mood.night),
-      tip = { r: new T.Vector3(0, -9, 0), l: new T.Vector3(0, -9, 0), t: new T.Vector3(9e9, 0, 0) },
-      u = new T.Vector3();
-    loaded.o.traverse((m) => {
-      let visibleOnes = m.visible;
-      for (let n = m.parent; n; n = n.parent) visibleOnes = visibleOnes && n.visible;
-      if (!m.isMesh || !visibleOnes) return;
-      const P = m.geometry.attributes.position,
-        st = Math.max(1, (P.count / 900) | 0);
-      for (let i = 0; i < P.count; i += st) {
-        u.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
-        if (u.z > tip.r.z) tip.r.copy(u);
-        if (u.z < tip.l.z) tip.l.copy(u);
-        if (u.x < tip.t.x) tip.t.copy(u);
-      }
-    });
-    const S = loaded.small ? null : 1;
-    for (const [position, col, strength] of [
-      [tip.r, '#35ff7a', 1],
-      [tip.l, '#ff3326', 1],
-      [tip.t, '#ffffff', 0.9],
-    ]) {
-      if (!S && col !== '#ffffff') position.set(center.x, center.y, position.z * 0.12 + center.z * 0.88);
-      const sp = new T.Sprite(
-        new T.SpriteMaterial({
-          map: glow(),
-          color: col,
-          blending: T.AdditiveBlending,
-          transparent: true,
-          depthWrite: false,
-          opacity: Math.min(1, nightLevel),
-        }),
-      );
-      sp.position.copy(position);
-      sp.scale.setScalar(radius * 0.075 * strength);
-      scene.add(sp);
-      lamps.push(sp);
+}
+
+function addLamps(view) {
+  const B = view.loaded.box,
+    nightLevel = Math.max(0.35, view.mood.night),
+    tip = { r: new T.Vector3(0, -9, 0), l: new T.Vector3(0, -9, 0), t: new T.Vector3(9e9, 0, 0) },
+    u = new T.Vector3();
+  view.loaded.o.traverse((m) => {
+    let visibleOnes = m.visible;
+    for (let n = m.parent; n; n = n.parent) visibleOnes = visibleOnes && n.visible;
+    if (!m.isMesh || !visibleOnes) return;
+    const P = m.geometry.attributes.position,
+      st = Math.max(1, (P.count / 900) | 0);
+    for (let i = 0; i < P.count; i += st) {
+      u.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+      if (u.z > tip.r.z) tip.r.copy(u);
+      if (u.z < tip.l.z) tip.l.copy(u);
+      if (u.x < tip.t.x) tip.t.copy(u);
     }
+  });
+  const S = view.loaded.small ? null : 1;
+  for (const [position, col, strength] of [
+    [tip.r, '#35ff7a', 1],
+    [tip.l, '#ff3326', 1],
+    [tip.t, '#ffffff', 0.9],
+  ]) {
+    if (!S && col !== '#ffffff') position.set(view.center.x, view.center.y, position.z * 0.12 + view.center.z * 0.88);
+    const sp = new T.Sprite(
+      new T.SpriteMaterial({
+        map: glow(),
+        color: col,
+        blending: T.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        opacity: Math.min(1, nightLevel),
+      }),
+    );
+    sp.position.copy(position);
+    sp.scale.setScalar(view.radius * 0.075 * strength);
+    view.scene.add(sp);
+    view.lamps.push(sp);
   }
-  return {
-    s: scene,
-    M: loaded,
-    c: center,
-    z: size,
-    R: radius,
-    K: mood,
-    dc: decoration,
-    d: sunLight,
-    end() {
-      if (decoration) decoration.fin();
-      old.forEach((q) => {
-        q[0].material.dispose();
-        q[0].material = q[1];
-      });
-      if (tex) tex.dispose();
-      if (dressed) dressed.dispose();
-      lamps.forEach((q) => q.material.dispose());
-      rt0.dispose();
-      if (sunLight.shadow.map) sunLight.shadow.map.dispose();
-      scene.remove(loaded.o);
-      sunLight.dispose();
-    },
-  };
 }
 async function draw(view, def, file, L, turnAround) {
   const built = await build(def, file, L),
@@ -1016,65 +1051,74 @@ function swirls(scene, color, mood, light) {
   return group;
 }
 async function live(box, def, file, light, opt) {
-  opt = opt || {};
+  var view = { box: box, opt: opt };
+
+  view.opt = view.opt || {};
   stop();
-  const me = (current = {
-    box,
-    eco: box.id === 'viv',
-    yaw: opt.yaw ?? 0.72,
-    pit: opt.pit ?? 0.14,
-    zoom: opt.zoom ?? 1,
+  view.me = current = {
+    box: view.box,
+    eco: view.box.id === 'viv',
+    yaw: view.opt.yaw ?? 0.72,
+    pit: view.opt.pit ?? 0.14,
+    zoom: view.opt.zoom ?? 1,
     auto: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     dirty: true,
     tok: Math.random(),
-  });
+  };
   while (busy) await new Promise((q) => setTimeout(q, 40));
-  if (current !== me) return false;
-  let built;
+  if (current !== view.me) return false;
+
   try {
-    built = await build(def, file, light, opt);
+    view.built = await build(def, file, light, view.opt);
   } catch (e) {
-    if (current === me) {
+    if (current === view.me) {
       current = null;
       if (!busy) next();
     }
     throw e;
   }
-  if (current !== me) {
-    built.end();
+  if (current !== view.me) {
+    view.built.end();
     return false;
   }
   /* Materials prepared off the main thread: the first frame no longer stops the screen. */ try {
     await Promise.race([
-      renderer.compileAsync(built.s, new T.PerspectiveCamera(24, 1, 1, 1e4)),
+      renderer.compileAsync(view.built.s, new T.PerspectiveCamera(24, 1, 1, 1e4)),
       new Promise((q) => setTimeout(q, 3000)),
     ]);
   } catch (e) {}
-  if (current !== me) {
-    built.end();
+  if (current !== view.me) {
+    view.built.end();
     return false;
   }
-  me.B = built;
-  const element = renderer.domElement;
-  element.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
-  box.appendChild(element);
-  const cam = (me.cam = new T.PerspectiveCamera(24, 1, built.R / 100, built.R * 40));
-  if (light.rain && !opt.space) {
-    me.rain = rainy(built.R, built.c);
-    built.s.add(me.rain);
+  view.me.B = view.built;
+  view.element = renderer.domElement;
+  view.element.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
+  view.box.appendChild(view.element);
+  view.cam = view.me.cam = new T.PerspectiveCamera(24, 1, view.built.R / 100, view.built.R * 40);
+  if (light.rain && !view.opt.space) {
+    view.me.rain = rainy(view.built.R, view.built.c);
+    view.built.s.add(view.me.rain);
   }
-  if (built.dc && !opt.space) {
-    me.volumes = swirls(built.R, built.c, built, light);
-    built.s.add(me.volumes);
+  if (view.built.dc && !view.opt.space) {
+    view.me.volumes = swirls(view.built.R, view.built.c, view.built, light);
+    view.built.s.add(view.me.volumes);
   }
-  const fixed = !me.auto,
-    sun0 = built.d.intensity;
-  let slow = 0,
-    slowFrames = 0,
-    pixelRatio = 2;
-  let width = 0,
-    height = 0,
-    last = performance.now();
+  view.fixed = !view.me.auto;
+  view.sun0 = view.built.d.intensity;
+  view.slow = 0;
+  view.slowFrames = 0;
+  view.pixelRatio = 2;
+  view.width = 0;
+  view.height = 0;
+  view.last = performance.now();
+  moveModel(view);
+
+  requestAnimationFrame(drawFrame.bind(null, view));
+  return { len: view.built.z.x, span: view.built.z.z };
+}
+
+function moveModel(view) {
   const pointers = {};
   let pinch = 0;
   const pointerList = () => Object.values(pointers),
@@ -1082,14 +1126,14 @@ async function live(box, def, file, light, opt) {
       const a = pointerList();
       return a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0;
     };
-  element.onpointerdown = (e) => {
+  view.element.onpointerdown = (e) => {
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-    element.setPointerCapture(e.pointerId);
-    me.auto = false;
-    clearTimeout(me.rep);
+    view.element.setPointerCapture(e.pointerId);
+    view.me.auto = false;
+    clearTimeout(view.me.rep);
     pinch = dist();
   };
-  element.onpointermove = (e) => {
+  view.element.onpointermove = (e) => {
     const p = pointers[e.pointerId];
     if (!p) return;
     const dx = e.clientX - p.x,
@@ -1098,159 +1142,185 @@ async function live(box, def, file, light, opt) {
     p.y = e.clientY;
     if (pointerList().length > 1) {
       const d = dist();
-      if (pinch > 10 && d > 10) me.zoom = Math.max(0.45, Math.min(5, (me.zoom * d) / pinch));
+      if (pinch > 10 && d > 10) view.me.zoom = Math.max(0.45, Math.min(5, (view.me.zoom * d) / pinch));
       pinch = d;
     } else {
-      me.yaw -= dx * 0.0085;
-      me.pit = Math.max(-1.45, Math.min(1.45, me.pit + dy * 0.0075));
+      view.me.yaw -= dx * 0.0085;
+      view.me.pit = Math.max(-1.45, Math.min(1.45, view.me.pit + dy * 0.0075));
     }
-    me.dirty = true;
+    view.me.dirty = true;
   };
-  element.onpointerup = element.onpointercancel = (e) => {
+  view.element.onpointerup = view.element.onpointercancel = (e) => {
     delete pointers[e.pointerId];
     pinch = dist();
-    /* Released: the rotation starts again by itself, gently. */ if (!fixed && !pointerList().length) {
-      clearTimeout(me.rep);
-      me.rep = setTimeout(() => {
-        me.auto = true;
-        me.el = 0;
+    /* Released: the rotation starts again by itself, gently. */ if (!view.fixed && !pointerList().length) {
+      clearTimeout(view.me.rep);
+      view.me.rep = setTimeout(() => {
+        view.me.auto = true;
+        view.me.el = 0;
       }, 1000);
     }
   };
   let tap = 0;
   let x0 = 0,
     y0 = 0;
-  if (opt.tap)
-    element.addEventListener(
+  if (view.opt.tap)
+    view.element.addEventListener(
       'pointerdown',
       (e) => {
         x0 = e.clientX;
         y0 = e.clientY;
       },
-      { once: false, signal: (me.ab = new AbortController()).signal },
+      { once: false, signal: (view.me.ab = new AbortController()).signal },
     );
-  element.onclick = (e) => {
-    if (opt.tap) {
-      if (Math.hypot(e.clientX - x0, e.clientY - y0) < 9) opt.tap();
+  view.element.onclick = (e) => {
+    if (view.opt.tap) {
+      if (Math.hypot(e.clientX - x0, e.clientY - y0) < 9) view.opt.tap();
       return;
     }
     const n = performance.now();
     if (n - tap < 320) {
-      me.yaw = 0.72;
-      me.pit = 0.14;
-      me.zoom = 1;
-      me.dirty = true;
+      view.me.yaw = 0.72;
+      view.me.pit = 0.14;
+      view.me.zoom = 1;
+      view.me.dirty = true;
     }
     tap = n;
   };
-  function loop(now) {
-    if (current !== me) return;
-    /* Sky screen: 30 frames per second are enough, the battery lasts longer. */ if (opt.eco && now - last < 30) {
-      requestAnimationFrame(loop);
-      return;
-    }
-    const elapsed = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    const qw = box.clientWidth,
-      qh = box.clientHeight;
-    if (qw !== width || qh !== height) {
-      width = qw;
-      height = qh;
-      renderer.setPixelRatio(Math.min(pixelRatio, devicePixelRatio || 1));
-      renderer.setSize(width, height, false);
-      cam.aspect = width / Math.max(1, height);
-      cam.updateProjectionMatrix();
-      me.dirty = true;
-    }
-    if (opt.enter) {
-      me.en = Math.min(1, (me.en || 0) + elapsed / 2.8);
-      const q = 1 - Math.pow(1 - me.en, 3);
-      me.zoom = 0.32 + q * 0.83;
-      me.yaw = opt.y0 ?? (opt.y0 = me.yaw);
-      me.yaw += (1 - q) * -1.5;
-      me.dirty = true;
-      if (me.en >= 1 || !me.auto) {
-        me.zoom = Math.max(0.6, me.zoom);
-        opt.enter = 0;
-      }
-    } else if (me.auto) {
-      me.el = Math.min(1, (me.el ?? 1) + elapsed / 1.2);
-      me.yaw += elapsed * 0.28 * me.el;
-      me.dirty = true;
-    }
-    /* Details scrolled off screen: stop computing. */ if (built.dc && (slowFrames & 15) === 0)
-      me.hors = box.getBoundingClientRect().bottom < 4;
-    slowFrames++;
-    if (me.hors) {
-      requestAnimationFrame(loop);
-      return;
-    }
-    if (built.dc) {
-      const fl = built.dc.progress(elapsed, fixed);
-      if (!fixed) me.dirty = true;
-      built.d.intensity = sun0 + fl * 3;
-      /* If the phone struggles, lower the sharpness rather than the smoothness. */
-      if (slowFrames > 12 && slowFrames < 4000) {
-        slow = slow * 0.95 + (now - me.av > 25 ? 0.05 : 0);
-        if (slow > 0.55 && pixelRatio > 1) {
-          pixelRatio = pixelRatio > 1.5 ? 1.5 : pixelRatio > 1.2 ? 1.2 : 1;
-          built.dc.U.pas.value = Math.max(12, built.dc.U.pas.value - 4);
-          slow = 0;
-          width = 0;
-        }
-      }
-      me.av = now;
-    }
-    if (me.volumes && !fixed) {
-      const u = me.volumes.userData;
-      me.volumes.children.forEach((k) => {
-        k.position.x -= elapsed * u.R * k.userData.v;
-        const e = (k.position.x - u.x) / (u.R * 2.4);
-        if (e < -1) {
-          k.position.x += u.R * 4.8;
-          k.position.y = built.c.y + (Math.random() - 0.62) * u.R * 0.9;
-        }
-        k.material.opacity = k.userData.o * Math.max(0, 1 - e * e);
-      });
-    }
-    if (me.rain && !fixed) {
-      const drops = me.rain.geometry.attributes.position,
-        q = drops.array,
-        u = me.rain.userData,
-        R = u.R,
-        k = elapsed * R * 3.4;
-      for (let i = 0; i < q.length; i += 6) {
-        let dx = CARD_POSE[0] * k,
-          dy = CARD_POSE[1] * k;
-        if (q[i] + dx < u.x - R * 1.5) dx += R * 3;
-        if (q[i + 1] + dy < u.y - R * 0.9) dy += R * 1.8;
-        q[i] += dx;
-        q[i + 3] += dx;
-        q[i + 1] += dy;
-        q[i + 4] += dy;
-      }
-      drops.needsUpdate = true;
-      me.dirty = true;
-    }
-    if (me.dirty && width > 0 && height > 0) {
-      me.dirty = false;
-      const f = Math.tan((12 * Math.PI) / 180),
-        need = Math.max((built.R * 0.56) / (f * cam.aspect), (built.R * 0.4) / f, (built.z.y * 0.66) / f) / me.zoom,
-        cp = Math.cos(me.pit);
-      cam.position.set(
-        built.c.x + Math.sin(me.yaw) * cp * need,
-        built.c.y + Math.sin(me.pit) * need,
-        built.c.z + Math.cos(me.yaw) * cp * need,
-      );
-      cam.lookAt(built.c);
-      renderer.shadowMap.autoUpdate = !me.vu;
-      me.vu = 1;
-      renderer.render(built.s, cam);
-    }
-    /* The sun does not move: the shadow is computed once, not on every frame. */ requestAnimationFrame(loop);
+}
+
+function drawFrame(view, now) {
+  if (current !== view.me) return;
+  /* Sky screen: 30 frames per second are enough, the battery lasts longer. */ if (
+    view.opt.eco &&
+    now - view.last < 30
+  ) {
+    requestAnimationFrame(drawFrame.bind(null, view));
+    return;
   }
-  requestAnimationFrame(loop);
-  return { len: built.z.x, span: built.z.z };
+  const elapsed = Math.min(0.05, (now - view.last) / 1000);
+  view.last = now;
+  const qw = view.box.clientWidth,
+    qh = view.box.clientHeight;
+  if (qw !== view.width || qh !== view.height) {
+    view.width = qw;
+    view.height = qh;
+    renderer.setPixelRatio(Math.min(view.pixelRatio, devicePixelRatio || 1));
+    renderer.setSize(view.width, view.height, false);
+    view.cam.aspect = view.width / Math.max(1, view.height);
+    view.cam.updateProjectionMatrix();
+    view.me.dirty = true;
+  }
+  if (view.opt.enter) {
+    enterMove(view, elapsed);
+  } else if (view.me.auto) {
+    view.me.el = Math.min(1, (view.me.el ?? 1) + elapsed / 1.2);
+    view.me.yaw += elapsed * 0.28 * view.me.el;
+    view.me.dirty = true;
+  }
+  /* Details scrolled off screen: stop computing. */ if (view.built.dc && (view.slowFrames & 15) === 0)
+    view.me.hors = view.box.getBoundingClientRect().bottom < 4;
+  view.slowFrames++;
+  if (view.me.hors) {
+    requestAnimationFrame(drawFrame.bind(null, view));
+    return;
+  }
+  if (view.built.dc) {
+    stepScenery(view, now, elapsed);
+  }
+  if (view.me.volumes && !view.fixed) {
+    stepClouds(view, elapsed);
+  }
+  if (view.me.rain && !view.fixed) {
+    stepRain(view, elapsed);
+  }
+  if (view.me.dirty && view.width > 0 && view.height > 0) {
+    renderFrame(view);
+  }
+  /* The sun does not move: the shadow is computed once, not on every frame. */ requestAnimationFrame(
+    drawFrame.bind(null, view),
+  );
+}
+
+function enterMove(view, elapsed) {
+  view.me.en = Math.min(1, (view.me.en || 0) + elapsed / 2.8);
+  const q = 1 - Math.pow(1 - view.me.en, 3);
+  view.me.zoom = 0.32 + q * 0.83;
+  view.me.yaw = view.opt.y0 ?? (view.opt.y0 = view.me.yaw);
+  view.me.yaw += (1 - q) * -1.5;
+  view.me.dirty = true;
+  if (view.me.en >= 1 || !view.me.auto) {
+    view.me.zoom = Math.max(0.6, view.me.zoom);
+    view.opt.enter = 0;
+  }
+}
+
+function stepScenery(view, now, elapsed) {
+  const fl = view.built.dc.progress(elapsed, view.fixed);
+  if (!view.fixed) view.me.dirty = true;
+  view.built.d.intensity = view.sun0 + fl * 3;
+  /* If the phone struggles, lower the sharpness rather than the smoothness. */
+  if (view.slowFrames > 12 && view.slowFrames < 4000) {
+    view.slow = view.slow * 0.95 + (now - view.me.av > 25 ? 0.05 : 0);
+    if (view.slow > 0.55 && view.pixelRatio > 1) {
+      view.pixelRatio = view.pixelRatio > 1.5 ? 1.5 : view.pixelRatio > 1.2 ? 1.2 : 1;
+      view.built.dc.U.pas.value = Math.max(12, view.built.dc.U.pas.value - 4);
+      view.slow = 0;
+      view.width = 0;
+    }
+  }
+  view.me.av = now;
+}
+
+function stepClouds(view, elapsed) {
+  const u = view.me.volumes.userData;
+  view.me.volumes.children.forEach((k) => {
+    k.position.x -= elapsed * u.R * k.userData.v;
+    const e = (k.position.x - u.x) / (u.R * 2.4);
+    if (e < -1) {
+      k.position.x += u.R * 4.8;
+      k.position.y = view.built.c.y + (Math.random() - 0.62) * u.R * 0.9;
+    }
+    k.material.opacity = k.userData.o * Math.max(0, 1 - e * e);
+  });
+}
+
+function stepRain(view, elapsed) {
+  const drops = view.me.rain.geometry.attributes.position,
+    q = drops.array,
+    u = view.me.rain.userData,
+    R = u.R,
+    k = elapsed * R * 3.4;
+  for (let i = 0; i < q.length; i += 6) {
+    let dx = CARD_POSE[0] * k,
+      dy = CARD_POSE[1] * k;
+    if (q[i] + dx < u.x - R * 1.5) dx += R * 3;
+    if (q[i + 1] + dy < u.y - R * 0.9) dy += R * 1.8;
+    q[i] += dx;
+    q[i + 3] += dx;
+    q[i + 1] += dy;
+    q[i + 4] += dy;
+  }
+  drops.needsUpdate = true;
+  view.me.dirty = true;
+}
+
+function renderFrame(view) {
+  view.me.dirty = false;
+  const f = Math.tan((12 * Math.PI) / 180),
+    need =
+      Math.max((view.built.R * 0.56) / (f * view.cam.aspect), (view.built.R * 0.4) / f, (view.built.z.y * 0.66) / f) /
+      view.me.zoom,
+    cp = Math.cos(view.me.pit);
+  view.cam.position.set(
+    view.built.c.x + Math.sin(view.me.yaw) * cp * need,
+    view.built.c.y + Math.sin(view.me.pit) * need,
+    view.built.c.z + Math.cos(view.me.yaw) * cp * need,
+  );
+  view.cam.lookAt(view.built.c);
+  renderer.shadowMap.autoUpdate = !view.me.vu;
+  view.me.vu = 1;
+  renderer.render(view.built.s, view.cam);
 }
 function stop() {
   const m = current;

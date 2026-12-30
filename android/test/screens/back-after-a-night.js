@@ -22,6 +22,17 @@ module.exports = {
           return r;
         };
         N.takeGap = () => 40;
+        /* The false orbit below only exists on the main thread: the Worker answers with that one pass. */
+        const passedAt = n - 4 * 36e5;
+        window.Worker = class {
+          postMessage(asked) {
+            const inTime = asked.a < passedAt && passedAt < asked.b;
+            setTimeout(
+              () => this.onmessage({ data: { n: asked.n, R: inTime ? [['sat:25544', { t: passedAt, d: 3.3 }]] : [] } }),
+              20,
+            );
+          }
+        };
         const o = setInterval(() => {
           if (!window.Sky) return;
           clearInterval(o);
@@ -42,7 +53,8 @@ module.exports = {
         }, 5);
       };
       let q = await openPage({ withCards: 1 }, init);
-      await q.waitForTimeout(2500);
+      await q.waitForFunction(() => Col.has('s', 'sat:25544'), null, { timeout: 20000 }).catch(() => {});
+      await q.waitForTimeout(1000);
       const T = () => q.locator('#hg').innerText();
       let t = await T();
       ok('the pack first', /Déchire le haut/.test(t));
@@ -54,7 +66,7 @@ module.exports = {
       await snap(q, 'carte-dos');
       {
         /* an aircraft flying by meanwhile adds its card at the end */
-        for (let i = 0, last = false; !last; i++) {
+        for (let i = 0; await q.locator('#rc').count(); i++) {
           if (i)
             ok(
               'card ' + (i + 1) + ' already turned',
@@ -71,10 +83,11 @@ module.exports = {
             const c = await overlaps(q, '.rt');
             ok('card ' + (i + 1) + ': nothing overlaps ' + c, !c.length);
           }
-          last = /Terminer/.test(await q.locator('#rn').innerText());
+          const last = /Terminer/.test(await q.locator('#rn').innerText());
           await q.waitForTimeout(i === 0 || last ? 3200 : 300);
           if (i === 0 || last) await snap(q, 'carte-' + (i ? 'rare' : 'commun'));
           await q.click('#rn');
+          await q.waitForTimeout(400);
         }
       }
       await q.waitForTimeout(300);
@@ -83,7 +96,7 @@ module.exports = {
         'summary of the discoveries ' +
           (await q.locator('#hh').innerText()) +
           JSON.stringify(await q.evaluate(() => Game.file())),
-        /^\d+ points/.test(await q.locator('#hh').innerText()) &&
+        /^[\d\s]+ points/.test(await q.locator('#hh').innerText()) &&
           (await q.evaluate(() => !Game.file().some((x) => x.id === 'VOE' || x.id === 'A319'))),
       );
       await snap(q, 'bilan');

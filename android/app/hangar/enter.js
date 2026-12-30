@@ -11,197 +11,210 @@ import { fullTitle } from './world.js';
 
 /* Enter the card: the scenery loads while the card is still displayed, then we dive into it. */
 export function enter(card, model, cardBox, button, canvas) {
-  if (byId('imm') || button.disabled) return;
-  var token = state.drawToken,
-    page = byId('hg'),
-    label = button.textContent,
-    room = document.createElement('div'),
-    type = card.k === 't' ? card.id : '',
-    dec = model.sp
-      ? state.chosenSpaceLight
-      : { 1: 'nuit', 32: 'nuit', 8: 'soir', 16: 'orage', 2: 'matin', 4: 'jour', 64: 'gris' }[canvas] ||
-        state.chosenLight,
-    airline = type && (lastPass(type) || viewWith(type)),
-    change = 0;
-  button.disabled = true;
-  button.textContent = 'Loading…';
-  room.id = 'imm';
-  room.innerHTML =
+  var view = { card: card, cardBox: cardBox, model: model, button: button };
+
+  if (byId('imm') || view.button.disabled) return;
+  view.token = state.drawToken;
+
+  var page = byId('hg');
+
+  view.label = view.button.textContent;
+  view.room = document.createElement('div');
+  view.type = view.card.k === 't' ? view.card.id : '';
+  view.dec = view.model.sp
+    ? state.chosenSpaceLight
+    : { 1: 'nuit', 32: 'nuit', 8: 'soir', 16: 'orage', 2: 'matin', 4: 'jour', 64: 'gris' }[canvas] || state.chosenLight;
+
+  view.airline = view.type && (lastPass(view.type) || viewWith(view.type));
+
+  view.change = 0;
+  view.button.disabled = true;
+  view.button.textContent = 'Loading…';
+  view.room.id = 'imm';
+  view.room.innerHTML =
     '<div class="imv"></div><button class="ic" aria-label="Leave the card">' +
     CLOSE_ICON +
     '</button><div class="imc"><p>' +
-    escapeHtml(discoveryName(card)) +
+    escapeHtml(discoveryName(view.card)) +
     '</p><div id="imt"></div></div>';
-  page.appendChild(room);
-  var frame = room.firstChild;
-  /* Paints of an aircraft without an airline, or liveries seen of an airliner: the same choices as in the details. */
-  function choice() {
-    var paints = (type && MODELS[type] && MODELS[type].x && STYLES[type]) || [],
-      chosenPaint = paints.length && styleOf(type),
-      liveries =
-        type && !paints.length
-          ? airlines(type).filter(function (a) {
-              return Col.has('p', a + '-' + type);
-            })
-          : [],
-      choiceRow = function (n, k, L, isOn) {
-        return L.length < 2
-          ? ''
-          : '<div class="chp" role="group" aria-label="' +
-              n +
-              '">' +
-              L.map(function (z) {
-                return (
-                  '<button data-' +
-                  k +
-                  '="' +
-                  escapeHtml(z[0]) +
-                  '" aria-pressed="' +
-                  (z[0] === isOn) +
-                  '" class="' +
-                  (z[0] === isOn ? 'on' : '') +
-                  '">' +
-                  escapeHtml(z[1]) +
-                  '</button>'
-                );
-              }).join('') +
-              '</div>';
-      };
-    byId('imt').innerHTML =
-      choiceRow(
-        'Paint',
-        'imp',
-        paints.length
-          ? paints
-              .map(function (z) {
-                return [z.k, LG === 'fr' ? z.n : z.en || z.n];
-              })
-              .concat([['', 'Original']])
-          : [],
-        chosenPaint ? chosenPaint.k : '',
-      ) +
-      choiceRow(
-        'Livery',
-        'ima',
-        liveries.map(function (a) {
-          return [a, fullTitle(a)];
-        }),
-        paintOf(type, airline),
-      ) +
-      choiceRow('Scenery', 'iml', model.sp ? SPACE_LIGHTS : LIGHTS, dec);
-    room.querySelectorAll('.chp').forEach(function (z) {
-      var o = z.querySelector('.on');
-      if (o) z.scrollLeft = o.offsetLeft - z.offsetWidth / 2 + o.offsetWidth / 2;
-    });
-  }
-  function place(first) {
-    var a1 = state.chosenLight,
-      a2 = state.chosenSpaceLight,
-      lighting;
-    if (model.sp) state.chosenSpaceLight = dec;
-    else state.chosenLight = dec;
-    lighting = model.sp ? spaceItem() : light(200);
-    if (first) {
-      state.chosenLight = a1;
-      state.chosenSpaceLight = a2;
-    }
-    var seen = first ? null : window.Plane.frozen();
-    if (seen) {
-      frame.querySelectorAll('.imf').forEach(function (i) {
-        i.remove();
+  page.appendChild(view.room);
+  view.frame = view.room.firstChild;
+
+  listenToRoom(view);
+  roomChoices(view);
+  placeModel(view, 1)
+    .then(function (r) {
+      if (view.token !== state.drawToken || !view.room.isConnected) return;
+      if (!r) return leaveRoom(view);
+      view.button.disabled = false;
+      view.button.textContent = view.label;
+      vibrate('0,30,40,60');
+      view.cardBox.classList.add('plo');
+      requestAnimationFrame(function () {
+        view.room.classList.add('on');
       });
-      frame.appendChild(seen);
-    } else if (!first) seen = frame.querySelector('.imf');
-    frame.style.background = sceneBackground(lighting, !!model.sp);
-    return window.Plane.live(
-      frame,
-      model.d,
-      model.f,
-      lighting,
-      Object.assign(
-        { space: !!model.sp, decor: 1, pit: model.sp ? 0.14 : 0.045 },
-        first ? { enter: 1 } : place.lastAngle || {},
-      ),
-    ).then(function (r) {
-      if (r && seen) {
-        frame.appendChild(seen);
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            seen.classList.add('fin1');
-          });
-        });
-        setTimeout(function () {
-          seen.remove();
-        }, 500);
-      }
-      return r;
+    })
+    .catch(function () {
+      if (view.token !== state.drawToken) return;
+      leaveRoom(view);
+      ZENITH.toast('3D model unavailable offline');
     });
-  }
-  function rate() {
-    room.remove();
-    button.disabled = false;
-    button.textContent = label;
-  }
-  room.onclick = function (e) {
+}
+
+function listenToRoom(view) {
+  view.room.onclick = function (e) {
     e.stopPropagation();
     var z = e.target.closest('button');
     if (!z) return;
     if (z.classList.contains('ic')) return leave();
     var q = z.dataset,
-      next = model;
+      next = view.model;
     if (q.iml != null) {
-      if (q.iml === dec) return;
-      dec = q.iml;
+      if (q.iml === view.dec) return;
+      view.dec = q.iml;
     } else if (q.imp != null) {
       var G = Col.game();
-      (G.st = G.st || {})[type] = q.imp;
+      (G.st = G.st || {})[view.type] = q.imp;
       Col.save();
-      next = modelFor(card);
-      change = 1;
+      next = modelFor(view.card);
+      view.change = 1;
     } else if (q.ima) {
-      airline = q.ima;
-      next = dress(model3d(type, airline + '1'), type);
+      view.airline = q.ima;
+      next = dress(model3d(view.type, view.airline + '1'), view.type);
       next = next && { d: next.def, f: next.file };
     } else return;
-    if (next) model = next;
+    if (next) view.model = next;
     vibrate('0,10');
     var s = window.Plane.state();
-    place.lastAngle = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
-    var g = [].map.call(room.querySelectorAll('.chp'), function (w) {
+    placeModel.lastAngle = s ? { yaw: s.yaw, pit: s.pit, zoom: s.zoom } : {};
+    var g = [].map.call(view.room.querySelectorAll('.chp'), function (w) {
       return w.scrollLeft;
     });
-    choice();
-    room.querySelectorAll('.chp').forEach(function (w, i) {
+    roomChoices(view);
+    view.room.querySelectorAll('.chp').forEach(function (w, i) {
       w.scrollLeft = g[i] || 0;
     });
-    place().catch(function () {
-      if (token === state.drawToken && room.isConnected) ZENITH.toast('3D model unavailable offline');
+    placeModel(view).catch(function () {
+      if (view.token === state.drawToken && view.room.isConnected) ZENITH.toast('3D model unavailable offline');
     });
   };
-  /* On return, the card wears the chosen paint. */
-  room.leave = function () {
-    if (!change || !cardBox.isConnected) return;
-    var z = cardBox.querySelector('.rt .nw');
-    if (z) z.innerHTML = visualOf(card);
+  /* On return, the view.card wears the chosen paint. */
+  view.room.leave = function () {
+    if (!view.change || !view.cardBox.isConnected) return;
+    var z = view.cardBox.querySelector('.rt .nw');
+    if (z) z.innerHTML = visualOf(view.card);
   };
-  choice();
-  place(1)
-    .then(function (r) {
-      if (token !== state.drawToken || !room.isConnected) return;
-      if (!r) return rate();
-      button.disabled = false;
-      button.textContent = label;
-      vibrate('0,30,40,60');
-      cardBox.classList.add('plo');
+}
+
+/* Paints of an aircraft without an airline, or liveries seen of an airliner: the same choices as in the details. */
+function roomChoices(view) {
+  var paints = (view.type && MODELS[view.type] && MODELS[view.type].x && STYLES[view.type]) || [],
+    chosenPaint = paints.length && styleOf(view.type),
+    liveries =
+      view.type && !paints.length
+        ? airlines(view.type).filter(function (a) {
+            return Col.has('p', a + '-' + view.type);
+          })
+        : [],
+    choiceRow = function (n, k, L, isOn) {
+      return L.length < 2
+        ? ''
+        : '<div class="chp" role="group" aria-label="' +
+            n +
+            '">' +
+            L.map(function (z) {
+              return (
+                '<button data-' +
+                k +
+                '="' +
+                escapeHtml(z[0]) +
+                '" aria-pressed="' +
+                (z[0] === isOn) +
+                '" class="' +
+                (z[0] === isOn ? 'on' : '') +
+                '">' +
+                escapeHtml(z[1]) +
+                '</button>'
+              );
+            }).join('') +
+            '</div>';
+    };
+  byId('imt').innerHTML =
+    choiceRow(
+      'Paint',
+      'imp',
+      paints.length
+        ? paints
+            .map(function (z) {
+              return [z.k, LG === 'fr' ? z.n : z.en || z.n];
+            })
+            .concat([['', 'Original']])
+        : [],
+      chosenPaint ? chosenPaint.k : '',
+    ) +
+    choiceRow(
+      'Livery',
+      'ima',
+      liveries.map(function (a) {
+        return [a, fullTitle(a)];
+      }),
+      paintOf(view.type, view.airline),
+    ) +
+    choiceRow('Scenery', 'iml', view.model.sp ? SPACE_LIGHTS : LIGHTS, view.dec);
+  view.room.querySelectorAll('.chp').forEach(function (z) {
+    var o = z.querySelector('.on');
+    if (o) z.scrollLeft = o.offsetLeft - z.offsetWidth / 2 + o.offsetWidth / 2;
+  });
+}
+
+function placeModel(view, first) {
+  var a1 = state.chosenLight,
+    a2 = state.chosenSpaceLight,
+    lighting;
+  if (view.model.sp) state.chosenSpaceLight = view.dec;
+  else state.chosenLight = view.dec;
+  lighting = view.model.sp ? spaceItem() : light(200);
+  if (first) {
+    state.chosenLight = a1;
+    state.chosenSpaceLight = a2;
+  }
+  var seen = first ? null : window.Plane.frozen();
+  if (seen) {
+    view.frame.querySelectorAll('.imf').forEach(function (i) {
+      i.remove();
+    });
+    view.frame.appendChild(seen);
+  } else if (!first) seen = view.frame.querySelector('.imf');
+  view.frame.style.background = sceneBackground(lighting, !!view.model.sp);
+  return window.Plane.live(
+    view.frame,
+    view.model.d,
+    view.model.f,
+    lighting,
+    Object.assign(
+      { space: !!view.model.sp, decor: 1, pit: view.model.sp ? 0.14 : 0.045 },
+      first ? { enter: 1 } : placeModel.lastAngle || {},
+    ),
+  ).then(function (r) {
+    if (r && seen) {
+      view.frame.appendChild(seen);
       requestAnimationFrame(function () {
-        room.classList.add('on');
+        requestAnimationFrame(function () {
+          seen.classList.add('fin1');
+        });
       });
-    })
-    .catch(function () {
-      if (token !== state.drawToken) return;
-      rate();
-      ZENITH.toast('3D model unavailable offline');
-    });
+      setTimeout(function () {
+        seen.remove();
+      }, 500);
+    }
+    return r;
+  });
+}
+
+function leaveRoom(view) {
+  view.room.remove();
+  view.button.disabled = false;
+  view.button.textContent = view.label;
 }
 
 export function leave() {

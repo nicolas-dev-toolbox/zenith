@@ -165,231 +165,329 @@ function windowStyles(t, mode) {
 }
 
 export function details(request) {
-  if (request.sid ? !Col.has('s', request.sid) : request.lock || (request.type && !Col.has('t', request.type)))
-    return closing(request);
+  var view = { request: request };
+
+  if (
+    view.request.sid
+      ? !Col.has('s', view.request.sid)
+      : view.request.lock || (view.request.type && !Col.has('t', view.request.type))
+  )
+    return closing(view.request);
   state.drawToken++;
-  var token = state.drawToken,
-    page = byId('hg'),
-    type = request.type,
-    detail,
-    file = '',
-    object = request.esp && cardFamily(request.esp),
-    airlinesSeen,
-    specs = '',
-    links = '',
-    ttl,
-    sub = '',
-    choices = '',
-    scenery = '',
-    near = false,
-    airline = request.cie,
-    plane = request.plane;
-  if (object) {
-    if (!object.flat) detail = { x: object.k, rot: object.rot };
-    ttl = request.nm || object.n;
-    var entry = Col.get('s', request.sid);
-    var gx = request.sid && isGeneric(object);
-    sub =
-      [!gx && request.nm && request.nm !== object.n ? object.s : '', entry ? times(entry) : '']
-        .filter(Boolean)
-        .join(', ') || object.s;
-    if (gx) sub = sub.charAt(0).toUpperCase() + sub.slice(1);
-    var register = request.sid && isGeneric(object) ? Satcat.info(request.sid) : null;
-    specs =
-      request.sid && isGeneric(object)
-        ? '<div id="rgs">' +
-          (register || object.g ? specBlock(figures(object, register)) : '') +
-          '</div><p class="nt" id="rgo"></p><p class="nt">' +
-          escapeHtml(explain(object)) +
-          '</p>'
-        : specBlock(object.spec);
-    links =
-      '<button class="btn" data-w="' +
-      escapeHtml(
-        register && register.f
-          ? 'rocket ' + register.f.n
-          : !object.g && request.sid && isGeneric(object) && request.nm && !/[Rr]ocket stage|^Centaur/.test(request.nm)
-            ? request.nm
-            : object.w,
-      ) +
-      '">' +
-      (register && register.f
-        ? 'Rocket: ' + escapeHtml(register.f.n) + ' on Wikipedia'
-        : !object.g && request.sid && isGeneric(object) && request.nm && !/[Rr]ocket stage|^Centaur/.test(request.nm)
-          ? 'Search on Wikipedia'
-          : 'Read the Wikipedia article') +
-      '</button>';
-    if (request.sid && isGeneric(object))
-      setTimeout(function () {
-        registry(request, token, !register);
-      }, 0);
-    var nx = ZENITH.passes().find(function (z) {
-      return z.id === request.sid && z.t > Date.now();
-    });
-    if (nx) sub += '. Next pass ' + ZENITH.when(nx.t);
-    if (entry && entry.d != null) scenery = 'Passed ' + ZENITH.sideText(entry.d) + ' at its closest';
+  view.token = state.drawToken;
+
+  var page = byId('hg');
+
+  startDetails(view);
+  if (view.object) {
+    readSpaceObject(view);
   } else {
-    var L1 = airlines(type),
-      met = L1.filter(function (a) {
-        return Col.has('p', a + '-' + type);
-      });
-    if (airline === undefined) airline = request.cie = lastPass(type) || met[0] || viewWith(type);
-    airline = sureAirline(type, airline);
-    var m = dress(model3d(type, airline ? airline + '1' : '') || whiteModel(type), type),
-      isWhite = m && m.whiteModel;
-    if (m) {
-      detail = m.def;
-      file = m.file;
-      near = m.near;
-    }
-    ttl = shownName(type);
-    sub = airline
-      ? fullTitle(airline) +
-        (operates(type, airline) ? ', ' + PHR('operated by {0}', fullTitle(operates(type, airline))) : '')
-      : '';
-    var ct = Col.get('t', type);
-    sub = [sub, plane ? '' : times(ct)].filter(Boolean).join(', ');
-    if (plane) sub = [sub, plane.reg].filter(Boolean).join(', ');
-    var vz = plane && Col.get('v', plane.id || request.vid);
-    if (vz && vz.d != null) scenery = 'Passed ' + ZENITH.sideText(vz.d);
-    var spec = SPEC[type],
-      real = MODELS[type] && MODELS[type].real,
-      cells = [];
-    if (spec) {
-      cells.push(
-        [spec[0], /\d/.test(spec[0]) ? 'seats' : 'use'],
-        [ZENITH.fr(spec[1]) + ' km/h', 'cruise'],
-        [ZENITH.fr(spec[2]) + ' km', 'range'],
-        [String(spec[3]), 'first flight'],
-      );
-    }
-    if (real)
-      cells.push(
-        [ZENITH.fr(real[0], 1) + ' m', 'length'],
-        [ZENITH.fr(real[1], 1) + ' m', GLO[type] && GLO[type].c === 'H' ? 'rotor' : 'wingspan'],
-      );
-    if (!spec && kindOf(type)) cells.push([kindOf(type), 'engines¦type']);
-    if (FAM[type]) cells = FAM[type].s;
-    specs = cells.length ? specBlock(cells) : '';
-    if (FAM[type]) specs = familyOf(request, type) + specs;
-    if (met.length > 1)
-      choices =
-        '<h3>Liveries seen</h3><div class="chp">' +
-        met
-          .map(function (a) {
-            return (
-              '<button data-c="' +
-              a +
-              '" class="' +
-              (a === airline || paintOf(type, airline) === a ? 'on' : '') +
-              '">' +
-              escapeHtml(CIE[a][0]) +
-              '</button>'
-            );
-          })
-          .join('') +
-        '</div>';
-    if (plane) {
-      links +=
-        '<button class="btn main" data-u="https://www.flightradar24.com/' +
-        encodeURIComponent(plane.call || plane.reg || '') +
-        '">Follow this flight on Flightradar24</button>';
-      if (plane.reg)
-        links +=
-          '<button class="btn" data-u="https://www.flightradar24.com/data/aircraft/' +
-          encodeURIComponent(plane.reg.toLowerCase()) +
-          '">History of ' +
-          escapeHtml(plane.reg) +
-          '</button>';
-    }
-    if (!plane && FAM[type]) {
-      var dv = ofType(request, type);
-      if (FAM[type].x) {
-        if (dv && dv.reg)
-          links +=
-            '<button class="btn" data-u="https://' +
-            (FAM[type].x > 1 ? 'amateur.' : '') +
-            'sondehub.org/' +
-            encodeURIComponent(dv.reg) +
-            '">Its track on SondeHub</button>';
-      } else if (dv && dv.reg)
-        links +=
-          '<button class="btn" data-u="https://www.flightradar24.com/data/aircraft/' +
-          encodeURIComponent(dv.reg.toLowerCase()) +
-          '">History of ' +
-          escapeHtml(dv.reg) +
-          '</button>';
-    }
-    if (airline && AIRLINES[airline])
-      links +=
-        '<button class="btn" data-ci="' +
-        airline +
-        '">Show the airline ' +
-        escapeHtml(fullTitle(airline)) +
-        '</button>';
-    if (!TYPES[type])
-      links += '<button class="btn" data-w="' + escapeHtml(shownName(type)) + '">Search on Wikipedia</button>';
-    else links += '<button class="btn" data-w="' + escapeHtml(TYPES[type][1]) + '">Read the Wikipedia article</button>';
+    readType(view);
   }
-  if (plane && !object && detail && detail.x) {
-    var cs = dress({ def: MODELS[type] }, type, plane.call);
-    if (cs) detail = cs.def;
+  if (view.plane && !view.object && view.detail && view.detail.x) {
+    var cs = dress({ def: MODELS[view.type] }, view.type, view.plane.call);
+    if (cs) view.detail = cs.def;
   }
-  airlinesSeen = light(
-    plane ? plane.track : 200,
-  ); /* sw: the 3D / Photo switch only exists if the 3D is the right one. Without its colours in 3D: the photo alone, and the white model only if no photo is found. */
-  var has = !!detail,
-    isNeutral = has && !object && !!type && neutral(type, airline),
-    sw = has && !isNeutral,
-    mode = isNeutral ? (request.withoutPhoto ? '3d' : 'photo') : request.mode || (has ? '3d' : 'photo');
-  if (!has) mode = 'photo';
+  view.airlinesSeen = light(view.plane ? view.plane.track : 200);
+  chooseMode(view);
   page.className = 'page fi';
-  page.innerHTML =
+  page.innerHTML = detailsHtml(view);
+  if (byId('hfx'))
+    byId('hfx').onclick = function () {
+      wrong(view.request, view.type, view.mode, view.request.failedAt);
+    };
+  if (FAM[view.type]) exactModel(view.request, view.type, view.token);
+  title('hh', view.ttl);
+  page.querySelectorAll('.chp').forEach(function (z) {
+    var b = z.querySelector('.on');
+    if (b) z.scrollLeft = b.offsetLeft - z.offsetWidth / 2 + b.offsetWidth / 2;
+  });
+  view.frame = byId('hv');
+  view.frame.style.background = view.mode === '3d' ? sceneBackground(view.airlinesSeen, !!view.object) : '#0c1a1f';
+  if (view.mode !== '3d') view.frame.className = 'ph';
+  if (view.mode !== '3d' || view.object || (view.airlinesSeen && view.airlinesSeen.el < -2))
+    view.frame.dataset.isDark = 1;
+  state.darkTop = true;
+  ZENITH.paint();
+  byId('hb').onclick = goBack;
+  /* While searching: the picture of the model (white if the livery is missing, never another airline) or the silhouette, sharp at once, without a spinner; the text only comes if it lasts. Never an empty frame. */
+  var gx3 = view.type && MODELS[view.type] && MODELS[view.type].x;
+
+  showWaitingPicture(view, gx3);
+
+  if (view.mode === '3d') {
+    showLiveModel(view);
+  } else {
+    searchPhoto(view);
+  }
+  page.scrollTop = view.request.y || 0;
+}
+
+function startDetails(view) {
+  view.type = view.request.type;
+  view.file = '';
+  view.object = view.request.esp && cardFamily(view.request.esp);
+  view.specs = '';
+  view.links = '';
+  view.sub = '';
+  view.choices = '';
+  view.scenery = '';
+  view.near = false;
+  view.airline = view.request.cie;
+  view.plane = view.request.plane;
+}
+
+/* sw: the 3D / Photo switch only exists if the 3D is the right one. Without its colours in 3D: the photo alone, and the white model only if no photo is found. */
+function chooseMode(view) {
+  view.has = !!view.detail;
+  view.isNeutral = view.has && !view.object && !!view.type && neutral(view.type, view.airline);
+  view.sw = view.has && !view.isNeutral;
+  view.mode = view.isNeutral
+    ? view.request.withoutPhoto
+      ? '3d'
+      : 'photo'
+    : view.request.mode || (view.has ? '3d' : 'photo');
+  if (!view.has) view.mode = 'photo';
+}
+
+function showWaitingPicture(view, gx3) {
+  view.standIn = view.object
+    ? ''
+    : view.isNeutral || view.isWhite
+      ? thumbnailFor(view.type, 'BLC')
+      : thumbnailFor(view.type, gx3 ? '' : view.airline);
+
+  view.waiting = document.createElement('div');
+  view.waiting.className = 'hat';
+  view.waiting.innerHTML =
+    (view.standIn
+      ? '<img alt="" src="' + view.standIn + '">'
+      : '<span class="fsil">' + silhouette(view.object ? '*' : view.type) + '</span>') + '';
+  view.frame.insertBefore(view.waiting, view.frame.firstChild);
+  byId('hm').setAttribute('role', 'status');
+}
+
+function readSpaceObject(view) {
+  if (!view.object.flat) view.detail = { x: view.object.k, rot: view.object.rot };
+  view.ttl = view.request.nm || view.object.n;
+  var entry = Col.get('s', view.request.sid);
+  var gx = view.request.sid && isGeneric(view.object);
+  view.sub =
+    [!gx && view.request.nm && view.request.nm !== view.object.n ? view.object.s : '', entry ? times(entry) : '']
+      .filter(Boolean)
+      .join(', ') || view.object.s;
+  if (gx) view.sub = view.sub.charAt(0).toUpperCase() + view.sub.slice(1);
+  var register = view.request.sid && isGeneric(view.object) ? Satcat.info(view.request.sid) : null;
+  view.specs =
+    view.request.sid && isGeneric(view.object)
+      ? '<div id="rgs">' +
+        (register || view.object.g ? specBlock(figures(view.object, register)) : '') +
+        '</div><p class="nt" id="rgo"></p><p class="nt">' +
+        escapeHtml(explain(view.object)) +
+        '</p>'
+      : specBlock(view.object.spec);
+  view.links =
+    '<button class="btn" data-w="' +
+    escapeHtml(
+      register && register.f
+        ? 'rocket ' + register.f.n
+        : !view.object.g &&
+            view.request.sid &&
+            isGeneric(view.object) &&
+            view.request.nm &&
+            !/[Rr]ocket stage|^Centaur/.test(view.request.nm)
+          ? view.request.nm
+          : view.object.w,
+    ) +
+    '">' +
+    (register && register.f
+      ? 'Rocket: ' + escapeHtml(register.f.n) + ' on Wikipedia'
+      : !view.object.g &&
+          view.request.sid &&
+          isGeneric(view.object) &&
+          view.request.nm &&
+          !/[Rr]ocket stage|^Centaur/.test(view.request.nm)
+        ? 'Search on Wikipedia'
+        : 'Read the Wikipedia article') +
+    '</button>';
+  if (view.request.sid && isGeneric(view.object))
+    setTimeout(function () {
+      registry(view.request, view.token, !register);
+    }, 0);
+  var nx = ZENITH.passes().find(function (z) {
+    return z.id === view.request.sid && z.t > Date.now();
+  });
+  if (nx) view.sub += '. Next pass ' + ZENITH.when(nx.t);
+  if (entry && entry.d != null) view.scenery = 'Passed ' + ZENITH.sideText(entry.d) + ' at its closest';
+}
+
+function readType(view) {
+  var L1 = airlines(view.type),
+    met = L1.filter(function (a) {
+      return Col.has('p', a + '-' + view.type);
+    });
+  if (view.airline === undefined)
+    view.airline = view.request.cie = lastPass(view.type) || met[0] || viewWith(view.type);
+  view.airline = sureAirline(view.type, view.airline);
+  var m = dress(model3d(view.type, view.airline ? view.airline + '1' : '') || whiteModel(view.type), view.type);
+
+  view.isWhite = m && m.whiteModel;
+  if (m) {
+    view.detail = m.def;
+    view.file = m.file;
+    view.near = m.near;
+  }
+  view.ttl = shownName(view.type);
+  view.sub = view.airline
+    ? fullTitle(view.airline) +
+      (operates(view.type, view.airline)
+        ? ', ' + PHR('operated by {0}', fullTitle(operates(view.type, view.airline)))
+        : '')
+    : '';
+  var ct = Col.get('t', view.type);
+  view.sub = [view.sub, view.plane ? '' : times(ct)].filter(Boolean).join(', ');
+  if (view.plane) view.sub = [view.sub, view.plane.reg].filter(Boolean).join(', ');
+  var vz = view.plane && Col.get('v', view.plane.id || view.request.vid);
+  if (vz && vz.d != null) view.scenery = 'Passed ' + ZENITH.sideText(vz.d);
+  typeFigures(view);
+  if (met.length > 1)
+    view.choices =
+      '<h3>Liveries seen</h3><div class="chp">' +
+      met
+        .map(function (a) {
+          return (
+            '<button data-c="' +
+            a +
+            '" class="' +
+            (a === view.airline || paintOf(view.type, view.airline) === a ? 'on' : '') +
+            '">' +
+            escapeHtml(CIE[a][0]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>';
+  typeLinks(view);
+}
+
+function typeFigures(view) {
+  var spec = SPEC[view.type],
+    real = MODELS[view.type] && MODELS[view.type].real,
+    cells = [];
+  if (spec) {
+    cells.push(
+      [spec[0], /\d/.test(spec[0]) ? 'seats' : 'use'],
+      [ZENITH.fr(spec[1]) + ' km/h', 'cruise'],
+      [ZENITH.fr(spec[2]) + ' km', 'range'],
+      [String(spec[3]), 'first flight'],
+    );
+  }
+  if (real)
+    cells.push(
+      [ZENITH.fr(real[0], 1) + ' m', 'length'],
+      [ZENITH.fr(real[1], 1) + ' m', GLO[view.type] && GLO[view.type].c === 'H' ? 'rotor' : 'wingspan'],
+    );
+  if (!spec && kindOf(view.type)) cells.push([kindOf(view.type), 'engines¦type']);
+  if (FAM[view.type]) cells = FAM[view.type].s;
+  view.specs = cells.length ? specBlock(cells) : '';
+  if (FAM[view.type]) view.specs = familyOf(view.request, view.type) + view.specs;
+}
+
+function typeLinks(view) {
+  if (view.plane) {
+    view.links +=
+      '<button class="btn main" data-u="https://www.flightradar24.com/' +
+      encodeURIComponent(view.plane.call || view.plane.reg || '') +
+      '">Follow this flight on Flightradar24</button>';
+    if (view.plane.reg)
+      view.links +=
+        '<button class="btn" data-u="https://www.flightradar24.com/data/aircraft/' +
+        encodeURIComponent(view.plane.reg.toLowerCase()) +
+        '">History of ' +
+        escapeHtml(view.plane.reg) +
+        '</button>';
+  }
+  if (!view.plane && FAM[view.type]) {
+    var dv = ofType(view.request, view.type);
+    if (FAM[view.type].x) {
+      if (dv && dv.reg)
+        view.links +=
+          '<button class="btn" data-u="https://' +
+          (FAM[view.type].x > 1 ? 'amateur.' : '') +
+          'sondehub.org/' +
+          encodeURIComponent(dv.reg) +
+          '">Its track on SondeHub</button>';
+    } else if (dv && dv.reg)
+      view.links +=
+        '<button class="btn" data-u="https://www.flightradar24.com/data/aircraft/' +
+        encodeURIComponent(dv.reg.toLowerCase()) +
+        '">History of ' +
+        escapeHtml(dv.reg) +
+        '</button>';
+  }
+  if (view.airline && AIRLINES[view.airline])
+    view.links +=
+      '<button class="btn" data-ci="' +
+      view.airline +
+      '">Show the airline ' +
+      escapeHtml(fullTitle(view.airline)) +
+      '</button>';
+  if (!TYPES[view.type])
+    view.links += '<button class="btn" data-w="' + escapeHtml(shownName(view.type)) + '">Search on Wikipedia</button>';
+  else
+    view.links +=
+      '<button class="btn" data-w="' + escapeHtml(TYPES[view.type][1]) + '">Read the Wikipedia article</button>';
+}
+
+function detailsHtml(view) {
+  return (
     '<div id="hv"><button class="ic" id="hb" aria-label="Back¦go back">' +
     BACK_ICON +
     '</button><p id="hm"></p>' +
-    (sw
+    (view.sw
       ? '<div class="opt" id="hp"><button data-m="3d" class="' +
-        (mode === '3d' ? 'on' : '') +
+        (view.mode === '3d' ? 'on' : '') +
         '">3D</button><button data-m="photo" class="' +
-        (mode === 'photo' ? 'on' : '') +
+        (view.mode === 'photo' ? 'on' : '') +
         '">Photo</button></div>'
       : '') +
     '</div><div class="ft"><h2><span class="big" id="hh"></span></h2><p class="su">' +
-    escapeHtml(sub) +
+    escapeHtml(view.sub) +
     '</p>' +
-    (object
-      ? request.sid
-        ? rarityLine('s', request.sid, request.esp) + factSheet('s', request.sid, request.esp)
+    (view.object
+      ? view.request.sid
+        ? rarityLine('s', view.request.sid, view.request.esp) + factSheet('s', view.request.sid, view.request.esp)
         : ''
-      : (scenery ? '<p class="su">' + escapeHtml(scenery) + '</p>' : '') +
-        (type ? rarityLine('t', type) + windowStyles(type, mode) + specs + factSheet('t', type) : '')) +
-    (isWhite && mode === '3d'
+      : (view.scenery ? '<p class="su">' + escapeHtml(view.scenery) + '</p>' : '') +
+        (view.type
+          ? rarityLine('t', view.type) + windowStyles(view.type, view.mode) + view.specs + factSheet('t', view.type)
+          : '')) +
+    (view.isWhite && view.mode === '3d'
       ? '<p class="nt">' +
-        (airline
-          ? 'The colours of ' + escapeHtml(fullTitle(airline)) + ' do not exist in 3D yet: '
+        (view.airline
+          ? 'The colours of ' + escapeHtml(fullTitle(view.airline)) + ' do not exist in 3D yet: '
           : 'Unknown airline: ') +
         'model shown in white.</p>'
-      : near
+      : view.near
         ? '<p class="nt">3D model of a similar aircraft. The photo shows the right one.</p>'
-        : FAM[type]
+        : FAM[view.type]
           ? ''
-          : ((isNeutral && mode === 'photo') || !has) && !object
+          : ((view.isNeutral && view.mode === 'photo') || !view.has) && !view.object
             ? '<p class="nt">No faithful 3D yet ' +
-              (airline ? 'in this airline’s colours' : 'for this aircraft') +
+              (view.airline ? 'in this airline’s colours' : 'for this aircraft') +
               ': here is a photo.</p>'
             : '') +
-    (object || !type ? specs : '') +
-    choices +
-    (mode === '3d'
+    (view.object || !view.type ? view.specs : '') +
+    view.choices +
+    (view.mode === '3d'
       ? '<h3>Scenery</h3><div class="chp" id="hu">' +
-        (object ? SPACE_LIGHTS : LIGHTS)
+        (view.object ? SPACE_LIGHTS : LIGHTS)
           .map(function (z) {
             return (
               '<button data-l="' +
               z[0] +
               '" class="' +
-              ((object ? state.chosenSpaceLight : state.chosenLight) === z[0] ? 'on' : '') +
+              ((view.object ? state.chosenSpaceLight : state.chosenLight) === z[0] ? 'on' : '') +
               '">' +
               z[1] +
               (z[0] === 'now' && ZENITH.weather.ok ? ' (' + ZENITH.weather.txt.toLowerCase() + ')' : '') +
@@ -399,188 +497,174 @@ export function details(request) {
           .join('') +
         '</div>'
       : '') +
-    (links ? '<h3>Go further</h3>' + links : '') +
-    (!object && type && !(FAM[type] && FAM[type].x)
+    (view.links ? '<h3>Go further</h3>' + view.links : '') +
+    (!view.object && view.type && !(FAM[view.type] && FAM[view.type].x)
       ? '<button class="btn report" id="hfx"' +
-        (mode === '3d' ? '' : ' hidden') +
+        (view.mode === '3d' ? '' : ' hidden') +
         '>' +
-        (mode === '3d' ? 'This model is wrong' : 'This photo is wrong') +
+        (view.mode === '3d' ? 'This model is wrong' : 'This photo is wrong') +
         '</button>'
       : '') +
-    '</div>';
-  if (byId('hfx'))
-    byId('hfx').onclick = function () {
-      wrong(request, type, mode, request.failedAt);
-    };
-  if (FAM[type]) exactModel(request, type, token);
-  title('hh', ttl);
-  page.querySelectorAll('.chp').forEach(function (z) {
-    var b = z.querySelector('.on');
-    if (b) z.scrollLeft = b.offsetLeft - z.offsetWidth / 2 + b.offsetWidth / 2;
-  });
-  var frame = byId('hv');
-  frame.style.background = mode === '3d' ? sceneBackground(airlinesSeen, !!object) : '#0c1a1f';
-  if (mode !== '3d') frame.className = 'ph';
-  if (mode !== '3d' || object || (airlinesSeen && airlinesSeen.el < -2)) frame.dataset.isDark = 1;
-  state.darkTop = true;
-  ZENITH.paint();
-  byId('hb').onclick = goBack;
-  /* While searching: the picture of the model (white if the livery is missing, never another airline) or the silhouette, sharp at once, without a spinner; the text only comes if it lasts. Never an empty frame. */
-  var gx3 = type && MODELS[type] && MODELS[type].x,
-    standIn = object ? '' : isNeutral || isWhite ? thumbnailFor(type, 'BLC') : thumbnailFor(type, gx3 ? '' : airline),
-    waiting = document.createElement('div');
-  waiting.className = 'hat';
-  waiting.innerHTML =
-    (standIn
-      ? '<img alt="" src="' + standIn + '">'
-      : '<span class="fsil">' + silhouette(object ? '*' : type) + '</span>') + '';
-  frame.insertBefore(waiting, frame.firstChild);
-  byId('hm').setAttribute('role', 'status');
-  function say(x) {
-    setTimeout(function () {
-      if (
-        token === state.drawToken &&
-        waiting.isConnected &&
-        !waiting.classList.contains('fin') &&
-        byId('hm') &&
-        !byId('hm').textContent
-      )
-        byId('hm').textContent = x;
-    }, 2500);
-  }
-  function ready() {
-    waiting.classList.add('fin');
-    setTimeout(function () {
-      waiting.remove();
-    }, 470);
-  }
-  if (mode === '3d') {
-    say('Loading the model…');
-    window.Plane.live(frame, detail, file, object ? spaceItem() : airlinesSeen, {
-      space: !!object,
-      decor: 1,
-      pit: object ? 0.14 : 0.045,
-    })
-      .then(function (r) {
-        if (token !== state.drawToken) return;
-        ready();
-        byId('hm').textContent = r ? 'Drag to turn, pinch to zoom' : '';
-        setTimeout(function () {
-          if (token === state.drawToken && byId('hm')) byId('hm').textContent = '';
-        }, 2600);
-      })
-      .catch(function () {
-        if (token !== state.drawToken) return;
-        request.mode = 'photo';
-        request.offline = 1;
-        request.withoutPhoto = 0;
-        ZENITH.toast('3D model unavailable offline');
-        details(request);
-      });
-  } else {
-    window.Plane && window.Plane.stop();
-    say('Looking for a photo…');
-    var sources = object
-        ? [
-            function () {
-              return ZENITH.wiki(object.w, 'Photo');
-            },
-          ]
-        : freePhotos(request, type, airline),
-      sourceIndex = 0;
-    /* Colours missing in 3D: only the photo of this aircraft, or of its airline on this model, is better than the white model. */ if (
-      isNeutral &&
-      !request.offline
+    '</div>'
+  );
+}
+
+function sayStatus(view, x) {
+  setTimeout(function () {
+    if (
+      view.token === state.drawToken &&
+      view.waiting.isConnected &&
+      !view.waiting.classList.contains('fin') &&
+      byId('hm') &&
+      !byId('hm').textContent
     )
-      sources = sources.slice(0, sources.length - 5);
-    /* An image that does not load counts as missing. After 3 s without an answer the next source starts too, but none is dropped: the search always goes to the end. After 6 s, a line says the search goes on. Everything failed: the 3D model, otherwise the silhouette and "Try again". */
-    var seen = false,
-      enc = 0,
-      dead = setTimeout(function () {
-        if (token !== state.drawToken || seen || !standIn) return;
-        byId('hm').textContent = 'Still looking for a photo, here is the model meanwhile';
-      }, 6000);
-    function emptyText() {
-      if (token !== state.drawToken || seen) return;
-      seen = true;
-      clearTimeout(dead);
-      if (has && !request.offline) {
-        if (isNeutral) request.withoutPhoto = 1;
-        else {
-          request.mode = '3d';
-          ZENITH.toast('No photo for now: here is the 3D model');
-        }
-        details(request);
-        return;
-      }
-      waiting.classList.add('sans');
-      byId('hm').innerHTML = 'Photo unavailable for now <button id="hre">Try again</button>';
-      byId('hre').onclick = function () {
-        request.offline = 0;
-        request.withoutPhoto = 0;
-        details(request);
-      };
+      byId('hm').textContent = x;
+  }, 2500);
+}
+
+function pictureReady(view) {
+  view.waiting.classList.add('fin');
+  setTimeout(function () {
+    view.waiting.remove();
+  }, 470);
+}
+
+function showLiveModel(view) {
+  sayStatus(view, 'Loading the model…');
+  window.Plane.live(view.frame, view.detail, view.file, view.object ? spaceItem() : view.airlinesSeen, {
+    space: !!view.object,
+    decor: 1,
+    pit: view.object ? 0.14 : 0.045,
+  })
+    .then(function (r) {
+      if (view.token !== state.drawToken) return;
+      pictureReady(view);
+      byId('hm').textContent = r ? 'Drag to turn, pinch to zoom' : '';
+      setTimeout(function () {
+        if (view.token === state.drawToken && byId('hm')) byId('hm').textContent = '';
+      }, 2600);
+    })
+    .catch(function () {
+      if (view.token !== state.drawToken) return;
+      view.request.mode = 'photo';
+      view.request.offline = 1;
+      view.request.withoutPhoto = 0;
+      ZENITH.toast('3D model unavailable offline');
+      details(view.request);
+    });
+}
+
+function searchPhoto(view) {
+  window.Plane && window.Plane.stop();
+  sayStatus(view, 'Looking for a photo…');
+  photoSources(view);
+  /* An image that does not load counts as missing. After 3 s without an answer the next source starts too, but none is dropped: the search always goes to the end. After 6 s, a line says the search goes on. Everything failed: the 3D model, otherwise the silhouette and "Try again". */
+  view.seen = false;
+
+  var enc = 0;
+
+  view.dead = setTimeout(function () {
+    if (view.token !== state.drawToken || view.seen || !view.standIn) return;
+    byId('hm').textContent = 'Still looking for a photo, here is the model meanwhile';
+  }, 6000);
+
+  (function attempt() {
+    if (view.token !== state.drawToken || view.seen) return;
+    if (view.sourceIndex >= view.sources.length) {
+      if (!enc) noPhoto(view);
+      return;
     }
-    (function attempt() {
-      if (token !== state.drawToken || seen) return;
-      if (sourceIndex >= sources.length) {
-        if (!enc) emptyText();
-        return;
+    var gone = false,
+      own = true,
+      timer = setTimeout(nextPart, 3000);
+    enc++;
+    function nextPart() {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      attempt();
+    }
+    function rate() {
+      if (own) {
+        own = false;
+        enc--;
       }
-      var gone = false,
-        own = true,
-        timer = setTimeout(nextPart, 3000);
-      enc++;
-      function nextPart() {
-        if (gone) return;
-        gone = true;
-        clearTimeout(timer);
-        attempt();
-      }
-      function rate() {
-        if (own) {
-          own = false;
-          enc--;
-        }
-        if (gone) {
-          if (sourceIndex >= sources.length && !enc) emptyText();
-        } else nextPart();
-      }
-      sources[sourceIndex++]()
-        .then(function (photo) {
-          if (token !== state.drawToken || seen) return;
-          var image = new Image();
-          image.alt = ttl;
-          image.referrerPolicy = 'no-referrer';
-          image.onload = function () {
-            if (token !== state.drawToken || seen) return;
-            seen = true;
-            clearTimeout(dead);
-            clearTimeout(timer);
-            frame.insertBefore(image, frame.firstChild);
-            ready();
-            request.failedAt = photo.src;
-            if (byId('hfx')) byId('hfx').hidden = false;
-            byId('hm').textContent = '';
-            var b = document.createElement('button');
-            b.className = 'hc';
-            b.textContent = photo.cr || 'Photo';
-            b.onclick = function () {
-              if (photo.link) N.open(photo.link);
-            };
-            frame.appendChild(b);
+      if (gone) {
+        if (view.sourceIndex >= view.sources.length && !enc) noPhoto(view);
+      } else nextPart();
+    }
+    view.sources[view.sourceIndex++]()
+      .then(function (photo) {
+        if (view.token !== state.drawToken || view.seen) return;
+        var image = new Image();
+        image.alt = view.ttl;
+        image.referrerPolicy = 'no-referrer';
+        image.onload = function () {
+          if (view.token !== state.drawToken || view.seen) return;
+          view.seen = true;
+          clearTimeout(view.dead);
+          clearTimeout(timer);
+          view.frame.insertBefore(image, view.frame.firstChild);
+          pictureReady(view);
+          view.request.failedAt = photo.src;
+          if (byId('hfx')) byId('hfx').hidden = false;
+          byId('hm').textContent = '';
+          var b = document.createElement('button');
+          b.className = 'hc';
+          b.textContent = photo.cr || 'Photo';
+          b.onclick = function () {
+            if (photo.link) N.open(photo.link);
           };
-          image.onerror = function () {
-            if (photo.alt && image.src !== photo.alt) {
-              image.src = photo.alt;
-              return;
-            }
-            rate();
-          };
-          image.src = photo.src;
-        })
-        .catch(rate);
-    })();
+          view.frame.appendChild(b);
+        };
+        image.onerror = function () {
+          if (photo.alt && image.src !== photo.alt) {
+            image.src = photo.alt;
+            return;
+          }
+          rate();
+        };
+        image.src = photo.src;
+      })
+      .catch(rate);
+  })();
+}
+
+function photoSources(view) {
+  view.sources = view.object
+    ? [
+        function () {
+          return ZENITH.wiki(view.object.w, 'Photo');
+        },
+      ]
+    : freePhotos(view.request, view.type, view.airline);
+
+  view.sourceIndex = 0;
+  /* Colours missing in 3D: only the photo of this aircraft, or of its airline on this model, is better than the white model. */ if (
+    view.isNeutral &&
+    !view.request.offline
+  )
+    view.sources = view.sources.slice(0, view.sources.length - 5);
+}
+
+function noPhoto(view) {
+  if (view.token !== state.drawToken || view.seen) return;
+  view.seen = true;
+  clearTimeout(view.dead);
+  if (view.has && !view.request.offline) {
+    if (view.isNeutral) view.request.withoutPhoto = 1;
+    else {
+      view.request.mode = '3d';
+      ZENITH.toast('No photo for now: here is the 3D model');
+    }
+    details(view.request);
+    return;
   }
-  page.scrollTop = request.y || 0;
+  view.waiting.classList.add('sans');
+  byId('hm').innerHTML = 'Photo unavailable for now <button id="hre">Try again</button>';
+  byId('hre').onclick = function () {
+    view.request.offline = 0;
+    view.request.withoutPhoto = 0;
+    details(view.request);
+  };
 }

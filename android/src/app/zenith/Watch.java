@@ -57,7 +57,8 @@ public class Watch extends Service {
   private static boolean possible34(Context c) {
     return (
       android.os.Build.VERSION.SDK_INT < 34 ||
-      ((allowed(c, "ACCESS_FINE_LOCATION") || allowed(c, "ACCESS_COARSE_LOCATION")) && (MainActivity.visible || backdrop(c)))
+      ((allowed(c, "ACCESS_FINE_LOCATION") || allowed(c, "ACCESS_COARSE_LOCATION")) &&
+        (MainActivity.visible || backdrop(c)))
     );
   }
 
@@ -129,9 +130,7 @@ public class Watch extends Service {
         .getMethod("createNotificationChannel", k)
         .invoke(
           nm,
-          k
-            .getConstructor(String.class, CharSequence.class, int.class)
-            .newInstance(CH_DI, Lang.t("Discreet alerts"), 2)
+          k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH_DI, Lang.t("Discreet alerts"), 2)
         );
     } catch (Exception e) {
       android.util.Log.w("Zenith", "canaux", e);
@@ -213,11 +212,7 @@ public class Watch extends Service {
       .setContentText(headline)
       .setStyle(
         new Notification.BigTextStyle().bigText(
-          headline +
-            "\n" +
-            Lang.t(
-              "To hide me: tap “Hide”, then turn off “Watch in progress”. Alerts keep coming."
-            )
+          headline + "\n" + Lang.t("To hide me: tap “Hide”, then turn off “Watch in progress”. Alerts keep coming.")
         )
       )
       .setOngoing(true)
@@ -350,14 +345,15 @@ public class Watch extends Service {
           pause = next;
         } catch (Exception e) {
           errors++;
-          android.util.Log.w("Zenith", "releve", e);
+          android.util.Log.w("Zenith", "reading", e);
           pause = Math.min(120000, 30000L * errors);
         }
       } else pause = 300000;
       Store.activity(this, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime() - t0);
       dueAt = android.os.SystemClock.elapsedRealtime() + pause;
       boolean holds =
-          dueAt < keepAwake && stayAwake(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), pluggedIn()),
+          dueAt < keepAwake &&
+          stayAwake(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), pluggedIn()),
         shortText = pause < 25000 || holds;
       if (holds) Store.activity(this, System.currentTimeMillis(), pause, 0); // Counted as awake in Settings > Battery.
       synchronized (lock) {
@@ -408,7 +404,7 @@ public class Watch extends Service {
         am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, t, pi);
       }
     } catch (Exception e) {
-      android.util.Log.w("Zenith", "reveil", e);
+      android.util.Log.w("Zenith", "alarm", e);
     }
   }
 
@@ -490,7 +486,7 @@ public class Watch extends Service {
     "https://api.flyitalyadsb.com/v2/lat/%.2f/lon/%.2f/dist/111",
     "https://api.adsb.lol/v2/point/%.2f/%.2f/60",
     "",
-    "https://avioadsb.org/v1/point/%.2f/%.2f/60",
+    "https://avioadsb.org/v1/point/%.2f/%.2f/60"
   };
   static final int OS = 3;
 
@@ -508,20 +504,27 @@ public class Watch extends Service {
   static JSONArray queryService(int i, double lat, double lon, double km) throws Exception {
     String u =
       i == OS
-        ? boundingBox(lat, lon, km, "https://opensky-network.org/api/states/all?lamin=%.2f&lomin=%.2f&lamax=%.2f&lomax=%.2f")
+        ? boundingBox(
+            lat,
+            lon,
+            km,
+            "https://opensky-network.org/api/states/all?lamin=%.2f&lomin=%.2f&lamax=%.2f&lomax=%.2f"
+          )
         : String.format(Locale.US, U[i], lat, lon);
-    if (km > Planner.ZONE) u = u.replaceAll("/60$", "/" + (int) Math.ceil(km / 1.852)).replaceAll("/111$", "/" + (int) km);
+    if (km > Planner.ZONE) u = u
+      .replaceAll("/60$", "/" + (int) Math.ceil(km / 1.852))
+      .replaceAll("/111$", "/" + (int) km);
     Object[] r = MainActivity.visible ? Api.recent(u, 25000) : null;
     double age = r == null ? 0 : (System.currentTimeMillis() - (Long) r[1]) / 1000.0; // The open app has just asked for it: reuse it.
     JSONObject o = new JSONObject(new String(r == null ? Api.get(u) : (byte[]) r[0], "UTF-8"));
     JSONArray L;
     if (i == OS) {
-      if (!o.has("states")) throw new Exception("releve");
+      if (!o.has("states")) throw new Exception("reading");
       return opensky(o.optJSONArray("states"), System.currentTimeMillis() / 1000.0);
     }
     L = o.optJSONArray("ac");
     if (L == null) L = o.optJSONArray("aircraft");
-    if (L == null) throw new Exception("releve");
+    if (L == null) throw new Exception("reading");
     if (age > 1) for (int k = 0; k < L.length(); k++) {
       JSONObject a = L.getJSONObject(k);
       a.put("seen_pos", a.optDouble("seen_pos", 0) + age);
@@ -933,12 +936,252 @@ public class Watch extends Service {
       }
       earlierAt = t;
     } catch (Exception e) {
-      /* premier lancement */
+      /* First launch. */
     }
   }
 
   /** Last observation of each aircraft in the zone: {east, north, speed, heading, altitude, time, on the ground, latitude, longitude}. */
   private final Map<String, double[]> prev = new HashMap<String, double[]>();
+
+  /** One reading of the sky, from the answer of the services to the aircraft counted. */
+  private final class Reading {
+
+    final JSONObject cfg;
+    final double lat, lon;
+    final long now = System.currentTimeMillis();
+    final java.util.Calendar hereNow = java.util.Calendar.getInstance();
+    final int slot = Rhythm.slot(hereNow);
+    final java.util.List<double[]> zone = new java.util.ArrayList<double[]>();
+    final java.util.Set<String> seenNow = new java.util.HashSet<String>();
+    /** Seconds since the previous reading. */
+    double elapsed;
+    int appeared;
+    boolean announces;
+
+    Reading(JSONObject cfg, double[] at) {
+      this.cfg = cfg;
+      lat = at[0];
+      lon = at[1];
+    }
+
+    /** Null when no service answered. */
+    JSONArray ask() throws Exception {
+      double radiusKm = Planner.ZONE;
+      if (earlierAt == 0) recall(now);
+      if (earlierAt > 0 && now - earlierAt > 400000) radiusKm = Planner.LARGE; // After an interruption: those already gone are still visible further away.
+      if (passedAt == 0) passedAt = now;
+      boolean silence = now - Math.max(passedAt, searchedAt) > 2700000;
+      if (silence) searchedAt = now;
+      JSONArray ac = silence ? searchEverywhere(lat, lon, radiusKm, null) : readSky(lat, lon, radiusKm);
+      next = 120000;
+      if (ac == null) return null;
+      return union(addGliders(ac), balloons(lat, lon, now));
+    }
+
+    private JSONArray addGliders(JSONArray ac) {
+      int h = hereNow.get(java.util.Calendar.HOUR_OF_DAY);
+      if (h <= 7 || h >= 21 || now - ognAt <= 170000) return ac;
+      ognAt = now;
+      try {
+        String u = boundingBox(lat, lon, 45, "https://live.glidernet.org/lxml.php?a=0&c=%.2f&e=%.2f&b=%.2f&d=%.2f");
+        return union(ac, ogn(new String(Api.get(u), "UTF-8")));
+      } catch (Exception e) {
+        android.util.Log.w("Zenith", "gliders", e);
+        return ac;
+      }
+    }
+
+    void examine(JSONArray ac) throws Exception {
+      elapsed = earlierAt > 0 ? (now - earlierAt) / 1000.0 : 0;
+      earlierAt = now;
+      announces = cfg.optBoolean("alerts", false) && Alerts.active(Watch.this, cfg) && !MainActivity.visible;
+      for (int i = 0; i < ac.length(); i++) {
+        JSONObject a = ac.getJSONObject(i);
+        if (!a.has("lat") || !a.has("lon") || a.optDouble("seen_pos", 0) > 45) continue;
+        if (a.optString("t").matches("GND|TWR|SERV|EMER")) continue; // Airport vehicles and beacons.
+        Aircraft one = new Aircraft(this, a);
+        one.observe();
+        if (one.landed || !one.crossed()) continue;
+        one.count();
+      }
+    }
+
+    /** Interruption (network, services, phone): those that were arriving and are no longer seen passed in the meantime, extend their route. */
+    void extendRoutes() {
+      if (elapsed <= 300) return;
+      for (Map.Entry<String, double[]> e : prev.entrySet()) {
+        String hex = e.getKey();
+        double[] p = e.getValue();
+        if (seenNow.contains(hex) || p[6] > 0 || hex.startsWith("so-")) continue;
+        double[] q = Store.toKm(lat, lon, p[7], p[8]);
+        p[0] = q[0];
+        p[1] = q[1];
+        double[] c = Planner.after(p, (now - p[5]) / 1000);
+        Long s = seen.get(hex);
+        String[] v = su.get(hex);
+        if (c == null || c[0] > Store.RADIUS || (s != null && now - s < 3600000) || v == null) continue;
+        seen.put(hex, now);
+        p[6] = 1;
+        Store.caught(hex, v[0], v[1], v[2], c[2], (long) c[1], c[0]);
+      }
+    }
+
+    void forgetCounted() {
+      if (seen.size() <= 600) return;
+      java.util.Iterator<Long> it = seen.values().iterator();
+      while (it.hasNext()) if (now - it.next() > 3600000) it.remove();
+    }
+
+    void forgetGone() {
+      java.util.Iterator<double[]> it = prev.values().iterator();
+      while (it.hasNext()) if (now - it.next()[5] > 1500000) it.remove();
+    }
+  }
+
+  /** One aircraft in a reading. */
+  private final class Aircraft {
+
+    final Reading r;
+    final JSONObject a;
+    final String hex, call;
+    final boolean landed, balloon;
+    String type;
+    double alt, gs, distance;
+    boolean blurred;
+    /** Position in km around the user, and the observation kept for the next reading; the previous one, or null. */
+    double[] en, o, p;
+    /** Its closest point: distance, altitude and time. */
+    double closest, highestAlt, radius;
+    long passTime;
+    boolean inside;
+
+    Aircraft(Reading r, JSONObject a) throws Exception {
+      this.r = r;
+      this.a = a;
+      if (withoutSpeed(a)) {
+        a.remove("gs");
+        a.remove("track");
+        a.remove("true_heading");
+      } // Zeros are not a measurement.
+      hex = a.optString("hex");
+      landed = "ground".equals(a.optString("alt_baro"));
+      balloon = hex.startsWith("so-");
+      p = prev.get(hex);
+      learn(hex, a);
+      type = a.optString("t");
+      call = Names.flight(a.optString("flight").trim(), a.optString("r"));
+    }
+
+    /** Speed, heading and position, kept for the next reading. */
+    void observe() throws Exception {
+      alt = landed ? 0 : a.optDouble("alt_geom", a.optDouble("alt_baro", 0)) * 0.3048;
+      double la = a.getDouble("lat"),
+        lo = a.getDouble("lon");
+      en = Store.toKm(r.lat, r.lon, la, lo);
+      long seenAt = r.now - (long) (1000 * a.optDouble("seen_pos", 0));
+      if (p != null) {
+        double[] pe = Store.toKm(r.lat, r.lon, p[7], p[8]);
+        p[0] = pe[0];
+        p[1] = pe[1];
+      } // The user may have moved.
+      double heading = a.optDouble("track", a.optDouble("true_heading", -1));
+      double[] vc = Planner.speedAndTrack(p, en[0], en[1], seenAt, a.optDouble("gs", -1), heading);
+      gs = vc[0];
+      blurred = vc[2] > 0;
+      if (!blurred) {
+        a.put("gs", gs);
+        a.put("track", vc[1]);
+      }
+      if (!landed && type.length() > 0) dropImpossibleType();
+      Long s = seen.get(hex);
+      o = new double[] {
+        en[0],
+        en[1],
+        gs,
+        vc[1],
+        alt,
+        seenAt,
+        landed ? 1 : 0,
+        la,
+        lo,
+        vc[2],
+        r.announces && !landed && possible(r.cfg, type) ? 1 : 0,
+        s != null && r.now - s < 3600000 ? 1 : 0
+      };
+      prev.put(hex, o);
+      if (!balloon) r.zone.add(o);
+      r.seenNow.add(hex);
+      distance = Math.hypot(en[0], en[1]);
+      if (!landed && distance < 60) Store.add(hex, la, lo, alt, r.now);
+    }
+
+    private void dropImpossibleType() {
+      if (Names.possible(Watch.this, type, blurred ? 0 : gs, alt)) return;
+      type = "";
+      a.remove("t");
+    }
+
+    /** Since the previous reading: did it cross the circle, and how far away? The position may have moved, compute again. */
+    boolean crossed() {
+      passTime = r.now;
+      closest = distance;
+      highestAlt = alt;
+      radius = Store.reachKm(alt);
+      inside = distance <= radius;
+      if (p == null) sinceTakeoff();
+      else betweenReadings();
+      return closest <= radius;
+    }
+
+    private void betweenReadings() {
+      if (o[5] <= p[5] || o[5] - p[5] >= (alt > 5000 && p[4] > 5000 ? 1500000 : 480000)) return;
+      double[] c = Planner.closest(p, o);
+      if (c[0] >= closest) return;
+      closest = c[0];
+      if (inside) return;
+      passTime = (long) c[1];
+      highestAlt = c[2];
+      radius = Store.reachKm(highestAlt);
+    }
+
+    /** Took off between two readings, or passed during an interruption. */
+    private void sinceTakeoff() {
+      if (r.elapsed <= 0) return;
+      if (alt < 5000 && distance < 60 && !balloon) r.appeared++;
+      double[] c = blurred || inside ? null : Planner.earlier(o, r.elapsed);
+      if (c == null || c[0] >= radius) return;
+      closest = c[0];
+      passTime = (long) c[1];
+      highestAlt = c[2];
+    }
+
+    /** It passed in the circle: counted once an hour, announced if the user wants it. */
+    void count() throws Exception {
+      double ahead = inside && !blurred ? Store.closestApproach(en[0], en[1], gs, o[3]) : closest;
+      Long s = seen.get(hex);
+      seen.put(hex, r.now);
+      o[Planner.COUNTED] = 1;
+      passedAt = r.now;
+      if (s != null && r.now - s < 3600000) {
+        Store.closer(Watch.this, hex, closest, ahead);
+        return;
+      }
+      alt = highestAlt;
+      if (type.length() == 0) {
+        type = identify(hex, a);
+        dropImpossibleType();
+        learn(hex, a);
+      }
+      boolean[] fresh = Store.fresh(Watch.this, type, Names.sure(Watch.this, type, call));
+      double km = Math.min(closest, ahead);
+      Store.caught(hex, type, call, a.optString("r"), alt, passTime, km);
+      Alerts.record(Watch.this, Names.type(Watch.this, type), fresh[0], Names.rare(Watch.this, type, ""));
+      boolean late = MainActivity.visible || r.now - passTime > 300000;
+      if (late || !Alerts.aircraft(Watch.this, r.cfg, type, fresh[0], km)) return; // Counted, without disturbing.
+      Alerts.tally(Watch.this);
+      tell(a, type, call, alt, fresh, km);
+    }
+  }
 
   private void planes(JSONObject cfg) throws Exception {
     double[] at = Store.pos(this);
@@ -946,198 +1189,25 @@ public class Watch extends Service {
       next = 60000;
       return;
     }
-    double lat = at[0],
-      lon = at[1];
-    long now = System.currentTimeMillis();
-    java.util.Calendar hereNow = java.util.Calendar.getInstance();
-    int h = hereNow.get(java.util.Calendar.HOUR_OF_DAY),
-      cr = Rhythm.slot(hereNow);
-    String li = Rhythm.placeName(lat, lon);
-    if (ry == null || !ry.placeName.equals(li)) ry = Rhythm.load(this, li);
-    double cap = ry.cap(cr, hereNow.get(java.util.Calendar.MINUTE)),
-      radiusKm = Planner.ZONE;
-    if (earlierAt == 0) recall(now);
-    if (earlierAt > 0 && now - earlierAt > 400000) radiusKm = Planner.LARGE; // After an interruption: those already gone are still visible further away.
-    if (passedAt == 0) passedAt = now;
-    boolean silence = now - Math.max(passedAt, searchedAt) > 2700000;
-    if (silence) searchedAt = now;
-    JSONArray ac = silence ? searchEverywhere(lat, lon, radiusKm, null) : readSky(lat, lon, radiusKm);
-    next = 120000;
+    Reading r = new Reading(cfg, at);
+    String place = Rhythm.placeName(r.lat, r.lon);
+    if (ry == null || !ry.placeName.equals(place)) ry = Rhythm.load(this, place);
+    double cap = ry.cap(r.slot, r.hereNow.get(java.util.Calendar.MINUTE));
+    JSONArray ac = r.ask();
     if (ac == null) return;
-    if (h > 7 && h < 21 && now - ognAt > 170000) {
-      ognAt = now;
-      try {
-        ac = union(
-          ac,
-          ogn(
-            new String(
-              Api.get(boundingBox(lat, lon, 45, "https://live.glidernet.org/lxml.php?a=0&c=%.2f&e=%.2f&b=%.2f&d=%.2f")),
-              "UTF-8"
-            )
-          )
-        );
-      } catch (Exception e) {
-        android.util.Log.w("Zenith", "planeurs", e);
-      }
-    }
-    ac = union(ac, balloons(lat, lon, now));
-    double elapsed = earlierAt > 0 ? (now - earlierAt) / 1000.0 : 0;
-    earlierAt = now;
-    int appeared = 0;
-    boolean announces = cfg.optBoolean("alerts", false) && Alerts.active(this, cfg) && !MainActivity.visible;
-    java.util.List<double[]> zone = new java.util.ArrayList<double[]>();
-    java.util.Set<String> seenSet = new java.util.HashSet<String>();
-    for (int i = 0; i < ac.length(); i++) {
-      JSONObject a = ac.getJSONObject(i);
-      if (!a.has("lat") || !a.has("lon") || a.optDouble("seen_pos", 0) > 45) continue;
-      if (a.optString("t").matches("GND|TWR|SERV|EMER")) continue; // Airport vehicles and beacons.
-      if (withoutSpeed(a)) {
-        a.remove("gs");
-        a.remove("track");
-        a.remove("true_heading");
-      } // Zeros are not a measurement.
-      boolean landed = "ground".equals(a.optString("alt_baro"));
-      String hex = a.optString("hex");
-      double[] p = prev.get(hex);
-      learn(hex, a);
-      String type = a.optString("t"),
-        call = Names.flight(a.optString("flight").trim(), a.optString("r"));
-      double alt = landed ? 0 : a.optDouble("alt_geom", a.optDouble("alt_baro", 0)) * 0.3048,
-        la = a.getDouble("lat"),
-        lo = a.getDouble("lon");
-      double[] en = Store.toKm(lat, lon, la, lo);
-      long vu = now - (long) (1000 * a.optDouble("seen_pos", 0));
-      double[] pe = p == null ? null : Store.toKm(lat, lon, p[7], p[8]);
-      if (p != null) {
-        p[0] = pe[0];
-        p[1] = pe[1];
-      } // l'utilisateur a pu bouger
-      double[] vc = Planner.speedAndTrack(
-        p,
-        en[0],
-        en[1],
-        vu,
-        a.optDouble("gs", -1),
-        a.optDouble("track", a.optDouble("true_heading", -1))
-      );
-      double gs = vc[0],
-        tr = vc[1];
-      boolean blurred = vc[2] > 0;
-      if (!blurred) {
-        a.put("gs", gs);
-        a.put("track", tr);
-      }
-      if (!landed && type.length() > 0 && !Names.possible(this, type, blurred ? 0 : gs, alt)) {
-        type = "";
-        a.remove("t");
-      }
-      double[] o = {
-        en[0],
-        en[1],
-        gs,
-        tr,
-        alt,
-        vu,
-        landed ? 1 : 0,
-        la,
-        lo,
-        vc[2],
-        announces && !landed && possible(cfg, type) ? 1 : 0,
-        seen.containsKey(hex) && now - seen.get(hex) < 3600000 ? 1 : 0,
-      };
-      prev.put(hex, o);
-      boolean sonde = hex.startsWith("so-");
-      if (!sonde) zone.add(o);
-      seenSet.add(hex);
-      double d = Math.hypot(en[0], en[1]);
-      if (landed) continue;
-      if (d < 60) Store.add(hex, la, lo, alt, now);
-      /* Since the previous reading: did it cross the circle, and how far away? The position may have moved, compute again. */
-      long passTime = now;
-      double seg = d,
-        highestAlt = alt,
-        radius = Store.reachKm(alt);
-      boolean inside = d <= radius;
-      if (p != null && o[5] > p[5] && o[5] - p[5] < (alt > 5000 && p[4] > 5000 ? 1500000 : 480000)) {
-        double[] c = Planner.closest(p, o);
-        if (c[0] < seg) {
-          seg = c[0];
-          if (!inside) {
-            passTime = (long) c[1];
-            highestAlt = c[2];
-            radius = Store.reachKm(highestAlt);
-          }
-        }
-      }
-      if (p == null && elapsed > 0) {
-        if (alt < 5000 && d < 60 && !sonde) appeared++;
-        double[] c = blurred || inside ? null : Planner.earlier(o, elapsed);
-        if (c != null && c[0] < radius) {
-          seg = c[0];
-          passTime = (long) c[1];
-          highestAlt = c[2];
-        }
-      } // Took off between two readings, or passed during an interruption.
-      if (seg > radius) continue;
-      double fwd = inside && !blurred ? Store.closestApproach(en[0], en[1], gs, tr) : seg;
-      Long s = seen.get(hex);
-      seen.put(hex, now);
-      o[Planner.COUNTED] = 1;
-      passedAt = now;
-      if (s != null && now - s < 3600000) {
-        Store.closer(this, hex, seg, fwd);
-        continue;
-      }
-      alt = highestAlt;
-      if (type.length() == 0) {
-        type = identify(hex, a);
-        if (!Names.possible(this, type, blurred ? 0 : gs, alt)) {
-          type = "";
-          a.remove("t");
-        }
-        learn(hex, a);
-      }
-      boolean[] fresh = Store.fresh(this, type, Names.sure(this, type, call));
-      Store.caught(hex, type, call, a.optString("r"), alt, passTime, Math.min(seg, fwd));
-      boolean nu = fresh[0];
-      double km = Math.min(seg, fwd);
-      Alerts.record(this, Names.type(this, type), nu, Names.rare(this, type, ""));
-      if (MainActivity.visible || now - passTime > 300000 || !Alerts.aircraft(this, cfg, type, nu, km)) continue; // Counted, without disturbing.
-      Alerts.tally(this);
-      tell(a, type, call, alt, fresh, Math.min(seg, fwd));
-    }
-    if (seen.size() > 600) {
-      java.util.Iterator<Long> it = seen.values().iterator();
-      while (it.hasNext()) if (now - it.next() > 3600000) it.remove();
-    }
-    Store.trim(now);
-    Store.keep(this, now);
-    Store.scanned(this, now);
-    /* Interruption (network, services, phone): those that were arriving and are no longer seen passed in the meantime, extend their route. */
-    if (elapsed > 300) for (Map.Entry<String, double[]> e : prev.entrySet()) {
-      String hex = e.getKey();
-      double[] p = e.getValue();
-      if (seenSet.contains(hex) || p[6] > 0 || hex.startsWith("so-")) continue;
-      double[] q = Store.toKm(lat, lon, p[7], p[8]);
-      p[0] = q[0];
-      p[1] = q[1];
-      double[] c = Planner.after(p, (now - p[5]) / 1000);
-      Long s = seen.get(hex);
-      String[] v = su.get(hex);
-      if (c == null || c[0] > Store.RADIUS || (s != null && now - s < 3600000) || v == null) continue;
-      seen.put(hex, now);
-      p[6] = 1;
-      Store.caught(hex, v[0], v[1], v[2], c[2], (long) c[1], c[0]);
-    }
-    for (java.util.Iterator<double[]> it = prev.values().iterator(); it.hasNext(); ) if (
-      now - it.next()[5] > 1500000
-    ) it.remove();
-    remember(now);
-    if (elapsed > 0 && elapsed < 480) {
-      ry.note(cr, elapsed, appeared);
+    r.examine(ac);
+    r.forgetCounted();
+    Store.trim(r.now);
+    Store.keep(this, r.now);
+    Store.scanned(this, r.now);
+    r.extendRoutes();
+    r.forgetGone();
+    remember(r.now);
+    if (r.elapsed > 0 && r.elapsed < 480) {
+      ry.note(r.slot, r.elapsed, r.appeared);
       ry.keepIt(this);
     }
-    next = (long) (1000 * Planner.next(zone, Store.RADIUS, Planner.ZONE, cap, tightBudget() ? 120 : 90));
+    next = (long) (1000 * Planner.next(r.zone, Store.RADIUS, Planner.ZONE, cap, tightBudget() ? 120 : 90));
   }
 
   /** Announced distance: on the ground, between its path and the point right above the user. */

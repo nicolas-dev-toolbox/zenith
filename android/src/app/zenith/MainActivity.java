@@ -784,114 +784,118 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (t != null) target = t;
     web = new WebView(this);
     web.setBackgroundColor(0xFF0C1A1F);
-    WebSettings s = web.getSettings();
+    applySettings(web.getSettings());
+    web.addJavascriptInterface(new Bridge(), "N");
+    web.setWebChromeClient(cameraPermission());
+    web.setWebViewClient(localFiles());
+    getWindow().setStatusBarColor(0);
+    chrome(0);
+    frameBox = new android.widget.FrameLayout(this);
+    frameBox.setBackgroundColor(0xFF0C1A1F);
+    frameBox.addView(web, -1, -1);
+    if (android.os.Build.VERSION.SDK_INT >= 35) takeWholeScreen();
+    setContentView(frameBox);
+    web.loadUrl(HOME);
+    if (copyText(getIntent())) restoreCopy(getIntent().getData());
+  }
+
+  private void applySettings(WebSettings s) {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     s.setTextZoom(100);
-    web.addJavascriptInterface(new Bridge(), "N");
-    web.setWebChromeClient(
-      new WebChromeClient() {
-        @Override
-        public void onPermissionRequest(final PermissionRequest r) {
-          runOnUiThread(
-            new Runnable() {
-              public void run() {
-                boolean cam = false;
-                for (String x : r.getResources()) cam |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x);
-                if (cam && "zenith.local".equals(r.getOrigin().getHost()) && has("android.permission.CAMERA")) r.grant(
-                  new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE }
-                );
-                else r.deny();
-              }
-            }
-          );
-        }
-      }
-    );
-    web.setWebViewClient(
-      new WebViewClient() {
-        @Override
-        public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
-          Uri u = q.getUrl();
-          if (!"zenith.local".equals(u.getHost())) return null;
-          String p = u.getPath();
-          try {
-            java.io.InputStream lv = LiveModels.open(MainActivity.this, p.substring(1));
-            if (lv != null) return new WebResourceResponse(
-              p.endsWith(".glb") ? "model/gltf-binary" : "image/webp",
-              null,
-              lv
-            );
-            if (p.startsWith("/modeles/")) return new WebResourceResponse(
-              p.endsWith(".glb") ? "model/gltf-binary" : "image/webp",
-              null,
-              Api.model(MainActivity.this, p.substring(9))
-            );
-            if (p.equals("/")) {
-              p = "/index.html";
-              Lang.init(MainActivity.this);
-              Watch.channels(MainActivity.this);
-            }
-            String mime = p.endsWith(".html")
-              ? "text/html"
-              : p.endsWith(".js")
-                ? "text/javascript"
-                : p.endsWith(".css")
-                  ? "text/css"
-                  : p.endsWith(".webp")
-                    ? "image/webp"
-                    : p.endsWith(".woff2")
-                      ? "font/woff2"
-                      : p.endsWith(".glb")
-                        ? "model/gltf-binary"
-                        : "application/octet-stream";
-            return new WebResourceResponse(mime, "UTF-8", Lang.open(getAssets(), p.substring(1)));
-          } catch (Exception e) {
-            return new WebResourceResponse(
-              "text/plain",
-              "UTF-8",
-              404,
-              "Not Found",
-              null,
-              new ByteArrayInputStream(new byte[0])
-            );
-          }
-        }
+  }
 
-        @Override
-        public boolean shouldOverrideUrlLoading(WebView v, String url) {
-          return !url.startsWith(HOME);
-        }
-      }
-    );
-    getWindow().setStatusBarColor(0);
-    chrome(0);
-    frameBox = new android.widget.FrameLayout(this);
-    frameBox.setBackgroundColor(0xFF0C1A1F);
-    frameBox.addView(web, -1, -1);
-    /* Android 15: the app takes the whole screen; room for the bottom buttons and the keyboard is up to us. */
-    if (android.os.Build.VERSION.SDK_INT >= 35) {
-      getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-      try {
-        getWindow().getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(getWindow(), false);
-      } catch (Exception e) {
-        /* Ignored. */
-      }
-      frameBox.setOnApplyWindowInsetsListener(
-        new android.view.View.OnApplyWindowInsetsListener() {
-          public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
-            v.setPadding(0, 0, 0, i.getSystemWindowInsetBottom());
-            return i.replaceSystemWindowInsets(0, 0, 0, 0);
+  /** The page may use the camera of the viewfinder, nothing else. */
+  private WebChromeClient cameraPermission() {
+    return new WebChromeClient() {
+      @Override
+      public void onPermissionRequest(final PermissionRequest r) {
+        runOnUiThread(
+          new Runnable() {
+            public void run() {
+              boolean cam = false;
+              for (String x : r.getResources()) cam |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x);
+              if (cam && "zenith.local".equals(r.getOrigin().getHost()) && has("android.permission.CAMERA")) r.grant(
+                new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE }
+              );
+              else r.deny();
+            }
           }
-        }
+        );
+      }
+    };
+  }
+
+  /** The page lives at zenith.local: its files come from the app, or from the models already downloaded. */
+  private WebViewClient localFiles() {
+    return new WebViewClient() {
+      @Override
+      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
+        return "zenith.local".equals(q.getUrl().getHost()) ? localFile(q.getUrl().getPath()) : null;
+      }
+
+      @Override
+      public boolean shouldOverrideUrlLoading(WebView v, String url) {
+        return !url.startsWith(HOME);
+      }
+    };
+  }
+
+  private WebResourceResponse localFile(String p) {
+    try {
+      java.io.InputStream lv = LiveModels.open(this, p.substring(1));
+      if (lv != null) return new WebResourceResponse(mimeOf(p), null, lv);
+      if (p.startsWith("/modeles/")) return new WebResourceResponse(mimeOf(p), null, Api.model(this, p.substring(9)));
+      if (p.equals("/")) {
+        p = "/index.html";
+        Lang.init(this);
+        Watch.channels(this);
+      }
+      return new WebResourceResponse(mimeOf(p), "UTF-8", Lang.open(getAssets(), p.substring(1)));
+    } catch (Exception e) {
+      return new WebResourceResponse(
+        "text/plain",
+        "UTF-8",
+        404,
+        "Not Found",
+        null,
+        new ByteArrayInputStream(new byte[0])
       );
     }
-    setContentView(frameBox);
-    web.loadUrl(HOME);
-    if (copyText(getIntent())) restoreCopy(getIntent().getData());
+  }
+
+  private static String mimeOf(String p) {
+    String[][] types = {
+      { ".html", "text/html" },
+      { ".js", "text/javascript" },
+      { ".css", "text/css" },
+      { ".webp", "image/webp" },
+      { ".woff2", "font/woff2" },
+      { ".glb", "model/gltf-binary" }
+    };
+    for (String[] t : types) if (p.endsWith(t[0])) return t[1];
+    return "application/octet-stream";
+  }
+
+  /** Android 15: the app takes the whole screen; room for the bottom buttons and the keyboard is up to us. */
+  private void takeWholeScreen() {
+    getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+    try {
+      getWindow().getClass().getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(getWindow(), false);
+    } catch (Exception e) {
+      /* Ignored. */
+    }
+    frameBox.setOnApplyWindowInsetsListener(
+      new android.view.View.OnApplyWindowInsetsListener() {
+        public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets i) {
+          v.setPadding(0, 0, 0, i.getSystemWindowInsetBottom());
+          return i.replaceSystemWindowInsets(0, 0, 0, 0);
+        }
+      }
+    );
   }
 
   /** What the app has to open: a notification, or a friend's link. */

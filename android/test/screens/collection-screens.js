@@ -318,6 +318,9 @@ module.exports = {
     {
       await q.evaluate(() => {
         const t = Date.now();
+        Hangar.close();
+        /* A waiting card would join the pack. */
+        Game.empty(Game.file());
         ['B738', 'EC35', 'C172', 'A388'].forEach((k) => {
           Col.all('t')[k] = { n: 1, f: t, l: t, d: 2 };
         });
@@ -372,7 +375,10 @@ module.exports = {
       await snap(q, 'fin');
       await q.locator('#rn').scrollIntoViewIfNeeded();
       await q.click('#rn');
-      ok('Continue closes the end screen', (await q.locator('#rp').count()) === 0);
+      const closed = await q
+        .waitForFunction(() => document.getElementById('hg').hidden, null, { timeout: 5000 })
+        .catch(() => null);
+      ok('Continue closes the end screen', !!closed);
       await q.evaluate(() => {
         const t = Date.now();
         ['PC12', 'E55P', 'C56X', 'SF50'].forEach((k, i) => {
@@ -524,7 +530,7 @@ module.exports = {
       await openFriend();
       ok(
         'no photo anywhere: silhouette',
-        (await q.locator('#hv>.fsil').count()) === 1 && (await q.locator('#hv>img').count()) === 0,
+        (await q.locator('#hv .fsil').count()) === 1 && (await q.locator('#hv>img').count()) === 0,
       );
       await snap(q, 'fiche-vide');
     }

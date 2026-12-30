@@ -55,7 +55,7 @@ resources/            example of a scheduled task for an AI agent that adds mode
 2. **Names that say what the thing is**: `readSky`, `sureAirline`, `publishProfile`. A very short name is fine for a coordinate or inside three lines, nowhere else.
 3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 9 below.
    Modules of `main/` and `hangar/`: one subject per file, its first line says which. A value changed by several modules goes in `state.js` (`state.position`); a value changed by one module stays there and is exported. The other scripts only use `window.ZENITH` and `window.Hangar`. Do not read an import while a module is loading, except a plain constant: modules import each other.
-4. **Small functions, early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
+4. **Small functions** (80 lines at most, `node tools/long-functions.js` checks it), **early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
 5. **No new dependency.** The build only gathers `main/` and `hangar/`, translates and lightens. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
 6. **Never a regression**: run the checks before changing anything, and the same ones after. For a refactoring, prove that nothing changed (same screens, same texts, same generated files) rather than hope so. A failed check is fixed, never disabled.
 7. **A new case of an old bug means the rule was wrong**: look for every case of the same kind, and add a check that covers them all.
@@ -69,6 +69,28 @@ These names are stored on phones or read live by apps already installed. Renamin
 - Storage keys: `potes`, `ouvert`, `regl`, `satVu`, `zn.non`…, settings (`theme: 'affiche'`, `majAuto`, `neuf`, `jours`…), fields of the collection, notification ids and channels.
 - Options of the modelling tools in Python (`efface=`, `blanc=1`…): each file explains its own.
 
+## Which checks to run
+
+A change is delivered after the checks it concerns, not after all of them. Whatever the assistant, the steps are the same:
+
+1. **While working**: `bash build.sh`, then `node test/screens.js changed`. It compares the code with `origin/main` (`changed <commit>` for another point), finds the functions touched, and runs the checks that execute them, at most 6 per function, the quickest. `test/coverage.json` holds the list. Seconds to a few minutes.
+2. **To deliver**: `bash check.sh`. The same, plus what is quick and covers everything: every screen opened in two languages, translations, background watch, friends, photos, catalogue.
+3. **After the push**: the `Complete pass` workflow runs all the checks on GitHub. It is the safety net: targeted checks cannot see an effect on code that never runs the changed function. If it fails, fix that before anything else.
+
+| Changed | Runs |
+| --- | --- |
+| a function of `app/` | the checks that execute it |
+| code outside a function, a new function | those that execute the rest of the file |
+| `.css`, `.html` | layout, themes, large map, icons |
+| `languages/` | general pass, in two languages |
+| `src/` (Java) | `test/watch.sh`, always; `test/watch-compare.sh` for a refactoring of the watch: same readings through the old and the new code, same result expected line by line |
+| `ios/` | nothing here: the `iOS` workflow builds it |
+
+- One file per subject in `test/screens/`, each with a new browser session: a check never depends on another. Run one by its name: `node test/screens.js balloons`. List: `node test/screens.js list`.
+- New feature or bug fixed: add its check to the file of its subject, or a new file. Check that it fails without the fix.
+- Many functions moved or renamed, or a new check file: `node test/screens.js all --map` rewrites `coverage.json` (about 15 min).
+- A name inside a string (code sent to a Worker, a bridge call) is invisible to every tool that renames. Do not write code in strings.
+
 ## Build and check (Android)
 
 ```bash
@@ -77,8 +99,7 @@ cd android
 bash build.sh                       # zenith.apk
 npm i -g playwright && npx playwright install chromium   # once, for the checks
 bash check.sh                       # languages, screens in French and English, friends, watch, catalogue: about 1 min
-node test/screens.js balloons       # the checks of one subject (list: all of them)
-node test/screens.js all            # every screen check, about 15 min: before a large change is published
+node test/screens.js changed        # only the screen checks concerned by what changed
 adb install -r zenith.apk
 ```
 
