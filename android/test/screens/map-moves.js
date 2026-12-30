@@ -31,8 +31,17 @@ module.exports = {
     await snap(q, 'direct');
     await q.evaluate(() => __back());
     await q.evaluate(() => ZENITH.select('sat:25544'));
-    await q.waitForTimeout(1500);
-    let a = await sat();
+    /* The camera glides there, more slowly on a slow machine. */
+    const arrived = async () => {
+      let v;
+      for (let i = 0; i < 40; i++) {
+        await q.waitForTimeout(250);
+        v = await sat();
+        if (v.in && v.h && v.me[0] > 0 && v.me[0] < v.w && v.me[1] > 0 && v.me[1] < v.H) break;
+      }
+      return v;
+    };
+    let a = await arrived();
     ok(
       'satellite and me visible together',
       a.in && !!a.h && a.me[0] > 0 && a.me[0] < a.w && a.me[1] > 0 && a.me[1] < a.H,
@@ -103,8 +112,7 @@ module.exports = {
     );
     await snap(q, 'sat-2');
     await q.click('#full');
-    await q.waitForTimeout(900);
-    a = await sat();
+    a = await arrived();
     ok('recentring finds it again', a.in && !!a.h);
     await q.close();
   },
