@@ -14,16 +14,18 @@ module.exports = {
       Hangar.open({ plane: { id: '39b1', type: 'BCS3', call: 'AFR12', reg: 'F-HZUA', track: 90 } });
     }, catalogue());
     await q.waitForTimeout(600);
-    ok(
-      'photo alone, no 3D button, and we say why',
-      await q.evaluate(() =>
-        !model3d('BCS3', 'AFR1')
-          ? !document.getElementById('hp') &&
-            !!document.querySelector('#hv img') &&
-            /Pas encore de 3D fidèle/.test(document.getElementById('hg').textContent)
-          : true,
-      ),
-    );
+    const page = () =>
+      q.evaluate(() => [
+        document.querySelector('#hp .on')?.dataset.m || '',
+        !!document.querySelector('#hv img'),
+        document.getElementById('hg').textContent,
+      ]);
+    const first = await page();
+    ok('photo first, and we say why', first[0] === 'photo' && first[1] && /Pas encore de 3D fidèle/.test(first[2]));
+    await q.click('#hp [data-m="3d"]');
+    await q.waitForTimeout(900);
+    const then = await page();
+    ok('its white model one tap away', then[0] === '3d' && /modèle montré en blanc/.test(then[2]));
     await q.evaluate(() => localStorage.removeItem('col'));
     await q.close();
   },

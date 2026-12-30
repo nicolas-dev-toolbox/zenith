@@ -80,6 +80,22 @@ function dayOfYear(p) {
 var METEOR_SOURCE = 'Recorded by the cameras of the Global Meteor Network.',
   NASA_SOURCE = 'Tracked by NASA.';
 var DOWN = [0, 0.75, -0.42];
+/* The faster it enters the air, the bluer it burns: yellow, green, then blue. */
+function fire(speed) {
+  return speed >= 58 ? '-blue' : speed >= 34 ? '-green' : '';
+}
+/* Real asteroids, measured by radar or by a probe: the ones that pass have never been seen up close and borrow their shape. */
+export var MEASURED = {
+  'asteroid-bennu': 'Bennu',
+  'asteroid-geographos': 'Geographos',
+  'asteroid-kleopatra': 'Kleopatra',
+  'asteroid-toutatis': 'Toutatis',
+  'asteroid-mithra': 'Mithra',
+  'asteroid-golevka': 'Golevka',
+  'asteroid-hw1': '1996 HW1',
+};
+var ASTEROIDS = Object.keys(MEASURED),
+  COMETS = ['comet', 'comet-green'];
 Object.keys(SHOWERS)
   .sort(function (a, b) {
     return SHOWERS[a].p < SHOWERS[b].p ? -1 : 1;
@@ -88,7 +104,7 @@ Object.keys(SHOWERS)
     var s = SHOWERS[code];
     SPACE_OBJECTS.push({
       k: 'meteor',
-      x: 'shower',
+      x: 'shower' + fire(s.v),
       id: 'met:' + code,
       n: s.n,
       s: 'Shooting stars, around ' + dayOfYear(s.p),
@@ -142,6 +158,8 @@ SPACE_OBJECTS.push(
   },
   {
     k: 'asteroid',
+    x: 'asteroid-toutatis',
+    shapes: ASTEROIDS,
     n: 'Asteroid',
     s: 'Passed closer than the Moon',
     about:
@@ -154,7 +172,8 @@ SPACE_OBJECTS.push(
   },
   {
     k: 'grazer',
-    x: 'asteroid',
+    x: 'asteroid-golevka',
+    shapes: ASTEROIDS,
     n: 'Asteroid',
     s: 'Passed ten times closer than the Moon',
     about:
@@ -167,6 +186,7 @@ SPACE_OBJECTS.push(
   },
   {
     k: 'comet',
+    shapes: COMETS,
     n: 'Comet',
     s: 'Visible in an amateur telescope',
     about:
@@ -180,6 +200,7 @@ SPACE_OBJECTS.push(
   {
     k: 'greatcomet',
     x: 'comet',
+    shapes: COMETS,
     n: 'Comet',
     s: 'Visible to the naked eye',
     about:

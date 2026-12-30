@@ -39,15 +39,17 @@ Rarity comes from worldwide figures (aircraft in service multiplied by how much 
 
 ## Something to do every day
 
-<img src="docs/img/play.jpg" alt="The squadron of the day, an aircraft confirmed in the finder, a shape to recognise, a forecast against a friend" width="100%">
+<img src="docs/img/play.jpg" alt="The squadron of the day, an aircraft confirmed in the finder, forecasts and relays with friends, a forecast to send" width="100%">
 
+- **Your day**: what passed hour by hour, the rarest, the closest, an aircraft met again.
 - **Squadron**: choose five of your cards each day. Those that fly above you move towards their medal, and the rarer they are where you live, the more they gain.
 - **Seen with your own eyes**: keep an aircraft in the ring of the finder and it confirms the sighting. Only if you could really see it: outdoors, close enough, under the clouds.
-- **Guess the model** from its shape, five times a day.
+- **Guess the model** from its shape, five times a day. Those you miss come back.
+- **Seen around you**: models that flew nearby without entering your circle, on top of what is left to find.
 - **Fleets**: every aircraft of an airline, by registration.
 - **Forecasts** and **relays** with a friend: guess how many times the same model will pass above each of you, or share an aircraft that flew over both of you the same day.
 
-Nothing is drawn at random, nothing is staked, nothing can be lost.
+Nothing is drawn at random, nothing is staked, nothing can be lost. The first time you open a part of the app, a short guide explains it; they all stay in the settings.
 
 ## A world map that fills up
 
@@ -57,7 +59,9 @@ The first aircraft that passes above you in a region lights it up on the map and
 
 ## Beyond the aircraft
 
-Shooting stars, meteor showers, fireballs, comets and asteroids passing closer than the Moon are cards too, each with a 3D model and its real figures. They come from the [Global Meteor Network](https://globalmeteornetwork.org) and [NASA/JPL](https://cneos.jpl.nasa.gov), and count only if they were in your sky, at night, while you were there.
+<img src="docs/img/night.jpg" alt="An asteroid that passed closer than the Moon, a comet, a fireball" width="100%">
+
+Shooting stars, meteor showers, fireballs, comets and asteroids passing closer than the Moon are cards too, each with a 3D model and its real figures. The asteroids borrow seven shapes that NASA measured by radar or with a probe. They come from the [Global Meteor Network](https://globalmeteornetwork.org) and [NASA/JPL](https://cneos.jpl.nasa.gov), and count only if they were in your sky, at night, while you were there.
 
 ## Five looks
 

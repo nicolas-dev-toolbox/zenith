@@ -7,6 +7,7 @@ import { vibrate } from './effects.js';
 import { title } from './list.js';
 import { goBack } from './navigation.js';
 import { visualOf } from './pictures.js';
+import { thumbnailFor } from './silhouettes.js';
 import { state } from './state.js';
 
 const TICK = '<i class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7"/></svg></i>',
@@ -59,30 +60,31 @@ export function squadronHtml() {
     (chosen
       ? flown === Play.SLOTS
         ? 'All five have flown. Well done!'
-        : 'If one of them flies above you today, its card moves forward and earns ' +
-          Play.FLOWN +
-          ' points.' +
-          (flown ? ' Those that have flown stay until tomorrow.' : '')
-      : 'Choose five of your cards. If one flies above you today, it moves forward: the rarer it is here, the more it gains.') +
+        : PHR('{0} points for each one that flies today. Its place is then taken until tomorrow.', Play.FLOWN)
+      : PHR('Choose five cards: {0} points for each one that flies above you today.', Play.FLOWN)) +
     `</p><div class="vt">${slots}</div>`
   );
 }
 
-/* Guessing, the other thing to do today. */
+/* Guessing, the other thing to do today: its next shape waits against the sun. */
 export function todayHtml() {
   const g = Play.guesses(),
     done = g.a.length,
-    right = g.a.filter(Boolean).length;
+    right = g.a.filter(Boolean).length,
+    over = done === g.L.length;
   if (!g.L.length) return '';
-  return (
-    '<h3>Guess the model<small>' +
-    (done === g.L.length ? right + ' of ¦out of' + done : '+' + Play.GUESSED + ' points each') +
-    '</small></h3>' +
-    (done === g.L.length
-      ? '<p class="nt">Five new shapes tomorrow.</p>'
-      : '<p class="nt">Five shapes among what flies here. Which model is it?</p><div class="wr"><button class="on" data-page="guess">' +
-        (done ? 'Continue' : 'Play') +
-        '</button></div>')
+  return Scenes.tile(
+    {
+      name: 'guess',
+      title: 'Guess the model',
+      line: over
+        ? PHR('{0} out of {1}', right, done)
+        : done
+          ? PHR('{0} left today', done ? g.L.length - done : 0)
+          : 'Five shapes a day',
+      attributes: 'data-page="guess"',
+    },
+    Scenes.shape(thumbnailFor(g.L[over ? done - 1 : done][0]), over),
   );
 }
 
@@ -101,7 +103,7 @@ export function enlistPage(slot) {
   page.innerHTML =
     '<div class="hd" style="padding-left:8px;justify-content:flex-start"><button class="ic" id="hb" aria-label="Back¦go back">' +
     BACK_ICON +
-    '</button></div><h2><span class="big" id="hh"></span></h2><p class="nt">Latest seen first. The rarer it is here, the more its pass counts.</p>' +
+    '</button></div><h2><span class="big" id="hh"></span></h2><p class="nt">The rarer it is here, the more its pass counts.</p>' +
     '<input id="sqq" type="search" placeholder="Model" aria-label="Search a card"><div class="gr" id="sql"></div>';
   title('hh', 'Squadron');
   byId('hb').onclick = goBack;

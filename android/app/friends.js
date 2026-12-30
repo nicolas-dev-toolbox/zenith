@@ -270,33 +270,53 @@ var Friends = (function () {
     });
     keep();
   }
-  function relaysHtml() {
-    var L = (Col.game().rl || []).slice(-6).reverse();
-    return (
-      '<h3>Relays</h3><div class="bx grl"><button class="row" role="switch" aria-checked="' +
-      !!me.rel +
-      '" data-act="rel"><span><b>Play relays</b>The same aircraft above a friend and above you the same day: you both earn a version of its card. Your friend must turn it on too.</span><span class="sw"></span></button></div>' +
-      (me.rel
-        ? L.length
-          ? '<div class="bx grl">' +
-            L.map(function (r) {
-              var c = myCard('t|' + r.t);
-              return c
-                ? '<button class="ln" data-mine="t|' +
-                    escapeHtml(r.t) +
-                    '">' +
-                    crest(c) +
-                    '<span><b>' +
-                    escapeHtml(typeName(r.t)) +
-                    '</b><small>' +
-                    PHR('You and {0}, {1}', escapeHtml(r.n), whenText(r.j)) +
-                    '</small></span></button>'
-                : '';
-            }).join('') +
-            '</div>'
-          : '<p class="nt">No relay yet. Your phones compare coded prints of your last passes: neither the place nor the time.</p>'
-        : '')
+  function relayScene() {
+    var first = friends()[0];
+    return Scenes.relay(
+      crest(beacon(self().d), me.n),
+      first ? crest(beacon(first.d), first.n) : crest(null, '+'),
+      me.rel,
     );
+  }
+  function relayTile() {
+    var n = (Col.game().rl || []).length;
+    return Scenes.tile(
+      {
+        name: 'relay',
+        title: 'Relays',
+        line: !me.rel ? 'To turn on' : n ? PHR(n > 1 ? '{0} shared' : '{0} is shared', n) : 'Waiting for the first',
+        attributes: 'data-act="relays"',
+      },
+      relayScene(),
+    );
+  }
+  function relaysPage() {
+    var L = (Col.game().rl || []).slice(-30).reverse();
+    place(
+      'Relays',
+      1,
+      Scenes.header('relay', relayScene()) +
+        '<p class="lead">The same aircraft above a friend and above you, on the same day: you both earn a version of its card.</p><div class="bx grl"><button class="row" role="switch" aria-checked="' +
+        !!me.rel +
+        '" data-act="rel"><span><b>Play relays</b>Your friend must turn it on too.</span><span class="sw"></span></button></div>' +
+        (L.length
+          ? '<div class="bx grl">' + L.map(relayRow).join('') + '</div>'
+          : '<p class="nt">Your phones compare coded prints of your last passes: neither the place nor the time.</p>'),
+    );
+  }
+  function relayRow(r) {
+    var c = myCard('t|' + r.t);
+    return c
+      ? '<button class="ln" data-mine="t|' +
+          escapeHtml(r.t) +
+          '">' +
+          crest(c) +
+          '<span><b>' +
+          escapeHtml(typeName(r.t)) +
+          '</b><small>' +
+          PHR('You and {0}, {1}', escapeHtml(r.n), whenText(r.j)) +
+          '</small></span></button>'
+      : '';
   }
   /* A word to a friend, encrypted with their key: my link (so they can follow me), my congratulations and, if I play them, my relays. */
   function word(a) {
@@ -441,6 +461,10 @@ var Friends = (function () {
     word: function (p) {
       if (friendOf(p)) word(friendOf(p));
     },
+    picture: function (type) {
+      var c = myCard('t|' + type);
+      return c ? Hangar.pimg(c) : '';
+    },
     crest: function (k, friend) {
       return friend ? crest(beacon(friend.d), friend.n) : crest(myCard(k));
     },
@@ -449,8 +473,8 @@ var Friends = (function () {
     },
     goTo: goTo,
     show: show,
-    home: function () {
-      pageStack = [];
+    home: function (page) {
+      pageStack = [page];
       show();
       byId('po').scrollTop = 0;
     },
@@ -633,7 +657,7 @@ var Friends = (function () {
       (a.d
         ? w.length
           ? PHR(w.length > 1 ? '+{0} cards, {1} points' : '+{0} card, {1} points', w.length, formatNumber(p))
-          : PHR('{0} cards', formatNumber(cards.length))
+          : PHR(cards.length > 1 ? '{0} cards' : '{0} card', formatNumber(cards.length))
         : 'Waiting for their profile') +
       '</small></span>' +
       CHV +
@@ -713,10 +737,19 @@ var Friends = (function () {
           PHR('Together, you have {0} cards.', formatNumber(unread)) +
           '</p>'
         : (me.n ? '<div class="bx grl">' + chipRow(mine[0]) + '</div>' : '') +
-          '<div class="un1"><b>Add your first friend</b><p>Send them your link, or show them your code. Your finds will then arrive on their own.</p>' +
-          pillChoice('lien', 'Add', 1) +
-          '</div>') +
-      (me.n && others.length ? Forecasts.html() + relaysHtml() : '') +
+          Scenes.tile(
+            {
+              name: 'relay',
+              wide: 1,
+              title: 'Add your first friend',
+              line: 'With your link or your code',
+              attributes: 'data-act="lien"',
+            },
+            Scenes.relay(crest(beacon(mine[0] && mine[0].d), me.n), crest(null, '+'), 1),
+          )) +
+      (me.n && others.length
+        ? '<h3>Together</h3><div class="tiles">' + Forecasts.tile() + relayTile() + '</div>'
+        : '') +
       (view.cheered.length ? '<h3>Cheers received</h3><div class="bx grl">' + cheersHtml(view) + '</div>' : '') +
       (news.length
         ? '<h3>The feed</h3>' + perDay(news)
@@ -1388,6 +1421,7 @@ var Friends = (function () {
     var s = pageStack[pageStack.length - 1],
       p = byId('po');
     p.hidden = false;
+    Guides.visit('friends/' + (s ? s.k : 'home'));
     if (!s) welcome();
     else if (s.k === 'friend') friendPage(s);
     else if (s.k === 'carte') cardPage(s);
@@ -1396,6 +1430,8 @@ var Friends = (function () {
     else if (s.k === 'reg') pickPicture();
     else if (s.k === 'debut') firstSteps();
     else if (s.k === 'fcast') Forecasts.page(s);
+    else if (s.k === 'fhome') Forecasts.home();
+    else if (s.k === 'relays') relaysPage();
     ZENITH.paint();
   }
   function here() {
@@ -1435,6 +1471,7 @@ var Friends = (function () {
     closePage();
     byId('po').hidden = true;
     byId('po').innerHTML = '';
+    Guides.visit('sky/map');
     ZENITH.paint();
     badge();
     setTimeout(ZENITH.present, 250);
@@ -1462,7 +1499,8 @@ var Friends = (function () {
       keep();
       matchRelays();
       show();
-    } else if (view.data.act === 'lien') goTo({ k: 'lien' });
+    } else if (view.data.act === 'relays') goTo({ k: 'relays' });
+    else if (view.data.act === 'lien') goTo({ k: 'lien' });
     else if (view.data.act === 'reg') goTo({ k: 'reg' });
     else if (view.data.act === 'debut' || view.data.act === 'nom') {
       goTo({ k: 'debut' });

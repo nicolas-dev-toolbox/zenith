@@ -210,7 +210,7 @@ module.exports = {
     await snap(q, 'jeu-journal');
     await q.click('#hn');
     await q.waitForTimeout(300);
-    let t = await T();
+    let t = await q.evaluate(() => hg.textContent);
     ok(
       'challenges',
       /Avis de recherche[\s\S]*Prime de \d+ points[\s\S]*La famille A320\s*7 sur 7[\s\S]*Tour du hangar/.test(t) &&

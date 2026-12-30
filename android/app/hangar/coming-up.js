@@ -2,10 +2,11 @@
 import { escapeHtml } from './base.js';
 import { shortDay } from './cards.js';
 import { SPACE_OBJECTS } from './catalog.js';
+import { cardFamily } from './rows.js';
 
 function line(object, id, label, detail) {
   return (
-    `<button class="hr li ngt z${Game.r('s', id, object.k)}" data-go="obj" data-v="${escapeHtml(id)}|${object.k}"><span class="nw"><img alt="" loading="lazy" src="space/${object.x || object.k}-sun.webp"></span>` +
+    `<button class="hr li ngt z${Game.r('s', id, object.k)}" data-go="obj" data-v="${escapeHtml(id)}|${object.k}"><span class="nw"><img alt="" loading="lazy" src="space/${cardFamily(object.k, id).x || object.k}-sun.webp"></span>` +
     `<span class="tx"><b>${escapeHtml(label)}</b><small>${escapeHtml(detail)}</small></span></button>`
   );
 }

@@ -39,7 +39,7 @@ module.exports = {
       !!document.getElementById('hp'),
       /Luxaviation.*pas encore en 3D : modèle montré en blanc/.test(document.getElementById('hg').textContent),
     ]);
-    ok('detail page without a photo: white 3D, no button ' + f, f.join() === 'false,true');
+    ok('detail page without a photo: white 3D, photo one tap away ' + f, f.join() === 'true,true');
     await q.evaluate(() => Hangar.open({ card: ['t', 'BCS3'] }));
     await q.waitForTimeout(3500);
     await snap(q, 'bl3');

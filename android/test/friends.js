@@ -59,7 +59,9 @@ const ok = (n, v) => {
       console.log('FAILED', name, e.message, String(e.stack).split('\n').slice(1, 3).join('|'));
       wrongOnes++;
     });
-    await p.addInitScript('window.__cat=' + JSON.stringify(fs.readFileSync(M + '/catalogue.json', 'utf8')));
+    await p.addInitScript(
+      'window.__noGuides=1;window.__cat=' + JSON.stringify(fs.readFileSync(M + '/catalogue.json', 'utf8')),
+    );
     await p.addInitScript((cardList) => {
       const Z = () => {},
         t0 = Date.now();
@@ -240,11 +242,13 @@ const ok = (n, v) => {
       });
       await p.waitForTimeout(300);
     }
+    await handleClick(a, '[data-act=relays]');
     await handleClick(a, '[data-act=rel]');
     await a.waitForTimeout(1500);
     await z.evaluate(() => Friends.readAgain());
     ok('no relay while a single one plays', (await relays(z)) === '' && (await relays(a)) === '');
     await a.waitForTimeout(1100);
+    await handleClick(z, '[data-act=relays]');
     await handleClick(z, '[data-act=rel]');
     await z.waitForTimeout(1500);
     await a.evaluate(() => Friends.readAgain());
@@ -380,12 +384,15 @@ const ok = (n, v) => {
         await home(p);
         await p.waitForTimeout(300);
         await p.evaluate(() =>
-          document.querySelector('[data-fc=yes],[data-fc=new]').scrollIntoView({ block: 'center' }),
+          document.querySelector('[data-fc=yes],[data-fc=home]').scrollIntoView({ block: 'center' }),
         );
       },
       bets = (p) =>
         p.evaluate(() => (Friends.statusText().S.pr || []).map((f) => [f.t, f.g, f.r, f.w || ''].join(' ')).join());
     await read(a);
+    await handleClick(a, '[data-fc=home]');
+    await a.waitForTimeout(300);
+    await shot(a, 'p-forecast-home');
     await handleClick(a, '[data-fc=new]');
     await a.waitForTimeout(300);
     await shot(a, 'p-forecast-model');
@@ -409,6 +416,7 @@ const ok = (n, v) => {
     await handleClick(z, '[data-fc=send]');
     await z.waitForTimeout(1500);
     await read(a);
+    await a.evaluate(() => (document.getElementById('toast').hidden = true));
     await shot(a, 'p-forecast-ready');
     await later(1);
     await flies(a, 10);
@@ -426,6 +434,9 @@ const ok = (n, v) => {
         !(await z.evaluate(() => !!(Col.get('t', 'A320').e & 512))),
     );
     await shot(a, 'p-forecast-end');
+    await handleClick(a, '[data-fc=home]');
+    await a.waitForTimeout(300);
+    await shot(a, 'p-forecast-won');
   }
   await b.close();
   console.log(wrongOnes ? wrongOnes + ' FAILED' : 'ALL GREEN');

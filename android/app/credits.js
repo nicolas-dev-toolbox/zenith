@@ -96,7 +96,12 @@ var Credits = (function () {
           'https://www.flightgear.org',
           'LICENSE-models-GPL2.txt',
         ],
-        ['NASA', 'Space station and satellites', 'Free to use, source credited', 'https://nasa3d.arc.nasa.gov'],
+        [
+          'NASA',
+          'Space station, satellites, shapes of the asteroids',
+          'Free to use, source credited',
+          'https://nasa3d.arc.nasa.gov',
+        ],
         [
           'Zénith',
           'Rockets, satellites and aircraft drawn for the app',

@@ -18,6 +18,7 @@ import { THEMES, paint, setTheme } from './themes.js';
 var themeScroll = null;
 export var PAGES = {
   updates: ['Updates', ''],
+  guides: ['Guides', ''],
   notif: ['Notifications', ''],
   custom: ['Customise', 'notif'],
   watch: ['App closed', ''],
@@ -77,6 +78,7 @@ export function settings() {
       (Rejected.n() ? actionRow('lvr', PHR('Restore removed images ({0})', Rejected.n())) : '') +
       '</div>';
   else if (state.settingsPage === 'services') html = servicesPage();
+  else if (state.settingsPage === 'guides') html = Guides.list();
   else if (state.settingsPage === 'help')
     html =
       '<div class="bx grl">' +
@@ -176,6 +178,7 @@ function homePageHtml(view) {
     '</div>' +
     '<h3>App</h3><div class="bx grl">' +
     (native.updateState ? settingsRow('updates', Updates.resume(), Updates.isNew()) : '') +
+    settingsRow('guides', 'What each part is for, and how to play') +
     settingsRow('models', 'Updated automatically') +
     settingsRow('help', 'Finder and simulated aircraft') +
     settingsRow('services', native.services ? serviceCount() : '') +

@@ -1,6 +1,102 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.45',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Your day: hour by hour, the rarest, the closest, aircraft met again. Tap the figures under the sky',
+        'To find: the models seen around you that have not entered your circle yet come first',
+        'Challenges in two parts, right now and over time. In the guessing game, what you missed comes back',
+        'Squadron: a rare card earns its due from the first days. Logbook: each stamp tells the history of its region',
+      ],
+      fr: [
+        'Ta journée : heure par heure, le plus rare, le plus proche, les appareils déjà croisés. Touche les chiffres sous le ciel',
+        'À trouver : les modèles aperçus autour de toi sans être entrés dans ton cercle passent en premier',
+        'Défis en deux parties, en ce moment et au long cours. Dans Devine le modèle, ce que tu as raté revient',
+        'Escadrille : une carte rare rapporte son dû dès les premiers jours. Carnet de bord : chaque timbre raconte l’histoire de sa région',
+      ],
+      es: [
+        'Tu día: hora a hora, el más raro, el más cercano, los aparatos ya vistos. Toca las cifras bajo el cielo',
+        'Por encontrar: primero los modelos vistos a tu alrededor que aún no han entrado en tu círculo',
+        'Desafíos en dos partes, ahora y a largo plazo. En el juego de adivinar, lo que fallaste vuelve',
+        'Escuadrilla: una carta rara cuenta lo que vale desde los primeros días. Cuaderno de bitácora: cada sello cuenta la historia de su región',
+      ],
+      de: [
+        'Dein Tag: Stunde für Stunde, das seltenste, das nächste, schon bekannte Flugzeuge. Tippe auf die Zahlen unter dem Himmel',
+        'Gesucht: Zuerst kommen die Modelle, die in deiner Umgebung gesehen wurden, aber noch nicht in deinem Kreis waren',
+        'Herausforderungen in zwei Teilen, gerade jetzt und auf Dauer. Beim Raten kommt Verpasstes wieder',
+        'Staffel: Eine seltene Karte zählt von den ersten Tagen an, was sie wert ist. Logbuch: Jede Marke erzählt die Geschichte ihrer Region',
+      ],
+      it: [
+        'La tua giornata: ora per ora, il più raro, il più vicino, i velivoli già incontrati. Tocca i numeri sotto il cielo',
+        'Da trovare: prima i modelli visti intorno a te che non sono ancora entrati nel tuo cerchio',
+        'Sfide in due parti, in questo momento e nel tempo. Nel gioco delle sagome, ciò che hai sbagliato ritorna',
+        'Squadriglia: una carta rara vale il giusto fin dai primi giorni. Diario di bordo: ogni francobollo racconta la storia della sua regione',
+      ],
+      pt: [
+        'O teu dia: hora a hora, o mais raro, o mais próximo, os aparelhos já vistos. Toca nos números sob o céu',
+        'A encontrar: primeiro os modelos vistos à tua volta que ainda não entraram no teu círculo',
+        'Desafios em duas partes, agora e a longo prazo. No jogo de adivinhar, o que falhaste volta',
+        'Esquadrilha: uma carta rara vale o que deve desde os primeiros dias. Diário de bordo: cada selo conta a história da sua região',
+      ],
+      nl: [
+        'Je dag: uur na uur, het zeldzaamste, het dichtstbije, toestellen die je al kent. Tik op de cijfers onder de lucht',
+        'Te vinden: eerst de modellen die rondom je zijn gezien maar nog niet in je cirkel kwamen',
+        'Uitdagingen in twee delen, nu en op termijn. In het raadspel komt terug wat je miste',
+        'Eskader: een zeldzame kaart telt vanaf de eerste dagen voor wat ze waard is. Logboek: elke zegel vertelt de geschiedenis van zijn regio',
+      ],
+    },
+  },
+  {
+    version: '1.44',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Friends and Challenges redrawn: illustrated tiles to tap instead of blocks of text, in the colours of your theme',
+        'Guides: the first time you open a part of the app, a short sheet explains what it is for. Read them again in Settings',
+        'Asteroids: seven real shapes measured by NASA. Shooting stars burn yellow, green or blue according to their speed, comets have their two tails',
+        'Without the colours of its airline in 3D, an aircraft shows its photo first, and its white 3D model one tap away',
+      ],
+      fr: [
+        'Amis et Défis redessinés : des tuiles illustrées à toucher à la place des pavés de texte, aux couleurs de ton thème',
+        'Guides : à la première ouverture d’une partie de l’appli, une fiche courte explique à quoi elle sert. À relire dans les Réglages',
+        'Astéroïdes : sept vraies formes mesurées par la NASA. Les étoiles filantes brûlent en jaune, vert ou bleu selon leur vitesse, les comètes ont leurs deux queues',
+        'Sans les couleurs de sa compagnie en 3D, un appareil montre d’abord sa photo, et son modèle 3D blanc en un geste',
+      ],
+      es: [
+        'Amigos y Desafíos rediseñados: fichas ilustradas para tocar en lugar de bloques de texto, con los colores de tu tema',
+        'Guías: la primera vez que abres una parte de la aplicación, una hoja breve explica para qué sirve. Se releen en Ajustes',
+        'Asteroides: siete formas reales medidas por la NASA. Las estrellas fugaces arden en amarillo, verde o azul según su velocidad, y los cometas tienen sus dos colas',
+        'Sin los colores de su aerolínea en 3D, un aparato muestra primero su foto, y su modelo 3D blanco con un toque',
+      ],
+      de: [
+        'Freunde und Herausforderungen neu gezeichnet: illustrierte Kacheln zum Antippen statt Textblöcken, in den Farben deines Themas',
+        'Anleitungen: Beim ersten Öffnen eines Teils der App erklärt ein kurzes Blatt, wozu er dient. In den Einstellungen nachzulesen',
+        'Asteroiden: sieben echte Formen, gemessen von der NASA. Sternschnuppen brennen je nach Tempo gelb, grün oder blau, Kometen haben ihre zwei Schweife',
+        'Fehlen die Farben der Airline in 3D, zeigt ein Flugzeug zuerst sein Foto, das weiße 3D-Modell ist einen Tipp entfernt',
+      ],
+      it: [
+        'Amici e Sfide ridisegnati: riquadri illustrati da toccare al posto dei blocchi di testo, nei colori del tuo tema',
+        'Guide: alla prima apertura di una parte dell’app, una scheda breve spiega a cosa serve. Da rileggere nelle Impostazioni',
+        'Asteroidi: sette forme reali misurate dalla NASA. Le stelle cadenti bruciano in giallo, verde o blu secondo la velocità, le comete hanno le loro due code',
+        'Senza i colori della compagnia in 3D, un velivolo mostra prima la sua foto, e il modello 3D bianco con un tocco',
+      ],
+      pt: [
+        'Amigos e Desafios redesenhados: mosaicos ilustrados para tocar em vez de blocos de texto, nas cores do teu tema',
+        'Guias: na primeira abertura de uma parte da aplicação, uma folha curta explica para que serve. Para reler nas Definições',
+        'Asteroides: sete formas reais medidas pela NASA. As estrelas cadentes ardem a amarelo, verde ou azul conforme a velocidade, e os cometas têm as suas duas caudas',
+        'Sem as cores da companhia em 3D, um aparelho mostra primeiro a sua foto, e o modelo 3D branco com um toque',
+      ],
+      nl: [
+        'Vrienden en Uitdagingen hertekend: geïllustreerde tegels om aan te tikken in plaats van tekstblokken, in de kleuren van je thema',
+        'Uitleg: de eerste keer dat je een onderdeel opent, legt een kort blad uit waar het voor dient. Na te lezen in Instellingen',
+        'Planetoïden: zeven echte vormen, gemeten door NASA. Vallende sterren branden geel, groen of blauw naargelang hun snelheid, kometen hebben hun twee staarten',
+        'Zonder de kleuren van de maatschappij in 3D toont een toestel eerst zijn foto, en het witte 3D-model met één tik',
+      ],
+    },
+  },
+  {
     version: '1.43',
     date: '2026-12-30',
     notes: {

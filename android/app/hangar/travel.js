@@ -4,6 +4,7 @@ import { shortDay } from './cards.js';
 import { matchesQuery, shownName } from './catalog.js';
 import { gauge } from './challenges.js';
 import { title } from './list.js';
+import { stampHtml } from './logbook.js';
 import { goBack } from './navigation.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
 import { state } from './state.js';
@@ -28,17 +29,17 @@ function stepText(n) {
     : 'Every step reached';
 }
 
-export function fleetsRow() {
-  const fleets = Play.fleets();
-  return row(
-    'data-page="fleets"',
-    fleets.length ? fleetPicture(fleets[0]) : silhouette('A320'),
-    'Fleets',
-    fleets.length
-      ? PHR(fleets.length > 1 ? '{0} airlines' : '{0} airline', fleets.length) +
-          ', ' +
-          aircraftCount(fleets.reduce((s, f) => s + f.n, 0))
-      : 'Every aircraft of an airline, by registration',
+export function fleetsTile() {
+  const fleets = Play.fleets(),
+    source = (f) => (/src="([^"]+)"/.exec(fleetPicture(f)) || [])[1];
+  return Scenes.tile(
+    {
+      name: 'apron',
+      title: 'Fleets',
+      line: fleets.length ? PHR(fleets.length > 1 ? '{0} airlines' : '{0} airline', fleets.length) : 'By registration',
+      attributes: 'data-page="fleets"',
+    },
+    Scenes.apron(fleets.map(source).filter(Boolean)),
   );
 }
 
@@ -161,16 +162,25 @@ export function fleetHtml(code) {
   );
 }
 
-export function placesRow() {
+/* The last region found, seen from space (logbook.js fills the picture once on screen). */
+export function placesTile() {
   const places = Play.places();
-  return row(
-    'data-page="places"',
-    '<svg class="lgb" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/><circle cx="12" cy="9.500" r="3"/></svg>',
-    'Logbook',
-    places.length
-      ? PHR(places.length > 1 ? '{0} regions stamped' : '{0} region stamped', places.length) +
-          ', latest: ' +
-          places[0].m
-      : 'One stamp per region of the world',
+  return Scenes.tile(
+    {
+      name: 'world',
+      title: 'Logbook',
+      line: places.length
+        ? PHR(places.length > 1 ? '{0} regions found' : '{0} region found', places.length)
+        : 'The world, region by region',
+      attributes: 'data-page="places"',
+    },
+    Scenes.globe() +
+      '<span class="pinned">' +
+      places
+        .slice(0, 3)
+        .reverse()
+        .map((p, i) => stampHtml(p, 'tile' + i, 1))
+        .join('') +
+      '</span>',
   );
 }

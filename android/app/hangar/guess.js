@@ -36,7 +36,8 @@ export function guessPage() {
     '</div>' +
     (question
       ? `<div class="gss" id="gss"><img alt="" src="${thumbnailFor(question[0])}"><i style="--shape:url(${thumbnailFor(question[0])})"></i></div>` +
-        '<p class="su" id="gst">Which model is it?</p><div class="gch">' +
+        `<p class="su" id="gst">${question[2] ? 'You missed it last time. Which model is it?' : 'Which model is it?'}</p>` +
+        '<div class="gch">' +
         question[1].map((t) => `<button data-guess="${escapeHtml(t)}">${escapeHtml(shownName(t))}</button>`).join('') +
         '</div>'
       : endHtml(g));

@@ -2,7 +2,8 @@
 import { airlinePage } from './airline-page.js';
 import { awayBanner } from './away.js';
 import { BACK_ICON, byId } from './base.js';
-import { smallCard } from './challenges.js';
+import { showSpan, smallCard } from './challenges.js';
+import { dayPage } from './day.js';
 import { details } from './details.js';
 import { closeDialog } from './dialogs.js';
 import { vibrate } from './effects.js';
@@ -11,7 +12,7 @@ import { guessClick, guessPage } from './guess.js';
 import { SPACE_LIGHTS } from './lights.js';
 import { showList, title } from './list.js';
 import { revealCards } from './reveal.js';
-import { spaceCatalogue } from './rows.js';
+import { cardFamily, spaceCatalogue } from './rows.js';
 import { ownWindow, showcase, showcasePage } from './showcase.js';
 import { enlistPage, removeFromSquadron } from './squadron.js';
 import { state } from './state.js';
@@ -71,12 +72,14 @@ function showPage() {
   setTimeout(ZENITH.paint, 0);
   var s = state.pageStack[state.pageStack.length - 1];
   if (!s) return showList();
+  Guides.visit('hangar/' + (s.k || (cardFamily(s.esp, s.sid).own && s.esp ? 'night' : 'page')));
   if (s.k === 'abs') awayBanner();
   else if (s.k === 'vit') showcase();
   else if (s.k === 'vch') pickDialog(s);
   else if (s.k === 'rev') revealCards(s);
   else if (s.k === 'cie') airlinePage(s.a);
   else if (s.k === 'squad') enlistPage(s);
+  else if (s.k === 'day') dayPage();
   else if (s.k === 'guess') guessPage();
   else if (s.k === 'fleets') fleetsPage();
   else if (s.k === 'places') placesPage();
@@ -115,6 +118,7 @@ export function closeHangar() {
   state.pageStack = [];
   byId('hg').hidden = true;
   byId('hg').innerHTML = '';
+  Guides.visit('sky/map');
   ZENITH.paint();
   setTimeout(ZENITH.present, 250);
 }
@@ -131,6 +135,7 @@ export function openHangar(request) {
     openPage({ k: 'rev', away: 1, direct: 1 });
   } else if (request.card)
     openPage({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Game.card({ k: request.card[0], id: request.card[1] })] });
+  else if (request.page) openPage({ k: request.page, direct: 1 });
   else if (request.rev) openPage({ k: 'rev', direct: 1, only: request.only });
   else if (request.sat) {
     openPage({
@@ -171,6 +176,7 @@ byId('hg').addEventListener('click', function (e) {
   if (!b) return;
   var data = b.dataset,
     current = state.pageStack[state.pageStack.length - 1];
+  if (data.span) return showSpan(data.span);
   if (data.unsquad) return removeFromSquadron(b);
   if (data.squad) return openPage({ k: 'squad', slot: +data.squad });
   if (data.page) return openPage({ k: data.page });

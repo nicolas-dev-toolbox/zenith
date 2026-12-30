@@ -23,7 +23,7 @@ function awayRow(pass) {
   var time = new Date(pass.t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
     dayText = new Date(pass.t).toDateString() !== new Date().toDateString() ? shortDay(pass.t) + ', ' : '';
   if (pass.sp) {
-    var f = cardFamily(pass.kind);
+    var f = cardFamily(pass.kind, pass.id);
     return cardRow(
       'obj',
       pass.id + '|' + pass.kind,

@@ -241,6 +241,7 @@ module.exports = {
       Col.game().sm = null;
       Hangar.open({ tab: 'defi' });
     });
+    await q.evaluate(() => document.querySelector('[data-span=long]').click());
     await q.waitForTimeout(300);
     ok('series of the month in the challenges', /Série d/.test(await q.locator('#hg').innerText()));
     await q.evaluate(() => {

@@ -1,7 +1,7 @@
 /* Facts shown on a page: figures, rarity, history. */
 import { escapeHtml } from './base.js';
 import { EVOLUTIONS, cardLook, lastPass, medalBadge, rarityBadge, shortDay } from './cards.js';
-import { SPACE_OBJECTS, shownName } from './catalog.js';
+import { MEASURED, SPACE_OBJECTS, shownName } from './catalog.js';
 import { visualOf } from './pictures.js';
 import { thumbnailFor } from './silhouettes.js';
 import { airlineOf, fullTitle, seenOnce } from './world.js';
@@ -83,7 +83,14 @@ export function skyFacts(entry, family) {
         specBlock(skyFigures(x))
       : '') +
     aboutHtml(family) +
-    '<p class="nt">Imagined shape: nobody has photographed this one up close.</p>'
+    '<p class="nt">' +
+    (MEASURED[family.x]
+      ? PHR(
+          'Nobody has seen this one up close: it borrows the real shape of asteroid {0}, measured by NASA.',
+          MEASURED[family.x],
+        )
+      : 'Imagined shape: nobody has photographed this one up close.') +
+    '</p>'
   );
 }
 

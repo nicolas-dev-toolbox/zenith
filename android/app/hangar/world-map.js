@@ -2,11 +2,6 @@
 import { state } from './state.js';
 
 const DATA = 'https://raw.githubusercontent.com/nicolas-dev-toolbox/zenith/sky/shapes/',
-  SEA = '#0c1f3d',
-  LAND = '#27456e',
-  BORDER = '#0c1f3d',
-  VISITED = '#35598a',
-  FOUND = ['#ff8a3c', '#ffcf6b'],
   RAD = Math.PI / 180,
   /* Miller projection, in degrees: the poles stay reasonable. */
   flat = (lat) => (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD))) / RAD,
@@ -95,15 +90,15 @@ function draw(m) {
   const { ctx, view } = m;
   if (!alive(m) || !view) return;
   ctx.setTransform(m.ratio, 0, 0, m.ratio, 0, 0);
-  ctx.fillStyle = SEA;
+  ctx.fillStyle = m.ink.sea;
   ctx.fillRect(0, 0, m.width, m.height);
   ctx.translate(m.width / 2, m.height / 2);
   ctx.scale(view.k, view.k);
   ctx.translate(-view.x, -view.y);
   ctx.lineJoin = 'round';
   ctx.lineWidth = 0.7 / view.k;
-  ctx.strokeStyle = BORDER;
-  ctx.fillStyle = LAND;
+  ctx.strokeStyle = m.ink.sea;
+  ctx.fillStyle = m.ink.land;
   m.lands.forEach((land) => {
     if (m.detailed[land.code]) return;
     ctx.fill(land.path);
@@ -116,18 +111,13 @@ function draw(m) {
 
 function paint(m, region) {
   const { ctx } = m;
-  if (m.found[region.i]) {
-    const f = region.frame,
-      g = ctx.createLinearGradient(f.west, f.top, f.east, f.bottom);
-    FOUND.forEach((c, i) => g.addColorStop(i, c));
-    ctx.fillStyle = g;
-  } else ctx.fillStyle = VISITED;
+  ctx.fillStyle = m.found[region.i] ? m.ink.found : m.ink.near;
   ctx.fill(region.path);
   ctx.stroke(region.path);
   if (region.i !== m.picked) return;
   ctx.save();
   ctx.lineWidth = 2.5 / m.view.k;
-  ctx.strokeStyle = '#fff';
+  ctx.strokeStyle = m.ink.mark;
   ctx.stroke(region.path);
   ctx.restore();
 }
@@ -139,16 +129,24 @@ function mark(m, { frame }) {
   if (Math.max(frame.east - frame.west, frame.bottom - frame.top) * k > 16) return;
   ctx.beginPath();
   ctx.arc((frame.west + frame.east) / 2, (frame.top + frame.bottom) / 2, 5 / k, 0, 7);
-  ctx.fillStyle = FOUND[1];
+  ctx.fillStyle = m.ink.found;
   ctx.fill();
   ctx.save();
   ctx.lineWidth = 2 / k;
-  ctx.strokeStyle = '#fff';
+  ctx.strokeStyle = m.ink.mark;
   ctx.stroke();
   ctx.restore();
 }
 
+/* Colours of the theme, given by the style sheet. */
+function inks(m) {
+  ['sea', 'land', 'near', 'found', 'mark'].forEach((name) => {
+    m.ink[name] = getComputedStyle(m.canvas.parentNode.querySelector('.' + name)).color;
+  });
+}
+
 function measure(m) {
+  inks(m);
   const r = m.canvas.getBoundingClientRect();
   m.width = r.width;
   m.height = r.height;
@@ -312,6 +310,7 @@ export function worldMap(canvas, places, onPick) {
     ratio: Math.min(3, devicePixelRatio || 1),
     token: state.drawToken,
     found: Object.fromEntries(places.map((p) => [p.i, p])),
+    ink: {},
     detailed: {},
     lands: [],
     view: null,

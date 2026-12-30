@@ -27,6 +27,7 @@ export function setView(v) {
   }
   updSats();
   render();
+  Guides.visit('sky/' + v);
 }
 
 /* Tap: choose a target; drag in the viewfinder: realign the compass. */

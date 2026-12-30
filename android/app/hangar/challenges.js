@@ -2,11 +2,12 @@
 import { escapeHtml } from './base.js';
 import { cardLook, cardRow, lastPass, rarityBadge, shortDay } from './cards.js';
 import { SPACE_OBJECTS, shownName } from './catalog.js';
+import { dayTile } from './day.js';
 import { discoveryName } from './facts.js';
 import { visualOf } from './pictures.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
 import { squadronHtml, todayHtml } from './squadron.js';
-import { fleetsRow, placesRow } from './travel.js';
+import { fleetsTile, placesTile } from './travel.js';
 import { comingUp } from './coming-up.js';
 import { liveryThumbnail } from './world.js';
 
@@ -102,6 +103,27 @@ function seriesHeader() {
   );
 }
 
+/* Two halves: what can be done today, and what is built over months. */
+let span = 'now';
+function spanBar() {
+  return (
+    '<div class="opt spn">' +
+    [
+      ['now', 'Right now'],
+      ['long', 'Over time'],
+    ]
+      .map(([id, name]) => `<button data-span="${id}" class="${span === id ? 'on' : ''}">${name}</button>`)
+      .join('') +
+    '</div>'
+  );
+}
+
+export function showSpan(id) {
+  span = id;
+  document.querySelectorAll('#hg [data-part]').forEach((part) => (part.hidden = part.dataset.part !== id));
+  document.querySelectorAll('#hg [data-span]').forEach((b) => (b.className = b.dataset.span === id ? 'on' : ''));
+}
+
 export function challenges() {
   var view = {};
 
@@ -127,16 +149,31 @@ export function challenges() {
     });
   return (
     (pr ? '<p class="su">Next rank: ' + pr[1] + ', at level ' + pr[0] + '</p>' : '') +
+    spanBar() +
+    '<div data-part="now"' +
+    (span === 'now' ? '' : ' hidden') +
+    '>' +
     squadronHtml() +
     '<h3>Today’s missions<small>+' +
     Game.VAULT +
     ' points if all are done</small></h3>' +
     missionsHtml(view) +
+    '<div class="tiles">' +
+    dayTile() +
     todayHtml() +
+    '</div>' +
+    '<div class="gr"><h3>Wanted<small>ends in ' +
+    daysLeft +
+    (daysLeft > 1 ? ' days' : ' day') +
+    '</small></h3>' +
+    wantedHtml(view) +
+    '</div>' +
     comingUp() +
-    '<h3>Your collections</h3><div class="gr">' +
-    fleetsRow() +
-    placesRow() +
+    '</div><div data-part="long"' +
+    (span === 'long' ? '' : ' hidden') +
+    '><h3>Your collections</h3><div class="tiles">' +
+    fleetsTile() +
+    placesTile() +
     '</div>' +
     (best.length
       ? '<h3>Your best catches<small>' +
@@ -151,15 +188,11 @@ export function challenges() {
         '</div>'
       : '') +
     seriesHeader() +
-    '<div class="gr"><h3>Wanted<small>ends in ' +
-    daysLeft +
-    (daysLeft > 1 ? ' days' : ' day') +
-    '</small></h3>' +
-    wantedHtml(view) +
-    '</div><h3>Series to complete</h3>' +
+    '<h3>Series to complete</h3>' +
     setsHtml(view) +
     '<h3>Trophies</h3>' +
-    trophiesHtml(view)
+    trophiesHtml(view) +
+    '</div>'
   );
 }
 

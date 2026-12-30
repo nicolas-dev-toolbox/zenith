@@ -2,7 +2,7 @@
 import { CLOSE_ICON, escapeHtml } from './base.js';
 import { shortDay } from './cards.js';
 import { shownName } from './catalog.js';
-import { cardFamily, objectRow, rankOf, seenRow, spaceCatalogue, typeRow } from './rows.js';
+import { cardFamily, nearbyRow, objectRow, rankOf, seenRow, spaceCatalogue, typeRow } from './rows.js';
 import { SILHOUETTES } from './silhouettes.js';
 import { state } from './state.js';
 import { ALL_TYPES } from './world.js';
@@ -137,6 +137,25 @@ export function passesFilters(f, except) {
   };
 }
 
+/* Models seen around by the services, never yet in the circle: the best chances, on top of the list. */
+function nearbyGroup(items) {
+  var nearby = Col.game().nb || {},
+    list = items
+      .filter(function (x) {
+        return nearby[x];
+      })
+      .sort(function (a, b) {
+        return nearby[b][0] - nearby[a][0] || nearby[a][2] - nearby[b][2];
+      })
+      .slice(0, 12);
+  if (!list.length) return [];
+  return ['Seen around you<small>' + list.length + '</small>'].concat(
+    list.map(function (type) {
+      return [nearbyRow, type];
+    }),
+  );
+}
+
 export function listOf() {
   var view = {};
 
@@ -168,7 +187,8 @@ export function listOf() {
     return nameOf(x).localeCompare(nameOf(y), 'fr', { numeric: true });
   };
   if (view.filters.tri === 'rare' || (view.openTab === 'todo' && !view.filters.tri)) {
-    return rarityGroups(view);
+    var around = view.openTab === 'todo' && !view.filters.tri ? nearbyGroup(view.items) : [];
+    return around.concat(rarityGroups(view));
   }
   if (view.filters.tri === 'nom') view.items.sort(byName);
   else if (view.filters.tri === 'n')

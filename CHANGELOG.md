@@ -2,6 +2,20 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.45 (2026-12-30)
+
+- Your day: hour by hour, the rarest, the closest, aircraft met again. Tap the figures under the sky
+- To find: the models seen around you that have not entered your circle yet come first
+- Challenges in two parts, right now and over time. In the guessing game, what you missed comes back
+- Squadron: a rare card earns its due from the first days. Logbook: each stamp tells the history of its region
+
+## 1.44 (2026-12-30)
+
+- Friends and Challenges redrawn: illustrated tiles to tap instead of blocks of text, in the colours of your theme
+- Guides: the first time you open a part of the app, a short sheet explains what it is for. Read them again in Settings
+- Asteroids: seven real shapes measured by NASA. Shooting stars burn yellow, green or blue according to their speed, comets have their two tails
+- Without the colours of its airline in 3D, an aircraft shows its photo first, and its white 3D model one tap away
+
 ## 1.43 (2026-12-30)
 
 - World map: every country splits into its regions when you zoom in or tap it, not only those where you found one

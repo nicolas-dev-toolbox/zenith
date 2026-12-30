@@ -85,7 +85,8 @@
       te('f1', 'The Space Station above the Earth') +
       te('f3', 'A Boeing 777 at sunset') +
       '</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>' +
-      '<section class="se"><h2>Every day, something to try</h2><p>Pick a squadron of five cards and see which ones fly today. Keep an aircraft in the ring of the finder, outdoors, and it confirms that you really saw it. Name a model from its shape. Collect the fleet of an airline, one registration after another.</p><div class="ra" tabindex="0">' +
+      '<section class="se"><h2>Every day, something to try</h2><p>Pick a squadron of five cards and see which ones fly today. Keep an aircraft in the ring of the finder, outdoors, and it confirms that you really saw it. Name a model from its shape: those you miss come back. In the evening, look at your day: the busiest hour, the rarest, the closest. Collect the fleet of an airline, one registration after another.</p><div class="ra" tabindex="0">' +
+      te('day', 'Your day, hour by hour') +
       te('squadron', 'The squadron of the day') +
       te('finder', 'An Airbus held in the ring of the finder, confirmed') +
       te('guess', 'Which model is this shape?') +
@@ -95,6 +96,11 @@
       te('logbook-world', 'The map of the world with eight regions found') +
       te('logbook-country', 'The United States, two regions out of 51') +
       te('logbook-stamps', 'Stamps of Texas, Hokkaido, California and Bahia') +
+      '</div></section>' +
+      '<section class="se"><h2>When night falls, look further</h2><p>Shooting stars, fireballs, comets, asteroids that pass closer than the Moon. They count if they really crossed your sky, and the asteroids have shapes measured by NASA.</p><div class="ra" tabindex="0">' +
+      te('asteroid', 'An asteroid that passed closer than the Moon') +
+      te('comet', 'A comet and its two tails') +
+      te('fireball', 'A fireball breaking up') +
       '</div></section>' +
       '<section class="se du">' +
       te('forecast', 'How many times will this Airbus pass above you?') +

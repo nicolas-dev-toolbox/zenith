@@ -1,4 +1,5 @@
 /* The main page: search, tabs, list. */
+import { fillStamps } from './logbook.js';
 import { brandNews } from './away.js';
 import { byId, escapeHtml } from './base.js';
 import { matchesQuery, normalized, shownName } from './catalog.js';
@@ -131,6 +132,8 @@ function emptyText() {
 export function showList() {
   var view = {};
 
+  Guides.visit('tab/' + state.tab);
+
   window.Plane && window.Plane.stop();
   state.drawToken++;
   view.page = byId('hg');
@@ -214,6 +217,7 @@ function refreshList(view) {
           '”. Try a model (A320) or a registration.</p>'
         : emptyText());
   moreRows(view, 60);
+  if (byId('hl').querySelector('.pinned')) fillStamps(byId('hg'), Play.places().slice(0, 3).reverse());
   var k = byId('hk');
   if (k) {
     k.scrollLeft = view.section;
@@ -225,6 +229,7 @@ function refreshList(view) {
 
 function showTab(view, t) {
   state.tab = t;
+  Guides.visit('tab/' + t);
   state.query = '';
   byId('hq').value = '';
   refreshList(view);

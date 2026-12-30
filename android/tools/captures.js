@@ -25,7 +25,7 @@ fs.mkdirSync(W, { recursive: true });
     r.fulfill({ status: 404, body: '' });
   });
   await p.addInitScript(
-    'window.__cat=' +
+    'window.__noGuides=1;window.__cat=' +
       JSON.stringify(fs.readFileSync(M + '/catalogue.json', 'utf8')) +
       ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"' +
       LG +
@@ -129,6 +129,7 @@ fs.mkdirSync(W, { recursive: true });
     showcase: 'ui-p-moi',
     image: 'ui-p-image',
     forecast: 'ui-p-forecast-guess',
+    together: 'ui-p-forecast-ready',
   }))
     sh.execFileSync('python3', [
       '-c',
@@ -162,7 +163,7 @@ fs.mkdirSync(W, { recursive: true });
         : r.fulfill({ status: 404, body: '' });
     });
     await q.addInitScript(
-      'window.__cat=' +
+      'window.__noGuides=1;window.__cat=' +
         JSON.stringify(fs.readFileSync(path.join(__dirname, '../../catalogue.json'), 'utf8')) +
         ';window.N=new Proxy({getCfg:()=>JSON.stringify({theme:"ciel",radius:25,ver:33}),getModels:()=>__cat,lastPos:()=>"null",takeTarget:()=>"",tracks:()=>"{}",health:()=>"{}",phoneLanguage:()=>"en",inset:()=>70,follow:()=>setTimeout(()=>window.__loc({lat:45,lon:0,alt:60}),50)},{get:(o,k)=>k in o?o[k]:()=>{}})',
     );
@@ -271,10 +272,16 @@ fs.mkdirSync(W, { recursive: true });
     250,
   );
   await phone(
-    ['shots/en/squadron', 'shots/en/finder', 'shots/en/guess', 'shots/en/ui-p-forecast-guess'],
+    ['shots/en/squadron', 'shots/en/finder', 'shots/en/ui-p-forecast-ready', 'shots/en/ui-p-forecast-guess'],
     'play.jpg',
     'linear-gradient(120deg,#0d2a4a,#c4653a)',
     250,
+  );
+  await phone(
+    ['shots/en/asteroid', 'shots/en/comet', 'shots/en/fireball'],
+    'night.jpg',
+    'linear-gradient(120deg,#05070f,#2a2560)',
+    290,
   );
   await phone(
     ['shots/en/logbook-world', 'shots/en/logbook-country', 'shots/en/logbook-stamps'],
