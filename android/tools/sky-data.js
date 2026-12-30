@@ -1,7 +1,7 @@
-// Meteors and close asteroids of the last days, made small for phones. Run twice a day by .github/workflows/sky-data.yml, which publishes the folder on the branch "sky".
+// Meteors, close asteroids and bright comets of the last days, made small for phones. Run twice a day by .github/workflows/sky-data.yml, which publishes the folder on the branch "sky".
 //   node tools/sky-data.js <folder>
 // Sources: Global Meteor Network (CC BY 4.0), NASA/JPL CNEOS and Horizons.
-//   index.json                 {v, date, days: {day: number of meteors}, asteroids: [{id, t, km, v, h, ra, dec}]}
+//   index.json                 {v, date, days: {day: number of meteors}, asteroids: [{id, t, km, v, h, ra, dec}], comets: [{id, name, t, mag, km, ra, dec}]}
 //   meteors/<day>.json         [[time (s), lat, lon, lat, lon, km up, km up, km/s, magnitude, shower code]…]: start, end
 const fs = require('fs'),
   path = require('path');
@@ -9,6 +9,8 @@ const fs = require('fs'),
 const METEORS = 'https://globalmeteornetwork.org/data/traj_summary_data/daily/',
   JPL = 'https://ssd-api.jpl.nasa.gov/cad.api',
   HORIZONS = 'https://ssd.jpl.nasa.gov/api/horizons.api',
+  COMETS = 'https://ssd-api.jpl.nasa.gov/sbdb_query.api',
+  FAINTEST_COMET = 10,
   AU = 149597870.7,
   MOON_AU = 0.00256955529,
   DAY = 864e5,
@@ -93,17 +95,34 @@ async function meteors(folder, index) {
   }
 }
 
-/* Direction seen from the centre of the Earth at the closest approach; the phone works out how high it was in its own sky. */
-async function direction(name, julian) {
+/* Direction seen from the centre of the Earth; the phone works out how high it was in its own sky. */
+async function direction(command, julian) {
   const q = (s) => encodeURIComponent("'" + s + "'"),
     answer = await read(
-      `${HORIZONS}?format=json&COMMAND=${q('DES=' + name + ';')}&OBJ_DATA=${q('NO')}&MAKE_EPHEM=${q('YES')}&EPHEM_TYPE=${q('OBSERVER')}` +
-        `&CENTER=${q('500@399')}&TLIST=${q(julian)}&QUANTITIES=${q('2,20')}&ANG_FORMAT=${q('DEG')}&CSV_FORMAT=${q('YES')}`,
+      `${HORIZONS}?format=json&COMMAND=${q(command)}&OBJ_DATA=${q('NO')}&MAKE_EPHEM=${q('YES')}&EPHEM_TYPE=${q('OBSERVER')}` +
+        `&CENTER=${q('500@399')}&TLIST=${q(julian)}&QUANTITIES=${q('2,9,20')}&ANG_FORMAT=${q('DEG')}&CSV_FORMAT=${q('YES')}`,
     ),
     line = /\$\$SOE\s*\n(.+)/.exec(JSON.parse(answer).result || '');
   if (!line) return null;
   const c = line[1].split(',').map((s) => s.trim());
-  return { ra: round(c[3], 3), dec: round(c[4], 3), km: Math.round(c[5] * AU) };
+  return { ra: round(c[3], 3), dec: round(c[4], 3), mag: round(c[5], 1), km: Math.round(c[7] * AU) };
+}
+
+/* Comets near the Sun, kept when they are bright enough for binoculars. CAP: the latest apparition only. */
+async function comets(index) {
+  const now = Date.now() / DAY + 2440587.5,
+    limits = encodeURIComponent(
+      JSON.stringify({ AND: ['q|LT|2.2', `tp|RG|${(now - 200).toFixed(1)}|${(now + 200).toFixed(1)}`] }),
+    ),
+    j = JSON.parse(await read(`${COMETS}?fields=pdes,full_name,M1,K1&sb-kind=c&sb-cdata=${limits}`)),
+    list = [];
+  for (const [id, name, m1] of j.data || []) {
+    if (m1 != null && +m1 > 17) continue;
+    const d = await direction(`DES=${id};CAP;NOFRAG`, now.toFixed(6)).catch(() => null);
+    if (d && d.mag <= FAINTEST_COMET)
+      list.push({ id, name: name.trim(), t: Math.round(Date.now() / 1e3), mag: d.mag, km: d.km, ra: d.ra, dec: d.dec });
+  }
+  index.comets = list.sort((a, b) => a.mag - b.mag);
 }
 
 async function asteroids(index) {
@@ -116,7 +135,7 @@ async function asteroids(index) {
     const julian = a[col('jd')],
       t = Math.round((julian - 2440587.5) * 86400),
       id = a[col('des')];
-    const seen = known[id + t] || (await direction(id, julian).catch(() => null));
+    const seen = known[id + t] || (await direction('DES=' + id + ';', julian).catch(() => null));
     if (seen)
       list.push({
         id,
@@ -134,8 +153,8 @@ async function asteroids(index) {
 async function main(folder) {
   const file = path.join(folder, 'index.json'),
     index = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  /* One source down must not lose the other. */
-  const results = await Promise.allSettled([meteors(folder, index), asteroids(index)]);
+  /* One source down must not lose the others. */
+  const results = await Promise.allSettled([meteors(folder, index), asteroids(index).then(() => comets(index))]);
   results.filter((r) => r.reason).forEach((r) => console.error(r.reason.message));
   if (results.every((r) => r.reason)) process.exit(1);
   Object.assign(index, { v: 1, date: new Date().toISOString() });
