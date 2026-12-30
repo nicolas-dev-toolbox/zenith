@@ -352,6 +352,81 @@ const ok = (n, v) => {
     ok('web page of the link', /Caught by Léo/.test(await w.innerText('body')));
     await shot(w, 'p-web');
   }
+  /* Forecasts: Léo challenges Max, Max answers, the day goes by, the closest wins. */
+  {
+    const DAY = 864e5,
+      later = (days) =>
+        Promise.all(
+          [a, z].map((p) =>
+            p.evaluate((t) => {
+              const real = (window.__realNow = window.__realNow || Date.now);
+              Date.now = () => real() + t;
+            }, days * DAY),
+          ),
+        ),
+      flies = (p, n) =>
+        p.evaluate((n) => {
+          for (let i = 0; i < n; i++)
+            Col.plane({ id: 'fc' + i, type: 'A320', call: 'AFR9', reg: 'F-FC' + i }, Date.now());
+        }, n),
+      home = (p) =>
+        p.evaluate(() => {
+          Friends.close();
+          Friends.open();
+        }),
+      read = async (p) => {
+        await p.evaluate(() => Friends.readAgain());
+        await p.waitForTimeout(1500);
+        await home(p);
+        await p.waitForTimeout(300);
+        await p.evaluate(() =>
+          document.querySelector('[data-fc=yes],[data-fc=new]').scrollIntoView({ block: 'center' }),
+        );
+      },
+      bets = (p) =>
+        p.evaluate(() => (Friends.statusText().S.pr || []).map((f) => [f.t, f.g, f.r, f.w || ''].join(' ')).join());
+    await read(a);
+    await handleClick(a, '[data-fc=new]');
+    await a.waitForTimeout(300);
+    await shot(a, 'p-forecast-model');
+    await handleClick(a, '[data-t=A320]');
+    await a.waitForTimeout(300);
+    await a.fill('#fcv', '7');
+    await handleClick(a, '[data-fc=more]');
+    await shot(a, 'p-forecast-guess');
+    await handleClick(a, '[data-fc=send]');
+    await a.waitForTimeout(1500);
+    await read(z);
+    ok('challenge received', await z.evaluate(() => !!document.querySelector('[data-fc=yes]')));
+    await shot(z, 'p-forecast-invitation');
+    ok(
+      'the guess of Léo stays sealed',
+      !(await z.evaluate(() => /"g":8/.test(JSON.stringify(Friends.statusText().D)))),
+    );
+    await handleClick(z, '[data-fc=yes]');
+    await z.waitForTimeout(300);
+    await z.fill('#fcv', '30');
+    await handleClick(z, '[data-fc=send]');
+    await z.waitForTimeout(1500);
+    await read(a);
+    await shot(a, 'p-forecast-ready');
+    await later(1);
+    await flies(a, 10);
+    await flies(z, 10);
+    await later(2);
+    for (const p of [a, z, a, z]) await read(p);
+    const L = [await bets(a), await bets(z)];
+    ok(
+      'ten flew: eight said wins, thirty loses ' + L.join(' / '),
+      L[0] === 'A320 8 10 won' && L[1] === 'A320 30 10 lost',
+    );
+    ok(
+      'version for the winner only',
+      (await a.evaluate(() => !!(Col.get('t', 'A320').e & 512))) &&
+        !(await z.evaluate(() => !!(Col.get('t', 'A320').e & 512))),
+    );
+    await shot(a, 'p-forecast-end');
+  }
   await b.close();
   console.log(wrongOnes ? wrongOnes + ' FAILED' : 'ALL GREEN');
   process.exit(wrongOnes ? 1 : 0);

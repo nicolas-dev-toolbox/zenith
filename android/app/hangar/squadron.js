@@ -12,21 +12,37 @@ import { state } from './state.js';
 const TICK = '<i class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7"/></svg></i>',
   clock = (t) => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 
+const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+/* First place, always in sight: how many cards can still be added. */
+function addHtml(squadron) {
+  const free = [...Array(Play.SLOTS).keys()].filter((i) => !squadron.L[i]);
+  if (!free.length) return '';
+  return (
+    `<button class="sqa" data-squad="${free[0]}"><i>${PLUS}</i><b>` +
+    'Add a card</b><small>' +
+    PHR(free.length > 1 ? '{0} free places' : '{0} free place', free.length) +
+    '</small></button>'
+  );
+}
+
 function slotHtml(squadron, i) {
   const type = squadron.L[i];
-  if (!type)
-    return (
-      `<button class="hr kc sq0" data-squad="${i}"><span class="nw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>` +
-      'Choose</b></span></button>'
-    );
+  if (!type) return '';
   const flown = squadron.f[type],
-    z = Game.r('t', type);
+    z = Game.r('t', type),
+    name = escapeHtml(shownName(type));
   return (
-    `<button class="hr kc z${z}${cardLook('t', type)}" ` +
+    `<div class="slot"><button class="hr kc z${z}${cardLook('t', type)}" ` +
     (flown ? `data-ca="t|${escapeHtml(type)}"` : `data-squad="${i}"`) +
-    `><span class="nw">${visualOf({ k: 't', id: type })}${rarityBadge(z)}</span>${flown ? TICK : ''}<span class="tx"><b>${escapeHtml(shownName(type))}</b><small>` +
+    `><span class="nw">${visualOf({ k: 't', id: type })}${rarityBadge(z)}</span>${flown ? TICK : ''}<span class="tx"><b>${name}</b><small>` +
     (flown ? 'Flew at ' + clock(flown[0]) : '+' + Play.progress(type) + ' towards its medal') +
-    '</small></span></button>'
+    '</small></span></button>' +
+    (flown
+      ? ''
+      : `<button class="sqx" data-unsquad="${i}" aria-label="${escapeHtml(PHR('Remove {0}', shownName(type)))}"><i>${CROSS}</i></button>`) +
+    '</div>'
   );
 }
 
@@ -34,13 +50,11 @@ export function squadronHtml() {
   const squadron = Play.squadron(),
     flown = Play.flown(squadron),
     chosen = squadron.L.filter(Boolean).length;
-  let slots = '';
+  let slots = addHtml(squadron);
   for (let i = 0; i < Play.SLOTS; i++) slots += slotHtml(squadron, i);
   return (
     '<h3>Your squadron today<small>' +
-    flown +
-    ' of ¦out of' +
-    Play.SLOTS +
+    (chosen ? PHR(flown > 1 ? '{0} of {1} have flown' : '{0} of {1} flew', flown, chosen) : '') +
     '</small></h3><p class="nt">' +
     (chosen
       ? flown === Play.SLOTS
@@ -123,4 +137,16 @@ export function enlistPage(slot) {
     vibrate('0,14');
     goBack();
   });
+}
+
+/* A cross on a card of the squadron. */
+export function removeFromSquadron(button) {
+  if (!Play.dismiss(+button.dataset.unsquad)) return;
+  vibrate('0,14');
+  const strip = button.closest('.vt'),
+    block = document.createElement('div');
+  block.innerHTML = squadronHtml();
+  strip.innerHTML = block.querySelector('.vt').innerHTML;
+  strip.previousElementSibling.previousElementSibling.innerHTML = block.querySelector('h3').innerHTML;
+  strip.previousElementSibling.innerHTML = block.querySelector('.nt').innerHTML;
 }

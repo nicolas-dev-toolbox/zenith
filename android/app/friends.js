@@ -308,6 +308,7 @@ var Friends = (function () {
       l: Relays.b64(Nobl.un(myKey() + hexK(me.K))),
       b: B,
       r: me.rel ? relayPrints(a) : [],
+      p: Forecasts.outgoing(a.p),
     })
       .then(function (c) {
         return Relays.publish(
@@ -344,6 +345,7 @@ var Friends = (function () {
           r: (Array.isArray(o.r) ? o.r : []).slice(0, 4000).filter(function (x) {
             return /^[0-9a-f]{10}$/.test(x);
           }),
+          fc: Forecasts.readable(o.p),
           at: cheer.created_at,
         };
         var su = me.L.filter(function (z) {
@@ -401,6 +403,7 @@ var Friends = (function () {
         received.lu = Date.now();
         saveRequests();
         matchRelays();
+        moveForecasts();
         badge();
         here();
       })
@@ -410,12 +413,55 @@ var Friends = (function () {
         here();
       });
   }
+  /* Forecasts: their side has come, or their days are over. */
+  function friendOf(p) {
+    return me.L.filter(function (a) {
+      return a.p === p;
+    })[0];
+  }
+  function moveForecasts() {
+    if (!me.n) return;
+    Forecasts.advance().forEach(function (p) {
+      if (friendOf(p)) word(friendOf(p));
+    });
+    keep();
+  }
+  Forecasts.start({
+    me: function () {
+      return me;
+    },
+    received: function () {
+      return received.r;
+    },
+    friends: friends,
+    nameOf: function (p) {
+      return (received.p[p] || received.r[p] || friendOf(p) || {}).n || 'Friend';
+    },
+    keep: keep,
+    word: function (p) {
+      if (friendOf(p)) word(friendOf(p));
+    },
+    crest: function (k, friend) {
+      return friend ? crest(beacon(friend.d), friend.n) : crest(myCard(k));
+    },
+    place: function (title, body) {
+      place(title, 1, body);
+    },
+    goTo: goTo,
+    show: show,
+    home: function () {
+      pageStack = [];
+      show();
+      byId('po').scrollTop = 0;
+    },
+  });
   var tm;
   function turning() {
     clearTimeout(tm);
     if (!me.n && !me.L.length) return;
     publishProfile();
     sendRelays();
+    moveForecasts();
     readAgain();
   }
   /* What is new */
@@ -468,6 +514,7 @@ var Friends = (function () {
         return x.c.j > v;
       }).length +
       requests().length +
+      Forecasts.count() +
       cheersAt().filter(function (b) {
         return b.t > (received.vub || 0);
       }).length
@@ -653,6 +700,7 @@ var Friends = (function () {
           CHV +
           '</button>') +
       pendingHtml(view) +
+      (me.n ? Forecasts.invited() : '') +
       friendWindow() +
       (others.length
         ? '<h3>This week</h3><div class="bx grl">' +
@@ -668,7 +716,7 @@ var Friends = (function () {
           '<div class="un1"><b>Add your first friend</b><p>Send them your link, or show them your code. Your finds will then arrive on their own.</p>' +
           pillChoice('lien', 'Add', 1) +
           '</div>') +
-      (me.n && others.length ? relaysHtml() : '') +
+      (me.n && others.length ? Forecasts.html() + relaysHtml() : '') +
       (view.cheered.length ? '<h3>Cheers received</h3><div class="bx grl">' + cheersHtml(view) + '</div>' : '') +
       (news.length
         ? '<h3>The feed</h3>' + perDay(news)
@@ -1347,6 +1395,7 @@ var Friends = (function () {
     else if (s.k === 'avc') avatarP();
     else if (s.k === 'reg') pickPicture();
     else if (s.k === 'debut') firstSteps();
+    else if (s.k === 'fcast') Forecasts.page(s);
     ZENITH.paint();
   }
   function here() {
@@ -1399,6 +1448,7 @@ var Friends = (function () {
     view.button = v.target.closest('button,.qfi,.vac');
     if (!view.button) return;
     view.data = view.button.dataset;
+    if (Forecasts.click(view.data, pageStack[pageStack.length - 1])) return;
     if (view.data.br) {
       return toggleCheer(view);
     }

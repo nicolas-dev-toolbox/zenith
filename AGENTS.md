@@ -21,6 +21,7 @@ android/app/          interface: classic scripts, one global per file, no framew
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
     list.js filters.js rows.js cards.js                        lists
     details.js airline-page.js enter.js facts.js               pages
+    logbook.js world-map.js                                    logbook: stamps, map of the world
     squadron.js guess.js travel.js coming-up.js                 what there is to do, fleets, logbook
     pack.js reveal.js effects.js card-back.js showcase.js      opening cards, showing them
     state.js index.js                                          as in main/
@@ -30,6 +31,7 @@ android/app/          interface: classic scripts, one global per file, no framew
   collection.js       the collection                                                  global Col
   play.js             what the player decides: squadron, guessing, fleets, logbook, relays     global Play
   heavens.js          showers, comets, asteroids: names and geometry                 globals SHOWERS, Heavens
+  forecasts.js        forecasts between friends: rules and screens                     global Forecasts
   game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
   card.js             card drawing (SVG, one frame per rarity)                        global Card
   live-view.js        when a picture turns into the live 3D model, everywhere         global LiveView
@@ -48,7 +50,7 @@ ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included
 android/test/         checks: screens/ (one file per subject), app/ (fake phone and services), watch, models
 android/tools/        generators and modelling tools; bundle.js gathers main/ and hangar/, model-page.js renders a model
-Branch "sky"         data read live by the app: meteors, asteroids and comets (tools/sky-data.js, workflow Sky data, twice a day), outlines of the regions (tools/regions.py)
+Branch "sky"         data read live by the app: meteors, asteroids and comets (tools/sky-data.js, workflow Sky data, twice a day), outlines of the regions, by squares and by country (tools/regions.py)
 catalogue.json x3d/ airliners/ space/ thumbnails/   published 3D models: see MODELS.md
 docs/                 web page (GitHub Pages), in English, also opened by friend links
 resources/            example of a scheduled task for an AI agent that adds models
@@ -117,7 +119,7 @@ adb install -r zenith.apk
 - Publishing: the owner presses **Run workflow** on the `Release` workflow. It builds, signs and publishes the Android file with the version of `AndroidManifest.xml`; `Release iPhone` then adds `Zenith.ipa` when a Mac is free, without ever failing the release. An assistant prepares the version, and starts that workflow only when the owner asked for it. The app is only ever handed over through the releases: never send an APK in a chat.
 - Every version starts with an entry at the top of `app/changelog.js`, in every language, for the user: what changed, not how. `tools/changelog.js` turns it into `CHANGELOG.md`, the release page and the updates page of the app.
 - Commit names stay short and generic (`v1.08`, `Release`, `Models`): no story, no description of a past problem.
-- README and web page images: `node tools/captures.js`, its header says how. No real place on them.
+- README and web page images: `node tools/captures-play.js` and `node tools/captures.js`, their headers say how. No real place on them.
 - The page also runs in a desktop browser with a fake bridge: see `test/app/phone.js`, which defines `window.N`, and `test/app/harness.js`.
 
 ## iOS

@@ -304,6 +304,7 @@ module.exports = function phone(iss) {
       return [r[0], u[0], -f[0], r[1], u[1], -f[1], r[2], u[2], -f[2], 3].join(',');
     },
     declination: () => 2.5,
+    light: () => (S.lux == null ? 5000 : S.lux),
     focal: () => 0.75,
     buzz() {
       S.buzz = (S.buzz || 0) + 1;

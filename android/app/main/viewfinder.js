@@ -2,12 +2,12 @@
 import { byId, ctx, formatNumber, native, toast } from './base.js';
 import { cfg } from './config.js';
 import { setText } from './fitted-text.js';
-import { label } from './map.js';
+import { forgetNames, label } from './map.js';
 import { nowPos, observer } from './position.js';
 import { state } from './state.js';
 import { around, displayName, liveTarget, sorted } from './targets.js';
 import { ACCENT, LABEL_HALO } from './themes.js';
-import { drawHold, holdOn } from './witness.js';
+import { centredOne, drawHold, holdOn } from './witness.js';
 import { sunNow } from './weather.js';
 
 export function focalPixels() {
@@ -95,6 +95,7 @@ export function drawAim() {
   var view = {};
 
   state.tapTargets = [];
+  forgetNames();
   ctx.clearRect(0, 0, state.canvasWidth, state.canvasHeight);
   if (!state.camOn) {
     ctx.fillStyle = '#0c1a1f';
@@ -119,7 +120,7 @@ export function drawAim() {
   drawGrid(view);
   view.chosen = liveTarget(state.selectedId);
   view.aim = null;
-  view.centred = null;
+  view.near = [];
 
   if (view.chosen) {
     drawAimRoute(view);
@@ -128,7 +129,7 @@ export function drawAim() {
     var q = nowPos(p),
       l = Sky.look(view.place, q.lat, q.lon, q.alt),
       off = toScreen(view, l.az, l.el).off;
-    if (l.el > 3 && off < 6 && (!view.centred || off < view.centred.off)) view.centred = { p: p, off: off };
+    view.near.push({ p: p, off: off, look: l, alt: q.alt });
     if (l.el > 1 || p.id === state.selectedId)
       drawMark(
         view,
@@ -160,7 +161,8 @@ export function drawAim() {
     view.aim = toScreen(view, view.chosen.p.az, view.chosen.p.el);
   var good = view.aim && view.aim.off < 6;
   scope(view.aim, good);
-  drawHold(holdOn(view.centred && view.centred.p));
+  view.hold = holdOn(centredOne(view.near));
+  drawHold(view.hold.progress);
   aimCue(view.aim, good);
   if (good && !state.locked) {
     state.locked = true;
@@ -198,8 +200,11 @@ function drawMark(view, id, az, el, txt, sub, col) {
   if (!p.front || p.x < -30 || p.x > state.canvasWidth + 30 || p.y < -30 || p.y > state.canvasHeight + 30) return;
   drawBrackets(p.x, p.y, S ? 17 : 6, LABEL_HALO, S ? 6 : 5);
   drawBrackets(p.x, p.y, S ? 17 : 6, col, S ? 3 : 2);
-  label(txt, p.x, p.y + (S ? 36 : 20), { b: S, s: S ? 15 : 12 });
-  if (S) label(sub, p.x, p.y + 56, { s: 12 });
+  /* In the ring, the name goes under it. */
+  var low = Math.hypot(p.x - state.canvasWidth / 2, p.y - state.canvasHeight / 2) < 80,
+    y = low ? state.canvasHeight / 2 + 106 : p.y + (S ? 36 : 20);
+  label(txt, p.x, y, { b: S, s: S ? 15 : 12 });
+  if (S) label(sub, p.x, y + 20, { s: 12 });
   state.tapTargets.push([p.x, p.y, id]);
 }
 
@@ -299,6 +304,7 @@ function writeAimHint(view) {
   if (state.camErr) view.hint = state.camErr;
   else if (state.aligned)
     view.hint = 'Swipe left or right to place the marker on the aircraft, or the yellow disc on the Sun';
+  else if (view.hold.why) view.hint = view.hold.why;
   else if (state.accuracy < 2) view.hint = 'Compass inaccurate: draw figure eights with the phone';
   else if (!view.chosen)
     view.hint = view.ahead

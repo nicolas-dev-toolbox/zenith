@@ -102,11 +102,12 @@ var Game = (function () {
     { b: 32, n: 'Full moon', d: 'seen at night, under the full moon', x: 2 },
     { b: 16, n: 'Storm', d: 'seen during a storm', x: 4 },
     { b: 64, n: 'Snow', d: 'seen while it was snowing', x: 5 },
-    { b: 128, n: 'Eyewitness', d: 'held in the finder as it passed', x: 3 },
+    { b: 128, n: 'Eyewitness', d: 'kept in the ring of the finder as it passed above you, outdoors', x: 3 },
     { b: 256, n: 'Relay', d: 'passed above a friend and above you the same day', x: 4 },
+    { b: 512, n: 'Forecast', d: 'its passes guessed better than a friend', x: 4 },
   ];
   /* Versions of a card: the classic one, those given by the real sky, those of the monthly series. Displayed: the classic one, unless another is chosen. */
-  var EDITION_ORDER = [256, 64, 16, 4, 128, 32, 2, 8, 1],
+  var EDITION_ORDER = [512, 256, 64, 16, 4, 128, 32, 2, 8, 1],
     MONTHS = [
       'January',
       'February',
@@ -826,6 +827,7 @@ var Game = (function () {
         }, 0);
       },
     },
+    counter('oracle', 'Forecaster', 'forecasts won against a friend', [1, 5, 15, 40], 'pn'),
     counter('squad', 'Squadron leader', 'cards of your squadron that flew', [5, 25, 100, 300], 'sn'),
     counter('eyes', 'With your own eyes', 'aircraft held in the finder', [1, 10, 50, 200], 'wn'),
     counter('guess', 'Trained eye', 'models recognised by their shape', [10, 50, 200, 600], 'gn'),

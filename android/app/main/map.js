@@ -50,12 +50,36 @@ function aircraft(p, X, Y, s) {
   else drawAircraft(p.type, X, Y, p.track, s, '#fff');
 }
 
+/* Places already taken by a name in this image. */
+var taken = [];
+export function forgetNames() {
+  taken = [];
+}
+/* First free place: where it is asked, then lower, then above the drawing. Two names never cover each other; without room, no name. */
+function freePlace(x, y, width, size) {
+  var step = size + 5,
+    tries = [0, step, -40, 2 * step, -40 - step];
+  for (var i = 0; i < tries.length; i++) {
+    var top = y + tries[i],
+      free = taken.every(function (b) {
+        return x > b[2] || x + width < b[0] || top - step / 2 >= b[3] || top + step / 2 <= b[1];
+      });
+    if (free) {
+      taken.push([x - 4, top - step / 2, x + width + 4, top + step / 2]);
+      return top;
+    }
+  }
+  return null;
+}
+
 export function label(s, X, Y, o) {
   if (compactMap) return;
   o = o || {};
   ctx.font = (o.b ? '700 ' : '400 ') + (o.s || 12) + 'px ' + labelFont + ',sans-serif';
   var w = ctx.measureText(s).width;
   X = Math.max(8, Math.min(state.canvasWidth - w - 8, X - w / 2));
+  Y = freePlace(X, Y, w, o.s || 12);
+  if (Y === null) return;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -168,6 +192,7 @@ export function drawMap() {
   var view = {};
 
   state.tapTargets = [];
+  forgetNames();
   view.chosen = liveTarget(state.selectedId);
   view.satellite = view.chosen && view.chosen.rec ? satNow(view.chosen) : null;
 

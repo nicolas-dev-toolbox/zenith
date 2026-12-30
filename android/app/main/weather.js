@@ -31,7 +31,7 @@ export function weather() {
       state.position.lat.toFixed(2) +
       '&longitude=' +
       state.position.lon.toFixed(2) +
-      '&current=cloud_cover,precipitation,weather_code&hourly=weather_code,temperature_2m&past_days=5&forecast_days=1&timeformat=unixtime',
+      '&current=cloud_cover,cloud_cover_low,cloud_cover_mid,precipitation,weather_code&hourly=weather_code,temperature_2m&past_days=5&forecast_days=1&timeformat=unixtime',
   )
     .then(function (j) {
       if (j.hourly) {
@@ -47,6 +47,8 @@ export function weather() {
         n = (c.cloud_cover || 0) / 100;
       if (w === 45 || w === 48) n = 1;
       WEATHER.cloud = n;
+      WEATHER.low = w === 45 || w === 48 ? 100 : c.cloud_cover_low || 0;
+      WEATHER.middle = c.cloud_cover_mid || 0;
       WEATHER.rain = c.precipitation > 0.05 || (w >= 51 && w <= 67) || (w >= 80 && w <= 82) || w >= 95;
       if (WEATHER.rain) WEATHER.cloud = Math.max(0.75, n);
       WEATHER.txt = WEATHER.rain ? 'Rain' : n > 0.8 ? 'Overcast' : n > 0.4 ? 'Cloudy' : 'Clear';

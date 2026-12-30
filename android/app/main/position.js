@@ -10,8 +10,18 @@ export function observer() {
   return state.position;
 }
 
+/* How long a position is carried forward without news (seconds). */
+function longest(p) {
+  return p.sonde ? 330 : crowded() ? 120 : 45;
+}
+
+/* No news for too long: it stands still on the map, so nothing is counted down from it. */
+export function lost(p) {
+  return (Date.now() - p.t) / 1000 > longest(p);
+}
+
 export function nowPos(p) {
-  var dt = Math.min(p.sonde ? 330 : crowded() ? 120 : 45, (Date.now() - p.t) / 1000),
+  var dt = Math.min(longest(p), (Date.now() - p.t) / 1000),
     q = Sky.move(p.lat, p.lon, p.gs, p.track, dt);
   var c = p.fix ? Math.exp(-(Date.now() - p.fix[2]) / 900) : 0;
   return {

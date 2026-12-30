@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/img/banner.jpg" alt="Zénith: a fan of cards, from a common Airbus to the mythic Space Station" width="100%"></p>
 
 <p align="center"><b>A trading-card game about whatever is flying over your head.</b><br>
-Planes, helicopters, satellites, rocket stages and weather balloons become cards when they actually pass above you.</p>
+Planes, helicopters, satellites, rocket stages, weather balloons, shooting stars and asteroids become cards when they actually pass above you.</p>
 
 <p align="center"><a href="https://nicolas-dev-toolbox.github.io/zenith/"><b>Web page</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for Android</b></a> &nbsp;|&nbsp; <a href="https://github.com/nicolas-dev-toolbox/zenith/releases/latest"><b>Download for iPhone</b></a> (trial, <a href="ios/README.md">how to install</a>)</p>
 
@@ -37,6 +37,28 @@ A photo is shown only if its caption names that exact type, with its credit. An 
 
 Rarity comes from worldwide figures (aircraft in service multiplied by how much they fly), so a card is worth the same everywhere. Seeing the same type again earns bronze, silver and gold medals. Real conditions unlock versions of a card: night, sunset, storm, snow, full moon, low pass.
 
+## Something to do every day
+
+<img src="docs/img/play.jpg" alt="The squadron of the day, an aircraft confirmed in the finder, a shape to recognise, a forecast against a friend" width="100%">
+
+- **Squadron**: choose five of your cards each day. Those that fly above you move towards their medal, and the rarer they are where you live, the more they gain.
+- **Seen with your own eyes**: keep an aircraft in the ring of the finder and it confirms the sighting. Only if you could really see it: outdoors, close enough, under the clouds.
+- **Guess the model** from its shape, five times a day.
+- **Fleets**: every aircraft of an airline, by registration.
+- **Forecasts** and **relays** with a friend: guess how many times the same model will pass above each of you, or share an aircraft that flew over both of you the same day.
+
+Nothing is drawn at random, nothing is staked, nothing can be lost.
+
+## A world map that fills up
+
+<img src="docs/img/logbook.jpg" alt="The world map with the regions found, the United States, and stamps of Texas, Hokkaido, California and Bahia" width="100%">
+
+The first aircraft that passes above you in a region lights it up on the map and gives you its stamp: the region seen by satellite, cut along its borders. More than 4,000 regions, in every country. The app works out where you are on the phone itself.
+
+## Beyond the aircraft
+
+Shooting stars, meteor showers, fireballs, comets and asteroids passing closer than the Moon are cards too, each with a 3D model and its real figures. They come from the [Global Meteor Network](https://globalmeteornetwork.org) and [NASA/JPL](https://cneos.jpl.nasa.gov), and count only if they were in your sky, at night, while you were there.
+
 ## Five looks
 
 <img src="docs/img/themes.jpg" alt="Five themes: sky, poster, radar, boarding pass, cabin window" width="100%">
@@ -66,6 +88,7 @@ flowchart LR
   C[SondeHub balloons] --> W
   W{In your<br>25 km circle?} -->|yes| K[Card]
   W -->|no| M[Shown on the map only]
+  G[Meteors, comets,<br>asteroids] -->|above your horizon,<br>at night| K
   R[This repository<br>3D models, catalogue] --> K
   K --> F[Encrypted profile<br>on Nostr relays]
 ```

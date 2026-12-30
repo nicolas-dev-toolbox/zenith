@@ -67,6 +67,23 @@ module.exports = {
     await q.evaluate(() => Hangar.open({ tab: 'defi' }));
     await q.waitForTimeout(400);
     await snap(q, 'play-goals');
+    /* Remove an unflown card, then find the place to add one. */
+    const removed = await q.evaluate(() => {
+      const before = Play.squadron().L.filter(Boolean).length;
+      document.querySelector('[data-unsquad]').click();
+      const s = Play.squadron().L;
+      return [
+        before - s.filter(Boolean).length,
+        !!document.querySelector('.sqa'),
+        document.querySelector('.sqa small').textContent,
+      ];
+    });
+    ok('a card leaves the squadron, a place is free ' + removed, removed[0] === 1 && removed[1]);
+    await q.click('.sqa');
+    await q.waitForTimeout(300);
+    await q.click('#sql [data-ca]');
+    await q.waitForTimeout(300);
+    ok('and another one comes in', await q.evaluate(() => Play.squadron().L.filter(Boolean).length === 5));
     /* Guess: every question has its answer once, four different models. */
     const g = await q.evaluate(() => Play.guesses().L);
     ok(
@@ -94,6 +111,20 @@ module.exports = {
     await q.click('[data-page="fleets"]');
     await q.waitForTimeout(300);
     await snap(q, 'play-fleets');
+    const names = () => q.evaluate(() => [...document.querySelectorAll('#fll b')].map((b) => b.textContent));
+    await q.evaluate(() => {
+      Col.plane({ id: 'zz1', type: 'B738', call: 'RYR1', reg: 'EI-ZZ' }, Date.now());
+      Col.plane({ id: 'zz2', type: 'A21N', call: 'WZZ1', reg: 'HA-ZZ' }, Date.now());
+      Hangar.back();
+      document.querySelector('[data-page="fleets"]').click();
+    });
+    const az = await names();
+    ok('fleets from A to Z ' + az, az.length === 3 && az.join() === [...az].sort((a, b) => a.localeCompare(b)).join());
+    await q.click('[data-sort="big"]');
+    ok('largest first', (await names())[0] === 'Air France');
+    await q.fill('#sqq', 'wizz');
+    ok('found by name', /^Wizz/.test((await names()).join()));
+    await q.fill('#sqq', '');
     const f = await q.evaluate(() => {
       const list = Play.fleets()[0];
       Col.plane({ id: 'afr5', type: 'A320', call: 'AFR125', reg: 'F-A5' }, Date.now());

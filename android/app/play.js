@@ -10,6 +10,7 @@ var Play = (function () {
     SEEN = 20,
     PLACE = 100,
     RELAY = 60,
+    FORECAST = 80,
     FLEET_STEPS = [5, 15, 40, 100],
     FLEET_POINTS = [30, 80, 200, 500],
     DAY = 864e5,
@@ -87,6 +88,15 @@ var Play = (function () {
     while (q.L.length < SLOTS) q.L.push('');
     q.L[slot] = type;
     q.t[type] = Date.now();
+    Col.save();
+    return true;
+  }
+
+  function dismiss(slot) {
+    var q = squadron();
+    if (!q.L[slot] || q.f[q.L[slot]]) return false;
+    delete q.t[q.L[slot]];
+    q.L[slot] = '';
     Col.save();
     return true;
   }
@@ -262,6 +272,17 @@ var Play = (function () {
     return true;
   }
 
+  /* ── forecast won against a friend: a version of the card, and a step towards its medal ── */
+  function forecast(type) {
+    var e = Col.get('t', type);
+    if (!e) return;
+    e.e = (e.e || 0) | 512;
+    e.b = (e.b || 0) + progress(type);
+    saved().pn = (saved().pn || 0) + 1;
+    earn(FORECAST);
+    Col.save();
+  }
+
   /* ── seen with your own eyes: the viewfinder was held on it ── */
   function witness(id, type) {
     var W = (saved().ey = saved().ey || {}),
@@ -296,6 +317,7 @@ var Play = (function () {
     PERFECT: PERFECT,
     SEEN: SEEN,
     RELAY: RELAY,
+    FORECAST: FORECAST,
     FLEET_STEPS: FLEET_STEPS,
     FLEET_POINTS: FLEET_POINTS,
     points: function () {
@@ -316,6 +338,8 @@ var Play = (function () {
     places: places,
     relayed: relayed,
     witness: witness,
+    forecast: forecast,
+    dismiss: dismiss,
     summary: summary,
   };
 })();

@@ -7,13 +7,14 @@ import { resizeCanvas } from './map-camera.js';
 import { photo } from './photos.js';
 import { setPhoto, showSatellitePhoto } from './pictures.js';
 import { IDENTITIES } from './planes.js';
-import { homePosition, nowPos } from './position.js';
+import { homePosition, lost, nowPos } from './position.js';
 import { STATUS, outage } from './read-sky.js';
 import { enrich, fetchFlight, routeOf } from './routes.js';
 import { state } from './state.js';
 import { displayName, findTarget, items, liveTarget, nearest } from './targets.js';
 import { paint } from './themes.js';
 import { weather } from './weather.js';
+import { creditConfirmed } from './witness.js';
 import { dayAndTime, dayName, nextPass, timeAgo, withArticle } from './words.js';
 
 /* Empty sky: the last one that passed stays in front, with the figures of the day (never an empty screen). */
@@ -60,6 +61,7 @@ export function render() {
 
   if (!homePosition()) return;
   paint();
+  creditConfirmed();
   var list = items();
 
   startView(view);
@@ -100,7 +102,8 @@ export function render() {
     ghostRequested = !!(view.last && view.last.rec);
     paint();
   }
-  if (view.last) view.photo = view.last.rec ? showSatellitePhoto(view.last) : ghostPictures.m.photo || { none: 1 };
+  if (view.last && !view.coming)
+    view.photo = view.last.rec ? showSatellitePhoto(view.last) : ghostPictures.m.photo || { none: 1 };
   setPhoto(view.target || view.last, view.photo);
   byId('pager').className = list.length > 1 ? '' : 'one';
   writeTexts(view);
@@ -121,6 +124,7 @@ function startView(view) {
   view.count = '';
   view.eye = '';
   view.last = null;
+  view.coming = false;
   view.photo = { none: 1 };
 }
 
@@ -131,7 +135,7 @@ function writeTexts(view) {
   setText('a2', view.arrivalSub);
   setText('sub', view.sub);
   setText('note', view.note);
-  followedLink = view.target;
+  followedLink = view.target || (view.coming ? view.last : null);
   weather();
   if (view.arrival) {
     writeCities(view);
@@ -305,7 +309,11 @@ function saySky(view) {
         : STATUS.rep > 1
           ? 'No aircraft within 110 km, checked with ' + STATUS.rep + ' services. '
           : 'No aircraft reported, but only one service is answering: some may be missing. ') + (nxs ? view.sub : '');
-  if (!off && state.lastOk && next != null)
+  if (!off && state.lastOk && next != null) {
+    /* The picture is the one of the aircraft announced, never of the last one that passed. */
+    view.last = nextPass.p;
+    view.coming = true;
+    view.photo = enrich(nextPass.p).photo;
     view.departure =
       'In ' +
       (next < 60
@@ -314,6 +322,7 @@ function saySky(view) {
           view.NBSP +
           'min' +
           (Math.round(next % 60) > 4 ? view.NBSP + Math.min(59, Math.round(next % 60)) : ''));
+  }
   if (!off && state.lastOk) {
     var J = dayName();
     setFigures([
@@ -343,7 +352,8 @@ function sayZone(view) {
     var ec = gapTo(view.target),
       V0 = Col.get('v', view.target.id),
       dv = V0 && V0.d != null && Date.now() - V0.l < 12e5 ? V0.d : null;
-    if (ec.t > 4)
+    if (lost(view.target)) zone = '';
+    else if (ec.t > 4)
       zone =
         'Will pass ' +
         sideText(ec.d) +

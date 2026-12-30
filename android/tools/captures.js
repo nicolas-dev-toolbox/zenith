@@ -1,4 +1,4 @@
-// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node test/ui.js previews; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures.js
+// Images of the README (../docs/img) and of the web page (../docs/img/en), in English: bash build.sh; export APPLI=$PWD/build/assets APP_LANG=en; node tools/theme-previews.js; node test/friends.js; copy /tmp/th?.png and /tmp/ui-p-*.png to /tmp/shots/en/; node tools/captures-play.js (see its header); node tools/captures.js
 const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path'),
@@ -126,9 +126,9 @@ fs.mkdirSync(W, { recursive: true });
     s4: 'th4',
     s5: 'th5',
     friends: 'ui-p-accueil',
-    cmp: 'ui-p-cmp',
     showcase: 'ui-p-moi',
     image: 'ui-p-image',
+    forecast: 'ui-p-forecast-guess',
   }))
     sh.execFileSync('python3', [
       '-c',
@@ -269,6 +269,18 @@ fs.mkdirSync(W, { recursive: true });
     'friends.jpg',
     'linear-gradient(120deg,#1d0f4d,#7a35c9)',
     250,
+  );
+  await phone(
+    ['shots/en/squadron', 'shots/en/finder', 'shots/en/guess', 'shots/en/ui-p-forecast-guess'],
+    'play.jpg',
+    'linear-gradient(120deg,#0d2a4a,#c4653a)',
+    250,
+  );
+  await phone(
+    ['shots/en/logbook-world', 'shots/en/logbook-country', 'shots/en/logbook-stamps'],
+    'logbook.jpg',
+    'linear-gradient(120deg,#0a1a38,#1d6a78)',
+    290,
   );
   await b.close();
 })();

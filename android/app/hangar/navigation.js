@@ -13,9 +13,10 @@ import { showList, title } from './list.js';
 import { revealCards } from './reveal.js';
 import { spaceCatalogue } from './rows.js';
 import { ownWindow, showcase, showcasePage } from './showcase.js';
-import { enlistPage } from './squadron.js';
+import { enlistPage, removeFromSquadron } from './squadron.js';
 import { state } from './state.js';
-import { fleetsPage, placesPage } from './travel.js';
+import { fleetsPage } from './travel.js';
+import { placesPage } from './logbook.js';
 
 function pickDialog(slot) {
   state.drawToken++;
@@ -170,6 +171,7 @@ byId('hg').addEventListener('click', function (e) {
   if (!b) return;
   var data = b.dataset,
     current = state.pageStack[state.pageStack.length - 1];
+  if (data.unsquad) return removeFromSquadron(b);
   if (data.squad) return openPage({ k: 'squad', slot: +data.squad });
   if (data.page) return openPage({ k: data.page });
   if (data.guess) return guessClick(b);
