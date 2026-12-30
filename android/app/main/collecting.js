@@ -6,6 +6,7 @@ import { nearestDistance } from './distances.js';
 import { pending } from './life.js';
 import { unseen } from './passes.js';
 import { complete } from './planes.js';
+import { region } from './regions.js';
 import { pinnedObject } from './satellites.js';
 import { state } from './state.js';
 import { allTargets } from './targets.js';
@@ -27,20 +28,36 @@ export function countSatellites() {
 
 export function collect() {
   if (state.demoMode || !state.position) return;
-  var now = Date.now();
+  var now = Date.now(),
+    counted = 0,
+    lastType = '';
   allTargets().forEach(function (p) {
     if (!p.type && p.lk.d < 50) complete(p);
-    if (now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)))
-      Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: nearestDistance(p) }, now);
-    else if (p.inside && p.type) Col.trace(p.type, p.tr, state.position, p.inside, p.call);
+    if (now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt))) {
+      if (Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: nearestDistance(p) }, now)) {
+        counted++;
+        lastType = p.type || lastType;
+      }
+    } else if (p.inside && p.type) Col.trace(p.type, p.tr, state.position, p.inside, p.call);
     p.inside = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
   });
   Game.zone(allTargets());
   state.visibleOnes.forEach(function (v) {
     if (now >= v.cp.t) Col.space(v, v.cp.t, v.cp.d);
   });
+  stampHere(counted, lastType);
   Col.flush();
   tellNews();
+}
+
+/* The region is sometimes known a little after the pass: what passed meanwhile is kept. */
+var notStamped = 0;
+function stampHere(counted, type) {
+  notStamped += counted;
+  var here = notStamped && region();
+  if (!here) return;
+  Play.stamp(here, notStamped, type);
+  notStamped = 0;
 }
 
 export function tellNews() {

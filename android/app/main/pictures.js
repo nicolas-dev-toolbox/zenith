@@ -1,4 +1,5 @@
 /* Picture of the chosen target: 3D model, photo or silhouette. */
+import { SILHOUETTES, silhouetteKey, thumbnailFor } from '../hangar/silhouettes.js';
 import { byId } from './base.js';
 import { cfg, saveSettings } from './config.js';
 import { setText } from './fitted-text.js';
@@ -34,7 +35,7 @@ export function modelPicture(t, v) {
 export function thumbnailOf(t) {
   if (!t || t.rec || !t.type) return '';
   var a = Col.airlineCode(t);
-  return Hangar.thumbnailFor(
+  return thumbnailFor(
     t.type,
     neutral(t.type, a) && !MODELS[t.type].x ? 'BLC' : MODELS[t.type] && MODELS[t.type].x ? '' : a,
   );
@@ -73,14 +74,14 @@ function visual(t, ph, v) {
 
 var silhouetteCache = {};
 function silhouetteUrl(ty) {
-  var c = Hangar.silhouetteKey(ty);
+  var c = silhouetteKey(ty);
   return (
     silhouetteCache[c] ||
     (silhouetteCache[c] =
       'data:image/svg+xml,' +
       encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -14 240 128"><g transform="rotate(58 50 50)" fill="#fff"><path d="' +
-          Hangar.SIL[c] +
+          SILHOUETTES[c] +
           '"/></g></svg>',
       ))
   );
@@ -126,7 +127,7 @@ export var skyModel = LiveView.create({
 /** Live model of the Sky screen: only while the screen is in front and the map is not enlarged. */
 function showSkyModel(target, wanted) {
   if (!window.Plane) return;
-  var family = target && target.rec && Hangar.cardFamily(Col.kind(target)),
+  var family = target && target.rec && window.Hangar && Hangar.cardFamily(Col.kind(target)),
     inFront = byId('hg').hidden && byId('set').hidden && byId('po').hidden && !document.body.classList.contains('aim'),
     model =
       wanted &&

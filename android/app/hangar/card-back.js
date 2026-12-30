@@ -1,7 +1,7 @@
 /* Back of a card: the memory of the encounter. */
 import { escapeHtml } from './base.js';
 import { shortDay } from './cards.js';
-import { discoveryName, militaryNumber } from './facts.js';
+import { discoveryName, militaryNumber, skyFigures } from './facts.js';
 import { SILHOUETTES } from './silhouettes.js';
 import { fullTitle } from './world.js';
 
@@ -50,6 +50,11 @@ export function souvenir(card) {
     lines.push(['Aircraft', [origin.c && 'flight ' + origin.c, militaryNumber(origin.g)].filter(Boolean).join(', ')]);
   if (entry.mt) lines.push(['That day', weatherText(entry.mt[0]) + ', ' + entry.mt[1] + '\u00a0°C']);
   if (origin.h > 50) lines.push(['Altitude', ZENITH.fr(Math.round(origin.h / 10) * 10) + ' m']);
+  skyFigures(entry.x)
+    .slice(0, 5)
+    .forEach(function (c) {
+      lines.push([c[1].charAt(0).toUpperCase() + c[1].slice(1), c[0]]);
+    });
   if (entry.d != null) lines.push(['At its closest', ZENITH.sideText(entry.d)]);
   lines.push(['Passes', ZENITH.fr(entry.n)]);
   if (count > 1 && count < entry.n) lines.push(['Different aircraft', ZENITH.fr(count)]);

@@ -103,7 +103,7 @@ module.exports = {
     });
     await q.evaluate(() => Hangar.open({ cie: 'WZZ' }));
     await q.waitForTimeout(300);
-    ok('airline: information, nothing to unlock', /Wizz Air/.test(await T()) && !/points|Débloqué/.test(await T()));
+    ok('airline: information and fleet, no card to unlock', /Wizz Air/.test(await T()) && !/Débloqué/.test(await T()));
     await snap(q, 'cie');
     await q.locator('#hg .btn.main').click();
     ok('official site', await q.evaluate(() => __m.open === 'https://www.wizzair.com'));

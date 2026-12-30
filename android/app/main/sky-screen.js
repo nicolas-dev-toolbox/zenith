@@ -49,7 +49,7 @@ export function lastSeen() {
   });
   var S = Col.all('s');
   Object.keys(S).forEach(function (k) {
-    if (!b || S[k].l > b.l) b = Object.assign({ id: k, sp: 1 }, S[k]);
+    if (k.indexOf('sat:') === 0 && (!b || S[k].l > b.l)) b = Object.assign({ id: k, sp: 1 }, S[k]);
   });
   return b;
 }

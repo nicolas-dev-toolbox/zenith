@@ -1,6 +1,6 @@
 /* Collection: what really passed overhead. t = types, a = airlines, p = airline-type pairs, s = space objects; {n passes, f first, l last}. */
 var Col = (function () {
-  var data = { t: {}, a: {}, p: {}, s: {}, v: {}, g: {} },
+  var data = { t: {}, a: {}, p: {}, s: {}, v: {}, g: {}, f: {} },
     HOUR = 36e5,
     fresh = [],
     lazy = 0;
@@ -24,6 +24,7 @@ var Col = (function () {
           if (data.s[i].kind) data.s[i].kind = OldNames.kind(data.s[i].kind);
         });
         data.r = o.r;
+        data.f = o.f || {};
         data.g = o.g || {};
         OldNames.paints(data.g.st);
         byRarity();
@@ -212,10 +213,22 @@ var Col = (function () {
       })
         .slice(0, 200)
         .forEach(function (q) {
+          var old = data.v[q];
+          if (old.type && old.reg) data.f[q] = [old.type, airlineCode(old), old.reg, old.t];
           delete data.v[q];
         });
     save();
     return true;
+  }
+  /* Every single aircraft seen, even those too old for the list of passes: {id: [type, airline, registration, last pass]}. */
+  function fleet() {
+    var all = Object.assign({}, data.f);
+    Object.keys(data.v).forEach(function (i) {
+      var v = data.v[i],
+        airline = v.type && v.reg && airlineCode(v);
+      if (v.type && v.reg) all[i] = [v.type, airline || (all[i] && all[i][0] === v.type ? all[i][1] : ''), v.reg, v.t];
+    });
+    return all;
   }
   /* An aircraft counted without a type has just been identified: its card is unlocked, at the time of its pass. */
   function type(id, t, reg) {
@@ -288,6 +301,7 @@ var Col = (function () {
     return result;
   }
   function kind(s) {
+    if (s.kind) return s.kind;
     var L = Live.object(s.raw);
     return L
       ? L.k
@@ -313,6 +327,7 @@ var Col = (function () {
     if (d != null && !(e.d <= d)) e.d = d;
     e.name = s.name;
     e.kind = kind(s);
+    if (s.facts) e.x = s.facts;
     save();
     return true;
   }
@@ -406,6 +421,7 @@ var Col = (function () {
     } catch (e) {}
   }
   return {
+    fleet: fleet,
     eu: ownedTwin,
     trace: trace,
     regroup: regroup,

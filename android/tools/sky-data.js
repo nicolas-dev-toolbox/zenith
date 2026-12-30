@@ -118,7 +118,8 @@ async function comets(index) {
     list = [];
   for (const [id, name, m1] of j.data || []) {
     if (m1 != null && +m1 > 17) continue;
-    const d = await direction(`DES=${id};CAP;NOFRAG`, now.toFixed(6)).catch(() => null);
+    const d = await direction(`DES=${id};CAP;NOFRAG`, now.toFixed(6)).catch((e) => console.error(e.message));
+    console.error('comet', name.trim(), d ? 'magnitude ' + d.mag : 'no answer');
     if (d && d.mag <= FAINTEST_COMET)
       list.push({ id, name: name.trim(), t: Math.round(Date.now() / 1e3), mag: d.mag, km: d.km, ra: d.ra, dec: d.dec });
   }

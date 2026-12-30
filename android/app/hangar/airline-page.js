@@ -7,6 +7,7 @@ import { title } from './list.js';
 import { goBack } from './navigation.js';
 import { seenRow } from './rows.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
+import { fleetHtml } from './travel.js';
 import { state } from './state.js';
 import { country, fullTitle } from './world.js';
 
@@ -38,7 +39,9 @@ export function airlinePage(code) {
         '">Search ' +
         escapeHtml(info[0]) +
         '</button>') +
-    '</div><div class="gr">' +
+    '</div>' +
+    fleetHtml(code) +
+    '<div class="gr">' +
     (flown.length
       ? '<h3>Its fleet in 3D</h3>' +
         flown

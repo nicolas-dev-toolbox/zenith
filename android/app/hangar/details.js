@@ -1,8 +1,8 @@
 /* Page of a type or of a space object. */
 import { BACK_ICON, byId, escapeHtml } from './base.js';
 import { lastPass, times, viewWith } from './cards.js';
-import { airlines, shownName } from './catalog.js';
-import { explain, factSheet, figures, isGeneric, rarityLine, specBlock } from './facts.js';
+import { SPACE_OBJECTS, airlines, modelName, shownName } from './catalog.js';
+import { aboutHtml, explain, factSheet, figures, isGeneric, rarityLine, skyFacts, specBlock } from './facts.js';
 import { LIGHTS, SPACE_LIGHTS, light, sceneBackground, spaceItem } from './lights.js';
 import { title } from './list.js';
 import { goBack } from './navigation.js';
@@ -30,9 +30,9 @@ function closing(request) {
       return x.id === request.sid;
     });
     if (so && so.rec && ZENITH.me()) maxElevation = Game.maxEl(so, ZENITH.me().lat);
-    e = cardFamily(request.esp);
+    e = objectOf(request);
     ttl = request.nm || e.n;
-    thumbnail = e.flat ? '' : 'space/' + e.k + '-sun.webp';
+    thumbnail = e.flat ? '' : 'space/' + modelName(e) + '-sun.webp';
     silhouetteName = silhouette('*');
     what = 'It unlocks';
     next = ZENITH.passes().find(function (z) {
@@ -57,17 +57,32 @@ function closing(request) {
       ? unfindable(type) === 'fini'
         ? 'It no longer flies: every one has been retired. It is left out of what you still have to find.'
         : 'None has been picked up in the worldwide aircraft database: you have almost no chance of coming across it. It is left out of what you still have to find.'
-      : what + ' when it passes within ' + ZENITH.cfg.radius + ' km' + (request.sid ? ', day or night.' : '.')) +
+      : e && e.own
+        ? /^met:/.test(request.sid)
+          ? e.s +
+            '. It unlocks when one crosses your sky at night, high enough to be seen. Cameras all over the world record them; the card arrives the next day.'
+          : e.s + '. It unlocks if it is above your horizon when it passes.'
+        : what + ' when it passes within ' + ZENITH.cfg.radius + ' km' + (request.sid ? ', day or night.' : '.')) +
     '</p>' +
     (maxElevation < 89
       ? '<p class="nt">Its orbit never passes above your position. You would have to travel closer to the equator.</p>'
       : '') +
+    (e && e.own ? aboutHtml(e) : '') +
     (next ? '<p class="nt"><b>Next chance ' + ZENITH.when(next.t) + ', ' + ZENITH.sideText(next.d) + '.</b></p>' : '') +
     '</div>';
   title('hh', ttl);
   byId('hv').style.background = '#1b2226';
   byId('hb').onclick = goBack;
   page.scrollTop = 0;
+}
+
+/* A shower has a page of its own; other space objects share the one of their family. */
+function objectOf(request) {
+  return (
+    SPACE_OBJECTS.find(function (e) {
+      return e.own && e.id && e.id === request.sid;
+    }) || cardFamily(request.esp)
+  );
 }
 
 /* Family without a known model: what it is, what is known of the aircraft that passed, and what is not. */
@@ -226,7 +241,7 @@ export function details(request) {
 function startDetails(view) {
   view.type = view.request.type;
   view.file = '';
-  view.object = view.request.esp && cardFamily(view.request.esp);
+  view.object = view.request.esp && objectOf(view.request);
   view.specs = '';
   view.links = '';
   view.sub = '';
@@ -241,7 +256,7 @@ function startDetails(view) {
 function chooseMode(view) {
   view.has = !!view.detail;
   view.isNeutral = view.has && !view.object && !!view.type && neutral(view.type, view.airline);
-  view.sw = view.has && !view.isNeutral;
+  view.sw = view.has && !view.isNeutral && !(view.object && view.object.own);
   view.mode = view.isNeutral
     ? view.request.withoutPhoto
       ? '3d'
@@ -268,7 +283,7 @@ function showWaitingPicture(view, gx3) {
 }
 
 function readSpaceObject(view) {
-  if (!view.object.flat) view.detail = { x: view.object.k, rot: view.object.rot };
+  if (!view.object.flat) view.detail = { x: modelName(view.object), rot: view.object.rot };
   view.ttl = view.request.nm || view.object.n;
   var entry = Col.get('s', view.request.sid);
   var gx = view.request.sid && isGeneric(view.object);
@@ -285,7 +300,9 @@ function readSpaceObject(view) {
         '</div><p class="nt" id="rgo"></p><p class="nt">' +
         escapeHtml(explain(view.object)) +
         '</p>'
-      : specBlock(view.object.spec);
+      : view.object.own
+        ? skyFacts(entry, view.object)
+        : specBlock(view.object.spec);
   view.links =
     '<button class="btn" data-w="' +
     escapeHtml(

@@ -5,12 +5,14 @@ import { badgeDot, collect, present } from './collecting.js';
 import { cfg } from './config.js';
 import { metresText, sideText } from './distances.js';
 import { TEXT_SIZES, setBigText } from './fitted-text.js';
+import { heavens, upcoming } from './heavens.js';
 import { project, tiles } from './map-camera.js';
 import { httpGetJson } from './network.js';
 import { unseen } from './passes.js';
 import { commonsPhoto, exact, phototype, wikipediaPhoto, wikipediaSearch } from './photos.js';
 import { ingest, model, repair } from './planes.js';
 import { homePosition, nowPos } from './position.js';
+import { regionAt } from './regions.js';
 import { flightOf, itinerary, routeOf } from './routes.js';
 import { satAll } from './satellites.js';
 import { settings } from './settings.js';
@@ -91,6 +93,9 @@ window.ZENITH = {
   big1: setBigText,
   FIT: TEXT_SIZES,
   cfg: cfg,
+  upcoming: function () {
+    return upcoming;
+  },
   passes: function () {
     return state.passes;
   },
@@ -120,6 +125,8 @@ window.__here = function (t) {
 window.__away = showAwayPasses;
 
 window.__dbg = {
+  heavens: heavens,
+  regionAt: regionAt,
   unseen: function (L) {
     state.passes = L;
     unseen();

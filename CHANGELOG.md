@@ -2,6 +2,16 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.41 (2026-12-30)
+
+- The map no longer stays black when the phone is slow to start
+- Squadron: choose five of your cards each day. If one flies above you, it moves towards its medal, all the more if it is rare here
+- Finder: keep an aircraft in the ring, it closes and confirms you saw it. Its card earns the Eyewitness version
+- Guess the model from its shape: five a day
+- Fleets: every aircraft of an airline, by registration. Logbook: a stamp for each region where something passes above you
+- Shooting stars, showers, fireballs, comets and asteroids become cards when they really cross your sky, each with its 3D model
+- Relays between friends: the same aircraft above both of you the same day. Turn them on in Friends
+
 ## 1.40 (2026-12-30)
 
 - Map: each aircraft has its own shape. A helicopter looks like a helicopter; propeller aircraft, fighters, gliders, balloons, drones and rocket stages too

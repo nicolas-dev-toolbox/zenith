@@ -1,6 +1,6 @@
 /* One line or one small card of a list, for a type, an airline, an object, a passage. */
 import { cardRow, lastPass, lastPicture, shortDay, times } from './cards.js';
-import { SPACE_OBJECTS, shownName } from './catalog.js';
+import { SPACE_OBJECTS, modelName, shownName } from './catalog.js';
 import { isGeneric, rocketFamily } from './facts.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
 import { fullTitle, liveryThumbnail } from './world.js';
@@ -81,7 +81,10 @@ export function cardFamily(k) {
 
 export function objectRow(object) {
   var entry = Col.get('s', object.id),
-    f = cardFamily(object.k);
+    f = cardFamily(object.k),
+    known = SPACE_OBJECTS.find(function (e) {
+      return e.id === object.id;
+    });
   var rg = entry && isGeneric(f) && Satcat.info(object.id),
     an = rg && rg.C[0] && rg.C[0][1] === 'launch' ? 'launched in ' + rg.C[0][0] + ', ' : '';
   /* Two objects of the same model: the launch year tells them apart. */ return cardRow(
@@ -94,8 +97,8 @@ export function objectRow(object) {
         ? 'Rocket stage in orbit'
         : object.k === 'satellite'
           ? 'Satellite'
-          : f.s,
-    f.flat ? '' : 'space/' + f.k + '-sun.webp',
+          : (known || f).s,
+    f.flat ? '' : 'space/' + modelName(f) + '-sun.webp',
     !entry,
     silhouette('*'),
     '',
@@ -125,14 +128,16 @@ export function seenRow(pass) {
             ? 'Rocket stage'
             : pass.kind === 'hubble'
               ? 'Space telescope'
-              : 'Satellite',
+              : family.own
+                ? (b0 || family).s
+                : 'Satellite',
         shortDay(pass.l) + ' at ' + new Date(pass.l).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }),
         pass.n > 1 ? pass.n + ' passes' : '',
         pass.d != null ? '' + ZENITH.sideText(pass.d) + '' : '',
       ]
         .filter(Boolean)
         .join(', '),
-      family.flat ? '' : 'space/' + family.k + '-sun.webp',
+      family.flat ? '' : 'space/' + modelName(family) + '-sun.webp',
       false,
       silhouette('*'),
       '',

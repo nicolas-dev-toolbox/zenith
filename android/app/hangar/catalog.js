@@ -72,6 +72,129 @@ export var SPACE_OBJECTS = [
     flat: 1,
   },
 ];
+/* Showers of shooting stars, fireballs, comets, asteroids. x = picture and model; own = what is known of each pass is kept with the card. */
+function dayOfYear(p) {
+  var d = p.split('-');
+  return new Date(2027, d[0] - 1, +d[1]).toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
+}
+var METEOR_SOURCE = 'Recorded by the cameras of the Global Meteor Network.',
+  NASA_SOURCE = 'Tracked by NASA.';
+var DOWN = [0, 0.75, -0.42];
+Object.keys(SHOWERS)
+  .sort(function (a, b) {
+    return SHOWERS[a].p < SHOWERS[b].p ? -1 : 1;
+  })
+  .forEach(function (code) {
+    var s = SHOWERS[code];
+    SPACE_OBJECTS.push({
+      k: 'meteor',
+      x: 'shower',
+      id: 'met:' + code,
+      n: s.n,
+      s: 'Shooting stars, around ' + dayOfYear(s.p),
+      w: s.n,
+      own: 1,
+      spec: [
+        [dayOfYear(s.p), 'peak'],
+        [ZENITH.fr(s.v * 3600) + ' km/h', 'speed'],
+        ['Up to ' + s.r, 'per hour, in a perfect sky'],
+      ].concat(s.c ? [[s.c, 'source of the dust']] : []),
+      about:
+        s.a +
+        ' A shower happens when the Earth crosses a trail of dust in space: each grain burns up as it enters the air.',
+      source: METEOR_SOURCE,
+      rot: DOWN,
+    });
+  });
+SPACE_OBJECTS.push(
+  {
+    k: 'stray',
+    x: 'meteor',
+    id: 'met:ANY',
+    n: 'Shooting star',
+    s: 'Outside the main showers',
+    about:
+      'A grain of dust, often smaller than a pea, that burns up as it enters the air. On any dark night, a few can be seen every hour.',
+    source: METEOR_SOURCE,
+    w: 'Meteoroid',
+    own: 1,
+    spec: [
+      ['1 mm to 1 cm', 'usual size'],
+      ['80 to 120 km up', 'where it burns'],
+    ],
+    rot: DOWN,
+  },
+  {
+    k: 'fireball',
+    id: 'met:BIG',
+    n: 'Fireball',
+    s: 'Shooting star brighter than Venus',
+    about:
+      'A pebble instead of a grain of dust: enough to light up the landscape for a second. The largest sometimes drop meteorites.',
+    source: METEOR_SOURCE,
+    w: 'Bolide',
+    own: 1,
+    spec: [
+      ['A few cm', 'usual size'],
+      ['80 to 120 km up', 'where it burns'],
+    ],
+    rot: DOWN,
+  },
+  {
+    k: 'asteroid',
+    n: 'Asteroid',
+    s: 'Passed closer than the Moon',
+    about:
+      'A rock left over from the birth of the Solar System. More than a hundred a year are spotted passing closer than the Moon, often a few days before, or after.',
+    source: NASA_SOURCE,
+    w: 'Near-Earth object',
+    own: 1,
+    spec: [],
+    rot: [0.2, 0.7, 0.25],
+  },
+  {
+    k: 'grazer',
+    x: 'asteroid',
+    n: 'Asteroid',
+    s: 'Passed ten times closer than the Moon',
+    about:
+      'Nearer than the satellites that broadcast television. A rock left over from the birth of the Solar System, spotted a few days before its pass, or just after.',
+    source: NASA_SOURCE,
+    w: 'Near-Earth object',
+    own: 1,
+    spec: [],
+    rot: [0.2, 0.7, 0.25],
+  },
+  {
+    k: 'comet',
+    n: 'Comet',
+    s: 'Visible in an amateur telescope',
+    about:
+      'A ball of ice and dust, a few kilometres wide. Near the Sun it heats up, and its gas draws a tail that can stretch for millions of kilometres.',
+    source: NASA_SOURCE,
+    w: 'Comet',
+    own: 1,
+    spec: [],
+    rot: [0, 0.8, 0.3],
+  },
+  {
+    k: 'greatcomet',
+    x: 'comet',
+    n: 'Comet',
+    s: 'Visible to the naked eye',
+    about:
+      'A ball of ice and dust, a few kilometres wide. Near the Sun it heats up, and its gas draws a tail that can stretch for millions of kilometres.',
+    source: NASA_SOURCE,
+    w: 'Great comet',
+    own: 1,
+    spec: [],
+    rot: [0, 0.8, 0.3],
+  },
+);
+/* Picture and 3D model of a family of space objects. */
+export function modelName(family) {
+  return family.x || family.k;
+}
 /* One item per displayed model, in alphabetical order. */
 export var CANON = [
   'A318',

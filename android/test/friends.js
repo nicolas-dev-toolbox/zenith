@@ -217,6 +217,50 @@ const ok = (n, v) => {
   await handleClick(a, '[data-yes]');
   await a.waitForTimeout(1200);
   ok('followed back', /A400|Hubble/.test(await txt(a)));
+  /* Relays: the same aircraft above both the same day; another one above a single phone. */
+  {
+    const flew = (p, L) =>
+      p.evaluate(
+        (L) => L.forEach(([id, type]) => Col.plane({ id, type, call: 'AFR9', reg: 'F-RELAY' }, Date.now())),
+        L,
+      );
+    await flew(a, [
+      ['3c4a11', 'A320'],
+      ['3c4a12', 'B738'],
+    ]);
+    await flew(z, [
+      ['3c4a11', 'A320'],
+      ['3c4a13', 'EC35'],
+    ]);
+    const relays = (p) => p.evaluate(() => (Col.game().rl || []).map((r) => r.t + ' ' + r.n).join());
+    for (const p of [a, z]) {
+      await p.evaluate(() => {
+        Friends.close();
+        Friends.open();
+      });
+      await p.waitForTimeout(300);
+    }
+    await handleClick(a, '[data-act=rel]');
+    await a.waitForTimeout(1500);
+    await z.evaluate(() => Friends.readAgain());
+    ok('no relay while a single one plays', (await relays(z)) === '' && (await relays(a)) === '');
+    await a.waitForTimeout(1100);
+    await handleClick(z, '[data-act=rel]');
+    await z.waitForTimeout(1500);
+    await a.evaluate(() => Friends.readAgain());
+    await z.evaluate(() => Friends.readAgain());
+    ok(
+      'relay on both sides, only the common aircraft: ' + (await relays(a)) + ' / ' + (await relays(z)),
+      (await relays(a)) === 'A320 Max' && (await relays(z)) === 'A320 Léo',
+    );
+    ok('version of the card', await z.evaluate(() => !!(Col.get('t', 'A320').e & 256)));
+    await a.evaluate(() => {
+      Friends.close();
+      Friends.open();
+    });
+    await a.waitForTimeout(300);
+    await shot(a, 'p-relays');
+  }
   await a.evaluate(() => {
     Friends.close();
     Friends.reveal('t', 'A388');
@@ -240,7 +284,7 @@ const ok = (n, v) => {
   const R = seenOnes.join();
   ok(
     'nothing readable on the relay',
-    !/Léo|F-TEST|(?<![A-Za-z0-9+\/=])(Max|A320|A388)(?![A-Za-z0-9+\/=])/.test(
+    !/Léo|F-TEST|F-RELAY|3c4a1\d|(?<![A-Za-z0-9+\/=])(Max|A320|A388)(?![A-Za-z0-9+\/=])/.test(
       R,
     ) /* a whole word: in an encrypted text these letters can follow each other by chance */,
   );

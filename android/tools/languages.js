@@ -114,6 +114,11 @@ function translateScript(source, file, dict, onMissing) {
         text = tr(key);
       if (text !== key) next = text + token.value.flags;
     }
+    /* The bundler joins a text and the template next to it. */
+    if (token.type.label === 'template' && BUNDLES[file] && token.value) {
+      const text = visible(token.value, tr);
+      if (text !== token.value) next = text.replace(/[\\`]|\$\{/g, '\\$&');
+    }
     if (next != null) {
       out += source.slice(at, token.start) + next;
       at = token.end;
