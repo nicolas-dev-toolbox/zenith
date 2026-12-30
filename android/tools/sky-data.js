@@ -1,4 +1,4 @@
-// Meteors, close asteroids and bright comets of the last days, made small for phones. Run twice a day by .github/workflows/sky-data.yml, which publishes the folder on the branch "sky".
+// Meteors, close asteroids and visible comets of the last days, made small for phones. Run twice a day by .github/workflows/sky-data.yml, which publishes the folder on the branch "sky".
 //   node tools/sky-data.js <folder>
 // Sources: Global Meteor Network (CC BY 4.0), NASA/JPL CNEOS and Horizons.
 //   index.json                 {v, date, days: {day: number of meteors}, asteroids: [{id, t, km, v, h, ra, dec}], comets: [{id, name, t, mag, km, ra, dec}]}
@@ -10,7 +10,7 @@ const METEORS = 'https://globalmeteornetwork.org/data/traj_summary_data/daily/',
   JPL = 'https://ssd-api.jpl.nasa.gov/cad.api',
   HORIZONS = 'https://ssd.jpl.nasa.gov/api/horizons.api',
   COMETS = 'https://ssd-api.jpl.nasa.gov/sbdb_query.api',
-  FAINTEST_COMET = 10,
+  FAINTEST_COMET = 13,
   AU = 149597870.7,
   MOON_AU = 0.00256955529,
   DAY = 864e5,
@@ -108,7 +108,7 @@ async function direction(command, julian) {
   return { ra: round(c[3], 3), dec: round(c[4], 3), mag: round(c[5], 1), km: Math.round(c[7] * AU) };
 }
 
-/* Comets near the Sun, kept when they are bright enough for binoculars. CAP: the latest apparition only. */
+/* Comets near the Sun, kept when an amateur telescope can show them. CAP: the latest apparition only. */
 async function comets(index) {
   const now = Date.now() / DAY + 2440587.5,
     limits = encodeURIComponent(
