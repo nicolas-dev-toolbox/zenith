@@ -3,8 +3,7 @@
 set -e
 D=$(mkdir -p "$1" && cd "$1" && pwd); cd "$(dirname "$0")"
 cp -r app/. "$D"/ && rm -rf "$D/main" "$D/hangar" # gathered into app.js and hangar.js by tools/languages.js
-# Models and liveries of the most common airlines; the others are downloaded by the app.
-bash fetch-models.sh && cp -r .cache/airliners "$D/airliners"
+# No 3D model: each one is downloaded the first time it is shown, then kept on the phone.
 # No secret in the app: keys are entered in the settings. Another configuration: CONFIG=path.json bash build.sh
 [ -z "$CONFIG" ] || cp "$CONFIG" "$D/config.json"
 # Comments and spaces removed (variable names kept), licences kept.

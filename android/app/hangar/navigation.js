@@ -4,6 +4,7 @@ import { awayBanner } from './away.js';
 import { BACK_ICON, byId } from './base.js';
 import { showSpan, smallCard } from './challenges.js';
 import { dayPage } from './day.js';
+import { recapPage } from './recap.js';
 import { details } from './details.js';
 import { closeDialog } from './dialogs.js';
 import { vibrate } from './effects.js';
@@ -80,6 +81,7 @@ function showPage() {
   else if (s.k === 'cie') airlinePage(s.a);
   else if (s.k === 'squad') enlistPage(s);
   else if (s.k === 'day') dayPage();
+  else if (s.k === 'recap') recapPage(s.period);
   else if (s.k === 'guess') guessPage();
   else if (s.k === 'fleets') fleetsPage();
   else if (s.k === 'places') placesPage();
@@ -135,7 +137,7 @@ export function openHangar(request) {
     openPage({ k: 'rev', away: 1, direct: 1 });
   } else if (request.card)
     openPage({ k: 'rev', solo: 1, direct: 1, i: 0, L: [Game.card({ k: request.card[0], id: request.card[1] })] });
-  else if (request.page) openPage({ k: request.page, direct: 1 });
+  else if (request.page) openPage({ k: request.page, period: request.period, direct: 1 });
   else if (request.rev) openPage({ k: 'rev', direct: 1, only: request.only });
   else if (request.sat) {
     openPage({
@@ -177,6 +179,11 @@ byId('hg').addEventListener('click', function (e) {
   var data = b.dataset,
     current = state.pageStack[state.pageStack.length - 1];
   if (data.span) return showSpan(data.span);
+  if (data.recap) {
+    if (!current || current.k !== 'recap') return openPage({ k: 'recap', period: data.recap });
+    current.period = data.recap;
+    return recapPage(data.recap);
+  }
   if (data.unsquad) return removeFromSquadron(b);
   if (data.squad) return openPage({ k: 'squad', slot: +data.squad });
   if (data.page) return openPage({ k: data.page });

@@ -1,7 +1,7 @@
 /* Position received, first drawing, clock. */
 import { markPresence } from './away.js';
 import { byId, ctx, native } from './base.js';
-import { countSatellites } from './collecting.js';
+import { countSatellites, presentRecap } from './collecting.js';
 import { cfg, saveSettings } from './config.js';
 import { heavens } from './heavens.js';
 import { apply } from './life.js';
@@ -16,6 +16,8 @@ import { render } from './sky-screen.js';
 import { state } from './state.js';
 import { drawAim } from './viewfinder.js';
 import { showWelcome } from './welcome.js';
+import { updateWidget } from './widget.js';
+import { dayName } from './words.js';
 
 /* The next image is asked for first, and a drawing that fails costs one image: the map must never stay black. */
 function frame() {
@@ -175,6 +177,8 @@ function start() {
     pollSky();
     apply();
     if (state.active) heavens();
+    if (state.active) presentRecap();
+    updateWidget(dayName().n);
   }, 6000);
   setInterval(function () {
     if (!state.active) return;

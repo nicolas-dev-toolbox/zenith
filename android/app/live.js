@@ -101,7 +101,6 @@ var Live = (function () {
   }
   window.__models = function (result) {
     busy = false;
-    latest = null;
     if (result === 'network' || /^http-5/.test(result)) {
       clearTimeout(restart);
       if (polls++ < 8)
@@ -114,7 +113,7 @@ var Live = (function () {
     if (result === 'new') {
       var old = cat;
       if (apply(N.getModels())) {
-        var d = diff(old, cat);
+        var d = old ? diff(old, cat) : [];
         if (d.length && !outdated)
           ZENITH.toast(
             (d.length > 1 ? d.length + ' new 3D models: ' : 'New in 3D: ') +
@@ -127,49 +126,16 @@ var Live = (function () {
         ZENITH.catchUp();
       }
     }
-    var h = document.getElementById('lvp');
-    if (h) h.hidden = true;
     if (result === 'new' && window.Hangar && Hangar.refresh) Hangar.refresh();
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   };
-  /* Progress: say what is coming and how much is left, instead of several minutes of silence. */
-  var latest = null,
-    describe = 0,
-    polls = 0,
+  var polls = 0,
     restart = 0;
-  function progress() {
-    if (!busy) return;
-    try {
-      latest = JSON.parse(N.modelsProgress());
-    } catch (e) {
-      return;
-    }
-    if (latest[1] > 5 && Date.now() - describe > 6e5) {
-      describe = Date.now();
-      ZENITH.toast(
-        'New 3D models on their way: ' + latest[1] + ' files, ' + Math.max(1, Math.round(latest[2] / 1048576)) + ' MB',
-      );
-    }
-    var s = document.getElementById('lvst');
-    if (s) s.textContent = text();
-    var h = document.getElementById('lvp');
-    if (h) {
-      h.hidden = !latest[1];
-      if (latest[1]) h.textContent = sentence();
-    }
-    setTimeout(progress, 700);
-  }
-  function sentence() {
-    return latest && latest[1]
-      ? 'New 3D models: ' + latest[0] + ' of ' + latest[1] + ' received. Keep the app open.'
-      : '';
-  }
   function check(force) {
     if (!N.syncModels || busy || (!force && Date.now() - appliedAt < 18e5)) return;
     busy = true;
     N.syncModels();
-    if (N.modelsProgress) setTimeout(progress, 1200);
     var s = document.getElementById('lvst');
     if (s) s.textContent = text();
   }
@@ -190,7 +156,7 @@ var Live = (function () {
           '. '
         : '';
     return busy
-      ? sentence() || 'Checking…'
+      ? 'Checking…'
       : b +
           (state === 'http-404'
             ? 'The online catalogue is unavailable. Models already received are kept.'
@@ -207,7 +173,6 @@ var Live = (function () {
     refuse: function (t) {
       Rejected.modelRejected(t, cat && cat.files);
     },
-    sentence: sentence,
     hist: function () {
       return cat && cat.hist;
     },

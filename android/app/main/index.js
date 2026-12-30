@@ -144,7 +144,6 @@ window.__dbg = {
     return state.mapMode;
   },
   nowPos: nowPos,
-  ingest: ingest,
   size: function () {
     return [state.canvasWidth, state.canvasHeight];
   },

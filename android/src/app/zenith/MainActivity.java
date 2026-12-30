@@ -168,11 +168,6 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @JavascriptInterface
-    public String modelsProgress() {
-      return LiveModels.progress();
-    }
-
-    @JavascriptInterface
     public void syncModels() {
       pool.execute(
         new Runnable() {
@@ -194,6 +189,12 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /** Minutes of background watch lost since the last opening. */
+    /** Last pass and number of the day, for the widget. */
+    @JavascriptInterface
+    public void widget(String json) {
+      Widget.fromPage(MainActivity.this, json);
+    }
+
     @JavascriptInterface
     public String watchStats() {
       return Store.p(MainActivity.this).getString("actif", "{}");

@@ -203,6 +203,7 @@ export function details(request) {
   chooseMode(view);
   page.className = 'page fi';
   page.innerHTML = detailsHtml(view);
+  if (byId('hsh')) byId('hsh').onclick = () => Friends.reveal(...ownedCard(view));
   if (byId('hfx'))
     byId('hfx').onclick = function () {
       wrong(view.request, view.type, view.mode, view.request.failedAt);
@@ -456,11 +457,21 @@ function typeLinks(view) {
       '<button class="btn" data-w="' + escapeHtml(TYPES[view.type][1]) + '">Read the Wikipedia article</button>';
 }
 
+/* The card of this page, when it is in the collection: [kind, code]. */
+function ownedCard(view) {
+  const card = view.request.sid ? ['s', view.request.sid] : ['t', Col.eu(view.type) || view.type];
+  return Col.has(card[0], card[1]) ? card : null;
+}
+
 function detailsHtml(view) {
   return (
     '<div id="hv"><button class="ic" id="hb" aria-label="Back¦go back">' +
     BACK_ICON +
-    '</button><p id="hm"></p>' +
+    '</button>' +
+    (ownedCard(view)
+      ? '<button class="ic" id="hsh" aria-label="Share this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 13v6.500h14V13"/></svg></button>'
+      : '') +
+    '<p id="hm"></p>' +
     (view.sw
       ? '<div class="opt" id="hp"><button data-m="3d" class="' +
         (view.mode === '3d' ? 'on' : '') +

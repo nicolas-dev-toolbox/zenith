@@ -3,7 +3,7 @@
   var P = window.prompt.bind(window),
     M = window.webkit.messageHandlers.zenith,
     N = { ios: true };
-  'getCfg setCfg getModels services hasFi setFi modelsProgress getCol setCol watchStats takeGap takeCaught tracks knownTypes takeTarget lastPos inset declination focal vault setVault takeRestored phoneLanguage health mutedUntil unmute updateState'
+  'getCfg setCfg getModels services hasFi setFi getCol setCol watchStats takeGap takeCaught tracks knownTypes takeTarget lastPos inset declination focal vault setVault takeRestored phoneLanguage health mutedUntil unmute updateState'
     .split(' ')
     .forEach(function (k) {
       N[k] = function () {

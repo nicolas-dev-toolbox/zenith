@@ -93,51 +93,54 @@ class LiveModels {
     }
   }
 
-  /** Catalogue file, if it was downloaded; otherwise null (the app then uses its own). */
-  static synchronized InputStream open(Context c, String path) {
+  /** Fingerprint of a file of the catalogue, or null when the catalogue does not have it. */
+  private static synchronized String fingerprint(Context c, String path) throws Exception {
+    if (files == null) {
+      String j = catalogue(c);
+      files = j.length() > 0 ? new JSONObject(j).getJSONObject("files") : new JSONObject();
+    }
+    JSONObject o = files.optJSONObject(path);
+    return o == null ? null : o.getString("sha");
+  }
+
+  /** File of the catalogue: from the phone, or downloaded the first time it is shown, then kept. null when the catalogue does not have it. */
+  static InputStream open(final Context c, final String path) {
     try {
-      if (files == null) {
-        String j = catalogue(c);
-        files = j.length() > 0 ? new JSONObject(j).getJSONObject("files") : new JSONObject();
-      }
-      JSONObject o = files.optJSONObject(path);
-      return o == null ? null : new FileInputStream(new File(dir(c), o.getString("sha")));
+      final String sha = fingerprint(c, path);
+      if (sha == null) return null;
+      final File f = new File(dir(c), sha);
+      if (f.length() > 0) return new FileInputStream(f);
+      return new Later() {
+        InputStream load() throws Exception {
+          synchronized (("zenith " + sha).intern()) {
+            if (f.length() == 0) take(c, path, sha);
+          }
+          return new FileInputStream(f);
+        }
+      };
     } catch (Exception e) {
       return null;
     }
   }
 
   private static final Object ONE = new Object();
-  /** Download progress: files received, files to receive, bytes left at the start. */
-  static final java.util.concurrent.atomic.AtomicInteger doneFiles = new java.util.concurrent.atomic.AtomicInteger();
-  static volatile int totalBytes = 0;
-  static volatile long oct = 0;
-
-  static String progress() {
-    return "[" + doneFiles.get() + "," + totalBytes + "," + oct + "]";
-  }
-
-  /** A dropped connection does not fail everything: three attempts per file. A refusal from GitHub stops at once. */
-  private static void take(Context c, String p, String s) throws Exception {
+  /** A dropped connection does not fail at once: a second attempt. A refusal from GitHub stops there. */
+  private static void take(Context c, String path, String sha) throws Exception {
     for (int i = 0; ; i++) try {
-      byte[] d = fetch(c, p);
-      if (!sha(d).equals(s)) throw new Exception("damaged file");
-      write(new File(dir(c), s), d);
-      doneFiles.incrementAndGet();
+      byte[] d = fetch(c, path);
+      if (!sha(d).equals(sha)) throw new Exception("damaged file");
+      write(new File(dir(c), sha), d);
       return;
     } catch (Api.Http e) {
-      if (e.code < 500 || i >= 2) throw e;
-      Thread.sleep(1500);
-    } catch (InterruptedException e) {
       throw e;
     } catch (Exception e) {
-      if (i >= 2) throw e;
-      Thread.sleep(1500L * (i + 1));
+      if (i > 0) throw e;
+      Thread.sleep(700);
     }
   }
 
-  /** Everything is downloaded and checked before the new catalogue is activated. Returns "new", "ok" or an error. */
-  static String sync(final Context c) {
+  /** Only the list is downloaded: each file comes when it is shown for the first time. Files that left the catalogue are removed. Returns "new", "ok" or an error. */
+  static String sync(Context c) {
     synchronized (ONE) {
       try {
         byte[] b = fetch(c, "catalogue.json");
@@ -146,45 +149,12 @@ class LiveModels {
         JSONObject f = new JSONObject(j).getJSONObject("files");
         Set<String> used = new HashSet<String>();
         used.add("catalogue.json");
-        java.util.LinkedHashMap<String, String> missing = new java.util.LinkedHashMap<String, String>();
-        long o = 0;
         Iterator<String> it = f.keys();
         while (it.hasNext()) {
           String p = it.next(),
             s = f.getJSONObject(p).getString("sha");
           if (!okPath(p) || !s.matches("[0-9a-f]{64}")) throw new Exception("catalogue");
           used.add(s);
-          if (new File(dir(c), s).length() == 0 && missing.put(s, p) == null) o += f.getJSONObject(p).optLong("n");
-        }
-        doneFiles.set(0);
-        oct = o;
-        totalBytes = missing.size();
-        java.util.concurrent.ExecutorService six = java.util.concurrent.Executors.newFixedThreadPool(6);
-        try {
-          java.util.List<java.util.concurrent.Future<Object>> L = new java.util.ArrayList<
-            java.util.concurrent.Future<Object>
-          >();
-          for (final java.util.Map.Entry<String, String> m : missing.entrySet())
-            L.add(
-              six.submit(
-                new java.util.concurrent.Callable<Object>() {
-                  public Object call() throws Exception {
-                    take(c, m.getValue(), m.getKey());
-                    return null;
-                  }
-                }
-              )
-            );
-          for (java.util.concurrent.Future<Object> x : L)
-            try {
-              x.get();
-            } catch (java.util.concurrent.ExecutionException e) {
-              if (e.getCause() instanceof Exception) throw (Exception) e.getCause();
-              throw e;
-            }
-        } finally {
-          six.shutdownNow();
-          six.awaitTermination(40, java.util.concurrent.TimeUnit.SECONDS);
         }
         synchronized (LiveModels.class) {
           write(new File(dir(c), "catalogue.json"), b);
@@ -198,8 +168,6 @@ class LiveModels {
       } catch (Exception e) {
         android.util.Log.w("Zenith", "models", e);
         return "network";
-      } finally {
-        totalBytes = 0;
       }
     }
   }

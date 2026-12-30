@@ -2,7 +2,7 @@
 # Checks of a change, after bash build.sh: translated texts, every screen in two languages, background watch, friends, and the screens
 # that run the functions changed since origin/main (test/app/impact.js). The complete pass runs on GitHub (complete.yml).
 #   bash check.sh [more subjects: node test/screens.js list]
-cd "$(dirname "$0")"; export AIRLINERS=${AIRLINERS:-$PWD/.cache/airliners}
+cd "$(dirname "$0")"; [ -n "$AIRLINERS" ] || bash fetch-models.sh; export AIRLINERS=${AIRLINERS:-$PWD/.cache/airliners}
 [ -z "$(npm root -g 2>/dev/null)" ] || export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 node tools/languages.js --missing || exit 1
 node tools/changelog.js --check || exit 1

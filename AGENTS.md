@@ -16,6 +16,7 @@ android/app/          interface: classic scripts, one global per file, no framew
     map*.js viewfinder.js gestures.js                          map and viewfinder
     settings*.js services-page.js                              settings
     heavens.js regions.js witness.js                           night sky, regions of the logbook, aircraft held in the finder
+    report.js widget.js                                        reporting a problem, what the widget shows
     state.js                                                   what several of these modules change
     index.js                                                   the public functions, window.ZENITH
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
@@ -23,6 +24,7 @@ android/app/          interface: classic scripts, one global per file, no framew
     details.js airline-page.js enter.js facts.js               pages
     logbook.js world-map.js                                    logbook: stamps, map of the world
     squadron.js guess.js travel.js coming-up.js                 what there is to do, fleets, logbook
+    recap.js                                                   summary of the month and of the year
     pack.js reveal.js effects.js card-back.js showcase.js      opening cards, showing them
     state.js index.js                                          as in main/
   sky.js              geometry, sun, moon, satellites, route checks                   global Sky
@@ -36,6 +38,7 @@ android/app/          interface: classic scripts, one global per file, no framew
   forecasts.js        forecasts between friends: rules and screens                     global Forecasts
   game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
   card.js             card drawing (SVG, one frame per rarity)                        global Card
+  poster.js           the picture that is shared: a card, a summary                  global Poster
   live-view.js        when a picture turns into the live 3D model, everywhere         global LiveView
   friends.js relays.js   friends screens; Nostr, encryption, signatures               globals Friends, Relays
   plane.js scenery.js 3D (three.js), ES modules loaded as they are                    global Plane
@@ -47,7 +50,8 @@ android/src/app/zenith/   Java shell
   Watch Planner Rhythm    background watch, when to look next, quiet hours learnt locally
   Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
   Store Vault         data; keys encrypted with the phone's Keystore
-  LiveModels ShareProvider Backup Alerts Route Lang Updater    models, sharing, backup, alerts, routes, translations, app update
+  LiveModels Later ShareProvider Backup Alerts Route Lang Updater    models (downloaded when shown, then kept), sharing, backup, alerts, routes, translations, app update
+  Widget              home screen widget: last pass, number of the day
 ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included
 android/test/         checks: screens/ (one file per subject), app/ (fake phone and services), watch, models
@@ -142,7 +146,7 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 
 - No Mac needed: the `iOS` GitHub workflow builds it on every push that touches it and keeps `Zenith.ipa`. Started by hand (Run workflow), it also runs the walk-through; screenshots are in the job log as base64 `IMAGE` lines. Still to confirm there: at least two background readings after the location settings were fixed. Installing it: [ios/README.md](ios/README.md).
 - `N` calls that return a value go through `prompt()`, which WKWebView answers synchronously. A new method in `MainActivity` needs a line in `bridge.js` and a case in `Screen.swift`. In the page, `N.ios` is true there.
-- The background watch lives on continuous location updates, the only thing that keeps an iOS app running. It stops if the user swipes the app away. There is no permanent notification, so the page hides that block (`N.hideOngoing` is missing).
+- The background watch lives on continuous location updates, the only thing that keeps an iOS app running. It stops if the user swipes the app away. There is no permanent notification, so the page hides that block (`N.hideOngoing` is missing). There is no widget either: it would need an app extension.
 - The App Store would need a paid account, and its terms add restrictions the GPL models do not allow: get the authors' agreement or use other models.
 
 ## Rules that must not break

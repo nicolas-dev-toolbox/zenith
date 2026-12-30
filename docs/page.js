@@ -86,8 +86,9 @@
       te('f1', 'The Space Station above the Earth') +
       te('f3', 'A Boeing 777 at sunset') +
       '</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>' +
-      '<section class="se"><h2>Every day, something to try</h2><p>Pick a squadron of five cards and see which ones fly today. Keep an aircraft in the ring of the finder, outdoors, and it confirms that you really saw it. Name a model from its shape: those you miss come back. In the evening, look at your day: the busiest hour, the rarest, the closest. Collect the fleet of an airline, one registration after another.</p><div class="ra" tabindex="0">' +
+      '<section class="se"><h2>Every day, something to try</h2><p>Pick a squadron of five cards and see which ones fly today. Keep an aircraft in the ring of the finder, outdoors, and it confirms that you really saw it. Name a model from its shape: those you miss come back. In the evening, look at your day: the busiest hour, the rarest, the closest. When a month ends, its summary is ready to share. Collect the fleet of an airline, one registration after another.</p><div class="ra" tabindex="0">' +
       te('day', 'Your day, hour by hour') +
+      te('summary', 'The summary of the month') +
       te('squadron', 'The squadron of the day') +
       te('finder', 'An Airbus held in the ring of the finder, confirmed') +
       te('guess', 'Which model is this shape?') +
@@ -120,7 +121,9 @@
       bt +
       '<small>Android 8 or later, in seven languages. Free, no ads, open source under the GPL. 3D models keep their authors’ licence: <a href="' +
       GIT +
-      '/blob/main/CREDITS.md">credits</a>. Independent project, not affiliated with the airlines shown.</small></section>';
+      '/blob/main/CREDITS.md">credits</a>. Independent project, not affiliated with the airlines shown.</small><small>You can help: <a href="' +
+      GIT +
+      '/blob/main/CONTRIBUTING.md">translate, report a wrong picture, add a model, write code</a>.</small></section>';
   }
   function va() {
     var m = /^#p\/([\w-]{64})(?:\/([^\/]*))?(?:\/([^\/]*))?$/.exec(location.hash);

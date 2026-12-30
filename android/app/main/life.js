@@ -15,7 +15,7 @@ import { liveTarget } from './targets.js';
 import { camStop } from './viewfinder.js';
 
 window.__back = function () {
-  if (Guides.close()) return true;
+  if (Guides.close() || Poster.close()) return true;
   if (window.Hangar && Hangar.back()) return true;
   if (window.Friends && Friends.back()) return true;
   if (!byId('set').hidden) {

@@ -22,13 +22,15 @@ module.exports = {
         ],
         files: { 'x3d/gazl.glb': { sha: '0', n: 1 }, 'thumbnails/TRA-B738.webp': { sha: '0', n: 1 } },
       };
-      let got = '';
+      /* The list received the day before: only what comes after it is announced. */
+      const before = JSON.stringify({ ...M, types: {}, liveries: {}, fleet: {}, spec: {}, space: [], files: {} });
+      let got = before;
       N.getModels = () => got;
       window.__r = 'http-404';
       N.syncModels = () =>
         setTimeout(() => {
           if (__r !== 'ok') return __models(__r);
-          const openPage = !got;
+          const openPage = got === before;
           got = JSON.stringify(M);
           __models(openPage ? 'new' : 'ok');
         }, 60);

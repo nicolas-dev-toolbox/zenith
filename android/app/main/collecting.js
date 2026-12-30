@@ -101,6 +101,26 @@ export function propose() {
   });
 }
 
+/* The map, and nothing in front of it. */
+function idle() {
+  return (
+    window.Hangar &&
+    state.view === 'map' &&
+    ['po', 'hg', 'set', 'welcome'].every(function (id) {
+      return byId(id).hidden;
+    }) &&
+    pending.indexOf('sat:') !== 0 &&
+    !(pinnedObject && state.selectedId === pinnedObject.id)
+  );
+}
+
+/* Summary of the month that has just ended: once, by itself, when nothing else is waiting. */
+export function presentRecap() {
+  if (window.__noCards || !idle() || Game.file().length || Guides.opened()) return;
+  var period = Hangar.recapDue();
+  if (period) Hangar.open({ page: 'recap', period: period });
+}
+
 export function present() {
   var waiting = Game.file(),
     unseenPasses =
@@ -109,14 +129,7 @@ export function present() {
         return e.nt;
       });
   if (
-    !window.Hangar ||
-    state.view !== 'map' ||
-    !byId('po').hidden ||
-    !byId('hg').hidden ||
-    !byId('set').hidden ||
-    !byId('welcome').hidden ||
-    pending.indexOf('sat:') === 0 ||
-    (pinnedObject && state.selectedId === pinnedObject.id) ||
+    !idle() ||
     !waiting.some(function (x) {
       return !state.postponedCards[Game.keyOf(x)];
     })

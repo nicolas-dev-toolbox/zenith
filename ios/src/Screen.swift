@@ -67,7 +67,6 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
         case "services": return Quota.stateList()
         case "hasFi": return !Api.secretKey().isEmpty
         case "setFi": let b = Vault.store("fiKey", s0); Quota.retryServices(); return b
-        case "modelsProgress": return Models3D.progress()
         case "getCol": return Storage.s("col")
         case "setCol": Storage.store("col", s0); return true
         case "watchStats": return Storage.s("actif", "{}")
@@ -164,7 +163,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
     func webView(_ w: WKWebView, start t: WKURLSchemeTask) {
         let id = ObjectIdentifier(t); jobs.insert(id); let u = t.request.url!; var p = u.path; if p == "/" || p.isEmpty { p = "/index.html"; Lang.initiated(); Notices.prepare() }; let q = String(p.dropFirst())
         Task.detached(priority: .userInitiated) {
-            var d = Models3D.openTarget(q); if d == nil && q.hasPrefix("airliners/") { d = try? await Models3D.atlas(String(q.dropFirst("airliners/".count))) } else if d == nil && !q.contains("..") { d = Lang.openTarget(q) }
+            var d = await Models3D.openTarget(q); if d == nil && q.hasPrefix("airliners/") { d = try? await Models3D.atlas(String(q.dropFirst("airliners/".count))) } else if d == nil && !q.contains("..") { d = Lang.openTarget(q) }
             let x = d; if x == nil { Walkthrough.note("missing", q) }
             await MainActor.run {
                 guard self.jobs.remove(id) != nil else { return }

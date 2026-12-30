@@ -9,7 +9,7 @@ AR=.cache/android-34.jar
 rm -rf build && mkdir -p build/classes build/gen build/assets
 bash assets.sh build/assets
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I $AR --min-sdk-version 26 --target-sdk-version 35
-javac -nowarn -source 8 -target 8 -bootclasspath $AJ -d build/classes $(find src build/gen -name '*.java') 2>&1 | grep -v "^warning\|^Note\|^Picked up\|warnings$" || true
+javac -nowarn -source 8 -target 8 -bootclasspath $AJ -d build/classes $(find src build/gen -name '*.java') 2> build/javac.log || { cat build/javac.log; echo 'COMPILATION FAILED'; exit 1; }
 [ -f build/classes/app/zenith/MainActivity.class ] && [ -f build/classes/app/zenith/Watch.class ] || { echo 'COMPILATION FAILED'; exit 1; }
 java -cp /usr/share/java/com.android.dx.jar com.android.dx.command.Main --dex --output=build/classes.dex build/classes
 aapt package -f -M AndroidManifest.xml -S res -A build/assets -I $AR -F build/u.apk --min-sdk-version 26 --target-sdk-version 35

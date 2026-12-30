@@ -178,7 +178,7 @@ class Api {
     }
   }
 
-  /** 3D models and liveries: in the APK if they are there, otherwise downloaded once (pinned version) and kept on the phone. */
+  /** 3D models and liveries: downloaded the first time they are shown (pinned version), then kept on the phone. */
   static final String MODELS =
     "https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c/";
 
@@ -186,17 +186,18 @@ class Api {
     return p.matches("[a-z0-9]{3,5}/(model\\.glb|(tex|liv)/[A-Za-z0-9 _.+-]{1,60}\\.webp)") && !p.contains("..");
   }
 
-  static InputStream model(Context c, String p) throws Exception {
+  static InputStream model(Context c, final String p) throws Exception {
     if (!modelPath(p)) throw new Exception("model");
-    try {
-      return c.getAssets().open("airliners/" + p);
-    } catch (java.io.IOException e) {
-      /* Not in the APK. */
-    }
-    File folder = new File(c.getFilesDir(), "airliners"),
+    final File folder = new File(c.getFilesDir(), "airliners"),
       former = new File(c.getFilesDir(), "modeles"); // Name of the folder before 1.38.
     if (former.exists() && !folder.exists()) former.renameTo(folder);
-    return new FileInputStream(keep(folder, p.replace('/', '_'), MODELS + p.replace(" ", "%20")));
+    return new Later() {
+      InputStream load() throws Exception {
+        synchronized (p.intern()) {
+          return new FileInputStream(keep(folder, p.replace('/', '_'), MODELS + p.replace(" ", "%20")));
+        }
+      }
+    };
   }
 
   static File keep(File dir, String name, String url) throws Exception {

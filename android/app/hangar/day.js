@@ -49,9 +49,8 @@ function byHour(passes) {
 }
 
 /* One bar an hour, from midnight to midnight; the hours still to come stay empty. */
-function hoursHtml(passes) {
-  const hours = byHour(passes),
-    most = Math.max(...hours),
+export function hoursChart(hours) {
+  const most = Math.max(...hours),
     peak = hours.indexOf(most);
   return (
     `<div class="hrs" role="img" aria-label="${hourText(peak, most)}">` +
@@ -136,7 +135,7 @@ export function dayPage() {
         cell(airlines, 'airline¦counted', 'airlines¦counted') +
         cell(news.length, 'new find', 'new finds') +
         '</div>' +
-        hoursHtml(passes) +
+        hoursChart(byHour(passes)) +
         highlights(passes)
           .map(([label, v]) => `<h3>${label}</h3><div class="gr">${seenRow(v)}</div>`)
           .join('')

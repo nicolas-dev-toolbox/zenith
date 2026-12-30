@@ -75,6 +75,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | AS332 Super Puma | HB-GRAL, Melchior Franz, Maik Justus | GPL-2.0 | https://github.com/FGMEMBERS/as332 |
 | AS365 Dauphin, French Navy livery | Emmanuel Baranger (3D), Gary Brown (livery) | GPL v2 | https://github.com/FGMEMBERS/Dauphin |
 | ASL Airlines France livery (737-800), carried over from the 737-400 | contributors FlightGear (AI/Aircraft/734) | GPL v2 | https://github.com/robwor/fgdata |
+| Asteroids, on shapes measured by NASA | NASA (shapes), Zénith (tools/rocks.py) | NASA, free of rights | https://github.com/nasa/NASA-3D-Resources |
 | ATR 42-500, plain white | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/AT4 |
 | Avro Lancaster | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Avro-Lancaster |
 | Azerbaijan Airlines, A319 / A320 / A20N livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
@@ -159,6 +160,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | China Southern, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
 | China Southern, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Cirrus SR22T | Benedikt Wolf (D-ECHO) | GPL-2.0 | https://github.com/bartacruz/SR22T |
+| Comets, meteors, showers and fireball | Zénith (tools/rocks.py) | CC0-1.0 (original work) | https://github.com/nicolas-dev-toolbox/zenith |
 | Consolidated B-24 Liberator | Emmanuel Baranger, StuartC | GPL-2.0 | https://github.com/FGMEMBERS/B-24-Liberator |
 | Consolidated PBY Catalina | Gérard Robin, grtux hangar | GPL-2.0 | https://github.com/FGMEMBERS/PBY-Catalina |
 | Corendon Airlines, B738 / B38M livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
@@ -234,6 +236,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Fiji Airways, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
 | Fiji Airways, B38M livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Finnair, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
+| First light aircraft and helicopters of Zénith (H135, Gazelle, Bell 407, Cessna 182, Citation II, DR400, PA-28, PC-12, PC-21, SR22) | FlightGear contributors | GPL v2+ | https://www.flightgear.org |
 | FK9 | Emmanuel Baranger, Maik Justus | GPL-2.0 | https://github.com/FGMEMBERS/FK9MK2 |
 | flydubai, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Fokker 100, Iran Air livery | Erik Hofman, Isaias Prestes, Michel Maia, Thomas Ito-Haigh | GPL v2 | https://github.com/FGMEMBERS/Fokker100 |
@@ -243,6 +246,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Fouga Magister | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Fouga-Magister |
 | French Bee, A359 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350 |
 | Garuda Indonesia, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
+| Generic satellite and rocket stage | Zénith | CC0-1.0 (original work) | https://github.com/nicolas-dev-toolbox/zenith |
 | Gloster Gladiator | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Gloster-Gladiator |
 | GOL, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Grob G 109B | Emmanuel Baranger, Jon Stockill | GPL-2.0 | https://github.com/FGMEMBERS/Grob-G109 |
@@ -264,6 +268,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Hawker Hurricane Mk IIB | FlightGear team (Vivian Meazza) | GPL-2.0 | https://github.com/FGMEMBERS/Hurricane |
 | Hawker Siddeley Harrier GR.3 | Petar Jedvaj, Andy Ross, Gary Brown, StuartC, Raptor, Brendan Black, Julian Smith, Ludovic Brenta | GPL-2.0 | https://github.com/FGMEMBERS/Harrier-GR3 |
 | Iliouchine Il-76 | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/IL-76 |
+| International Space Station, Hubble | NASA | NASA, free of rights | https://github.com/nasa/NASA-3D-Resources |
 | Iraqi Airways, A320 / A321 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
 | Iraqi Airways, B738 / B38M livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Iraqi Airways, CRJ9 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR9 |
@@ -1754,6 +1759,13 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/as21.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/as32.glb` | GPL-2.0 | HB-GRAL, Melchior Franz, Maik Justus |
 | `x3d/as65.glb` | GPL v2 | Emmanuel Baranger (3D), Gary Brown (livery) |
+| `x3d/asteroid-bennu.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-geographos.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-golevka.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-hw1.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-kleopatra.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-mithra.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
+| `x3d/asteroid-toutatis.glb` | NASA, free of rights | NASA (shapes), Zénith (tools/rocks.py) |
 | `x3d/at45.glb` | GPL-2.0 | Yves (Ian) Tolosa |
 | `x3d/auos.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/aw139.glb` | GPL v2 | Heiko Schulz, Lester Boffo, Maik Justus, Melchior Franz |
@@ -1767,6 +1779,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/b26.glb` | GPL-2.0 | Emmanuel Baranger, JC_SV |
 | `x3d/b29.glb` | GPL-2.0 | Buckaroo, JWOCKY, IH-COL, Joshua Babcock |
 | `x3d/b350.glb` | GPL-2.0-or-later | it0uchpods, IAHM-COL, SM, D-ECHO, GabrielYV, C-FWES |
+| `x3d/b407.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/b461.glb` | GPL-2.0 | Yves (Ian) Tolosa |
 | `x3d/b462.glb` | GPL-2.0 | Yves (Ian) Tolosa |
 | `x3d/b463.glb` | GPL-2.0 | Yves (Ian) Tolosa |
@@ -1796,10 +1809,12 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/c160.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/c172.glb` | GPL-2.0 | c172p team (ludomotico, Fernando Barbosa, Jonathan Schellhase, D-ECHO...) |
 | `x3d/c177.glb` | GPL-2.0 | Brett Harrison (paint reworked for Zénith) |
+| `x3d/c182.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/c208.glb` | GPL v2 | Emmanuel Baranger (3D) |
 | `x3d/c310.glb` | GPL-3.0 | magnetic-eagle team |
 | `x3d/c337.glb` | GPL-2.0 | Fernando Espinosa, Pavel Cueto |
 | `x3d/c421.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/c550.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/c5m.glb` | GPL-2.0 | Jon Bourgeois, Gary Scott (paint), Peter Brendt |
 | `x3d/c750.glb` | GPL v2 | Syd Adams (3D), Christian Thiriot and Patten (paint) |
 | `x3d/c77r.glb` | GPL-2.0 | Brett Harrison (gear raised and paint reworked for Zénith) |
@@ -1808,6 +1823,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/cat.glb` | GPL-2.0 | Gérard Robin, grtux hangar |
 | `x3d/cl415.glb` | GPL v2 | Emmanuel Baranger (3D), Gary Brown (livery) ; registration removed |
 | `x3d/cl60.glb` | GPL-2.0 | Ryan Miller, Henning S., D-ECHO |
+| `x3d/comet-green.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
+| `x3d/comet.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
 | `x3d/coni.glb` | GPL-2.0 | Gary Neely, Marc Kraus, Ludovic Brenta, Richard Senior |
 | `x3d/cors.glb` | GPL-2.0 | Detlef Faber |
 | `x3d/crj2.glb` | GPL-2.0 | Yves (Ian) Tolosa |
@@ -1968,6 +1985,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dprm1.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py) |
 | `x3d/dq4.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py) |
 | `x3d/dr1.glb` | GPL-2.0 | Erik Hofman |
+| `x3d/dr40.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/dr66.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py) |
 | `x3d/drv10.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py) |
 | `x3d/drv7.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py) |
@@ -1998,6 +2016,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/e35l.glb` | GPL-2.0 | Chuck Dome, Innis Cunningham |
 | `x3d/e390.glb` | GPL-2.0 | Isaias Valente Prestes |
 | `x3d/e3tf.glb` | GPL-2.0 | FlightGear community |
+| `x3d/ec35.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/ec45.glb` | GPL-2.0 | Heiko Schulz, Melchior Franz, Maik Justus, StuartC, Martien van der P., litzi |
 | `x3d/envisat.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/erco.glb` | GPL-2.0 | Erik Hofman, Ron Jensen, pab, Harald Johnsen |
@@ -2020,6 +2039,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/f86.glb` | GPL-2.0 | Detlef Faber, Gary Brown, Robert Maheu |
 | `x3d/f9f.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/fa50.glb` | GPL v2 | Emmanuel Baranger (3D), Gary Brown (livery) ; right engine marking turned the right way |
+| `x3d/fireball.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
 | `x3d/fk9.glb` | GPL-2.0 | Emmanuel Baranger, Maik Justus |
 | `x3d/flam.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/foton.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
@@ -2028,6 +2048,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/g109.glb` | GPL-2.0 | Emmanuel Baranger, Jon Stockill |
 | `x3d/g115.glb` | GPL-2.0 | Emmanuel Baranger, Jon Stockill |
 | `x3d/g164.glb` | GPL-2.0 | Guillaume Chauvat |
+| `x3d/gazl.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/gdfm.glb` | CC0 | Zénith |
 | `x3d/gl5t.glb` | GPL-2.0 | Brett Harrison (shortened fuselage for Zénith) |
 | `x3d/glad.glb` | GPL-2.0 | Emmanuel Baranger |
@@ -2045,11 +2066,13 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/hawk.glb` | GPL-2.0 | Daniel Strawn, StuartC |
 | `x3d/hcat.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/helios.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
+| `x3d/hubble.glb` | NASA, free of rights | NASA |
 | `x3d/hunt.glb` | GPL-2.0 | Vivian Meazza |
 | `x3d/huri.glb` | GPL-2.0 | FlightGear team (Vivian Meazza) |
 | `x3d/il76.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/imet.glb` | CC0 | Zénith |
 | `x3d/isis.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
+| `x3d/iss.glb` | NASA, free of rights | NASA |
 | `x3d/j3.glb` | GPL-3.0 | David Megginson, Jim Wilson, Don Lavelle |
 | `x3d/j328.glb` | GPL v2 | Heiko Schulz, xcvb85, clm76, Jentron |
 | `x3d/jagr.glb` | GPL-2.0 | Emmanuel Baranger, StuartC, Armchair Ace |
@@ -2073,6 +2096,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/mc2.glb` | GPL-2.0 | Emmanuel Baranger, Paolo Rota |
 | `x3d/md90.glb` | GPL-2.0 | Innis Cunningham |
 | `x3d/me2.glb` | GPL-2.0 | Alexis Bory |
+| `x3d/meteor-blue.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
+| `x3d/meteor-green.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
+| `x3d/meteor.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
 | `x3d/mg15.glb` | GPL-2.0 | Lee Elliott, Victor Slavutinskiy, Yurik Nikiforoff, Ludovic Brenta, Andreas Zenner |
 | `x3d/mg21.glb` | GPL-2.0 | Petar Jedvaj, David Culp, Raptor, Stuart Cassie, Gary Brown, Brendan Black, Tomaskom |
 | `x3d/mg29.glb` | GPL-2.0 | Detlef Faber, Gary Neely |
@@ -2106,8 +2132,11 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/pa22.glb` | GPL-2.0 | Robert Leda |
 | `x3d/pa24.glb` | GPL-2.0 | Dave Perry |
 | `x3d/pa27.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/pa28.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/pa32.glb` | GPL v2 | Emmanuel Baranger (3D) |
 | `x3d/pa34.glb` | GPL-2.0 | Torsten Dreyer |
+| `x3d/pc12.glb` | GPL v2+ | FlightGear contributors |
+| `x3d/pc21.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/pc6t.glb` | GPL-3.0 | Detlef Faber, magnetic-eagle |
 | `x3d/pc7.glb` | GPL-3.0 | Erik Hofman, Petar Jedvaj, Ernest Teuscher |
 | `x3d/pc9.glb` | GPL-2.0 | Petar Jedvaj, Ernest Teuscher, Gary Brown and others |
@@ -2134,6 +2163,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/rocf9.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/rocgslv.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/roch2a.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
+| `x3d/rocketstage.glb` | CC0-1.0 (original work) | Zénith |
 | `x3d/rocmolnia.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/rocsoyouz.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/roctitan.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
@@ -2147,6 +2177,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/s64.glb` | GPL-2.0 | Emmanuel Baranger, Heiko Schulz, Wayne Bragg |
 | `x3d/s76.glb` | GPL-2.0 | Syd Adams, Maik Justus |
 | `x3d/saocom.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
+| `x3d/satellite.glb` | CC0-1.0 (original work) | Zénith |
 | `x3d/sb20.glb` | GPL-2.0 | Brett Harrison |
 | `x3d/sb37.glb` | GPL-2.0 | Anders Lejczak, Justin Nicholson, Enrico Castaldi and others |
 | `x3d/sb39.glb` | GPL-2.0 | Emmanuel Baranger |
@@ -2156,9 +2187,13 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/sf34.glb` | GPL-2.0 | Ian Tolosa (windows added for Zénith) |
 | `x3d/sgup.glb` | GPL-2.0 | Pierre Duval |
 | `x3d/ship.glb` | GPL-2.0 | Anders Gidenstam |
+| `x3d/shower-blue.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
+| `x3d/shower-green.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
+| `x3d/shower.glb` | CC0-1.0 (original work) | Zénith (tools/rocks.py) |
 | `x3d/skymed.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/sond.glb` | CC0 | Zénith |
 | `x3d/spit.glb` | GPL-2.0 | Detlef Faber |
+| `x3d/sr22.glb` | GPL v2+ | FlightGear contributors |
 | `x3d/star.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/su25.glb` | GPL-3.0 | Petar Jedvaj, Stuart Cassie, Raptor, Gary Brown |
 | `x3d/su27.glb` | GPL-2.0 | Lee Elliott, StuartC, VooDoo |

@@ -3,6 +3,7 @@ import { escapeHtml } from './base.js';
 import { cardLook, cardRow, lastPass, rarityBadge, shortDay } from './cards.js';
 import { SPACE_OBJECTS, shownName } from './catalog.js';
 import { dayTile } from './day.js';
+import { recapDue, recapTile } from './recap.js';
 import { discoveryName } from './facts.js';
 import { visualOf } from './pictures.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
@@ -153,6 +154,7 @@ export function challenges() {
     '<div data-part="now"' +
     (span === 'now' ? '' : ' hidden') +
     '>' +
+    (recapDue() ? '<div class="tiles">' + recapTile() + '</div>' : '') +
     squadronHtml() +
     '<h3>Today’s missions<small>+' +
     Game.VAULT +
@@ -174,6 +176,7 @@ export function challenges() {
     '><h3>Your collections</h3><div class="tiles">' +
     fleetsTile() +
     placesTile() +
+    recapTile() +
     '</div>' +
     (best.length
       ? '<h3>Your best catches<small>' +

@@ -125,7 +125,7 @@ async function finder(q, shot) {
 
 (async () => {
   const browser = await launch(),
-    { openPage, close } = await session(browser, (name, passed) => passed || console.log('FAILED ' + name)),
+    { openPage, close, catalogue } = await session(browser, (name, passed) => passed || console.log('FAILED ' + name)),
     q = await openPage({ theme: 'ciel', radius: 25 }, () => {
       __m.air = 'empty';
       N.tracks = () => '{}';
@@ -138,6 +138,10 @@ async function finder(q, shot) {
     };
   await q.waitForFunction(() => window.__dbg && __dbg.s.me);
   await q.evaluate(collection, [FLEET, PLACES]);
+  await q.evaluate((list) => {
+    N.getModels = () => list;
+    __models('new');
+  }, catalogue());
   await page('squadron', () => Hangar.open({ tab: 'defi' }));
   await page('day', () => {
     const start = new Date().setHours(0, 0, 0, 0),
@@ -161,6 +165,10 @@ async function finder(q, shot) {
     Date.now = real;
     Col.get('v', 'day5').n = 7;
     Hangar.open({ page: 'day' });
+  });
+  await page('summary', () => {
+    Hangar.close();
+    Hangar.open({ page: 'recap', period: Object.keys(Col.months()).sort().pop() });
   });
   await q.evaluate(() => {
     Hangar.close();
@@ -207,6 +215,7 @@ for n in sys.argv[2:]:
     m = Image.open('/tmp/shots/en/%s.png' % n).convert('RGB'); m.thumbnail((620, 1400)); m.save('%s/en/%s.webp' % (sys.argv[1], n), quality=82)`,
     OUT,
     'day',
+    'summary',
     'squadron',
     'guess',
     'fleets',

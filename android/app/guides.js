@@ -92,6 +92,17 @@ var Guides = (function () {
         'An old acquaintance is an aircraft that has already passed above you several times.',
       ],
     },
+    recap: {
+      n: 'Your summary',
+      s: function () {
+        return Scenes.hours([0, 0, 0, 0, 0, 1, 4, 9, 12, 10, 8, 9, 11, 10, 9, 10, 12, 14, 13, 10, 8, 6, 3, 1]);
+      },
+      L: [
+        'Every month, what flew above you: how many, the rarest, the closest, the one you see the most.',
+        'It opens by itself when a month ends. The year has its own too.',
+        'Share it as a picture: it says neither where you are nor when.',
+      ],
+    },
     guess: {
       n: 'Guess the model',
       s: function () {
@@ -194,6 +205,7 @@ var Guides = (function () {
     'hangar/cie': '',
     'hangar/squad': '',
     'hangar/day': 'day',
+    'hangar/recap': 'recap',
     'hangar/guess': 'guess',
     'hangar/fleets': 'fleets',
     'hangar/places': 'logbook',
@@ -310,5 +322,8 @@ var Guides = (function () {
     var b = e.target.closest && e.target.closest('[data-guide]');
     if (b) show(b.dataset.guide);
   });
-  return { visit: visit, close: close, list: list, names: Object.keys(ALL), pages: Object.keys(OF) };
+  function opened() {
+    return !!document.getElementById('guide');
+  }
+  return { visit: visit, close: close, opened: opened, list: list, names: Object.keys(ALL), pages: Object.keys(OF) };
 })();

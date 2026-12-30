@@ -141,11 +141,7 @@ export function showList() {
   view.page.innerHTML =
     '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
     Game.level(Game.points()).n +
-    '</button></div><div id="hnv"></div><p class="txt0" id="lvp" role="status" style="margin:0 0 12px"' +
-    (Live.sentence() ? '' : ' hidden') +
-    '>' +
-    escapeHtml(Live.sentence()) +
-    '</p><input id="hq" type="search" placeholder="Model, registration, airline" aria-label="Search the hangar" value="' +
+    '</button></div><div id="hnv"></div><input id="hq" type="search" placeholder="Model, registration, airline" aria-label="Search the hangar" value="' +
     escapeHtml(state.query) +
     '"><div class="opt" id="hs">' +
     TABS.map(function (t) {

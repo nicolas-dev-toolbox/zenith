@@ -1,5 +1,5 @@
 #!/bin/bash
-# Downloads (once, pinned version) the FlightGear models shipped in the APK. GPL v2+, see .cache/models/CREDITS.json
+# Downloads (once, pinned version) the FlightGear models that the checks use. GPL v2+, see .cache/airliners/CREDITS.json
 set -e
 cd "$(dirname "$0")"
 B=https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c

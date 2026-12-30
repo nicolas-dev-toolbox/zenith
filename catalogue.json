@@ -22669,6 +22669,34 @@
    "sha": "fc89fcfb74ce7b955eea4a02a713d6e602ef87f1ce6d42cd9dd3f272cdf3f114",
    "n": 272376
   },
+  "x3d/asteroid-bennu.glb": {
+   "sha": "b330825996bb91bb054ac8f6d45b27a64feb94744e430b0c852191613329968b",
+   "n": 305324
+  },
+  "x3d/asteroid-geographos.glb": {
+   "sha": "a49a9a8be515352a86fae9f91bde27ecbfbbaccb63fa3caaef608dad6ea92ba4",
+   "n": 305324
+  },
+  "x3d/asteroid-golevka.glb": {
+   "sha": "6b84df91972e9a48d58895ec78b468a444e3490fac5c702e3afbab88c2becd5c",
+   "n": 305324
+  },
+  "x3d/asteroid-hw1.glb": {
+   "sha": "6464a9568dd64dba0ba7390f9f21c37e624b67de4b5661e393c180568a82072a",
+   "n": 305324
+  },
+  "x3d/asteroid-kleopatra.glb": {
+   "sha": "2d8a05de3a4f182b57134e61b2e66a232e5d4117a79ac433a04d673e2b7537f7",
+   "n": 305324
+  },
+  "x3d/asteroid-mithra.glb": {
+   "sha": "d3c09123d4c75f39071d2dd75b507b3441593e90cd03637af694323d61b75fb3",
+   "n": 305324
+  },
+  "x3d/asteroid-toutatis.glb": {
+   "sha": "e70dbd6c11c0b5291f594716dd37563eea829762fb54ffe782f34011e6a85126",
+   "n": 305324
+  },
   "x3d/at45.glb": {
    "sha": "5842aafe4daf9c6bad103309d3ee08f58d070780bb8c96515782bc3f90ed58c2",
    "n": 161752
@@ -22720,6 +22748,10 @@
   "x3d/b350.glb": {
    "sha": "7662edb62af36067bec88ce1d64686c701a16186649da82901f1963be78277b9",
    "n": 1201272
+  },
+  "x3d/b407.glb": {
+   "sha": "dc68093693788226c9fd7204385d69f543269c06df0415adae776caed39c93f0",
+   "n": 952512
   },
   "x3d/b461.glb": {
    "sha": "80d24c1c12463b74e1694dc24f7dce04c5ab113d1515c83b8794818515b54b2b",
@@ -22837,6 +22869,10 @@
    "sha": "3fc23685e32b63984b1ce97472c465d0a8de063ad216f330a61357a83256cc0f",
    "n": 92016
   },
+  "x3d/c182.glb": {
+   "sha": "6d1ce1661b2c1a439ecdf6b714406c203e8b8f71c5e7931d18de82181dcefe05",
+   "n": 590384
+  },
   "x3d/c208.glb": {
    "sha": "ce0edeaab63a7aba4b3f88a0a8b58d5d74dbd6d558fea4c60bcb6bf7a1544328",
    "n": 877872
@@ -22852,6 +22888,10 @@
   "x3d/c421.glb": {
    "sha": "03743ade651dfafe8e5c78e32b602906456a4fef80813c065d0ea3f728a00163",
    "n": 414288
+  },
+  "x3d/c550.glb": {
+   "sha": "6377b5d5116b03098b8f9f95416b326402e6d156d1ba5a8b7831d2ac624fc846",
+   "n": 1216208
   },
   "x3d/c5m.glb": {
    "sha": "1471df097d4e1f5ef9aa20a19e00daf0ba93a306b33b11b20da93ddbe0a2caaa",
@@ -22884,6 +22924,14 @@
   "x3d/cl60.glb": {
    "sha": "7838f4501cf6f62fccbd17563913f0696ea17c5a05becae18435b6f809577abb",
    "n": 409388
+  },
+  "x3d/comet-green.glb": {
+   "sha": "9384e26e68b9444092563ae60d0a5bfd1a91fa0f4938d4a4b2740baa1f216923",
+   "n": 991080
+  },
+  "x3d/comet.glb": {
+   "sha": "50ceb7f834074ce1924fb035396e0b99e714c7e8cdbf56526700eb9d93e68c9a",
+   "n": 991092
   },
   "x3d/coni.glb": {
    "sha": "d49ed3d50b7c3a14c7a6bc59b64c9034a61b8bc5c21b60f3e600153c0e048b01",
@@ -23525,6 +23573,10 @@
    "sha": "af555912b443fa3e44d83534fc2cdd09b70690f1be522ecd8cc3800d7ab2ffe2",
    "n": 837384
   },
+  "x3d/dr40.glb": {
+   "sha": "989dd6e9aff9c4d71a9987f7af02731548197c433a409b29edef5058b401bffc",
+   "n": 565692
+  },
   "x3d/dr66.glb": {
    "sha": "4581c033777e184d4141d6eb90f72a8f6f0dfc4231cf795607da7b5030390611",
    "n": 732380
@@ -23645,6 +23697,10 @@
    "sha": "21c833cba0375bae5b4b9e0f5ca42638309d39c9ad5696d4bfcb272ce68fecaf",
    "n": 306108
   },
+  "x3d/ec35.glb": {
+   "sha": "852bb792c470e2d1247ffa9332b1dfa28bb332e00573e0b32ed3723217118841",
+   "n": 993064
+  },
   "x3d/ec45.glb": {
    "sha": "e8334bec15ae495fa95b4a1939567da6d7784bfb6f8929cd690b0a4d646076a9",
    "n": 1617816
@@ -23733,6 +23789,10 @@
    "sha": "7b8ce412ca1bb362c67f5ffc749ef38378c0f509e8d2da1d3eefe1a76ce7902c",
    "n": 1017524
   },
+  "x3d/fireball.glb": {
+   "sha": "de01e40d73d64db6fc4ffbbe483efd37ab41855e6605d3f26117630ec7b40eac",
+   "n": 747052
+  },
   "x3d/fk9.glb": {
    "sha": "a2fbb9c27b92146b29870cbc06507d8f5f657106a797ccbde37cfe95fd7cc647",
    "n": 303668
@@ -23764,6 +23824,10 @@
   "x3d/g164.glb": {
    "sha": "b350fe2c8a25f2071ab6dff480a3fe1f78cad196b4eeb11615451c0c153debb6",
    "n": 1869940
+  },
+  "x3d/gazl.glb": {
+   "sha": "7366cd884cd510b1d91910c9ad94c6613e54ad01f4988c482ed900589ea09b6d",
+   "n": 1829556
   },
   "x3d/gdfm.glb": {
    "sha": "8d9c7c87850d751c1974b5463059f4238e5e762ee009e6be9092fe5ad39e224a",
@@ -23833,6 +23897,10 @@
    "sha": "a46e8be75bd36fc37f0f3975fb3282800af00b21c90273de40b0115f56b6da5d",
    "n": 213088
   },
+  "x3d/hubble.glb": {
+   "sha": "0c0e04ba02688dc8a67974abcc61f0e49f0e399da79e0a35373e98a2264a594e",
+   "n": 321192
+  },
   "x3d/hunt.glb": {
    "sha": "b0f4cb888126a2f132e72529a0d073c542663cc639279d1ead5ce71cc1ddbc83",
    "n": 287208
@@ -23852,6 +23920,10 @@
   "x3d/isis.glb": {
    "sha": "20999eae4456af1216edafa6918770dd8b7356b7a17e4e982ada13e07f61b614",
    "n": 186844
+  },
+  "x3d/iss.glb": {
+   "sha": "f324fb2c1bfb480267be7c2d98c5fce21ae6477249b5f89f6a7024b8a92f1e39",
+   "n": 12070740
   },
   "x3d/j3.glb": {
    "sha": "4d512417e9ec109393481235a67004fcbf66087312f310311b5174c2ece143a6",
@@ -23944,6 +24016,18 @@
   "x3d/me2.glb": {
    "sha": "e91a0abcb4ef4ef21f0c6c376116d9a0fca6d578e5ba9ea91444d5305f882b9a",
    "n": 656608
+  },
+  "x3d/meteor-blue.glb": {
+   "sha": "ef34273dbd36e598a11d96cef94a3b8763bf83ba51dce6be094207cbf922d8be",
+   "n": 495444
+  },
+  "x3d/meteor-green.glb": {
+   "sha": "7af861443b4a8274d54fc6d7556e28a8092c4b4d216142a30e10e59d1c3724fe",
+   "n": 495440
+  },
+  "x3d/meteor.glb": {
+   "sha": "90458574425bd98de22b3ee2abce66673e02d3b624b633e1b66f0304fdc62f8d",
+   "n": 495448
   },
   "x3d/mg15.glb": {
    "sha": "2877c9c0b35e45d09c96c62af5bd901fab7db858a7dc1be229413188551a128c",
@@ -24077,6 +24161,10 @@
    "sha": "a88b213356f0369ecf887c4376aafeb91bc22b85f066893d01b3c1aa334859eb",
    "n": 367584
   },
+  "x3d/pa28.glb": {
+   "sha": "f8b26f414caca6f5aea7e0531a574a5656c0b7cf640b92232f1a156a2e4c4182",
+   "n": 622008
+  },
   "x3d/pa32.glb": {
    "sha": "ef012e76b2a2b5f965c2994ceddacd3f344ba491d6ecda42396986f01d8cfcca",
    "n": 292128
@@ -24084,6 +24172,14 @@
   "x3d/pa34.glb": {
    "sha": "feed18a1832a720159d635b9671582ec9ec11a6789f0c56db973c0c7d6222c99",
    "n": 323116
+  },
+  "x3d/pc12.glb": {
+   "sha": "105cffa3aaf31122eb1f7be64714ef1db1b1a1dc4f8e3365353a79c1e147f354",
+   "n": 490524
+  },
+  "x3d/pc21.glb": {
+   "sha": "e16171a5a1d89349ec6d6fdb4bb55e3877474ec9d47da5d036bf03b6266c82ac",
+   "n": 599296
   },
   "x3d/pc6t.glb": {
    "sha": "a6c0ef6c19a2b47670f7238a0a94b8c6ad5a518f7b7db5e0317efa276c264984",
@@ -24189,6 +24285,10 @@
    "sha": "e29972f0ebda86e42b86b69f8774d54c9d26944290378c456ed19c2d42667620",
    "n": 581584
   },
+  "x3d/rocketstage.glb": {
+   "sha": "6b6b6b29211303b52fe68197b67d333b7536d75f5b5d7edf04c98e4a4a55c52e",
+   "n": 722564
+  },
   "x3d/rocmolnia.glb": {
    "sha": "4ee1f356435b05ce98beeabdb1408637c0d04c5a6440e7e61ab5d8efc25de482",
    "n": 747784
@@ -24241,6 +24341,10 @@
    "sha": "2d6a72c8bc779e275caceb1a6d6c37ee0c31d3b66a85dbabb516d38846eff069",
    "n": 138528
   },
+  "x3d/satellite.glb": {
+   "sha": "e84f40e904d3872751d2425497949b7bf15d11ce9d946971e3ea07dca2173adb",
+   "n": 1393920
+  },
   "x3d/sb20.glb": {
    "sha": "4b9b4dc60abc6ce5fe4d3c4059068d6940873c22a715265e16bacc48e6aa69db",
    "n": 145124
@@ -24277,6 +24381,18 @@
    "sha": "d1e711cf225c5a695ea499d46863f41992504dc64cf9013d3bcf58507807c1da",
    "n": 195400
   },
+  "x3d/shower-blue.glb": {
+   "sha": "e2be31b0ac428c432e19165c9d8c5e2052d0ee27afde44ccac01ce8be7629d30",
+   "n": 554876
+  },
+  "x3d/shower-green.glb": {
+   "sha": "314ea19b2f51d2cfd52452d223c31b9592b8dce89db7010133c58defdc4330e3",
+   "n": 554868
+  },
+  "x3d/shower.glb": {
+   "sha": "e9098aee0fa4103255396264bfb55bbbb7c78ae70987ef43e3c3da054b57ed1d",
+   "n": 554896
+  },
   "x3d/skymed.glb": {
    "sha": "45845d562b8920daa9086b606a60b506ac04a3c4701c81286b4ec838e1e4cd46",
    "n": 145284
@@ -24288,6 +24404,10 @@
   "x3d/spit.glb": {
    "sha": "474744096326343fce80cd4c7af300c5d4d6a68f6e62a8235b24620476039b35",
    "n": 445528
+  },
+  "x3d/sr22.glb": {
+   "sha": "a46e684fdb4a52e87663cdb06013d13f253aa2afb4adeffc4f23ce862279b686",
+   "n": 674256
   },
   "x3d/star.glb": {
    "sha": "d6660375357f8b3ced7f50a4d8c3b86a04fe9d0658c8d8d17fd5db289c575068",
@@ -29782,6 +29902,76 @@
    "url": "https://github.com/Angel-Informatico/atlaspop-models",
    "files": [
     "airliners/e170/liv/AFR-1.webp"
+   ]
+  },
+  {
+   "name": "First light aircraft and helicopters of Zénith (H135, Gazelle, Bell 407, Cessna 182, Citation II, DR400, PA-28, PC-12, PC-21, SR22)",
+   "author": "FlightGear contributors",
+   "license": "GPL v2+",
+   "url": "https://www.flightgear.org",
+   "files": [
+    "x3d/ec35.glb",
+    "x3d/gazl.glb",
+    "x3d/b407.glb",
+    "x3d/c182.glb",
+    "x3d/c550.glb",
+    "x3d/dr40.glb",
+    "x3d/pa28.glb",
+    "x3d/pc12.glb",
+    "x3d/pc21.glb",
+    "x3d/sr22.glb"
+   ]
+  },
+  {
+   "name": "International Space Station, Hubble",
+   "author": "NASA",
+   "license": "NASA, free of rights",
+   "url": "https://github.com/nasa/NASA-3D-Resources",
+   "files": [
+    "x3d/iss.glb",
+    "x3d/hubble.glb"
+   ]
+  },
+  {
+   "name": "Generic satellite and rocket stage",
+   "author": "Zénith",
+   "license": "CC0-1.0 (original work)",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith",
+   "files": [
+    "x3d/satellite.glb",
+    "x3d/rocketstage.glb"
+   ]
+  },
+  {
+   "name": "Asteroids, on shapes measured by NASA",
+   "author": "NASA (shapes), Zénith (tools/rocks.py)",
+   "license": "NASA, free of rights",
+   "url": "https://github.com/nasa/NASA-3D-Resources",
+   "files": [
+    "x3d/asteroid-bennu.glb",
+    "x3d/asteroid-geographos.glb",
+    "x3d/asteroid-golevka.glb",
+    "x3d/asteroid-hw1.glb",
+    "x3d/asteroid-kleopatra.glb",
+    "x3d/asteroid-mithra.glb",
+    "x3d/asteroid-toutatis.glb"
+   ]
+  },
+  {
+   "name": "Comets, meteors, showers and fireball",
+   "author": "Zénith (tools/rocks.py)",
+   "license": "CC0-1.0 (original work)",
+   "url": "https://github.com/nicolas-dev-toolbox/zenith",
+   "files": [
+    "x3d/comet-green.glb",
+    "x3d/comet.glb",
+    "x3d/fireball.glb",
+    "x3d/meteor-blue.glb",
+    "x3d/meteor-green.glb",
+    "x3d/meteor.glb",
+    "x3d/shower-blue.glb",
+    "x3d/shower-green.glb",
+    "x3d/shower.glb"
    ]
   }
  ],

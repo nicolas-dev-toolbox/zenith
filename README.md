@@ -13,7 +13,7 @@ Planes, helicopters, satellites, rocket stages, weather balloons, shooting stars
 
 ## How you play
 
-1. You carry your phone. Zénith keeps an eye on a 25 km circle around you, even when the app is closed.
+1. You carry your phone. Zénith keeps an eye on a 25 km circle around you, even when the app is closed. On Android, a home screen widget shows the last aircraft that passed.
 2. Something flies through the circle: you get its card. No random draws and nothing to buy. If it did not fly over, you do not have it.
 3. Tap the card to turn the aircraft in 3D, flip it to see where it passed, or point your phone at the sky to find it.
 
@@ -44,6 +44,7 @@ Rarity comes from worldwide figures (aircraft in service multiplied by how much 
 <img src="docs/img/play.jpg" alt="The squadron of the day, an aircraft confirmed in the finder, forecasts and relays with friends, a forecast to send" width="100%">
 
 - **Your day**: what passed hour by hour, the rarest, the closest, an aircraft met again.
+- **Your summary**: every month, then every year, what flew above you, ready to share as a picture, like any of your cards.
 - **Squadron**: choose five of your cards each day. Those that fly above you move towards their medal, and the rarer they are where you live, the more they gain.
 - **Seen with your own eyes**: keep an aircraft in the ring of the finder and it confirms the sighting. Only if you could really see it: outdoors, close enough, under the clouds.
 - **Guess the model** from its shape, five times a day. Those you miss come back.
@@ -110,7 +111,7 @@ flowchart LR
 | [`docs`](docs) | The [web page](https://nicolas-dev-toolbox.github.io/zenith/), also opened by a friend's link |
 | [`resources`](resources) | An example of a scheduled task for an AI agent that adds models |
 
-Models are read from this repository, so a new one reaches every phone without an update.
+Models are read from this repository, so a new one reaches every phone without an update. Each is downloaded the first time it is shown, then kept: the app itself weighs less than 10 MB.
 
 ## Build
 
@@ -126,7 +127,10 @@ Without your own signing key, the script makes a test key. Android refuses to in
 
 ## Contribute
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose a change
+Everyone is welcome, with or without code: a translation, a wrong picture, a 3D model, a bug.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): where to start
+- [Discussions](https://github.com/nicolas-dev-toolbox/zenith/discussions): questions and ideas
 - [Report a problem or a wrong picture, suggest an idea](https://github.com/nicolas-dev-toolbox/zenith/issues/new/choose)
 - [MODELS.md](MODELS.md): add a 3D model or a livery
 - [resources/scheduled-task.txt](resources/scheduled-task.txt): a ready-made scheduled task, to have your own AI agent add models to your fork and open pull requests

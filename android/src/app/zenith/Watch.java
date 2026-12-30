@@ -1179,6 +1179,7 @@ public class Watch extends Service {
       boolean[] fresh = Store.fresh(Watch.this, type, Names.sure(Watch.this, type, call));
       double km = Math.min(closest, ahead);
       Store.caught(hex, type, call, a.optString("r"), alt, passTime, km);
+      Widget.passed(Watch.this, type, call, km, passTime);
       Alerts.record(Watch.this, Names.type(Watch.this, type), fresh[0], Names.rare(Watch.this, type, ""));
       boolean late = MainActivity.visible || r.now - passTime > 300000;
       if (late || !Alerts.aircraft(Watch.this, r.cfg, type, fresh[0], km)) return; // Counted, without disturbing.

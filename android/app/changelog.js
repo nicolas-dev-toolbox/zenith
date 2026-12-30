@@ -1,6 +1,61 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.46',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Your summary: every month, then every year, what flew above you, ready to share as a picture. It opens by itself when a month ends',
+        'Any card can be shared from its page, with the button at the top right',
+        'Home screen widget (Android): the last aircraft that passed and how many today',
+        'Report a problem, in the settings: your message leaves with the version and the phone, never with your position',
+        'A much lighter app: each 3D model is downloaded the first time you look at it, then kept on the phone',
+      ],
+      fr: [
+        'Ton bilan : chaque mois, puis chaque année, ce qui a volé au-dessus de toi, prêt à partager en image. Il s’ouvre tout seul à la fin du mois',
+        'N’importe quelle carte se partage depuis sa fiche, avec le bouton en haut à droite',
+        'Widget pour l’écran d’accueil (Android) : le dernier appareil passé et combien aujourd’hui',
+        'Signaler un problème, dans les réglages : ton message part avec la version et le téléphone, jamais avec ta position',
+        'Une appli bien plus légère : chaque modèle 3D se télécharge la première fois que tu le regardes, puis reste sur le téléphone',
+      ],
+      es: [
+        'Tu resumen: cada mes, y cada año, lo que voló sobre ti, listo para compartir como imagen. Se abre solo al terminar el mes',
+        'Cualquier carta se comparte desde su ficha, con el botón de arriba a la derecha',
+        'Widget para la pantalla de inicio (Android): el último aparato que pasó y cuántos hoy',
+        'Informar de un problema, en los ajustes: tu mensaje sale con la versión y el teléfono, nunca con tu posición',
+        'Una aplicación mucho más ligera: cada modelo 3D se descarga la primera vez que lo miras y luego se queda en el teléfono',
+      ],
+      de: [
+        'Dein Rückblick: jeden Monat und jedes Jahr, was über dich flog, als Bild zum Teilen. Er öffnet sich am Monatsende von selbst',
+        'Jede Karte lässt sich auf ihrer Seite teilen, mit dem Knopf oben rechts',
+        'Widget für den Startbildschirm (Android): das letzte Flugzeug und wie viele es heute waren',
+        'Problem melden, in den Einstellungen: Deine Nachricht enthält Version und Telefon, nie deine Position',
+        'Eine viel kleinere App: Jedes 3D-Modell wird beim ersten Ansehen geladen und bleibt dann auf dem Telefon',
+      ],
+      it: [
+        'Il tuo riepilogo: ogni mese, poi ogni anno, ciò che è volato sopra di te, pronto da condividere come immagine. Si apre da solo a fine mese',
+        'Qualsiasi carta si condivide dalla sua scheda, con il pulsante in alto a destra',
+        'Widget per la schermata iniziale (Android): l’ultimo velivolo passato e quanti oggi',
+        'Segnala un problema, nelle impostazioni: il messaggio parte con la versione e il telefono, mai con la tua posizione',
+        'Un’app molto più leggera: ogni modello 3D si scarica la prima volta che lo guardi, poi resta sul telefono',
+      ],
+      pt: [
+        'O teu resumo: todos os meses, e todos os anos, o que voou por cima de ti, pronto a partilhar como imagem. Abre-se sozinho no fim do mês',
+        'Qualquer carta se partilha a partir da sua ficha, com o botão no canto superior direito',
+        'Widget para o ecrã inicial (Android): o último aparelho que passou e quantos hoje',
+        'Comunicar um problema, nas definições: a mensagem segue com a versão e o telemóvel, nunca com a tua posição',
+        'Uma aplicação muito mais leve: cada modelo 3D é descarregado na primeira vez que o vês e depois fica no telemóvel',
+      ],
+      nl: [
+        'Jouw overzicht: elke maand, en elk jaar, wat er over je heen vloog, klaar om als afbeelding te delen. Het opent vanzelf aan het eind van de maand',
+        'Elke kaart is te delen vanaf haar pagina, met de knop rechtsboven',
+        'Widget voor het startscherm (Android): het laatste toestel dat langskwam en hoeveel er vandaag waren',
+        'Probleem melden, in de instellingen: je bericht gaat mee met de versie en de telefoon, nooit met je positie',
+        'Een veel lichtere app: elk 3D-model wordt gedownload als je het voor het eerst bekijkt en blijft daarna op de telefoon',
+      ],
+    },
+  },
+  {
     version: '1.45',
     date: '2026-12-30',
     notes: {

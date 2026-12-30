@@ -3,21 +3,29 @@ description: A crash, a blank screen, a missed aircraft, a wrong text
 labels: [bug]
 body:
   - type: textarea
+    id: what
     attributes:
       label: What happened, and what you expected
-      description: A screenshot helps a lot. Hide your position first, the map shows where you are.
+      description: Any language. A screenshot helps a lot. Hide your position first, the map shows where you are.
     validations:
       required: true
   - type: input
+    id: phone
     attributes:
       label: Phone and system
       placeholder: Pixel 8, Android 16
     validations:
       required: true
   - type: input
+    id: version
     attributes:
       label: Version of Zénith
       description: In the settings, under Updates
-      placeholder: "1.45"
+      placeholder: "1.46"
     validations:
       required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Details
+      description: Filled in by the app when you start from Settings, Report a problem

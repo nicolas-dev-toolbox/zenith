@@ -11,7 +11,7 @@ var Friends = (function () {
       return ZENITH.fr(n);
     },
     DAY = 864e5,
-    SITE = 'https://nicolas-dev-toolbox.github.io/zenith/';
+    SITE = Poster.SITE;
   var me = { L: [] },
     received = { p: {}, r: {}, vu: 0 },
     pageStack = [],
@@ -1308,18 +1308,10 @@ var Friends = (function () {
   }
   /* Picture to send */
   function showCard(card, cards) {
-    var box = byId('af'),
-      z = card ? card.z : cards[0] ? cards[0].z : 3,
-      n = Card.N[z];
-    box.hidden = false;
-    box.style.setProperty('--h', n.c[0]);
-    box.style.setProperty('--n', n.c[1]);
-    box.style.setProperty('--l', n.c[2]);
-    box.innerHTML =
-      '<div class="afc' +
-      (card ? '' : ' afv') +
-      '"><svg class="afs" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff"><circle cx="200" cy="215" r="120" opacity=".3"/><circle cx="200" cy="215" r="180" opacity=".22"/><circle cx="200" cy="215" r="250" opacity=".14"/><circle cx="200" cy="215" r="330" opacity=".08"/></g></svg><p class="af1"><img alt="" src="logo.png"><b>Zénith</b></p>' +
-      (card
+    var frame = Poster.show({
+      level: card ? card.z : cards[0] ? cards[0].z : 3,
+      look: card ? '' : 'afv',
+      content: card
         ? '<div class="afk">' + mini(card) + '</div>'
         : '<div class="af9 vgr">' +
           cards
@@ -1327,45 +1319,23 @@ var Friends = (function () {
               return '<div class="vpl">' + mini(c) + '</div>';
             })
             .join('') +
-          '</div>') +
-      '<div class="af2"><b>' +
-      (me.n
+          '</div>',
+      title: me.n
         ? escapeHtml(card ? PHR('Caught by {0}', me.n) : PHR('{0}’s showcase', me.n))
         : card
           ? 'Caught above me'
-          : 'My showcase') +
-      '</b><small>' +
-      (card
+          : 'My showcase',
+      line: card
         ? escapeHtml(describe(card.j) + ' ' + new Date(card.j * DAY).getUTCFullYear())
         : PHR(
             '{0} cards, {1} points',
             formatNumber(Object.keys(Col.all('t')).length + Object.keys(Col.all('s')).length),
             formatNumber(Game.points()),
-          )) +
-      '</small></div></div><div class="afb"><button class="pil" id="ax">Close</button><button class="pil main" id="ae">Send</button></div>';
-    photos(box);
-    byId('ax').onclick = closePage;
-    byId('ae').onclick = function () {
-      var b = box.querySelector('.afc').getBoundingClientRect(),
-        r = window.devicePixelRatio || 1,
-        t = me.n ? PHR('Look what I caught in the sky: {0}', myLink(card ? key(card) : '')) : '';
-      if (N.shareImage)
-        N.shareImage(
-          Math.round(b.left * r),
-          Math.round(b.top * r),
-          Math.round(b.width * r),
-          Math.round(b.height * r),
-          t,
-        );
-      else sharing(t);
-    };
+          ),
+      text: PHR('Look what I caught in the sky: {0}', me.n ? myLink(card ? key(card) : '') : SITE),
+    });
+    photos(frame);
     if (me.n) publishProfile();
-  }
-  function closePage() {
-    if (byId('af').hidden) return false;
-    byId('af').hidden = true;
-    byId('af').innerHTML = '';
-    return true;
   }
   function reveal(k, id) {
     var c = list(profile()).filter(function (c) {
@@ -1450,7 +1420,6 @@ var Friends = (function () {
     byId('po').scrollTop = 0;
   }
   function back() {
-    if (closePage()) return true;
     if (byId('po').hidden) return false;
     var s = pageStack.pop();
     if (!s) {
@@ -1468,7 +1437,7 @@ var Friends = (function () {
     if (Date.now() - (received.lu || 0) > 6e4) turning();
   }
   function close() {
-    closePage();
+    Poster.close();
     byId('po').hidden = true;
     byId('po').innerHTML = '';
     Guides.visit('sky/map');

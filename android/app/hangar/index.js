@@ -6,6 +6,7 @@ import { CANON, SPACE_OBJECTS, airlines, shownName, typesOf } from './catalog.js
 import { shortTitle } from './challenges.js';
 import { showList } from './list.js';
 import { closeHangar, goBack, isDark, openHangar } from './navigation.js';
+import { recapDue } from './recap.js';
 import { cardPicture, placeholderImage, silhouetteOf } from './pictures.js';
 import { cardFamily, spaceCatalogue } from './rows.js';
 import { EMPTY_GRID, ownWindow, showcasePage } from './showcase.js';
@@ -60,6 +61,7 @@ window.Hangar = {
       byId('hg').scrollTop = y0;
     }
   },
+  recapDue: recapDue,
   open: openHangar,
   back: goBack,
   close: closeHangar,

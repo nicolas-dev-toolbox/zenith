@@ -2,6 +2,14 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.46 (2026-12-30)
+
+- Your summary: every month, then every year, what flew above you, ready to share as a picture. It opens by itself when a month ends
+- Any card can be shared from its page, with the button at the top right
+- Home screen widget (Android): the last aircraft that passed and how many today
+- Report a problem, in the settings: your message leaves with the version and the phone, never with your position
+- A much lighter app: each 3D model is downloaded the first time you look at it, then kept on the phone
+
 ## 1.45 (2026-12-30)
 
 - Your day: hour by hour, the rarest, the closest, aircraft met again. Tap the figures under the sky

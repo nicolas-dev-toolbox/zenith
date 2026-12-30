@@ -32,18 +32,21 @@ const folder = /BASE = '(\w+)\/'/.exec(read('app/plane.js'))[1];
 ok(
   'airliners: same folder in the page, in the app and in both shells',
   [
-    ['app', fs.existsSync(path.join(BUILT, folder, 'a20n/model.glb'))],
+    ['repository', fs.existsSync(path.join(ROOT, '..', folder))],
     ['MainActivity.java', read('src/app/zenith/MainActivity.java').includes(`p.startsWith("/${folder}/")`)],
-    ['Api.java', read('src/app/zenith/Api.java').includes(`open("${folder}/"`)],
+    ['Api.java', read('src/app/zenith/Api.java').includes(`"${folder}"`)],
     ['Screen.swift', read('../ios/src/Screen.swift').includes(`q.hasPrefix("${folder}/")`)],
-    ['Models.swift', read('../ios/src/Models.swift').includes(`readValue("${folder}/"`)],
     ['catalogue', files.some((f) => f.startsWith(folder + '/'))],
   ]
     .filter(([, right]) => !right)
     .map(([name]) => name),
 );
 ok(
-  'folders shipped',
-  ['x3d', 'space', 'thumbnails', folder].filter((f) => !fs.existsSync(path.join(BUILT, f))),
+  'pictures shipped, for a first opening without network',
+  ['space', 'thumbnails'].filter((f) => !fs.existsSync(path.join(BUILT, f))),
+);
+ok(
+  'models downloaded when shown, never shipped',
+  ['x3d', folder].filter((f) => fs.existsSync(path.join(BUILT, f))),
 );
 process.exit(bad ? 1 : 0);

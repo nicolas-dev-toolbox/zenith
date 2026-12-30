@@ -1,4 +1,5 @@
 /* Settings. */
+import { reportClicks, reportPage } from './report.js';
 import { cacheRaw, pageMemory } from './away.js';
 import { byId, escapeHtml, formatNumber, native, toast } from './base.js';
 import { present } from './collecting.js';
@@ -24,6 +25,7 @@ export var PAGES = {
   watch: ['App closed', ''],
   models: ['3D models', ''],
   help: ['Troubleshooting', ''],
+  report: ['Report a problem', ''],
   sources: ['Credits and licences', ''],
   licence: ['Licence', 'sources'],
   life: ['Terms and privacy', ''],
@@ -79,6 +81,7 @@ export function settings() {
       '</div>';
   else if (state.settingsPage === 'services') html = servicesPage();
   else if (state.settingsPage === 'guides') html = Guides.list();
+  else if (state.settingsPage === 'report') html = reportPage();
   else if (state.settingsPage === 'help')
     html =
       '<div class="bx grl">' +
@@ -181,6 +184,7 @@ function homePageHtml(view) {
     settingsRow('guides', 'What each part is for, and how to play') +
     settingsRow('models', 'Updated automatically') +
     settingsRow('help', 'Finder and simulated aircraft') +
+    settingsRow('report', 'A bug, a wrong picture, an idea') +
     settingsRow('services', native.services ? serviceCount() : '') +
     settingsRow('copyInfo', 'For when you change phones') +
     settingsRow('sources', 'Sources, authors and software') +
@@ -327,6 +331,7 @@ function serviceClicks(view) {
   onClick(view, 'lvc', function () {
     Live.check(true);
   });
+  reportClicks(onClick.bind(null, view));
   Updates.clicks(onClick.bind(null, view));
 }
 

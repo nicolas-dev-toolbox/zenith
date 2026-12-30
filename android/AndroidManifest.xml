@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.zenith" android:versionCode="46" android:versionName="1.45">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.zenith" android:versionCode="47" android:versionName="1.46">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -27,6 +27,10 @@
     <provider android:name=".ShareProvider" android:authorities="app.zenith.partage" android:exported="false" android:grantUriPermissions="true" />
     <service android:name=".Watch" android:exported="false" android:foregroundServiceType="location|shortService" />
     <receiver android:name=".Updater" android:exported="false" />
+    <receiver android:name=".Widget" android:exported="false">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
+    </receiver>
     <receiver android:name=".Boot" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
     </receiver>

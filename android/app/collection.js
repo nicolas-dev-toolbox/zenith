@@ -102,6 +102,52 @@ var Col = (function () {
     for (var d = from; d < from + count; d++) n += mine[d] || 0;
     return n;
   }
+  /* What each month brought, for the summaries: {"2026-12": {n passes, t, a, s {model, airline, object: passes}, h [passes by hour], d [closest distance in km, model, airline]}}. Two years are kept. */
+  var KEPT_MONTHS = 25;
+  function monthOf(t) {
+    var d = new Date(t);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+  function month(t) {
+    var all = (data.g.mo = data.g.mo || {}),
+      m = monthOf(t);
+    if (!all[m]) {
+      all[m] = { n: 0, t: {}, a: {}, s: {}, h: [] };
+      Object.keys(all)
+        .sort()
+        .slice(0, -KEPT_MONTHS)
+        .forEach(function (old) {
+          delete all[old];
+        });
+    }
+    return all[m];
+  }
+  function countPass(t, n) {
+    var m = month(t),
+      h = new Date(t).getHours();
+    m.n += n || 1;
+    m.h[h] = (m.h[h] || 0) + 1;
+  }
+  function closestOf(v, t) {
+    var m = month(t);
+    if (v.d != null && v.type && !(m.d && m.d[0] <= v.d)) m.d = [v.d, v.type, airlineCode(v)];
+  }
+  /* Months before the summaries existed: exact for what was met in a single month, the last pass alone for the rest. */
+  function firstMonths() {
+    if (data.g.mo) return;
+    data.g.mo = {};
+    ['t', 'a', 's'].forEach(function (k) {
+      Object.keys(data[k]).forEach(function (id) {
+        var e = data[k][id];
+        month(e.l)[k][id] = monthOf(e.f) === monthOf(e.l) ? e.n : 1;
+        if (k === 's') countPass(e.l, month(e.l).s[id]);
+      });
+    });
+    Object.keys(data.v).forEach(function (i) {
+      countPass(data.v[i].l, data.v[i].n);
+      closestOf(data.v[i], data.v[i].l);
+    });
+  }
   /* o = circumstances of the first encounter: flight, registration, altitude. */
   function add(k, id, t, o) {
     if (!id) return false;
@@ -113,6 +159,10 @@ var Col = (function () {
     }
     e.n++;
     if (k === 't') tally(id, t);
+    if (k !== 'p') {
+      var m = month(t)[k];
+      m[id] = (m[id] || 0) + 1;
+    }
     e.l = Math.max(e.l || 0, t);
     return n;
   }
@@ -146,8 +196,9 @@ var Col = (function () {
     });
   }
   /* d = distance on the ground in km: the smallest of the pass for the aircraft, the record for the type and the airline. */
-  function near(v) {
+  function near(v, t) {
     if (v.d == null || v.d > (window.__radius || 25)) return;
+    closestOf(v, t);
     var e = data.v[v.id],
       L = [
         ['t', v.type],
@@ -190,7 +241,7 @@ var Col = (function () {
     edit(v, t, airlineCode(v));
     var neu = plane0(v, t);
     if (neu) edit(v, t, airlineCode(v));
-    near(v);
+    near(v, t);
     return neu;
   }
   function plane0(pass, time) {
@@ -224,6 +275,7 @@ var Col = (function () {
       call: pass.call || '',
       reg: pass.reg || '',
     };
+    countPass(time);
     if (pass.type && add('t', pass.type, time, pass)) brandNew({ k: 't', id: pass.type });
     if (airline) add('a', airline, time, pass);
     if (airline && pass.type) add('p', airline + '-' + pass.type, time);
@@ -311,7 +363,8 @@ var Col = (function () {
               if (pass.type) add('p', airline + '-' + pass.type, time);
             }
             edit(pass, time, airline);
-            near(pass);
+            near(pass, time);
+            countPass(time);
             result.n++;
           });
           known = data.v[id];
@@ -343,6 +396,7 @@ var Col = (function () {
       lazy = 1;
     }
     if (e && t - e.l < HOUR) return false;
+    countPass(t);
     if (add('s', s.id, t)) brandNew({ k: 's', id: s.id });
     e = data.s[s.id];
     if (d != null && !(e.d <= d)) e.d = d;
@@ -441,8 +495,13 @@ var Col = (function () {
       localStorage.removeItem('col-ancienne');
     } catch (e) {}
   }
+  firstMonths();
   return {
     dayOf: dayOf,
+    monthOf: monthOf,
+    months: function () {
+      return data.g.mo;
+    },
     passes: passes,
     fleet: fleet,
     eu: ownedTwin,

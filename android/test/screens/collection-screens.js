@@ -627,7 +627,7 @@ module.exports = {
         await q.close();
       }
     }
-    /* download of the models: progress visible, Hangar up to date at the end, new attempt after an interruption */
+    /* list of the models: the Hangar follows as soon as it arrives */
     {
       const c = catalogue();
       const q = await openPage({ theme: 'ciel' }, () => {
@@ -639,7 +639,6 @@ module.exports = {
             o: { 22220: ['SL-16 R/B', 'CIS', '1992-11-17', 'TYMSC', 101, 827, 848, '', 'R/B'] },
           }),
         );
-        __m.av = [40, 204, 84934656];
         __m.sy = 0;
         let g = '';
         N.getModels = () => g;
@@ -650,7 +649,6 @@ module.exports = {
         N.syncModels = () => {
           __m.sy++;
         };
-        N.modelsProgress = () => JSON.stringify(__m.av);
       });
       await q.evaluate(() => {
         Col.space({ id: 'sat:22220', name: 'Étage de fusée SL-16', raw: 'SL-16 R/B' }, Date.now(), 3);
@@ -659,26 +657,19 @@ module.exports = {
       });
       await q.waitForTimeout(1500);
       await snap(q, 'dl');
-      const a = await q.evaluate(() => {
-        const e = document.getElementById('lvp');
-        return [e && !e.hidden && e.textContent, /rocketstage-sun/.test(document.getElementById('hg').innerHTML)];
-      });
-      ok('models: progress ' + a, /40 sur 204/.test(a[0]));
       await q.evaluate((c) => {
-        __m.av = [204, 204, 0];
         __m.don(c);
         __models('new');
       }, c);
       await q.waitForTimeout(900);
       await snap(q, 'dl2');
       const z = await q.evaluate(() => [
-        document.getElementById('lvp').hidden,
         /roczenit-sun/.test(document.getElementById('hg').innerHTML),
         Col.get('s', 'sat:22220').kind,
         Col.get('s', 'sat:22220').name,
         /lancé en 1992, croisé une fois/.test(document.getElementById('hg').textContent),
       ]);
-      ok('models: visible at once ' + z, z.join() === 'true,true,roczenit,Étage de fusée Zenit-2,true');
+      ok('models: visible at once ' + z, z.join() === 'true,roczenit,Étage de fusée Zenit-2,true');
       await q.close();
     }
     /* notification centre: earlier settings taken over, rules, screen */
