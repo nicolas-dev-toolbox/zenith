@@ -22,7 +22,15 @@ function world() {
     new Promise((ok, ko) => {
       const s = document.createElement('script');
       s.src = 'world-map.js';
-      s.onload = () => ok(WORLD.map(([code, count, rings]) => ({ code, count, path: pathOf(rings, 10) })));
+      s.onload = () =>
+        ok(
+          WORLD.map(([code, count, rings]) => ({
+            code,
+            count,
+            path: pathOf(rings, 10),
+            frame: frameOf({ rings, units: 10 }),
+          })),
+        );
       s.onerror = ko;
       document.head.appendChild(s);
     });
@@ -166,6 +174,7 @@ function glide(m, goal) {
     m.view = hold(m, { k, x: from.x + (to.x - from.x) * w, y: from.y + (to.y - from.y) * w });
     draw(m);
     if (t < 1) requestAnimationFrame(step);
+    else explore(m);
   })(start);
 }
 
@@ -185,8 +194,49 @@ function pickAt(m, clientX, clientY, onPick) {
       .flat()
       .find((q) => m.ctx.isPointInPath(q.path, ...transformed(m, x, y)));
   m.picked = hit ? hit.i : '';
+  if (hit) {
+    draw(m);
+    return onPick({ name: hit.name, place: m.found[hit.i] || null });
+  }
+  /* A country still in one piece: go there, its regions appear on arrival. */
+  const land = m.lands.find((l) => m.ctx.isPointInPath(l.path, ...transformed(m, x, y)));
+  onPick(land && land.count ? { country: land.code } : null);
+  if (land && land.count) lookAt(m, land.frame, 1.12);
+  else draw(m);
+}
+
+/* Regions of a country, drawn from now on. */
+async function detail(m, country) {
+  if (m.detailed[country]) return;
+  const regions = await regionsOf(country);
+  if (!regions || m.detailed[country]) return;
+  m.detailed[country] = Object.keys(regions).map((i) => ({
+    i,
+    name: regions[i].name,
+    path: pathOf(regions[i].rings, regions[i].units),
+    frame: frameOf(regions[i]),
+  }));
   draw(m);
-  onPick(hit && { name: hit.name, place: m.found[hit.i] || null });
+}
+
+/* Close enough, the countries in view show their regions: ten at a time at most, the largest on screen first. */
+function explore(m) {
+  const { k, x, y } = m.view,
+    halfW = m.width / 2 / k,
+    halfH = m.height / 2 / k,
+    onScreen = (f) =>
+      Math.max(0, Math.min(f.east, x + halfW) - Math.max(f.west, x - halfW)) *
+      Math.max(0, Math.min(f.bottom, y + halfH) - Math.max(f.top, y - halfH)) *
+      k *
+      k;
+  if (k < least(m) * 3) return;
+  m.lands
+    .filter((l) => l.count > 1 && !m.detailed[l.code])
+    .map((l) => ({ code: l.code, area: onScreen(l.frame) }))
+    .filter((l) => l.area > (m.width * m.height) / 250)
+    .sort((a, b) => b.area - a.area)
+    .slice(0, 10)
+    .forEach((l) => detail(m, l.code));
 }
 /* isPointInPath wants the pixels of the canvas, under the current transform. */
 function transformed(m, x, y) {
@@ -225,6 +275,7 @@ function listen(m, onPick) {
   const lift = (e) => {
     if (!fingers.delete(e.pointerId) || fingers.size) return;
     if (e.type === 'pointerup' && travelled < 8 && m.view) pickAt(m, e.clientX, e.clientY, onPick);
+    else if (m.view) explore(m);
   };
   m.canvas.addEventListener('pointerup', lift);
   m.canvas.addEventListener('pointercancel', lift);
@@ -251,19 +302,7 @@ async function fill(m, places) {
   m.lands = await world();
   measure(m);
   draw(m);
-  await Promise.all(
-    [...new Set(places.map((p) => p.c || 'XX'))].map(async (country) => {
-      const regions = await regionsOf(country);
-      if (!regions) return;
-      m.detailed[country] = Object.keys(regions).map((i) => ({
-        i,
-        name: regions[i].name,
-        path: pathOf(regions[i].rings, regions[i].units),
-        frame: frameOf(regions[i]),
-      }));
-      draw(m);
-    }),
-  );
+  await Promise.all([...new Set(places.map((p) => p.c || 'XX'))].map((country) => detail(m, country)));
 }
 
 export function worldMap(canvas, places, onPick) {

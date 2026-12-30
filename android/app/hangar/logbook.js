@@ -151,6 +151,11 @@ export function placesPage() {
   );
   const caption = byId('wmt'),
     map = worldMap(byId('wmc'), places, (hit) => {
+      if (hit && hit.country) {
+        light(hit.country);
+        caption.textContent = countryText(hit.country);
+        return;
+      }
       caption.textContent = !hit
         ? worldText()
         : hit.name +
@@ -161,6 +166,10 @@ export function placesPage() {
       const all = Object.values(map.totals()).reduce((s, n) => s + n, 0);
       return progressText('', places.length, all && ZENITH.fr(all));
     },
+    countryText = (code) =>
+      countryName(code) +
+      ', ' +
+      progressText(code, places.filter((p) => (p.c || '') === code).length, map.totals()[code]),
     light = (code) =>
       page.querySelectorAll('[data-land]').forEach((b) => b.classList.toggle('on', b.dataset.land === code));
   map.ready.then(() => {
@@ -177,10 +186,7 @@ export function placesPage() {
         caption.textContent = worldText();
       } else {
         map.country(code);
-        caption.textContent =
-          countryName(code) +
-          ', ' +
-          progressText(code, places.filter((p) => (p.c || '') === code).length, map.totals()[code]);
+        caption.textContent = countryText(code);
       }
     } else if (stamp) {
       const place = places[stamp.dataset.stamp];

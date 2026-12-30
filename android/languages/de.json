@@ -1598,7 +1598,6 @@
   "Yes, +": "Ja, +",
   "It was {0}. ": "Es war: {0}. ",
   "See the result": "Ergebnis ansehen",
-  "Flew at ": "Geflogen um ",
   " towards its medal": " zur Medaille",
   "All five have flown. Well done!": "Alle fünf sind geflogen. Bravo!",
   "If one of them flies above you today, its card moves forward and earns ": "Fliegt heute eines davon über dich, kommt seine Karte voran und bringt ",
@@ -1742,7 +1741,9 @@
   "{0} of {1} regions": "{0} von {1} Regionen",
   "{0} regions": "{0} Regionen",
   "{0} region": "{0} Region",
-  "Images: Esri, Vantor, Earthstar Geographics.": "Bilder: Esri, Vantor, Earthstar Geographics."
+  "Images: Esri, Vantor, Earthstar Geographics.": "Bilder: Esri, Vantor, Earthstar Geographics.",
+  "Flew at {0}, earned": "Um {0} geflogen, verdient",
+  " Those that have flown stay until tomorrow.": " Die geflogenen bleiben bis morgen."
  },
  "catalogue": {
   "speed": "Tempo",

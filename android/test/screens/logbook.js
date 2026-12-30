@@ -8,8 +8,11 @@ module.exports = {
     });
     await q.evaluate((shapes) => {
       const get = N.get;
+      window.__asked = [];
       N.get = (i, u) =>
-        /sky\/shapes\/FR\.json$/.test(u) ? setTimeout(() => __cb(i, 200, shapes), 10) : get.call(N, i, u);
+        __asked.push(u) && /sky\/shapes\/(FR|DZ)\.json$/.test(u)
+          ? setTimeout(() => __cb(i, 200, shapes), 10)
+          : get.call(N, i, u);
       Play.stamp({ i: 'FR-13', c: 'FR', name: 'Bouches-du-Rhône' }, 12, 'A320');
       Hangar.open({ tab: 'defi' });
       document.querySelector('[data-page=places]').click();
@@ -55,6 +58,22 @@ module.exports = {
     await q.click('[data-land="*"]');
     await q.waitForTimeout(1000);
     ok('back to the world', (await lit()) < near / 5);
+    /* A country without any find: a tap goes there, and its regions are asked for. */
+    const world = await q.evaluate(() => {
+      const r = document.getElementById('wmc').getBoundingClientRect();
+      return [r.left + r.width * (183 / 360), r.top + r.height / 2];
+    });
+    let named = '';
+    for (let y = -40; y < 40 && !/Algérie/.test(named); y += 6) {
+      await q.click('[data-land="*"]');
+      await q.waitForTimeout(800);
+      await q.mouse.click(world[0], world[1] + y);
+      named = await caption();
+    }
+    await q.waitForTimeout(1100);
+    await snap(q, 'logbook-country');
+    ok('country tapped: ' + named, /^Algérie, 0 sur \d+ régions$/.test(named));
+    ok('its regions were asked for', await q.evaluate(() => __asked.some((u) => /shapes\/DZ\.json$/.test(u))));
     await q.close();
   },
 };
