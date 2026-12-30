@@ -10,7 +10,15 @@ module.exports = {
         fleet: { TRA: ['B738'] },
         spec: { RFAL: ['1 to 2', 1900, 3700, 1986] },
         space: [
-          { re: 'SL-16', k: 'rocketstage', n: 'Zenit', s: 'Stage', w: 'Zenit', spec: [['11 m', 'length']], rot: [0, 0, 0] },
+          {
+            re: 'SL-16',
+            k: 'rocketstage',
+            n: 'Zenit',
+            s: 'Stage',
+            w: 'Zenit',
+            spec: [['11 m', 'length']],
+            rot: [0, 0, 0],
+          },
         ],
         files: { 'x3d/gazl.glb': { sha: '0', n: 1 }, 'thumbnails/TRA-B738.webp': { sha: '0', n: 1 } },
       };

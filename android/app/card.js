@@ -228,6 +228,34 @@ var Card = (function () {
         return o;
       },
     },
+    /* Eyewitness: the corners of the viewfinder around the star. */
+    128: {
+      x: function (r, star) {
+        var o = '',
+          half = 62;
+        [
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ].forEach(function (c) {
+          var x = 150 + c[0] * half,
+            y = Math.max(96, star[0]) + c[1] * half;
+          o += 'M' + (x - c[0] * 24) + ' ' + y + 'H' + x + 'V' + (y - c[1] * 24);
+        });
+        return (
+          '<path d="' +
+          o +
+          '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        );
+      },
+    },
+    /* Relay: two places joined by the same flight. */
+    256: {
+      x: function () {
+        return '<path d="M44 236Q150 40 256 236" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/><g fill="#ffd75e" stroke="#fff" stroke-width="3"><circle cx="44" cy="240" r="10"/><circle cx="256" cy="240" r="10"/></g>';
+      },
+    },
   };
   /* Monthly series: a palette and a pattern per month. */
   var PATTERNS = [

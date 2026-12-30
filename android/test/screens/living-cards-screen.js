@@ -166,8 +166,9 @@ module.exports = {
     }
     ok('four cards revealed ' + JSON.stringify(names), names.length === 4);
     ok(
-      'end: four discoveries',
-      /4 découvertes/.test(await q.locator('#hg').innerText()) && (await q.evaluate(() => Game.file().length === 0)),
+      'end: four discoveries, or the level reached',
+      /4 découvertes|Tu passes au niveau/.test(await q.locator('#hg').innerText()) &&
+        (await q.evaluate(() => Game.file().length === 0)),
     );
     /* vitrine */
     await q.evaluate(() => Hangar.open({ tab: 'col' }));

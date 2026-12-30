@@ -1,4 +1,5 @@
 /* Shapes of the map: each kind of aircraft has its own, the same as in the Hangar. */
+import { SILHOUETTES, silhouetteKey } from '../hangar/silhouettes.js';
 import { ctx } from './base.js';
 import { LABEL_HALO } from './themes.js';
 
@@ -15,13 +16,13 @@ var shapes = {};
 
 /* Shape of a type: {path, turns}. Before its first use: from the drawings of the Hangar, centred. */
 export function shapeOf(type) {
-  var key = Hangar.silhouetteKey(type);
+  var key = silhouetteKey(type);
   if (!shapes[key]) {
     var path = JET;
     if (key !== 'J') {
       var k = SCALES[key] || 0.32;
       path = new Path2D();
-      path.addPath(new Path2D(Hangar.SIL[key]), new DOMMatrix([k, 0, 0, k, -50 * k, -50 * k]));
+      path.addPath(new Path2D(SILHOUETTES[key]), new DOMMatrix([k, 0, 0, k, -50 * k, -50 * k]));
     }
     shapes[key] = { path: path, turns: !STILL.test(key) };
   }

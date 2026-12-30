@@ -1,5 +1,5 @@
 /* Friends: show your cards, follow those of others, compare. The profile goes encrypted to public relays (relays.js); only who has the link can read it.
-   Never leave the phone: position, time of the passes, distance, registration. Several dated and measured passes would be enough to find the address. */
+   Never leave the phone: position, time of the passes, distance, registration (relays send coded prints, see below). Several dated and measured passes would be enough to find the address. */
 var Friends = (function () {
   var byId = function (i) {
       return document.getElementById(i);
@@ -93,7 +93,7 @@ var Friends = (function () {
       P = Col.all('s');
     Object.keys(T).forEach(function (i) {
       var c = T[i];
-      shared.t[i] = [c.n, day(c.f), Hangar.last(i) || '', c.e || 0];
+      shared.t[i] = [c.n, day(c.f), Hangar.last(i) || '', c.e || 0].concat(c.b || []);
     });
     Object.keys(P).forEach(function (i) {
       var c = P[i];
@@ -140,6 +140,7 @@ var Friends = (function () {
             k: 't',
             id: i,
             n: +c[0] || 1,
+            b: +c[4] || 0,
             j: +c[1] || 0,
             a: /^[A-Z]{3}$/.test(c[2]) ? c[2] : '',
             e: +c[3] || 0,
@@ -149,7 +150,7 @@ var Friends = (function () {
     });
     Object.keys(friendCards.s || {}).forEach(function (i) {
       var c = friendCards.s[i];
-      if (/^sat:\d{1,6}$/.test(i) && Array.isArray(c))
+      if (/^(sat:\d{1,6}|(met|ast|com):\w{3,12})$/.test(i) && Array.isArray(c))
         cards.push(
           finished({
             k: 's',
@@ -165,7 +166,7 @@ var Friends = (function () {
     return cards;
   }
   function finished(c) {
-    c.m = Game.medN(c.z, c.n);
+    c.m = Game.medN(c.z, c.n + (c.b || 0));
     return c;
   }
   function self() {
@@ -213,11 +214,101 @@ var Friends = (function () {
         err = 'envoi';
       });
   }
-  /* A word to a friend, encrypted with their key: my link (so they can follow me) and my congratulations. */
+  /* ── relays: the same aircraft above a friend and above me, the same day ──
+     Only if I turned them on. The friend receives fingerprints of my last passes: aircraft and day, mixed with a secret that only the two of us have.
+     Their app recognises those it has seen too, and nothing else: neither place, nor time, nor name of an aircraft. */
+  var RELAY_DAYS = 4;
+  function print(friend, id, t) {
+    return Nobl.hash([me.K, friend.K].sort().join('') + '|' + Math.floor(t / DAY) + '|' + id).slice(0, 10);
+  }
+  function recentPasses() {
+    var V = Col.all('v'),
+      from = Date.now() - RELAY_DAYS * DAY;
+    return Object.keys(V).filter(function (i) {
+      return V[i].l > from && V[i].type;
+    });
+  }
+  function relayPrints(friend) {
+    var V = Col.all('v');
+    return recentPasses().map(function (i) {
+      return print(friend, i, V[i].l);
+    });
+  }
+  function matchRelays() {
+    if (!me.rel || !me.n) return;
+    var V = Col.all('v'),
+      recent = recentPasses(),
+      found = [];
+    me.L.forEach(function (a) {
+      var r = received.r[a.p],
+        theirs = {};
+      if (!r || !r.r || !r.r.length) return;
+      r.r.forEach(function (x) {
+        theirs[x] = 1;
+      });
+      recent.forEach(function (i) {
+        if (theirs[print(a, i, V[i].l)] && Play.relayed(V[i].type, a.p, r.n, day(V[i].l)))
+          found.push(PHR('Relay with {0}: {1}', r.n, typeName(V[i].type)));
+      });
+    });
+    if (found.length)
+      ZENITH.toast(
+        found.length > 1
+          ? PHR('{0} relays with your friends', found.length)
+          : found[0] + ', +' + Play.RELAY + ' points',
+      );
+  }
+  /* My latest passes go to each friend at most every three hours, and only if something new flew. */
+  function sendRelays() {
+    if (!me.rel || !me.n) return;
+    me.L.forEach(function (a) {
+      var h = Nobl.hash(relayPrints(a).join());
+      if (a.rh === h || Date.now() - (a.rt || 0) < 108e5) return;
+      a.rh = h;
+      a.rt = Date.now();
+      word(a);
+    });
+    keep();
+  }
+  function relaysHtml() {
+    var L = (Col.game().rl || []).slice(-6).reverse();
+    return (
+      '<h3>Relays</h3><div class="bx grl"><button class="row" role="switch" aria-checked="' +
+      !!me.rel +
+      '" data-act="rel"><span><b>Play relays</b>The same aircraft above a friend and above you the same day: you both earn a version of its card. Your friend must turn it on too.</span><span class="sw"></span></button></div>' +
+      (me.rel
+        ? L.length
+          ? '<div class="bx grl">' +
+            L.map(function (r) {
+              var c = myCard('t|' + r.t);
+              return c
+                ? '<button class="ln" data-mine="t|' +
+                    escapeHtml(r.t) +
+                    '">' +
+                    crest(c) +
+                    '<span><b>' +
+                    escapeHtml(typeName(r.t)) +
+                    '</b><small>' +
+                    PHR('You and {0}, {1}', escapeHtml(r.n), whenText(r.j)) +
+                    '</small></span></button>'
+                : '';
+            }).join('') +
+            '</div>'
+          : '<p class="nt">No relay yet. Your phones compare coded prints of your last passes: neither the place nor the time.</p>'
+        : '')
+    );
+  }
+  /* A word to a friend, encrypted with their key: my link (so they can follow me), my congratulations and, if I play them, my relays. */
   function word(a) {
     if (!me.n) return Promise.resolve();
     var B = (me.b && me.b[a.p]) || {};
-    return Relays.encryptText(a.K, { v: 1, n: me.n, l: Relays.b64(Nobl.un(myKey() + hexK(me.K))), b: B })
+    return Relays.encryptText(a.K, {
+      v: 1,
+      n: me.n,
+      l: Relays.b64(Nobl.un(myKey() + hexK(me.K))),
+      b: B,
+      r: me.rel ? relayPrints(a) : [],
+    })
       .then(function (c) {
         return Relays.publish(
           Relays.signEvent(
@@ -229,6 +320,39 @@ var Friends = (function () {
             c,
           ),
         );
+      })
+      .catch(function () {});
+  }
+  /* What a follower writes to me: their link, their congratulations, their relays. */
+  function readWord(cheer) {
+    if (received.r[cheer.pubkey] && received.r[cheer.pubkey].at >= cheer.created_at) return;
+    return Relays.decryptText(me.K, cheer.content)
+      .then(function (o) {
+        if (!o || o.v !== 1 || !/^[\w-]{64}$/.test(o.l || '')) return;
+        var q = readLink('#p/' + o.l + '/x');
+        if (q.p !== cheer.pubkey) return;
+        var B = {};
+        Object.keys(o.b || {})
+          .slice(0, 400)
+          .forEach(function (k) {
+            if (/^[ts]\|[\w:]{2,16}$/.test(k)) B[k] = +o.b[k] || 1;
+          });
+        received.r[cheer.pubkey] = {
+          n: cleanName(o.n) || 'Friend',
+          K: q.K,
+          b: B,
+          r: (Array.isArray(o.r) ? o.r : []).slice(0, 4000).filter(function (x) {
+            return /^[0-9a-f]{10}$/.test(x);
+          }),
+          at: cheer.created_at,
+        };
+        var su = me.L.filter(function (z) {
+          return z.p === cheer.pubkey;
+        })[0];
+        if (su && su.K !== q.K) {
+          su.K = q.K;
+          keep();
+        }
       })
       .catch(function () {});
   }
@@ -267,30 +391,8 @@ var Friends = (function () {
                 })
                 .catch(function () {});
             }
-            if (me.n && d === 'zenith-' + myKey().slice(0, 32) && (me.non || []).indexOf(cheer.pubkey) < 0) {
-              if (received.r[cheer.pubkey] && received.r[cheer.pubkey].at >= cheer.created_at) return;
-              return Relays.decryptText(me.K, cheer.content)
-                .then(function (o) {
-                  if (!o || o.v !== 1 || !/^[\w-]{64}$/.test(o.l || '')) return;
-                  var q = readLink('#p/' + o.l + '/x');
-                  if (q.p !== cheer.pubkey) return;
-                  var B = {};
-                  Object.keys(o.b || {})
-                    .slice(0, 400)
-                    .forEach(function (k) {
-                      if (/^[ts]\|[\w:]{2,12}$/.test(k)) B[k] = +o.b[k] || 1;
-                    });
-                  received.r[cheer.pubkey] = { n: cleanName(o.n) || 'Friend', K: q.K, b: B, at: cheer.created_at };
-                  var su = me.L.filter(function (z) {
-                    return z.p === cheer.pubkey;
-                  })[0];
-                  if (su && su.K !== q.K) {
-                    su.K = q.K;
-                    keep();
-                  }
-                })
-                .catch(function () {});
-            }
+            if (me.n && d === 'zenith-' + myKey().slice(0, 32) && (me.non || []).indexOf(cheer.pubkey) < 0)
+              return readWord(cheer);
           }),
         );
       })
@@ -298,6 +400,7 @@ var Friends = (function () {
         enc = 0;
         received.lu = Date.now();
         saveRequests();
+        matchRelays();
         badge();
         here();
       })
@@ -312,6 +415,7 @@ var Friends = (function () {
     clearTimeout(tm);
     if (!me.n && !me.L.length) return;
     publishProfile();
+    sendRelays();
     readAgain();
   }
   /* What is new */
@@ -564,6 +668,7 @@ var Friends = (function () {
           '<div class="un1"><b>Add your first friend</b><p>Send them your link, or show them your code. Your finds will then arrive on their own.</p>' +
           pillChoice('lien', 'Add', 1) +
           '</div>') +
+      (me.n && others.length ? relaysHtml() : '') +
       (view.cheered.length ? '<h3>Cheers received</h3><div class="bx grl">' + cheersHtml(view) + '</div>' : '') +
       (news.length
         ? '<h3>The feed</h3>' + perDay(news)
@@ -1297,7 +1402,17 @@ var Friends = (function () {
     if (view.data.br) {
       return toggleCheer(view);
     }
-    if (view.data.act === 'lien') goTo({ k: 'lien' });
+    if (view.data.act === 'rel') {
+      me.rel = !me.rel;
+      me.L.forEach(function (a) {
+        a.rh = '';
+        a.rt = Date.now();
+        word(a);
+      });
+      keep();
+      matchRelays();
+      show();
+    } else if (view.data.act === 'lien') goTo({ k: 'lien' });
     else if (view.data.act === 'reg') goTo({ k: 'reg' });
     else if (view.data.act === 'debut' || view.data.act === 'nom') {
       goTo({ k: 'debut' });
@@ -1428,7 +1543,9 @@ var Friends = (function () {
   badge();
   setTimeout(turning, 6000);
   setInterval(function () {
-    if (!document.hidden && me.n) publishProfile();
+    if (document.hidden || !me.n) return;
+    publishProfile();
+    sendRelays();
   }, 6e4);
   /* Tab open: the friends' cards arrive by themselves. */ setInterval(function () {
     var a = document.activeElement;

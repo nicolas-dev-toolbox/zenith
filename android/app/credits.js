@@ -38,6 +38,9 @@ var Credits = (function () {
       [
         ['CelesTrak', 'Orbits and satellite registry', 'Free access', 'https://celestrak.org'],
         ['SatNOGS DB', 'Satellite operators', 'CC BY-SA 4.0', 'https://db.satnogs.org'],
+        ['Global Meteor Network', 'Shooting stars', 'CC BY 4.0', 'https://globalmeteornetwork.org'],
+        ['NASA/JPL, CNEOS and Horizons', 'Asteroids and comets', 'Public data', 'https://cneos.jpl.nasa.gov'],
+        ['Natural Earth', 'Regions of the logbook', 'Public domain', 'https://www.naturalearthdata.com'],
         ['Open-Meteo', 'Weather', 'CC BY 4.0, non-commercial use', 'https://open-meteo.com'],
         [
           'Esri, Vantor, Earthstar Geographics',

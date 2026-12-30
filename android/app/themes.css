@@ -514,7 +514,7 @@
 .t-ciel {
   --r: 18px;
 }
-.t-ciel .page:not(.rv) :is(.opt, .opt button, #hq, .trf button) {
+.t-ciel .page:not(.rv) :is(.opt, .opt button, #hq, #sqq, .trf button) {
   border-radius: 26px;
 }
 .t-ciel .page:not(.rv) .ca button {
@@ -587,7 +587,7 @@
   color: var(--i);
   border-radius: 3px;
 }
-.t-format .page:not(.rv) :is(.opt, #hq, .trf button, .bx, .hr.li) {
+.t-format .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li) {
   background: var(--b);
   border: 1px solid var(--ln);
 }
@@ -634,7 +634,7 @@
   background: var(--aci);
   color: var(--ac);
 }
-.t-livree .page:not(.rv) :is(.opt, #hq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
+.t-livree .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
   background: #fff;
 }
 .t-livree .page:not(.rv) .chp button:not(.on) {
@@ -654,7 +654,7 @@
   color: #e6f2ee;
   border-radius: 10px;
 }
-.t-hublot .page:not(.rv) :is(.opt, #hq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
+.t-hublot .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
   background: linear-gradient(#fdfefd, #f1f4f2);
   border-color: transparent;
   box-shadow:

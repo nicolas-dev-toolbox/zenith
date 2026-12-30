@@ -5,10 +5,13 @@ import { SPACE_OBJECTS, shownName } from './catalog.js';
 import { discoveryName } from './facts.js';
 import { visualOf } from './pictures.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
+import { squadronHtml, todayHtml } from './squadron.js';
+import { fleetsRow, placesRow } from './travel.js';
+import { comingUp } from './coming-up.js';
 import { liveryThumbnail } from './world.js';
 
 /* Challenges: weekly wanted notices, series to complete, milestones. */
-function gauge(v, m) {
+export function gauge(v, m) {
   return '<span class="jg"><i style="width:' + Math.min(100, Math.round((v / m) * 100)) + '%"></i></span>';
 }
 
@@ -124,6 +127,17 @@ export function challenges() {
     });
   return (
     (pr ? '<p class="su">Next rank: ' + pr[1] + ', at level ' + pr[0] + '</p>' : '') +
+    squadronHtml() +
+    '<h3>Today’s missions<small>+' +
+    Game.VAULT +
+    ' points if all are done</small></h3>' +
+    missionsHtml(view) +
+    todayHtml() +
+    comingUp() +
+    '<h3>Your collections</h3><div class="gr">' +
+    fleetsRow() +
+    placesRow() +
+    '</div>' +
     (best.length
       ? '<h3>Your best catches<small>' +
         best.length +
@@ -137,10 +151,6 @@ export function challenges() {
         '</div>'
       : '') +
     seriesHeader() +
-    '<h3>Today’s missions<small>+' +
-    Game.VAULT +
-    ' points if all are done</small></h3>' +
-    missionsHtml(view) +
     '<div class="gr"><h3>Wanted<small>ends in ' +
     daysLeft +
     (daysLeft > 1 ? ' days' : ' day') +

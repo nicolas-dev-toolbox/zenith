@@ -34,7 +34,7 @@ export function cardLook(k, id, c) {
   return (u ? ' ' + u : '') + (m ? ' evo' + m : '');
 }
 
-export var EVOLUTIONS = ['', 'aircraft in relief', 'reflections', 'gold trim'];
+export var EVOLUTIONS = ['', 'model in relief', 'reflections', 'gold trim'];
 function medalOf(k, v) {
   var q = k === 'type' ? ['t', v] : k === 'obj' ? ['s', v.split('|')[0]] : 0;
   return q && Col.has(q[0], q[1]) ? medalBadge(Game.med(q[0], q[1]).m) + (q[0] === 's' ? '' : edition(q[0], q[1])) : '';

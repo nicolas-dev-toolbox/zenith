@@ -1,6 +1,6 @@
 /* Figures of the collection. */
 import { escapeHtml } from './base.js';
-import { isGeneric } from './facts.js';
+import { isGeneric, skyFigures } from './facts.js';
 import { cardFamily } from './rows.js';
 
 /* Four real values, as on the back of a card; nothing invented when unknown. */
@@ -36,9 +36,10 @@ export function stats(item) {
       if (h0 > 50) lines.push([ZENITH.fr(Math.round(h0 / 10) * 10) + ' m', 'altitude when seen']);
     }
   } else {
-    var es = cardFamily((Col.get('s', item.id) || {}).kind),
+    var pass = (Col.get('s', item.id) || {}).x,
+      es = cardFamily((Col.get('s', item.id) || {}).kind),
       rg = isGeneric(es) && Satcat.info(item.id);
-    lines = (rg && rg.C.length > 1 ? rg.C : isGeneric(es) ? [] : es.spec).slice(0, 4);
+    lines = (pass ? skyFigures(pass) : rg && rg.C.length > 1 ? rg.C : isGeneric(es) ? [] : es.spec).slice(0, 4);
   }
   var ez = item.k !== 's' && Col.get(item.k, item.id);
   if (ez && ez.d != null) lines = lines.slice(0, 3).concat([[ZENITH.metresText(ez.d), 'from you']]);

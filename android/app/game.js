@@ -27,7 +27,20 @@ var Game = (function () {
     [38, 'Master of the sky'],
     [50, 'Legend'],
   ];
-  var ESPR = { iss: 6, tiangong: 5, hubble: 5, rocketstage: 1, satellite: 2 };
+  var ESPR = {
+    iss: 6,
+    tiangong: 5,
+    hubble: 5,
+    rocketstage: 1,
+    satellite: 2,
+    stray: 2,
+    meteor: 3,
+    fireball: 5,
+    asteroid: 4,
+    grazer: 6,
+    comet: 4,
+    greatcomet: 6,
+  };
   function rarityOf(k, id, kind) {
     if (k === 's') {
       var e = Col.get('s', id);
@@ -64,7 +77,7 @@ var Game = (function () {
     var e = Col.get(k, id),
       z = rarityOf(k, id, kind),
       S = thresholds(z),
-      n = e ? e.n : 0,
+      n = e ? e.n + (e.b || 0) : 0,
       m = S.filter(function (s) {
         return n >= s;
       }).length;
@@ -89,9 +102,11 @@ var Game = (function () {
     { b: 32, n: 'Full moon', d: 'seen at night, under the full moon', x: 2 },
     { b: 16, n: 'Storm', d: 'seen during a storm', x: 4 },
     { b: 64, n: 'Snow', d: 'seen while it was snowing', x: 5 },
+    { b: 128, n: 'Eyewitness', d: 'held in the finder as it passed', x: 3 },
+    { b: 256, n: 'Relay', d: 'passed above a friend and above you the same day', x: 4 },
   ];
   /* Versions of a card: the classic one, those given by the real sky, those of the monthly series. Displayed: the classic one, unless another is chosen. */
-  var EDITION_ORDER = [64, 16, 4, 32, 2, 8, 1],
+  var EDITION_ORDER = [256, 64, 16, 4, 128, 32, 2, 8, 1],
     MONTHS = [
       'January',
       'February',
@@ -550,7 +565,8 @@ var Game = (function () {
   }
   function points() {
     var b = base(),
-      t = b.x + b.n + (saved().wb || 0) + medalPoints() + editionPoints() + (saved().mp || 0) + before();
+      t =
+        b.x + b.n + (saved().wb || 0) + medalPoints() + editionPoints() + (saved().mp || 0) + before() + Play.points();
     CHALLENGES.forEach(function (d) {
       t += d.pal.slice(0, isDone(d)).reduce(function (s, p, i) {
         return s + reward(d, i);
@@ -611,6 +627,17 @@ var Game = (function () {
       n = Math.max(n, f(V[i]));
     });
     return n;
+  }
+  function counter(id, name, description, steps, key) {
+    return {
+      id: id,
+      n: name,
+      d: description,
+      pal: steps,
+      v: function () {
+        return Play.count(key);
+      },
+    };
   }
   var CHALLENGES = [
     {
@@ -799,6 +826,28 @@ var Game = (function () {
         }, 0);
       },
     },
+    counter('squad', 'Squadron leader', 'cards of your squadron that flew', [5, 25, 100, 300], 'sn'),
+    counter('eyes', 'With your own eyes', 'aircraft held in the finder', [1, 10, 50, 200], 'wn'),
+    counter('guess', 'Trained eye', 'models recognised by their shape', [10, 50, 200, 600], 'gn'),
+    counter('relay', 'Passing the baton', 'aircraft shared with a friend', [1, 10, 50], 'ln'),
+    {
+      id: 'fleet',
+      n: 'Fleet manager',
+      d: 'single aircraft, by registration',
+      pal: [50, 200, 1000, 3000],
+      v: function () {
+        return Object.keys(Col.fleet()).length;
+      },
+    },
+    {
+      id: 'places',
+      n: 'Globetrotter',
+      d: 'regions stamped in your logbook',
+      pal: [2, 5, 15, 40],
+      v: function () {
+        return Play.places().length;
+      },
+    },
     {
       id: 'nuit',
       n: 'Night owl',
@@ -966,6 +1015,7 @@ var Game = (function () {
       w = notices(),
       messages = [],
       changed = 0;
+    messages = Play.summary();
     w.L.forEach(function (c) {
       if (!c[2] && Col.has(c[0], c[1])) {
         c[2] = Date.now();

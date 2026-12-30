@@ -15,17 +15,21 @@ android/app/          interface: classic scripts, one global per file, no framew
     sky-screen.js sky-actions.js pictures.js themes.js         the Sky screen
     map*.js viewfinder.js gestures.js                          map and viewfinder
     settings*.js services-page.js                              settings
+    heavens.js regions.js witness.js                           night sky, regions of the logbook, aircraft held in the finder
     state.js                                                   what several of these modules change
     index.js                                                   the public functions, window.ZENITH
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
     list.js filters.js rows.js cards.js                        lists
     details.js airline-page.js enter.js facts.js               pages
+    squadron.js guess.js travel.js coming-up.js                 what there is to do, fleets, logbook
     pack.js reveal.js effects.js card-back.js showcase.js      opening cards, showing them
     state.js index.js                                          as in main/
   sky.js              geometry, sun, moon, satellites, route checks                   global Sky
   media.js            is this photo really this model? the only judge                 global Media
   updates.js          app update from the GitHub releases                             global Updates
   collection.js       the collection                                                  global Col
+  play.js             what the player decides: squadron, guessing, fleets, logbook, relays     global Play
+  heavens.js          showers, comets, asteroids: names and geometry                 globals SHOWERS, Heavens
   game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
   card.js             card drawing (SVG, one frame per rarity)                        global Card
   live-view.js        when a picture turns into the live 3D model, everywhere         global LiveView
@@ -44,6 +48,7 @@ ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included
 android/test/         checks: screens/ (one file per subject), app/ (fake phone and services), watch, models
 android/tools/        generators and modelling tools; bundle.js gathers main/ and hangar/, model-page.js renders a model
+Branch "sky"         data read live by the app: meteors, asteroids and comets (tools/sky-data.js, workflow Sky data, twice a day), outlines of the regions (tools/regions.py)
 catalogue.json x3d/ airliners/ space/ thumbnails/   published 3D models: see MODELS.md
 docs/                 web page (GitHub Pages), in English, also opened by friend links
 resources/            example of a scheduled task for an AI agent that adds models
@@ -139,11 +144,11 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 0. **The right picture for the right aircraft**, the heart of the app. Order: 3D model with the verified livery of the airline that flew, then a photo of that very aircraft, then the plain white model. The caption is scored against **every** known type and the photo is shown only if ours wins (`gate` and `note`); no caption, no photo; a family article or a generic picture never stands in for a model (`media.js`, `Media.java`, `Rules.swift`, one shared file `patterns.txt` made by `tools/patterns.js`). Every type that can be met has a 3D model or a photo: `photos.js` holds one hand-checked photo per type without a model (`tools/reference.js --without` lists what is left). Never search by a military number: the French Navy has a Rafale 9 and an Atlantique 9. `node test/media.js` must be green.
 1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank. A type that no longer flies, or that no tracker has ever seen, is not offered as something to find (`unfindable` in `families.js`).
 2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
-3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position.
+3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position. Meteors, comets and asteroids are the exception: they are far too high for a circle, so they count if they were above the horizon of the user, at night, while the user was there.
 4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.
 5. **Rarity shows first**: frame, background and panel keep the colours of the level.
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
-7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
+7. **Privacy**: a friend profile never contains position, time, distance or registration. Relays, off by default, send coded prints (aircraft and day, hashed with a secret shared by the two friends). No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
 9. **Sources by place**: every free aircraft service is worldwide, so none is tied to a country; `best-service.js` remembers which one sees the most in each place. Aerial images do exist by country: `map-regions.js`, one line per country, tried when the world map does not answer.
 10. **Copies of the same rule**: `best-service.js`, `BestService.java` and `BestService` in `Network.swift`, `sureAirline` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Alerts.java`, `readSky()` and `Watch.readSky`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Rules.swift`, `SkyWatch.swift`).

@@ -36,6 +36,57 @@ export function specBlock(a) {
   );
 }
 
+/* Last pass of a shooting star, a comet or an asteroid, as recorded; then what is known of its kind. */
+export function skyFigures(x) {
+  if (!x) return [];
+  var cells = [[x.el + '°', 'above your horizon']];
+  if (x.km)
+    cells.push([x.km > 1e7 ? ZENITH.fr(x.km / 1e6) + ' million km' : ZENITH.fr(x.km) + ' km', 'from the Earth']);
+  if (x.km < Heavens.MOON) cells.push([ZENITH.fr((100 * x.km) / Heavens.MOON) + '%', 'of the distance to the Moon']);
+  if (x.s) cells.push([ZENITH.fr(x.s[0]) + ' to ' + ZENITH.fr(x.s[1]) + ' m', 'estimated size']);
+  if (x.v) cells.push([ZENITH.fr(Math.round(x.v * 36) * 100) + ' km/h', 'speed']);
+  if (x.h)
+    cells.push(
+      [ZENITH.fr(x.h[0]) + ' km', 'altitude where it lit up'],
+      [ZENITH.fr(x.h[1]) + ' km', 'altitude where it went out'],
+      [
+        x.m <= -4 ? 'Brighter than Venus' : x.m <= -1 ? 'Very bright' : x.m <= 2 ? 'Easy to see' : 'Rather faint',
+        'its brightness',
+      ],
+    );
+  return cells;
+}
+
+/* What it is, in a few words, before or after it is unlocked. */
+export function aboutHtml(family) {
+  return (
+    '<p class="nt">' +
+    escapeHtml(family.about) +
+    '</p>' +
+    (family.spec.length ? specBlock(family.spec) : '') +
+    '<p class="nt">' +
+    escapeHtml(family.source) +
+    '</p>'
+  );
+}
+
+export function skyFacts(entry, family) {
+  var x = entry && entry.x;
+  return (
+    (x
+      ? '<p class="nt">' +
+        'Last time: ' +
+        shortDay(x.t) +
+        ' at ' +
+        new Date(x.t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) +
+        '</p>' +
+        specBlock(skyFigures(x))
+      : '') +
+    aboutHtml(family) +
+    '<p class="nt">Imagined shape: nobody has photographed this one up close.</p>'
+  );
+}
+
 /* Rarity in words: level, points, what is known of the number. */
 export function rarityLine(k, id, kind) {
   var z = Game.r(k, id, kind),
@@ -65,7 +116,7 @@ export function factSheet(family, id, kind) {
         '. '
       : '') +
     (medal.d != null ? 'At its closest: ' + ZENITH.sideText(medal.d) + '. ' : '') +
-    (medal.next
+    (medal.next && !/^ast:/.test(id)
       ? PHR(
           medal.next - medal.n > 1 ? '{0} more passes for {1}' : '{0} more pass for {1}',
           medal.next - medal.n,
@@ -123,7 +174,8 @@ export function whyRare(x) {
       return x.z > 2 && q.n < 1500 ? 'Only ' + ZENITH.fr(q.n) + ' worldwide' : ZENITH.fr(q.n) + ' on record worldwide';
     return kindOf(x.id);
   }
-  return 'Passed almost above your head';
+  var x1 = (Col.get('s', x.id) || {}).x;
+  return x1 ? PHR('Crossed your sky, {0}° above the horizon', x1.el) : 'Passed almost above your head';
 }
 
 /* Where and when it was unlocked. */

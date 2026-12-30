@@ -3,6 +3,7 @@ import { markPresence } from './away.js';
 import { byId, ctx, native } from './base.js';
 import { countSatellites } from './collecting.js';
 import { cfg, saveSettings } from './config.js';
+import { heavens } from './heavens.js';
 import { apply } from './life.js';
 import { drawMap } from './map.js';
 import { pixelRatio, resizeCanvas } from './map-camera.js';
@@ -16,14 +17,24 @@ import { state } from './state.js';
 import { drawAim } from './viewfinder.js';
 import { showWelcome } from './welcome.js';
 
+/* The next image is asked for first, and a drawing that fails costs one image: the map must never stay black. */
 function frame() {
+  requestAnimationFrame(frame);
+  try {
+    drawFrame();
+  } catch (e) {
+    if (!frame.failed) console.error('map', e && e.stack);
+    frame.failed = true;
+  }
+}
+
+function drawFrame() {
   if (state.active && homePosition() && byId('set').hidden && byId('hg').hidden && byId('po').hidden) {
     resizeCanvas();
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     if (state.view === 'aim') drawAim();
     else drawMap();
   }
-  requestAnimationFrame(frame);
 }
 
 /* ── position ── */
@@ -162,6 +173,7 @@ function start() {
   setInterval(function () {
     pollSky();
     apply();
+    if (state.active) heavens();
   }, 6000);
   setInterval(function () {
     if (!state.active) return;

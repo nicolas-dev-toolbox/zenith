@@ -7,12 +7,15 @@ import { details } from './details.js';
 import { closeDialog } from './dialogs.js';
 import { vibrate } from './effects.js';
 import { leave } from './enter.js';
+import { guessClick, guessPage } from './guess.js';
 import { SPACE_LIGHTS } from './lights.js';
 import { showList, title } from './list.js';
 import { revealCards } from './reveal.js';
 import { spaceCatalogue } from './rows.js';
 import { ownWindow, showcase, showcasePage } from './showcase.js';
+import { enlistPage } from './squadron.js';
 import { state } from './state.js';
+import { fleetsPage, placesPage } from './travel.js';
 
 function pickDialog(slot) {
   state.drawToken++;
@@ -72,6 +75,10 @@ function showPage() {
   else if (s.k === 'vch') pickDialog(s);
   else if (s.k === 'rev') revealCards(s);
   else if (s.k === 'cie') airlinePage(s.a);
+  else if (s.k === 'squad') enlistPage(s);
+  else if (s.k === 'guess') guessPage();
+  else if (s.k === 'fleets') fleetsPage();
+  else if (s.k === 'places') placesPage();
   else details(s);
 }
 
@@ -163,6 +170,9 @@ byId('hg').addEventListener('click', function (e) {
   if (!b) return;
   var data = b.dataset,
     current = state.pageStack[state.pageStack.length - 1];
+  if (data.squad) return openPage({ k: 'squad', slot: +data.squad });
+  if (data.page) return openPage({ k: data.page });
+  if (data.guess) return guessClick(b);
   if (data.ca) {
     var ca = data.ca.split('|'),
       cz = { k: ca[0], id: ca[1], z: Game.r(ca[0], ca[1]) };

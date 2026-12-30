@@ -2,6 +2,7 @@
 import { escapeHtml } from './base.js';
 import { lastPass, lastPicture, medalBadge, rarityBadge, viewWith } from './cards.js';
 import { shortTitle } from './challenges.js';
+import { modelName } from './catalog.js';
 import { cardFamily, objectRow, spaceCatalogue, typeRow } from './rows.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
 
@@ -12,7 +13,7 @@ export function silhouetteOf(c) {
 export function placeholderImage(c) {
   if (c.k === 's') {
     var f = cardFamily(c.kd);
-    return f.flat ? '' : 'space/' + f.k + '-sun.webp';
+    return f.flat ? '' : 'space/' + modelName(f) + '-sun.webp';
   }
   var m = MODELS[c.id];
   return !m
@@ -103,7 +104,7 @@ export function visualOf(x) {
 export function modelFor(x) {
   if (x.k === 's') {
     var f = cardFamily((Col.get('s', x.id) || {}).kind);
-    return f.flat ? null : { d: { x: f.k, rot: f.rot }, f: '', sp: 1 };
+    return f.flat ? null : { d: { x: modelName(f), rot: f.rot }, f: '', sp: 1 };
   }
   var t = x.id,
     a = lastPass(t) || viewWith(t);

@@ -7,6 +7,7 @@ import { nowPos, observer } from './position.js';
 import { state } from './state.js';
 import { around, displayName, liveTarget, sorted } from './targets.js';
 import { ACCENT, LABEL_HALO } from './themes.js';
+import { drawHold, holdOn } from './witness.js';
 import { sunNow } from './weather.js';
 
 export function focalPixels() {
@@ -118,13 +119,16 @@ export function drawAim() {
   drawGrid(view);
   view.chosen = liveTarget(state.selectedId);
   view.aim = null;
+  view.centred = null;
 
   if (view.chosen) {
     drawAimRoute(view);
   }
   sorted().forEach(function (p) {
     var q = nowPos(p),
-      l = Sky.look(view.place, q.lat, q.lon, q.alt);
+      l = Sky.look(view.place, q.lat, q.lon, q.alt),
+      off = toScreen(view, l.az, l.el).off;
+    if (l.el > 3 && off < 6 && (!view.centred || off < view.centred.off)) view.centred = { p: p, off: off };
     if (l.el > 1 || p.id === state.selectedId)
       drawMark(
         view,
@@ -156,6 +160,7 @@ export function drawAim() {
     view.aim = toScreen(view, view.chosen.p.az, view.chosen.p.el);
   var good = view.aim && view.aim.off < 6;
   scope(view.aim, good);
+  drawHold(holdOn(view.centred && view.centred.p));
   aimCue(view.aim, good);
   if (good && !state.locked) {
     state.locked = true;

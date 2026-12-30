@@ -1,7 +1,7 @@
 /* What passed while the app was closed. */
 import { CLOSE_ICON, byId } from './base.js';
 import { cardRow, shortDay } from './cards.js';
-import { shownName } from './catalog.js';
+import { modelName, shownName } from './catalog.js';
 import { title } from './list.js';
 import { closeHangar, openPage } from './navigation.js';
 import { shortName } from './pictures.js';
@@ -34,7 +34,7 @@ function awayRow(pass) {
         ZENITH.fr(pass.alt / 1000) +
         ' km up' +
         (pass.d != null ? ', ' + ZENITH.sideText(pass.d) + '' : ''),
-      f.flat ? '' : 'space/' + f.k + '-sun.webp',
+      f.flat ? '' : 'space/' + modelName(f) + '-sun.webp',
       false,
       silhouette('*'),
       '',
