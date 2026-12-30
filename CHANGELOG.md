@@ -2,6 +2,19 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.42 (2026-12-30)
+
+- Logbook: a map of the world that fills up with the regions you find. Zoom, tap a stamp and it takes you there
+- Stamps: each one shows its region seen by satellite
+- Forecasts with a friend: same model, each under your own sky, who guesses best how many times it will pass? The closest wins the Forecast version of the card
+- Squadron: adding or removing a card is now obvious
+- Fleets in alphabetical order, with a search and a sort
+- Finder: the ring confirms more easily, and only what you can really see: outdoors, close enough, under the clouds
+- An aircraft about to enter: its own picture, no longer that of the last pass
+- The countdown no longer freezes when the signal of the aircraft is lost
+- On the map, names no longer cover each other
+- easyJet: the paint no longer carries the word NEO, false on an A319 or an A320
+
 ## 1.41 (2026-12-30)
 
 - The map no longer stays black when the phone is slow to start

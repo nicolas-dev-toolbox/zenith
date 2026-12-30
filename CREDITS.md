@@ -199,6 +199,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Douglas DC-6B | Lake Of Constance Hangar, Syd Adams, Ron Jensen | GPL-2.0 | https://github.com/FGMEMBERS/dc6 |
 | Douglas DC-8-63, KLM, period livery | Peter Brendth, Israel Hernandez, Liam Gathercole, Isaias Prestes, Bob Faulkner | GPL-2.0 | https://github.com/FGMEMBERS/dc8-63 |
 | Douglas DC-8-73, ATI, period livery | Bob Faulkner, Thomas Haigh, Isaias V. Prestes | GPL-2.0 | https://github.com/FGMEMBERS/dc8-73 |
+| easyJet, A319 / A320 / A20N / A321 / A21N livery | FlightGear and contributors, adapted by Zénith (tools/erase_paint.py) | GPL-2.0 | https://github.com/Angel-Informatico/atlaspop-models |
 | EgyptAir, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
 | El Al, B739 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/739 |
 | El Al, B789 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
@@ -471,6 +472,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a20n/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/a20n/liv/CCM-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/CSN-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/a20n/liv/EZY-2.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/erase_paint.py) |
 | `airliners/a20n/liv/HVN-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/IAW-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/a20n/liv/ISR-1.webp` | GPL-2.0 | Brett Harrison |

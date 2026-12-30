@@ -54,7 +54,7 @@
     z.className = 'ac';
     z.innerHTML =
       HEADER +
-      '<section class="he"><h1>What flies over you becomes a card</h1><p>Planes, helicopters, satellites, rocket stages, weather balloons. If they really cross your sky, they are yours.</p>' +
+      '<section class="he"><h1>What flies over you becomes a card</h1><p>Planes, helicopters, satellites, weather balloons, even shooting stars. If they really cross your sky, they are yours.</p>' +
       bt +
       '<div class="ev">' +
       an
@@ -85,7 +85,21 @@
       te('f1', 'The Space Station above the Earth') +
       te('f3', 'A Boeing 777 at sunset') +
       '</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>' +
+      '<section class="se"><h2>Every day, something to try</h2><p>Pick a squadron of five cards and see which ones fly today. Keep an aircraft in the ring of the finder, outdoors, and it confirms that you really saw it. Name a model from its shape. Collect the fleet of an airline, one registration after another.</p><div class="ra" tabindex="0">' +
+      te('squadron', 'The squadron of the day') +
+      te('finder', 'An Airbus held in the ring of the finder, confirmed') +
+      te('guess', 'Which model is this shape?') +
+      te('fleets', 'The fleets, airline by airline') +
+      '</div></section>' +
+      '<section class="se"><h2>A world map that fills up as you travel</h2><p>The first aircraft that passes above you in a new region lights it up on the map and leaves a stamp: the region itself, seen by satellite, cut along its borders. There are more than four thousand of them.</p><div class="ra" tabindex="0">' +
+      te('logbook-world', 'The map of the world with eight regions found') +
+      te('logbook-country', 'The United States, two regions out of 51') +
+      te('logbook-stamps', 'Stamps of Texas, Hokkaido, California and Bahia') +
+      '</div></section>' +
       '<section class="se du">' +
+      te('forecast', 'How many times will this Airbus pass above you?') +
+      '<div><h2>Challenge a friend</h2><p>You both have the same aircraft. How many times will it pass above you tomorrow? Each guesses for their own sky, and the closest wins a special version of the card. The other loses nothing.</p><p>And when the same aircraft flies over both of you on the same day, you share a relay.</p></div></section>' +
+      '<section class="se du iv">' +
       te('showcase', 'A showcase of nine cards') +
       '<div><h2>Show your friends your showcase</h2><p>Arrange your nine best cards, send your link, compare. Who caught what, and who got it first.</p><p>No account. Your profile is encrypted, and your position is never part of it.</p></div></section>' +
       '<section class="se"><h2>Five ways to look at the sky</h2><p>A map, a poster, a radar, a boarding pass, a cabin window.</p><div class="ra" tabindex="0">' +

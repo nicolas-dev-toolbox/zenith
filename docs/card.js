@@ -256,6 +256,12 @@ var Card = (function () {
         return '<path d="M44 236Q150 40 256 236" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 11"/><g fill="#ffd75e" stroke="#fff" stroke-width="3"><circle cx="44" cy="240" r="10"/><circle cx="256" cy="240" r="10"/></g>';
       },
     },
+    /* Forecast: the curve of the days, and the point that was right. */
+    512: {
+      x: function () {
+        return '<path d="M40 232L92 196L136 214L184 150L222 172L262 108" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="108" r="13" fill="none" stroke="#ffd75e" stroke-width="5"/><circle cx="262" cy="108" r="4" fill="#ffd75e"/>';
+      },
+    },
   };
   /* Monthly series: a palette and a pattern per month. */
   var PATTERNS = [

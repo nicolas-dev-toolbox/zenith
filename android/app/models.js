@@ -89,7 +89,7 @@ var LIV = {
     EIN: '1',
     EWG: '1',
     EWE: '1',
-    EZY: '1',
+    EZY: '2',
     FIN: '1',
     IBE: '1',
     IBS: '1',

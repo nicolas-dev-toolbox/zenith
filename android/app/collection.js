@@ -82,6 +82,26 @@ var Col = (function () {
     }
     lazy = 1;
   }
+  /* Passes per model and per local day, for the forecasts between friends. A month is enough. */
+  var KEPT_DAYS = 32;
+  function dayOf(t) {
+    return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);
+  }
+  function tally(type, t) {
+    var days = (data.g.dy = data.g.dy || {}),
+      mine = (days[type] = days[type] || {}),
+      j = dayOf(t);
+    mine[j] = (mine[j] || 0) + 1;
+    Object.keys(mine).forEach(function (d) {
+      if (d < dayOf(Date.now()) - KEPT_DAYS) delete mine[d];
+    });
+  }
+  function passes(type, from, count) {
+    var mine = (data.g.dy || {})[type] || {},
+      n = 0;
+    for (var d = from; d < from + count; d++) n += mine[d] || 0;
+    return n;
+  }
   /* o = circumstances of the first encounter: flight, registration, altitude. */
   function add(k, id, t, o) {
     if (!id) return false;
@@ -92,6 +112,7 @@ var Col = (function () {
       if (o) e.o = { c: o.call || '', g: o.reg || '', h: Math.round(o.alt || 0) };
     }
     e.n++;
+    if (k === 't') tally(id, t);
     e.l = Math.max(e.l || 0, t);
     return n;
   }
@@ -421,6 +442,8 @@ var Col = (function () {
     } catch (e) {}
   }
   return {
+    dayOf: dayOf,
+    passes: passes,
     fleet: fleet,
     eu: ownedTwin,
     trace: trace,

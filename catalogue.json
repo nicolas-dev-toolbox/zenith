@@ -2839,7 +2839,8 @@
    "HVN": "1",
    "ISR": "1",
    "TVF": "1",
-   "AZU": "1"
+   "AZU": "1",
+   "EZY": "2"
   },
   "b738": {
    "ARG": "1",
@@ -3611,6 +3612,12 @@
   "SEJ": [
    "B738",
    "B38M"
+  ],
+  "EZY": [
+   "A319",
+   "A320",
+   "A20N",
+   "A21N"
   ]
  },
  "spec": {
@@ -8013,6 +8020,10 @@
   "airliners/a20n/liv/CSN-1.webp": {
    "sha": "bbd79d3fd071754da257cef621c87d10dc09306070b5daa1e8a3be19015d3d66",
    "n": 194186
+  },
+  "airliners/a20n/liv/EZY-2.webp": {
+   "sha": "dc054018f3357e78339a64c2718d31adc7633c7d8992f9d1991bee0c8d5ba08b",
+   "n": 257520
   },
   "airliners/a20n/liv/HVN-1.webp": {
    "sha": "ad670381d225adc7b58cb0c1c054f4f913456482a9c96879aa304256cd856c97",
@@ -13319,12 +13330,12 @@
    "n": 7444
   },
   "thumbnails/EZY-A19N.webp": {
-   "sha": "6330d128baef54cd21353ff4b035b1127f5ce8b32a15dfa474f5c31c42218da6",
-   "n": 7696
+   "sha": "576f88036233435c197f7b54825f5c4e808a5f59b3e47b578c2c73f84cf11e69",
+   "n": 7590
   },
   "thumbnails/EZY-A321.webp": {
-   "sha": "3a493ee9434474f9261a2f6f8068b45b5d171c57f06db54c2307432e90eca537",
-   "n": 7240
+   "sha": "bf85b17520b5346d4d5234ed5bec13324ceb676f39cb0e0222b1021f3a132c46",
+   "n": 7070
   },
   "thumbnails/F104.webp": {
    "sha": "cb704e3dc007aa41fd1bf798cd9b031a2c6a4418a083dc3cc7a4e42ce964b038",
@@ -28557,6 +28568,15 @@
    "url": "https://github.com/Devansh1007/FG-A320-Livery",
    "files": [
     "airliners/at72/liv/AZU-1.webp"
+   ]
+  },
+  {
+   "name": "easyJet, A319 / A320 / A20N / A321 / A21N livery",
+   "author": "FlightGear and contributors, adapted by Zénith (tools/erase_paint.py)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/Angel-Informatico/atlaspop-models",
+   "files": [
+    "airliners/a20n/liv/EZY-2.webp"
    ]
   }
  ],

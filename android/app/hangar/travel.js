@@ -1,13 +1,13 @@
-/* Two long collections: the fleets (every single aircraft of an airline) and the logbook (one stamp per region of the world). */
+/* The fleets: every single aircraft of an airline, by registration. The logbook has its own file. */
 import { BACK_ICON, byId, escapeHtml } from './base.js';
 import { shortDay } from './cards.js';
-import { shownName } from './catalog.js';
+import { matchesQuery, shownName } from './catalog.js';
 import { gauge } from './challenges.js';
 import { title } from './list.js';
 import { goBack } from './navigation.js';
 import { silhouette, thumbnailFor } from './silhouettes.js';
 import { state } from './state.js';
-import { country, fullTitle } from './world.js';
+import { fullTitle } from './world.js';
 
 function row(attributes, picture, label, detail) {
   return `<button class="hr li" ${attributes}><span class="nw">${picture}</span><span class="tx"><b>${escapeHtml(label)}</b><small>${escapeHtml(detail)}</small></span></button>`;
@@ -42,7 +42,7 @@ export function fleetsRow() {
   );
 }
 
-function header(name, intro) {
+export function header(name, intro) {
   state.drawToken++;
   const page = byId('hg');
   page.className = 'page';
@@ -56,20 +56,41 @@ function header(name, intro) {
   return page;
 }
 
+const SORTS = {
+  az: (x, y) => fullTitle(x.a).localeCompare(fullTitle(y.a), LG),
+  big: (x, y) => y.n - x.n || y.l - x.l,
+  new: (x, y) => y.l - x.l,
+};
+let fleetSort = 'az';
+
 export function fleetsPage() {
-  const fleets = Play.fleets(),
+  const all = Play.fleets(),
     page = header(
       'Fleets',
-      fleets.length
+      all.length
         ? 'Each aircraft has its registration. How many of each airline have flown above you?'
         : 'Each aircraft has its registration. They will line up here as soon as an airliner passes above you.',
     );
-  let shown = 0;
-  page.insertAdjacentHTML('beforeend', '<div class="gr" id="fll"></div>');
+  let shown = 0,
+    found = all;
+  page.insertAdjacentHTML(
+    'beforeend',
+    (all.length > 1
+      ? '<input id="sqq" type="search" placeholder="Airline, country" aria-label="Search an airline"><div class="opt" id="fls">' +
+        [
+          ['az', 'A to Z'],
+          ['big', 'Largest'],
+          ['new', 'Latest seen'],
+        ]
+          .map((s) => `<button data-sort="${s[0]}">${s[1]}</button>`)
+          .join('') +
+        '</div>'
+      : '') + '<div class="gr" id="fll"></div>',
+  );
   const more = () => {
     byId('fll').insertAdjacentHTML(
       'beforeend',
-      fleets
+      found
         .slice(shown, shown + 40)
         .map((f) =>
           row(
@@ -83,9 +104,30 @@ export function fleetsPage() {
     );
     shown += 40;
   };
-  more();
+  const refresh = () => {
+    state.query = all.length > 1 ? byId('sqq').value : '';
+    found = all
+      .filter((f) => matchesQuery([fullTitle(f.a), f.a, AIRLINES[f.a] || '', (CIE[f.a] || [])[1] || ''].join(' ')))
+      .sort(SORTS[fleetSort]);
+    state.query = '';
+    shown = 0;
+    byId('fll').innerHTML = found.length ? '' : '<p class="nt">No airline by that name.</p>';
+    page.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('on', b.dataset.sort === fleetSort));
+    more();
+  };
+  refresh();
+  if (all.length > 1) {
+    byId('sqq').oninput = refresh;
+    byId('fls').onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      e.stopPropagation();
+      fleetSort = b.dataset.sort;
+      refresh();
+    };
+  }
   page.onscroll = () => {
-    if (byId('fll') && shown < fleets.length && page.scrollTop + page.clientHeight > page.scrollHeight - 900) more();
+    if (byId('fll') && shown < found.length && page.scrollTop + page.clientHeight > page.scrollHeight - 900) more();
   };
 }
 
@@ -119,54 +161,6 @@ export function fleetHtml(code) {
   );
 }
 
-/* Name of a country in the language of the app. */
-function countryName(code) {
-  try {
-    return new Intl.DisplayNames([LG], { type: 'region' }).of(code);
-  } catch (e) {
-    return code || '';
-  }
-}
-
-/* An ink stamp: its shape, its colour and its tilt come from the code of the region, always the same. */
-const INKS = ['#b3301f', '#165a96', '#1f6e45', '#6f3496', '#9a5a10', '#0c6a73'],
-  FRAMES = [
-    '<circle cx="80" cy="60" r="56" stroke-width="3"/><circle cx="80" cy="60" r="50" stroke-width="1"/>',
-    '<rect x="8" y="12" width="144" height="96" rx="6" stroke-width="3"/><rect x="14" y="18" width="132" height="84" rx="2" stroke-width="1"/>',
-    '<path d="M44 6H116L152 36V84L116 114H44L8 84V36Z" stroke-width="3"/><path d="M47 13H113L145 39V81L113 107H47L15 81V39Z" stroke-width="1"/>',
-  ],
-  /* Room for a line of text inside each frame. */
-  WIDTHS = [84, 122, 112];
-
-function wordLines(name, longest) {
-  return name.split(/(?<=[ -])/).reduce((lines, word) => {
-    const last = lines.length - 1;
-    if (last >= 0 && (lines[last] + word).trim().length <= longest) lines[last] += word;
-    else lines.push(word);
-    return lines;
-  }, []);
-}
-
-function stampHtml(place) {
-  const seed = [...place.i].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7),
-    shape = seed % FRAMES.length,
-    tilt = ((seed >> 3) % 17) - 8,
-    name = place.m || place.i,
-    lines = wordLines(name, name.length > 20 ? 14 : 13).slice(0, 3),
-    size = Math.min(lines.length > 2 ? 13 : 19, WIDTHS[shape] / (Math.max(...lines.map((l) => l.trim().length)) * 0.6)),
-    text = (y, px, weight, content) =>
-      `<text x="80" y="${y}" font-size="${px}" font-weight="${weight}" text-anchor="middle">${escapeHtml(content)}</text>`,
-    top = 66 - ((lines.length - 1) * size * 1.05) / 2;
-  return (
-    `<div class="stp" style="--ink:${INKS[(seed >> 5) % INKS.length]}"><svg viewBox="0 0 160 120" role="img" aria-label="${escapeHtml(name)}" style="transform:rotate(${tilt}deg)">` +
-    `<g fill="none" stroke="currentColor">${FRAMES[shape]}</g>` +
-    text(35, 9.5, 600, countryName(place.c)) +
-    lines.map((l, i) => text(top + i * size * 1.05, size.toFixed(1), 800, l.trim())).join('') +
-    text(93, 10, 500, new Date(place.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' })) +
-    `</svg><small>${PHR(place.n > 1 ? '{0} passes' : '{0} pass', ZENITH.fr(place.n))}</small></div>`
-  );
-}
-
 export function placesRow() {
   const places = Play.places();
   return row(
@@ -179,14 +173,4 @@ export function placesRow() {
           places[0].m
       : 'One stamp per region of the world',
   );
-}
-
-export function placesPage() {
-  const places = Play.places();
-  header(
-    'Logbook',
-    places.length
-      ? 'One stamp per region where an aircraft passed above you while the app was open. Take it along when you travel.'
-      : 'Your first stamp arrives with the next aircraft that passes above you while the app is open.',
-  ).insertAdjacentHTML('beforeend', '<div class="stps">' + places.map(stampHtml).join('') + '</div>');
 }

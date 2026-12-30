@@ -46,6 +46,7 @@ public class MainActivity extends Activity implements SensorEventListener {
   boolean wantSensors = false;
   final float[] rot = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
   volatile int accuracy = 3;
+  volatile float light = -1;
   volatile boolean gotRot = false;
   volatile String target = "";
 
@@ -319,6 +320,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         for (float f : rot) b.append(f).append(',');
       }
       return b.append(accuracy).toString();
+    }
+
+    /** Light received (lux), -1 without a sensor: tells the outdoors from a room. */
+    @JavascriptInterface
+    public double light() {
+      return light;
     }
 
     @JavascriptInterface
@@ -748,6 +755,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     sm.unregisterListener(this);
     if (!on) {
       gotRot = false;
+      light = -1;
       return;
     }
     Sensor r = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR),
@@ -758,10 +766,13 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     sm.registerListener(this, r, SensorManager.SENSOR_DELAY_GAME);
     if (m != null) sm.registerListener(this, m, SensorManager.SENSOR_DELAY_NORMAL);
+    Sensor l = sm.getDefaultSensor(Sensor.TYPE_LIGHT);
+    if (l != null) sm.registerListener(this, l, SensorManager.SENSOR_DELAY_NORMAL);
   }
 
   @Override
   public void onSensorChanged(SensorEvent e) {
+    if (e.sensor.getType() == Sensor.TYPE_LIGHT) light = e.values[0];
     if (e.sensor.getType() != Sensor.TYPE_ROTATION_VECTOR) return;
     synchronized (rot) {
       SensorManager.getRotationMatrixFromVector(rot, e.values);

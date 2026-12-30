@@ -96,6 +96,7 @@ window.ZENITH = {
   upcoming: function () {
     return upcoming;
   },
+  json: httpGetJson,
   passes: function () {
     return state.passes;
   },

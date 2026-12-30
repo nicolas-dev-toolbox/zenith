@@ -1,6 +1,6 @@
 /* Times and directions in words. */
 import { reach } from './config.js';
-import { homePosition, nowPos } from './position.js';
+import { homePosition, lost, nowPos } from './position.js';
 import { state } from './state.js';
 
 export function withArticle(a) {
@@ -39,7 +39,7 @@ export function nextPass() {
   var best = null,
     h = homePosition();
   Object.values(state.planes).forEach(function (plane) {
-    if (!plane.seen || plane.gs < 30) return;
+    if (!plane.seen || plane.gs < 30 || lost(plane)) return;
     var q = nowPos(plane),
       e = Sky.en(h, q.lat, q.lon),
       v = (plane.gs * 1.852) / 3600,

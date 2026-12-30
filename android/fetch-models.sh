@@ -13,5 +13,6 @@ for i in json.loads(b[20:20+n]).get('images',[]):
     if i.get('uri'): print(i['uri'].replace('%20',' '))
 P
 done
-for l in a20n/AFR-1 a20n/EZY-1 a20n/WZZ-1 a20n/BAW-1 a20n/DLH-1 a20n/SWR-1 a20n/IBE-1 a20n/IBS-1 a20n/TAP-1 a20n/EIN-1 a20n/EWG-1 a20n/SAS-1 a20n/AUA-1 a20n/PGT-1 a20n/THY-1 b738/RYR-1 b738/KLM-3 b738/EXS-1 b738/TUI-2 b738/THY-2 b737/RAM-1 b737/KLM-3 e190/KLC-1; do get ${l%%/*}/liv/${l##*/}.webp; done
+for l in a20n/AFR-1 a20n/WZZ-1 a20n/BAW-1 a20n/DLH-1 a20n/SWR-1 a20n/IBE-1 a20n/IBS-1 a20n/TAP-1 a20n/EIN-1 a20n/EWG-1 a20n/SAS-1 a20n/AUA-1 a20n/PGT-1 a20n/THY-1 b738/RYR-1 b738/KLM-3 b738/EXS-1 b738/TUI-2 b738/THY-2 b737/RAM-1 b737/KLM-3 e190/KLC-1; do get ${l%%/*}/liv/${l##*/}.webp; done
+rm -f $D/a20n/liv/EZY-1.webp; cp ../airliners/a20n/liv/EZY-2.webp $D/a20n/liv/ # without the NEO marking, false on most of the fleet
 du -sh $D
