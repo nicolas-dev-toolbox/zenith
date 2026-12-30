@@ -4112,7 +4112,8 @@
   "BL8 BE23 C320 PA38 LA4 COL3 EN28": "BL8, BE23 and C320 are drawn in tools/series4.py and compared, not published: range (BL8) or year of the first flight (BE23, C320) not found; the others: photos seen in aeroguesser/Aircraft-Library, year of the first flight missing",
   "C206": "real difference with the published T206 is only the engine: to be drawn with an earlier nose",
   "SBR1 HA4T": "photos seen in aeroguesser/Aircraft-Library, dimensions found, not drawn yet",
-  "DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo"
+  "DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo",
+  "FA7X F900": "engine cowlings drawn inside out (tools/aircraft.py, red in test/gaps.js --images): nothing to see on the render, to be turned over as in tools/series3.py centre()"
  },
  "drawn_series4": {
   "note": "drawn with tools/series4.py (YK40, YK42: series3.py); sources of the dimensions and of the figures",
