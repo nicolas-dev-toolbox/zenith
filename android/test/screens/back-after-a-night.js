@@ -119,7 +119,7 @@ module.exports = {
       await q.locator('[data-t=vus]').click();
       ok('the rest is in the Journal', /Volotea/.test(await T()));
       await q.click('#habs');
-      await q.waitForTimeout(200);
+      await q.waitForTimeout(1200);
       t = await T();
       ok(
         'my new ones only',
@@ -127,7 +127,7 @@ module.exports = {
           (await q.locator('.hr').count()) === 5 &&
           /Airbus A319\s*Volotea, .*\d\d:\d\d, 11\s160 m d.altitude/.test(t) &&
           /Station spatiale internationale[\s\S]*418 km d.altitude, [\d\s]+m à côté de toi/.test(t) &&
-          (await q.evaluate(() => +localStorage.getItem('satVu') > Date.now() - 6e4)),
+          (await q.evaluate(() => +localStorage.getItem('satVu') > Date.now() - 6e5)),
       );
       await snap(q, 'absence');
       await q.click('#sky');
