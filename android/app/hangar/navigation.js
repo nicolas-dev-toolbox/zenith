@@ -115,6 +115,8 @@ export function goBack() {
 }
 
 export function closeHangar() {
+  /* Pack left closed: what joined it meanwhile waits with the rest, instead of offering the pack again at once. */
+  if (byId('pq')) ZENITH.propose();
   window.Plane && window.Plane.stop();
   state.drawToken++;
   state.pageStack = [];

@@ -568,10 +568,10 @@ module.exports = {
         );
       ok('waiting card: opened at start', await R());
       await snap(q, 'direct');
+      /* A card that joins the pack while it is on screen waits too. */
+      await q.evaluate(() => Col.plane({ id: 'late', type: 'C172', call: '', reg: 'F-LATE', d: 3 }, Date.now()));
       await q.click('#rs');
-      await q.waitForTimeout(600);
-      if (await R()) await q.click('#rs');
-      await q.waitForTimeout(600);
+      await q.waitForTimeout(500);
       ok('put off: not offered again in a loop', !(await R()));
       const n = +(await q.getAttribute('#hangar', 'data-n'));
       ok('badge on the Hangar ' + n, n >= 1);

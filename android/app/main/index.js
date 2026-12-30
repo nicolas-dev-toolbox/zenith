@@ -1,7 +1,7 @@
 /* The app. window.ZENITH is what the other scripts may use. */
 import { awayPasses, awayPeriod, catchUp, showAwayPasses } from './away.js';
 import { byId, escapeHtml, formatNumber, native, toast } from './base.js';
-import { badgeDot, collect, present } from './collecting.js';
+import { badgeDot, collect, present, propose } from './collecting.js';
 import { cfg } from './config.js';
 import { metresText, sideText } from './distances.js';
 import { TEXT_SIZES, setBigText } from './fitted-text.js';
@@ -43,6 +43,7 @@ import './demo.js';
 
 window.ZENITH = {
   present: present,
+  propose: propose,
   badgeDot: badgeDot,
   sideText: sideText,
   metresText: metresText,
