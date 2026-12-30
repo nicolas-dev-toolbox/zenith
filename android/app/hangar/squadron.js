@@ -37,7 +37,7 @@ function slotHtml(squadron, i) {
     `<div class="slot"><button class="hr kc z${z}${cardLook('t', type)}" ` +
     (flown ? `data-ca="t|${escapeHtml(type)}"` : `data-squad="${i}"`) +
     `><span class="nw">${visualOf({ k: 't', id: type })}${rarityBadge(z)}</span>${flown ? TICK : ''}<span class="tx"><b>${name}</b><small>` +
-    (flown ? 'Flew at ' + clock(flown[0]) : '+' + Play.progress(type) + ' towards its medal') +
+    (flown ? PHR('Flew at {0}, earned', clock(flown[0])) : '+' + Play.progress(type) + ' towards its medal') +
     '</small></span></button>' +
     (flown
       ? ''
@@ -59,7 +59,10 @@ export function squadronHtml() {
     (chosen
       ? flown === Play.SLOTS
         ? 'All five have flown. Well done!'
-        : 'If one of them flies above you today, its card moves forward and earns ' + Play.FLOWN + ' points.'
+        : 'If one of them flies above you today, its card moves forward and earns ' +
+          Play.FLOWN +
+          ' points.' +
+          (flown ? ' Those that have flown stay until tomorrow.' : '')
       : 'Choose five of your cards. If one flies above you today, it moves forward: the rarer it is here, the more it gains.') +
     `</p><div class="vt">${slots}</div>`
   );

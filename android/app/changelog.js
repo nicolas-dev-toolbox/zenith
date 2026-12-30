@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.43',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'World map: every country splits into its regions when you zoom in or tap it, not only those where you found one',
+        'Squadron: the cards that have flown say that they stay until tomorrow',
+      ],
+      fr: [
+        'Mappemonde : chaque pays se découpe en régions quand tu zoomes ou que tu le touches, pas seulement ceux où tu en as trouvé',
+        'Escadrille : les cartes déjà passées disent qu’elles restent jusqu’à demain',
+      ],
+      es: [
+        'Mapamundi: cada país se divide en regiones al hacer zoom o tocarlo, no solo aquellos donde encontraste alguna',
+        'Escuadrilla: las cartas que ya pasaron dicen que se quedan hasta mañana',
+      ],
+      de: [
+        'Weltkarte: Jedes Land zeigt seine Regionen, wenn du hineinzoomst oder es antippst, nicht nur die mit Funden',
+        'Staffel: Geflogene Karten sagen, dass sie bis morgen bleiben',
+      ],
+      it: [
+        'Mappamondo: ogni paese si divide in regioni quando lo ingrandisci o lo tocchi, non solo quelli dove ne hai trovata una',
+        'Squadriglia: le carte già passate dicono che restano fino a domani',
+      ],
+      pt: [
+        'Mapa-múndi: cada país divide-se em regiões quando fazes zoom ou lhe tocas, não só aqueles onde encontraste alguma',
+        'Esquadrilha: as cartas que já passaram dizem que ficam até amanhã',
+      ],
+      nl: [
+        'Wereldkaart: elk land toont zijn regio’s als je inzoomt of erop tikt, niet alleen waar je er een vond',
+        'Eskader: kaarten die al voorbijkwamen zeggen dat ze tot morgen blijven',
+      ],
+    },
+  },
+  {
     version: '1.42',
     date: '2026-12-30',
     notes: {

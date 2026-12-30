@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.43 (2026-12-30)
+
+- World map: every country splits into its regions when you zoom in or tap it, not only those where you found one
+- Squadron: the cards that have flown say that they stay until tomorrow
+
 ## 1.42 (2026-12-30)
 
 - Logbook: a map of the world that fills up with the regions you find. Zoom, tap a stamp and it takes you there

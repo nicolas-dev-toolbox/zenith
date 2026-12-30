@@ -1598,7 +1598,6 @@
   "Yes, +": "Ja, +",
   "It was {0}. ": "Het was: {0}. ",
   "See the result": "Bekijk het resultaat",
-  "Flew at ": "Vloog om ",
   " towards its medal": " naar zijn medaille",
   "All five have flown. Well done!": "Alle vijf hebben gevlogen. Goed gedaan!",
   "If one of them flies above you today, its card moves forward and earns ": "Als een ervan vandaag boven jou vliegt, gaat zijn kaart vooruit en levert dat op: ",
@@ -1742,7 +1741,9 @@
   "{0} of {1} regions": "{0} van {1} regio’s",
   "{0} regions": "{0} regio’s",
   "{0} region": "{0} regio",
-  "Images: Esri, Vantor, Earthstar Geographics.": "Beelden: Esri, Vantor, Earthstar Geographics."
+  "Images: Esri, Vantor, Earthstar Geographics.": "Beelden: Esri, Vantor, Earthstar Geographics.",
+  "Flew at {0}, earned": "Om {0} gepasseerd, verdiend",
+  " Those that have flown stay until tomorrow.": " Wat al voorbijkwam blijft tot morgen."
  },
  "catalogue": {
   "speed": "snelheid",
