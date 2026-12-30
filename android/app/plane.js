@@ -1087,6 +1087,7 @@ async function live(box, def, file, light, opt) {
       new Promise((q) => setTimeout(q, 3000)),
     ]);
   } catch (e) {}
+  await uploadTextures(view);
   if (current !== view.me) {
     view.built.end();
     return false;
@@ -1094,7 +1095,6 @@ async function live(box, def, file, light, opt) {
   view.me.B = view.built;
   view.element = renderer.domElement;
   view.element.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
-  view.box.appendChild(view.element);
   view.cam = view.me.cam = new T.PerspectiveCamera(24, 1, view.built.R / 100, view.built.R * 40);
   if (light.rain && !view.opt.space) {
     view.me.rain = rainy(view.built.R, view.built.c);
@@ -1111,11 +1111,27 @@ async function live(box, def, file, light, opt) {
   view.pixelRatio = 2;
   view.width = 0;
   view.height = 0;
-  view.last = performance.now();
+  view.last = performance.now() - 40;
   moveModel(view);
-
-  requestAnimationFrame(drawFrame.bind(null, view));
+  /* Drawn before it is shown: the canvas is shared, it still holds the last model of another screen. */
+  drawFrame(view, performance.now());
+  view.box.appendChild(view.element);
   return { len: view.built.z.x, span: view.built.z.z };
+}
+
+/* One texture per frame: sent all together with the first image, they held up the screen. */
+async function uploadTextures(view) {
+  const found = new Set();
+  view.built.s.traverse((m) => {
+    for (const material of [].concat(m.material || []))
+      for (const name of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'])
+        if (material[name] && material[name].image) found.add(material[name]);
+  });
+  for (const texture of found) {
+    if (current !== view.me) return;
+    renderer.initTexture(texture);
+    await new Promise((done) => setTimeout(done, 0));
+  }
 }
 
 function moveModel(view) {

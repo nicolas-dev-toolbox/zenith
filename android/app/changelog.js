@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.40',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Map: each aircraft has its own shape. A helicopter looks like a helicopter; propeller aircraft, fighters, gliders, balloons, drones and rocket stages too',
+        'Showcase: the large card no longer shows another aircraft for an instant before its 3D model',
+      ],
+      fr: [
+        'Carte : chaque appareil a sa propre silhouette. Un hélico ressemble à un hélico ; avions à hélices, chasseurs, planeurs, ballons, drones et étages de fusée aussi',
+        'Vitrine : la grande carte ne montre plus un autre avion pendant un instant avant son modèle 3D',
+      ],
+      es: [
+        'Mapa: cada aparato tiene su propia silueta. Un helicóptero parece un helicóptero; también los aviones de hélice, cazas, planeadores, globos, drones y etapas de cohete',
+        'Vitrina: la carta grande ya no muestra otro avión por un instante antes de su modelo 3D',
+      ],
+      de: [
+        'Karte: jedes Fluggerät hat seine eigene Form. Ein Hubschrauber sieht aus wie ein Hubschrauber; Propellerflugzeuge, Kampfjets, Segelflugzeuge, Ballons, Drohnen und Raketenstufen ebenso',
+        'Vitrine: die große Karte zeigt nicht mehr kurz ein anderes Flugzeug vor ihrem 3D-Modell',
+      ],
+      it: [
+        'Mappa: ogni velivolo ha la sua sagoma. Un elicottero sembra un elicottero; anche aerei a elica, caccia, alianti, palloni, droni e stadi di razzo',
+        'Vetrina: la carta grande non mostra più per un istante un altro aereo prima del suo modello 3D',
+      ],
+      pt: [
+        'Mapa: cada aparelho tem a sua silhueta. Um helicóptero parece um helicóptero; aviões a hélice, caças, planadores, balões, drones e andares de foguetão também',
+        'Vitrina: a carta grande já não mostra outro avião por um instante antes do seu modelo 3D',
+      ],
+      nl: [
+        'Kaart: elk toestel heeft zijn eigen vorm. Een helikopter lijkt op een helikopter; propellervliegtuigen, gevechtsvliegtuigen, zweefvliegtuigen, ballonnen, drones en rakettrappen ook',
+        'Vitrine: de grote kaart toont niet meer heel even een ander vliegtuig vóór haar 3D-model',
+      ],
+    },
+  },
+  {
     version: '1.39',
     date: '2026-12-30',
     notes: {

@@ -48,14 +48,19 @@ SILHOUETTES.VOI =
 SILHOUETTES.DRO =
   'M24 12a13 13 0 1 0 5 25l12 12v4L29 65a13 13 0 1 0 6 6l11-11h8l11 11a13 13 0 1 0 6-6L59 53v-4l12-12a13 13 0 1 0-6-6L54 42h-8L35 31A13 13 0 0 0 24 12z';
 
+/* Drawing that suits a type, everywhere: Hangar, Sky and map. '*' = a space object. */
+export function silhouetteKey(t) {
+  if (FAM[t] && FAM[t].i) return FAM[t].i;
+  if (t === '*') return 'S';
+  var g = GLO[t];
+  if (!g) return 'J';
+  if (g.c === 'G' || g.c === 'V') return 'H';
+  if (g.c === 'J' && RARE.t[t] && RARE.t[t].u === 'M' && g.m[0] !== '4') return 'D';
+  return SILHOUETTES[g.c] ? g.c : 'P';
+}
+
 export function silhouette(t) {
-  if (FAM[t] && FAM[t].i)
-    return '<svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><path d="' + SILHOUETTES[FAM[t].i] + '"/></svg>';
-  var g = GLO[t],
-    c = g ? (g.c === 'J' && RARE.t[t] && RARE.t[t].u === 'M' && g.m[0] !== '4' ? 'D' : g.c) : t === '*' ? 'S' : 'J';
   return (
-    '<svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><path d="' +
-    (SILHOUETTES[c === 'G' || c === 'V' ? 'H' : c] || SILHOUETTES.P) +
-    '"/></svg>'
+    '<svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><path d="' + SILHOUETTES[silhouetteKey(t)] + '"/></svg>'
   );
 }

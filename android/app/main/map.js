@@ -2,6 +2,7 @@
 import { byId, ctx, formatNumber } from './base.js';
 import { cfg } from './config.js';
 import { clampZoom, compactMap, frameOf, project, topInset, whole, worldSize } from './map-camera.js';
+import { drawAircraft, drawSpaceObject, shapeOf } from './map-shapes.js';
 import { layerTiles } from './map-tiles.js';
 import { hasModel3d, modelPicture } from './pictures.js';
 import { nowPos } from './position.js';
@@ -31,23 +32,6 @@ export function satTrack(s) {
   return s.gt.l;
 }
 
-var PLANE_SHAPE = new Path2D(
-  'M0-15C1.800-15 2.600-11 2.600-7.500L2.600-4 15 4.500 15 7.500 2.600 4 2 10 6 13 6 15 0 13.500-6 15-6 13-2 10-2.600 4-15 7.500-15 4.500-2.600-4-2.600-7.500C-2.600-11-1.800-15 0-15Z',
-);
-function plane(X, Y, a, s, c) {
-  ctx.save();
-  ctx.translate(X, Y);
-  ctx.rotate(a);
-  ctx.scale(s, s);
-  ctx.lineWidth = 3 / s;
-  ctx.strokeStyle = LABEL_HALO;
-  ctx.lineJoin = 'round';
-  ctx.stroke(PLANE_SHAPE);
-  ctx.fillStyle = c;
-  ctx.fill(PLANE_SHAPE);
-  ctx.restore();
-}
-
 /* Heading still unknown: a dot, never an aircraft turned at random. */
 function circleAt(X, Y, r, c) {
   ctx.beginPath();
@@ -60,31 +44,10 @@ function circleAt(X, Y, r, c) {
   return r;
 }
 
-var BALLOON_SHAPE = new Path2D(
-  'M0-15C6.500-15 10-10.500 10-5.500 10 0 4 4.500 1 6.500L1 10 3.500 10 3.500 15-3.500 15-3.500 10-1 10-1 6.500C-4 4.500-10 0-10-5.500-10-10.500-6.500-15 0-15Z',
-);
-/* A balloon points nowhere: never rotated. */
-function isBalloon(p) {
-  return p && FAM[p.type] && FAM[p.type].i === 'BAL';
-}
-
-function balloon(X, Y, s, c) {
-  ctx.save();
-  ctx.translate(X, Y);
-  ctx.scale(s, s);
-  ctx.lineWidth = 3 / s;
-  ctx.strokeStyle = LABEL_HALO;
-  ctx.lineJoin = 'round';
-  ctx.stroke(BALLOON_SHAPE);
-  ctx.fillStyle = c;
-  ctx.fill(BALLOON_SHAPE);
-  ctx.restore();
-}
-
+/* Heading unknown: a dot, except for what points nowhere anyway (a balloon). */
 function aircraft(p, X, Y, s) {
-  if (isBalloon(p)) balloon(X, Y, s, '#fff');
-  else if (p.blur) circleAt(X, Y, 7 * s, '#fff');
-  else plane(X, Y, (p.track * Math.PI) / 180, s, '#fff');
+  if (p.blur && shapeOf(p.type).turns) circleAt(X, Y, 7 * s, '#fff');
+  else drawAircraft(p.type, X, Y, p.track, s, '#fff');
 }
 
 export function label(s, X, Y, o) {
@@ -115,33 +78,6 @@ function drawPosition(X, Y) {
   ctx.beginPath();
   ctx.arc(X, Y, 3, 0, 7);
   ctx.fill();
-}
-
-function drawSatellite(X, Y, s, color) {
-  ctx.save();
-  ctx.translate(X, Y);
-  ctx.rotate(-0.6);
-  ctx.scale(s, s);
-  [
-    [-16, -5, 10, 10],
-    [6, -5, 10, 10],
-    [-4, -2, 8, 4],
-    [-3, -7, 6, 14],
-  ].forEach(function (r) {
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = LABEL_HALO;
-    ctx.strokeRect(r[0], r[1], r[2], r[3]);
-  });
-  ctx.fillStyle = color;
-  [
-    [-16, -5, 10, 10],
-    [6, -5, 10, 10],
-    [-4, -2, 8, 4],
-    [-3, -7, 6, 14],
-  ].forEach(function (r) {
-    ctx.fillRect(r[0], r[1], r[2], r[3]);
-  });
-  ctx.restore();
 }
 
 function tracePath(pts) {
@@ -209,12 +145,8 @@ function drawHero(X, Y, angle, t) {
       image.src = u;
     }
   }
-  if (isBalloon(t)) {
-    balloon(X, Y, Math.max(1.4, size / 44), ACCENT);
-    return size / 2;
-  }
-  if (!image || !image.complete || !image.naturalWidth) {
-    plane(X, Y, angle, Math.max(1.4, size / 44), ACCENT);
+  if (!shapeOf(t.type).turns || !image || !image.complete || !image.naturalWidth) {
+    drawAircraft(t.type, X, Y, t.track, Math.max(1.4, size / 44), ACCENT);
     return size / 2;
   }
   ctx.save();
@@ -222,7 +154,7 @@ function drawHero(X, Y, angle, t) {
   ctx.rotate(angle);
   ctx.scale(size / 33, size / 33);
   ctx.fillStyle = 'rgba(0,0,0,.32)';
-  ctx.fill(PLANE_SHAPE);
+  ctx.fill(shapeOf(t.type).path);
   ctx.restore();
   ctx.save();
   ctx.translate(X, Y);
@@ -437,7 +369,7 @@ function drawTargets(view) {
       g = S0 ? view.satellite : v.p,
       a = project(g.lat, g.lon);
     if (a[0] < -30 || a[1] < -30 || a[0] > state.canvasWidth + 30 || a[1] > state.canvasHeight + 30) return;
-    drawSatellite(a[0], a[1], S0 ? 1.2 : 0.9, S0 ? ACCENT : '#fff');
+    drawSpaceObject(Col.kind(v), a[0], a[1], S0 ? 1.2 : 0.9, S0 ? ACCENT : '#fff');
     label(v.name, a[0], a[1] + 26, { b: S0, s: 12 });
     state.tapTargets.push([a[0], a[1], v.id]);
   });

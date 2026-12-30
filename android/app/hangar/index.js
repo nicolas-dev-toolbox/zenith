@@ -9,7 +9,7 @@ import { closeHangar, goBack, isDark, openHangar } from './navigation.js';
 import { cardPicture, placeholderImage, silhouetteOf } from './pictures.js';
 import { cardFamily, spaceCatalogue } from './rows.js';
 import { EMPTY_GRID, ownWindow, showcasePage } from './showcase.js';
-import { SILHOUETTES, thumbnailFor } from './silhouettes.js';
+import { SILHOUETTES, silhouetteKey, thumbnailFor } from './silhouettes.js';
 import { state } from './state.js';
 import { ALL_AIRLINES, ALL_TYPES } from './world.js';
 import './filters.js';
@@ -36,6 +36,7 @@ window.Hangar = {
   },
   empty: EMPTY_GRID,
   SIL: SILHOUETTES,
+  silhouetteKey: silhouetteKey,
   cardPicture: cardPicture,
   shortTitle: shortTitle,
   pimg: placeholderImage,

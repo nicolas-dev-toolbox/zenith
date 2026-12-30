@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.40 (2026-12-30)
+
+- Map: each aircraft has its own shape. A helicopter looks like a helicopter; propeller aircraft, fighters, gliders, balloons, drones and rocket stages too
+- Showcase: the large card no longer shows another aircraft for an instant before its 3D model
+
 ## 1.39 (2026-12-30)
 
 - Satellites missed since version 1.35 are recovered: it moved on without counting them. The first opening looks again at that time and gives their cards
