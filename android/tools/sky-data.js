@@ -35,7 +35,7 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10),
 
 /* Columns are found by their name: "+/-" columns sit between them. */
 function parseMeteors(text) {
-  const lines = text.split(/\r?\n/),
+  const lines = text.split(/[\r\n]+/),
     titles = lines.find((l) => /LatBeg/.test(l) && /HtEnd/.test(l));
   if (!titles) return [];
   const names = titles
