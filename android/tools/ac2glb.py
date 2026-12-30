@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FlightGear aircraft (.ac + XML animations) to .glb for Zénith (modeles/x3d).
+"""FlightGear aircraft (.ac + XML animations) to .glb for Zénith (published/x3d).
 
   pip install --break-system-packages numpy pillow embreex scipy pyfqmr
   python3 -I tools/ac2glb.py <aircraft folder> <x-set.xml | model.xml | model.ac> <output.glb> [option=value ...]
@@ -10,27 +10,27 @@ panel...), inside-out faces flipped, windows opaque and dark, webp 1024 textures
 real scale, exact silhouette for the framing of plane.js.
 
 Options:
-  long=8.3 env=11.0   real length and wingspan in metres: uniform scaling on both (and remaining gap displayed)
+  length=8.3 span=11.0   real length and wingspan in metres: uniform scaling on both (and remaining gap displayed)
   gear=1              gear down (for a fixed gear; 0 = retracted by default)
   prop:path=value     forces a property (e.g. prop:sim/model/variant=2)
-  peinture=Models/Liveries/x.xml   livery of the repository (sim/model/livery/... properties)
+  paint=Models/Liveries/x.xml   livery of the repository (sim/model/livery/... properties)
   tex:old.png=new.png replaces a texture (livery); path from the aircraft folder
-  cache=regex         removes the objects whose name matches; garde=regex: never removes them (same filter by default)
-  bloc=x0,y0,z0,x1,y1,z1   black box inside the hull (frame of liste=1), when daylight shows through two open windows; several: bloc=...;...
-  modele=regex        removes the submodels whose file matches
-  verre=regex         objects to turn into glass; plein=regex: objects never in glass
-  couleur:regex=r,g,b paints the matching objects (0 to 1), without a texture
-  m=1                 airliner with liveries (modeles/<m>/model.glb): nose towards +x; livree=regex: textures of the airline,
+  hide=regex         removes the objects whose name matches; keep=regex: never removes them (same filter by default)
+  block=x0,y0,z0,x1,y1,z1   black box inside the hull (frame of list=1), when daylight shows through two open windows; several: block=...;...
+  submodel=regex        removes the submodels whose file matches
+  glass=regex         objects to turn into glass; solid=regex: objects never in glass
+  colour:regex=r,g,b paints the matching objects (0 to 1), without a texture
+  m=1                 airliner with liveries (airliners/<m>/model.glb): nose towards +x; livery=regex: textures of the airline,
                       "livery" material replaced in the app by liv/<AIRLINE>-1.webp (2048, not reduced: tools/livery.py)
-  serre=x0,k,regex    narrows the wing (objects of the regex) beyond x0 metres from the plane of symmetry: wrong wingspan in the source
-  boucle=regex        fills the openings (0.15 to 2.5 m) of the matching objects with glass: windshield without a pane
-  vitre=x,y,z,x,y,z,...   adds a pane (polygon, metres of the finished model, mirrored on the other side); several: vitre=...;... (707)
-  noir=1              doubles the hull with a black inner skin (open hull, missing window)
+  narrow=x0,k,regex    narrows the wing (objects of the regex) beyond x0 metres from the plane of symmetry: wrong wingspan in the source
+  fill=regex        fills the openings (0.15 to 2.5 m) of the matching objects with glass: windshield without a pane
+  pane=x,y,z,x,y,z,...   adds a pane (polygon, metres of the finished model, mirrored on the other side); several: pane=...;... (707)
+  inner=1              doubles the hull with a black inner skin (open hull, missing window)
   rotor=17.3          real diameter of the main rotor (after scaling): lengthens or shortens the blades around the hub
   rotora=90           turns the main rotor by this angle (two-blade rotor stopped along the axis: its diameter would not show)
   rotorx=regex        objects of the main rotor (blade|pale|rotor by default, without tail|queue|anti)
-  bord=regex          parts whose edges may move when lightened (very detailed engine or hub in pieces: CH-53E)
-  tri=60000 tex=1024  limits; rx ry rz = final rotation in degrees; liste=1 displays the objects kept
+  edges=regex          parts whose edges may move when lightened (very detailed engine or hub in pieces: CH-53E)
+  tri=60000 tex=1024  limits; rx ry rz = final rotation in degrees; list=1 displays the objects kept
 Prints a JSON line: triangles, weight, dimensions, gap with reality, textures not found.
 """
 
@@ -56,8 +56,8 @@ for a in A[3:]:
         PROPS[k[5:].strip("/")] = v
     elif k.startswith("tex:"):
         TEXMAP[os.path.basename(k[4:]).lower()] = v
-    elif k.startswith("couleur:"):
-        COLOURS.append((re.compile(k[8:], re.I), [float(x) for x in v.split(",")]))
+    elif k.startswith("colour:"):
+        COLOURS.append((re.compile(k[7:], re.I), [float(x) for x in v.split(",")]))
     else:
         O[k] = v
 GEAR = float(O.get("gear", 0))
@@ -67,12 +67,12 @@ HIDE = re.compile(
     r"((?<!no)shadow|ombre|halo|flare|contrail|vapou?r|smoke|blur|prop.?dis[ck]|propfast|prop.?fast|fast.?prop|spinning|lightcone|light.?beam|beam|landing.?light.?(on|glow)|glow|pushback|chock|tie.?down|remove.?before|gpu|hotspot|clickspot|(?<!door )pick|tooltip|marker|collision|tracer|muzzle|splash|spray)",
     re.I,
 )
-CACHE = re.compile(O["cache"], re.I) if "cache" in O else None
-KEPT = re.compile(O["garde"], re.I) if "garde" in O else None
-MODX = re.compile(O["modele"], re.I) if "modele" in O else None
-GLASS = re.compile(O["verre"], re.I) if "verre" in O else None
-FILLED = re.compile(O["plein"], re.I) if "plein" in O else None
-TIGHT = O.get("serre", "").split(",", 2) if "serre" in O else None
+CACHE = re.compile(O["hide"], re.I) if "hide" in O else None
+KEPT = re.compile(O["keep"], re.I) if "keep" in O else None
+MODX = re.compile(O["submodel"], re.I) if "submodel" in O else None
+GLASS = re.compile(O["glass"], re.I) if "glass" in O else None
+FILLED = re.compile(O["solid"], re.I) if "solid" in O else None
+TIGHT = O.get("narrow", "").split(",", 2) if "narrow" in O else None
 missing = set()
 TEXDIR = []  # <texture-path> of the AI models of fgdata: the livery folder comes first
 
@@ -491,7 +491,7 @@ def read_ac(path):
         s = L[pos[0]]
         if s.startswith("MATERIAL"):
             t = jet(s)
-            d = {"nom": t[1].strip('"')}
+            d = {"name": t[1].strip('"')}
             for k, c in (("rgb", 3), ("amb", 3), ("emis", 3), ("spec", 3), ("shi", 1), ("trans", 1)):
                 if k in t:
                     j = t.index(k)
@@ -542,11 +542,11 @@ def read_3ds(path):
             for t, i, e in L:
                 if t != 0xAFFF:
                     continue
-                m = {"nom": "", "rgb": [0.8] * 3, "trans": [0]}
+                m = {"name": "", "rgb": [0.8] * 3, "trans": [0]}
                 tex = None
                 for u, q, z in ch(i, e):
                     if u == 0xA000:
-                        m["nom"] = cs(q)[0]
+                        m["name"] = cs(q)[0]
                     elif u == 0xA020:
                         m["rgb"] = colour(q, z)
                     elif u == 0xA050:
@@ -557,7 +557,7 @@ def read_3ds(path):
                         for y, h, _ in ch(q, z):
                             if y == 0xA300:
                                 tex = cs(h)[0]
-                mi[m["nom"]] = len(mats)
+                mi[m["name"]] = len(mats)
                 mats.append(m)
                 mt.append(tex)
             for t, i, e in L:
@@ -833,12 +833,12 @@ p = found(SRC, ROOT) or sys.exit("introuvable : " + SRC)
 if p.endswith("-set.xml"):
     s = lit(p)
     flat_fill(s, "", VALUE)
-    m = O.get("entree") or VALUE.get("sim/model/path")
+    m = O.get("input") or VALUE.get("sim/model/path")
     p = found(m, ROOT) or sys.exit("model not found: %s" % m)
     if p.lower().endswith(".xml"):
         pass
-if "peinture" in O:
-    flat_fill(lit(found(O["peinture"], ROOT) or sys.exit("livery not found")), "", VALUE)
+if "paint" in O:
+    flat_fill(lit(found(O["paint"], ROOT) or sys.exit("livery not found")), "", VALUE)
 rac = load_file(p)
 
 # ── flattening ──
@@ -1012,9 +1012,9 @@ def material_of(o, m):
         o["tex"],
         m,
         id(o["mats"]),
-        bool(FILLED and FILLED.search(o["nom"])),
-        bool(GLASS and GLASS.search(o["nom"])),
-        next((i for i, (r, _) in enumerate(COLOURS) if r.search(o["nom"])), -1),
+        bool(FILLED and FILLED.search(o["label"])),
+        bool(GLASS and GLASS.search(o["label"])),
+        next((i for i, (r, _) in enumerate(COLOURS) if r.search(o["label"])), -1),
     )
     if k in MK:
         return MK[k]
@@ -1135,7 +1135,7 @@ def view_of(P, nd=72):
 
 n0 = len(P)
 F_, B_ = view_of(P)
-if "tout" not in O:
+if "all" not in O:
     k = (F_ + B_) > 0
     keep(k)
     F_, B_ = F_[k], B_[k]
@@ -1158,10 +1158,10 @@ def thumbnails_(F, uv, o, db):
     return R
 
 
-if "boucle" in O:
+if "fill" in O:
     from collections import Counter
 
-    k = np.isin(OB, [i for i, o in enumerate(FA) if re.search(O["boucle"], o["nom"], re.I)])
+    k = np.isin(OB, [i for i, o in enumerate(FA) if re.search(O["fill"], o["label"], re.I)])
     _, ix, vi = np.unique(np.round(P[k].reshape(-1, 3), 3), axis=0, return_index=True, return_inverse=True)
     pv = P[k].reshape(-1, 3)[ix]
     T_ = vi.reshape(-1, 3)
@@ -1202,7 +1202,7 @@ if "boucle" in O:
         OB = np.concatenate([OB, np.full(z, len(FA))])
         LI = np.concatenate([LI, np.zeros(z, bool)])
         CR = np.concatenate([CR, np.full(z, 30.0)])
-        if O.get("liste"):
+        if O.get("list"):
             print("bouche", np.round(m, 2), round(float(d), 2))
     FA.append(dict(FA[0], label="panes added", tex=None))
     print("openings filled", nb)
@@ -1246,7 +1246,7 @@ if len(P) > TRI:
         q.simplify_mesh(
             target_count=max(24 if fin[g] else 200, int(len(I) * rg)),
             aggressiveness=5 if fin[g] else 4,
-            preserve_border=not (fin[g] or "bord" in O and re.search(O["bord"], FA[uq[g][0]]["nom"], re.I)),
+            preserve_border=not (fin[g] or "edges" in O and re.search(O["edges"], FA[uq[g][0]]["label"], re.I)),
             verbose=0,
         )
         v2, f2, _ = q.getMesh()
@@ -1285,14 +1285,14 @@ L, E = hi[2] - lo[2], hi[0] - lo[0]
 raw = [round(float(L), 2), round(float(E), 2)]
 ech = 1
 ec = None
-if "long" in O:
-    rl, re_ = float(O["long"]), float(O["env"])
+if "length" in O:
+    rl, re_ = float(O["length"]), float(O["span"])
     ech = 2 / (L / rl + E / re_)
     P = P * ech
     ec = [round((L * ech / rl - 1) * 100, 1), round((E * ech / re_ - 1) * 100, 1)]
-if "bloc" in O:
+if "block" in O:
     MATS.append({"v": False, "c": [0.012, 0.013, 0.016], "t": None})
-    for w in O["bloc"].split(";"):
+    for w in O["block"].split(";"):
         b = np.array([float(x) for x in w.split(",")]).reshape(2, 3)
         c = np.array([[b[i & 1][0], b[i >> 1 & 1][1], b[i >> 2][2]] for i in range(8)])
         T_ = c[
@@ -1320,11 +1320,11 @@ if "bloc" in O:
         OB = np.concatenate([OB, np.full(z, len(FA))])
         LI = np.concatenate([LI, np.zeros(z, bool)])
         CR = np.concatenate([CR, np.full(z, 30.0)])
-    FA.append(dict(FA[0], label="bloc noir", ch="bloc noir", tex=None))
-if "vitre" in O:
+    FA.append(dict(FA[0], label="black box", ch="black box", tex=None))
+if "pane" in O:
     MATS.append({"v": True, "c": [0, 0, 0], "t": None})
     T_ = []
-    for w in O["vitre"].split(";"):
+    for w in O["pane"].split(";"):
         q = np.array([float(x) for x in w.split(",")]).reshape(-1, 3)
         T_ += [[q[0], q[i], q[i + 1]] for i in range(1, len(q) - 1)]
         q = q * [-1, 1, 1]
@@ -1398,7 +1398,7 @@ if O.get("m"):
     R9 = rot([0, 1, 0], 90)[:3, :3].T
     P = P @ R9
     NR = NR @ R9
-if O.get("noir"):
+if O.get("inner"):
     k = ~np.array([MATS[m]["v"] for m in MT])
     Q = P[k] - NR.reshape(-1, 3, 3)[k] * 0.012
     MATS.append({"v": False, "c": [0.003, 0.004, 0.006], "t": None})
@@ -1514,7 +1514,7 @@ for k, ids in grp.items():
         pbr["baseColorFactor"] = [round(max(0, min(1, x)), 4) for x in c] + [1]
         mm = {"name": "t", "doubleSided": True, "pbrMetallicRoughness": pbr}
         if tex:
-            if "livree" in O and re.search(O["livree"], os.path.basename(tex), re.I):
+            if "livery" in O and re.search(O["livery"], os.path.basename(tex), re.I):
                 mm["name"] = "livery"
             w, cut = webp(tex, 256 if mm["name"] == "livery" else None)
             ij.append({"bufferView": view_b(w), "mimeType": "image/webp"})
@@ -1585,7 +1585,7 @@ open(OUT, "wb").write(
     + struct.pack("<II", len(buf), 0x004E4942)
     + buf
 )
-if O.get("liste"):
+if O.get("list"):
     for i, o in enumerate(FA):
         c = int((OB == i).sum())
         if c:
@@ -1594,7 +1594,7 @@ if O.get("liste"):
                 "%6d %-60s %s %s %s"
                 % (
                     c,
-                    o["nom"][-60:],
+                    o["label"][-60:],
                     os.path.basename(o["tex"] or "-"),
                     "verre" if any(MATS[m]["v"] for m in np.unique(MT[OB == i])) else "",
                     np.round(np.r_[z.min(0), z.max(0)], 2),
@@ -1605,13 +1605,13 @@ print(
         {
             "f": os.path.basename(OUT),
             "tri": len(P),
-            "avant": n0,
-            "ko": round(os.path.getsize(OUT) / 1024),
-            "brut": raw,
-            "ech": round(float(ech), 4),
-            "ecart": ec,
+            "before": n0,
+            "kB": round(os.path.getsize(OUT) / 1024),
+            "raw": raw,
+            "scale": round(float(ech), 4),
+            "gap": ec,
             "images": len(ij),
-            "manque": sorted(missing)[:8],
+            "missing": sorted(missing)[:8],
         },
         ensure_ascii=False,
     )

@@ -1,4 +1,4 @@
-// Images of space objects (sun and shade): node tools/space-images.js <models folder> <name> <rx,ry,rz> [<name> <rx,ry,rz>...]   -> espace/<name>-soleil.webp and -ombre.webp
+// Images of space objects (sun and shade): node tools/space-images.js <models folder> <name> <rx,ry,rz> [<name> <rx,ry,rz>...]   -> space/<name>-sun.webp and -shade.webp
 const fs = require('fs'),
   path = require('path'),
   { openModelPage, writeImage } = require('./model-page');
@@ -6,7 +6,7 @@ const [D, ...JOBS] = process.argv.slice(2);
 (async () => {
   const file = (address) => address.startsWith('/x3d/') && path.join(D, address),
     { page: p, close } = await openModelPage({ file });
-  fs.mkdirSync(D + '/espace', { recursive: true });
+  fs.mkdirSync(D + '/space', { recursive: true });
   for (let j = 0; j < JOBS.length; j += 2) {
     const k = JOBS[j],
       rot = JOBS[j + 1];
@@ -122,7 +122,7 @@ const [D, ...JOBS] = process.argv.slice(2);
       },
       [k, rot.split(',').map(Number)],
     );
-    ['soleil', 'ombre'].forEach((n, i) => writeImage(D + '/espace/' + k + '-' + n + '.webp', o[i]));
+    ['sun', 'shade'].forEach((n, i) => writeImage(D + '/space/' + k + '-' + n + '.webp', o[i]));
   }
   await close();
 })();

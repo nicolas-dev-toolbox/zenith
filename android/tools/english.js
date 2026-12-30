@@ -1,4 +1,4 @@
-// node tools/english.js: no French left in the code (identifiers, comments, file names). Texts are translated in languages/, see AGENTS.md.
+// node tools/english.js: no French left in the code (identifiers, comments), in the names of folders and files, nor in the published data. Texts are translated in languages/, see AGENTS.md.
 // A name that has to stay, because phones already store it, goes into KEPT.
 const fs = require('fs'),
   path = require('path'),
@@ -43,9 +43,10 @@ const KEPT = new Set(
 
 const SKIP =
   /(^|\/)(languages|paints|modeles|x3d|espace|vignettes|img|json)\/|three|gltf\.js|bgu\.js|\.min\.js|satellite|airlines\.js|rarity\.js|glossary\.js|photos\.js|types\.js|satcat\.js|credits\.py|changelog\.js|english\.js|english-kept|airline-names\.py/;
-const files = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })
-  .split('\n')
-  .filter((f) => /\.(js|mjs|java|swift|py|sh|css|html)$/.test(f) && !SKIP.test(f));
+const everything = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean),
+  files = everything.filter(
+    (f) => /\.(js|mjs|java|swift|py|sh|css|html)$/.test(f) && !SKIP.test(f) && !/(^|\/)paints\//.test(f),
+  );
 
 const acorn = require(path.join(__dirname, '../.cache/esbuild/node_modules/acorn'));
 const STRING = /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g;
@@ -83,6 +84,28 @@ for (const file of files) {
       if (id.length > 2 && !KEPT.has(id.toLowerCase()))
         for (const w of wordsOf(id)) if (w.length > 2 && FRENCH.has(w.toLowerCase())) add(line, id);
 }
+/* Folders and files, published ones included. A paint is TYPE_name: only the name is a word. */
+for (const file of everything) {
+  if (/(^|\/)languages\//.test(file)) continue;
+  for (const word of file.replace(/\.\w+$/, '').split(/[^A-Za-zÀ-ÿ]+/))
+    if (FRENCH.has(word.toLowerCase()) && word === word.toLowerCase() && !KEPT.has(word))
+      found.set('path ' + file + ' ' + word, 0);
+}
+/* Data: names of the fields, and every text but the French ones, which have their own place ("fr"). */
+function data(file, value, field) {
+  if (typeof value === 'string') {
+    if (/[à-ÿ]/.test(value) && /(^|[\s(])(et|de la|du|des|avec|sans|pour|dans|une|aux)\s/.test(value))
+      found.set(file + ' ' + value.slice(0, 60), 0);
+  } else if (value && typeof value === 'object')
+    for (const [name, inside] of Object.entries(value)) {
+      if (name === 'fr') continue;
+      if (!Array.isArray(value) && /^[a-zà-ÿ_]+$/.test(name) && !KEPT.has(name))
+        for (const word of name.split('_')) if (FRENCH.has(word)) found.set(file + ' field ' + name, 0);
+      data(file, inside, name);
+    }
+}
+for (const file of ['catalogue.json', 'android/sources.json'])
+  data(file, JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')));
 if (found.size) {
   for (const [key, line] of found) console.log(key.replace(' ', ':' + line + ' '));
   console.log('FAILED: ' + found.size + ' French name(s) or comment(s)');

@@ -77,7 +77,7 @@ flowchart LR
 | [`ios`](ios) | The iPhone shell in Swift, around the same interface |
 | [`android/languages`](android/languages) | Translations |
 | [`android/test`](android/test), [`android/tools`](android/tools) | Checks, and the tools that make the 3D models |
-| [`catalogue.json`](catalogue.json), `x3d`, `modeles`, `espace`, `vignettes` | 3D models and liveries, read directly by installed apps |
+| [`catalogue.json`](catalogue.json), `x3d`, `airliners`, `space`, `thumbnails` | 3D models and liveries, read directly by installed apps |
 | [`docs`](docs) | The [web page](https://nicolas-dev-toolbox.github.io/zenith/), also opened by a friend's link |
 | [`resources`](resources) | An example of a scheduled task for an AI agent that adds models |
 

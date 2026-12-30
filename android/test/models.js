@@ -10,7 +10,7 @@ const CAT = readCatalogue(),
     if (!c || x !== undefined) console.log(c ? 'ok' : 'FAILED', n, x || '');
     if (!c) fail++;
   };
-  const { page: p, close } = await openModelPage({ data: true, atlaspop: process.argv[2] || '.cache/modeles' });
+  const { page: p, close } = await openModelPage({ data: true, atlaspop: process.argv[2] || '.cache/airliners' });
   const C = shippedTypes();
   const st = await p.evaluate(
     (C) => ({
@@ -42,10 +42,10 @@ const CAT = readCatalogue(),
   ok('announced liveries are real ' + st.noLiv, !st.noLiv.length, '');
   const thumbnail = st.pairs.filter(
     ([t, a]) =>
-      !fs.existsSync(APP + '/vignettes/' + a + '-' + t + '.webp') &&
-      !fs.existsSync(PUBLISHED + '/vignettes/' + a + '-' + t + '.webp'),
+      !fs.existsSync(APP + '/thumbnails/' + a + '-' + t + '.webp') &&
+      !fs.existsSync(PUBLISHED + '/thumbnails/' + a + '-' + t + '.webp'),
   );
-  ok('vignettes ' + thumbnail, !thumbnail.length, st.pairs.length);
+  ok('thumbnails ' + thumbnail, !thumbnail.length, st.pairs.length);
   const one = (t, a) =>
     p.evaluate(
       async ([t, a]) => {

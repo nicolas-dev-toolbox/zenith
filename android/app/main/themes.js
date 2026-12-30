@@ -25,7 +25,7 @@ function livery(t) {
 }
 
 /* Poster theme: the flat colour under the landscape takes the colour of the sun or the moon. */
-var GROUND_COLORS = { jour: '#ffd25e', or: '#ffc284', nuit: '#f6d873', gris: '#cbd7da', espace: '#b9c8ff' };
+var GROUND_COLORS = { day: '#ffd25e', golden: '#ffc284', night: '#f6d873', cloudy: '#cbd7da', space: '#b9c8ff' };
 export function paint() {
   badgeDot();
   if (!state.position) return;

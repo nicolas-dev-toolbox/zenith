@@ -85,7 +85,7 @@ module.exports = {
       Col.regroup(Satcat.rawText);
       return [a, Col.get('s', 'sat:22220').kind, Col.get('s', 'sat:21574').kind, Game.r('s', 'sat:22220')];
     }, catalogue());
-    ok('objects already met: their true model ' + K, K.join() === 'fusee,fuszenit,ers,1');
+    ok('objects already met: their true model ' + K, K.join() === 'rocketstage,roczenit,ers,1');
     const z = await F({ id: 'sat:22220', name: 'Étage de fusée SL-16', raw: 'SL-16 R/B' });
     await q.waitForTimeout(4000);
     await snap(q, 'reg-zenit');

@@ -8,12 +8,12 @@ var THUMBNAILS =
 export function thumbnailFor(t, a) {
   if (!MODELS[t]) return '';
   var sy = MODELS[t] && MODELS[t].x && styleOf(t);
-  if (sy && Live.hasThumbnail(t + '_' + sy.k)) return 'vignettes/' + t + '_' + sy.k + '.webp';
-  if (Live.hasThumbnail(a ? a + '-' + t : t)) return 'vignettes/' + (a ? a + '-' : '') + t + '.webp';
-  if (a && (FLEET[a] || []).indexOf(t) >= 0) return 'vignettes/' + a + '-' + t + '.webp';
+  if (sy && Live.hasThumbnail(t + '_' + sy.k)) return 'thumbnails/' + t + '_' + sy.k + '.webp';
+  if (Live.hasThumbnail(a ? a + '-' + t : t)) return 'thumbnails/' + (a ? a + '-' : '') + t + '.webp';
+  if (a && (FLEET[a] || []).indexOf(t) >= 0) return 'thumbnails/' + a + '-' + t + '.webp';
   if (a && paintOf(t, a) !== a && !(MODELS[t] && MODELS[t].x)) return thumbnailFor(t, paintOf(t, a));
   if (a && !(MODELS[t] && MODELS[t].x)) return '';
-  if (THUMBNAILS.indexOf(t) >= 0) return 'vignettes/' + t + '.webp';
+  if (THUMBNAILS.indexOf(t) >= 0) return 'thumbnails/' + t + '.webp';
   var d = MODELS[t],
     k =
       d &&
@@ -21,7 +21,7 @@ export function thumbnailFor(t, a) {
       THUMBNAILS.filter(function (o) {
         return MODELS[o] && MODELS[o].x === d.x;
       })[0];
-  return k ? 'vignettes/' + k + '.webp' : '';
+  return k ? 'thumbnails/' + k + '.webp' : '';
 }
 
 /* Silhouettes seen from above for types without a thumbnail. */

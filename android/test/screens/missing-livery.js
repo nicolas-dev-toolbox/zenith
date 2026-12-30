@@ -29,7 +29,8 @@ module.exports = {
     );
     ok(
       'cards: white 3D without a livery ' + v,
-      v.join() === 'vignettes/BLC-E190.webp,vignettes/BLC-BCS3.webp,vignettes/BLC-B788.webp,vignettes/RYR-B738.webp',
+      v.join() ===
+        'thumbnails/BLC-E190.webp,thumbnails/BLC-BCS3.webp,thumbnails/BLC-B788.webp,thumbnails/RYR-B738.webp',
     );
     await q.evaluate(() => document.querySelector('#hg .hr[data-v="E190"]').click());
     await q.waitForTimeout(4500);

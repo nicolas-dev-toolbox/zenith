@@ -51,11 +51,11 @@ function listRows() {
       spaceCatalogue().filter(function (x) {
         return matchesQuery(
           x.n +
-            ' espace ' +
+            ' space ' +
             (x.k === 'satellite'
               ? 'satellites'
-              : x.k === 'fusee'
-                ? 'fusee'
+              : x.k === 'rocketstage'
+                ? 'rocketstage'
                 : x.k === 'iss'
                   ? 'iss station'
                   : x.k === 'tiangong'
@@ -78,7 +78,7 @@ function listRows() {
       seenOnes()
         .filter(function (v) {
           return v.sp
-            ? matchesQuery(v.name + ' ' + (rocketFamily(v.kind) ? 'fusee' : v.kind))
+            ? matchesQuery(v.name + ' ' + (rocketFamily(v.kind) ? 'rocketstage' : v.kind))
             : matchesQuery(
                 shownName(v.type) + ' ' + v.type + ' ' + fullTitle(Col.airlineCode(v)) + ' ' + v.reg + ' ' + v.call,
               );

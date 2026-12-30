@@ -18,7 +18,7 @@ for r in csv.reader(open(D + "airlines.dat", encoding="utf8")):
         F[r[4]].append((r[1], r[6], r[7], r[0]))
 RT = Counter(r[1] for r in csv.reader(open(D + "routes.dat", encoding="utf8")))
 d = J("data.js")
-MAIN = set(json.load(open(APP + "../../catalogue.json", encoding="utf8"))["cie"]) | set(
+MAIN = set(json.load(open(APP + "../../catalogue.json", encoding="utf8"))["airlines"]) | set(
     re.findall(r"[;'(]([A-Z]{3})\|", d[: d.index("airlineName")])
 )
 BLANK = set(

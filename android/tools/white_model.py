@@ -9,7 +9,7 @@ from scipy import ndimage as ndi
 from PIL import Image, ImageFilter
 
 S, O, *K = sys.argv[1:]
-here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../modeles/modeles")
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../published/airliners")
 # A330-300: no white of its own, the app uses the stretched A330-200 (models.js)
 # windows missing from the source liveries: drawn (rows x0, x1, y, count, width, height, as a fraction of the image)
 HUB = {
@@ -74,4 +74,4 @@ for m in K:
     Image.fromarray(im).resize((min(T[0], 1024), min(T[1], 1024)), Image.LANCZOS).save(
         d + "/BLC-1.webp", quality=84, method=6
     )
-    print(m, n, T, os.path.getsize(d + "/BLC-1.webp") // 1024, "ko", round(float((v > 0.9).mean()), 2))
+    print(m, n, T, os.path.getsize(d + "/BLC-1.webp") // 1024, "kB", round(float((v > 0.9).mean()), 2))

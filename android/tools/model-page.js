@@ -7,7 +7,7 @@ const fs = require('fs'),
   { bundled } = require('./bundle');
 
 const APP = path.join(__dirname, '../app'),
-  PUBLISHED = path.join(__dirname, '../modeles'),
+  PUBLISHED = path.join(__dirname, '../published'),
   DATA = ['satellite.min', 'types', 'airlines', 'glossary', 'media', 'collection', 'data', 'models', 'live', 'sky'],
   TYPES = {
     '.js': 'text/javascript',
@@ -21,7 +21,7 @@ const readCatalogue = () => JSON.parse(fs.readFileSync(PUBLISHED + '/catalogue.j
 
 function html(withData) {
   const data = withData
-    ? '<script>window.N={getModels:()=>""};window.LG="fr";' +
+    ? '<script>window.N={getModels:()=>""};window.LG="en";' +
       DATA.map((f) => fs.readFileSync(`${APP}/${f}.js`, 'utf8')).join('\n') +
       '</script>'
     : '';
@@ -35,7 +35,9 @@ async function openModelPage({ data = false, atlaspop, file = () => null, viewpo
     [
       file(address),
       path.join(PUBLISHED, address),
-      atlaspop && address.startsWith('/modeles/') && path.join(atlaspop, path.posix.normalize(address.slice(9))),
+      atlaspop &&
+        address.startsWith('/airliners/') &&
+        path.join(atlaspop, path.posix.normalize(address.slice('/airliners/'.length))),
       path.join(APP, address),
     ].find((f) => f && fs.existsSync(f));
   const server = http

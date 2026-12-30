@@ -114,9 +114,9 @@ def main():
             R.append((sum(z) / 3, x, y, [round(float(q), 2) for q in z]))
     R.sort(reverse=True)
     G = [r for r in R if r[0] >= s]
-    print(len(M), "modèles,", len(G), "paires au-dessus de", s)
+    print(len(M), "models,", len(G), "pairs above", s)
     for r in G or R[:5]:
-        print("%.3f %s %s profil, dessus, face : %s" % (r[0], r[1], r[2], r[3]))
+        print("%.3f %s %s side, top, front : %s" % (r[0], r[1], r[2], r[3]))
 
 
 if __name__ == "__main__":

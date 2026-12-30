@@ -5,7 +5,7 @@
 // In the code, "text¦context" tells apart two uses of the same English text ("Back¦go back", "Back¦other side"). The context is never displayed.
 // languages/<code>.json has three parts:
 //   texts      English text of the code -> translation. "file.js¦text" wins over "text".
-//   catalogue  French text of the online catalogue, or of a card saved in French -> translation
+//   catalogue  English text of the online catalogue -> translation; in French, the catalogue carries it ("fr")
 //   patterns   [regular expression, replacement] for the same texts
 // languages/ignore.txt lists the texts that look like sentences but are not displayed.
 const fs = require('fs'),
@@ -16,12 +16,12 @@ const fs = require('fs'),
   { BUNDLES, bundled } = require('./bundle');
 
 const SOURCE = 'en',
-  CODES = fs
-    .readdirSync(LANGUAGES)
+  CODES = [SOURCE + '.json', ...fs.readdirSync(LANGUAGES)]
     .filter((f) => /^[a-z]{2}\.json$/.test(f))
     .map((f) => f.slice(0, 2));
 /* Scripts without a text of their own; glossary.js and language.js are handled apart. */
-const SKIP = /^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossary|scenery|changelog|language|media|photos)/;
+const SKIP =
+  /^(three|gltf|satellite|noble|qrcode|bgu|airlines|glossary|scenery|changelog|language|media|photos|old-names)/;
 
 const readApp = (file) => (BUNDLES[file] ? bundled(file) : fs.readFileSync(path.join(ROOT, 'app', file), 'utf8'));
 const translatedFiles = () => [
@@ -33,7 +33,7 @@ const normal = (s) => s.replace(/[\u2019]/g, "'").replace(/\u00a0/g, ' ');
 const withoutContext = (s) => s.replace(/¦[^¦]*$/, '');
 
 function countryNames(code) {
-  const from = new Intl.DisplayNames(['fr'], { type: 'region' }),
+  const from = new Intl.DisplayNames([SOURCE], { type: 'region' }),
     to = new Intl.DisplayNames([code], { type: 'region' }),
     letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
     names = {};
@@ -51,7 +51,7 @@ function countryNames(code) {
 }
 
 function dictionary(code) {
-  const file = JSON.parse(fs.readFileSync(path.join(LANGUAGES, code + '.json'), 'utf8')),
+  const file = code === SOURCE ? {} : JSON.parse(fs.readFileSync(path.join(LANGUAGES, code + '.json'), 'utf8')),
     texts = new Map(Object.entries(file.texts || {}).map(([k, v]) => [normal(k), v]));
   return { code, texts, catalogue: file.catalogue || {}, patterns: file.patterns || [] };
 }
@@ -140,7 +140,7 @@ function translateGlossary(source, dict) {
 /* language.js carries the translations of what comes from the online catalogue. */
 function translateLanguage(source, dict) {
   const texts = {};
-  if (dict.code !== 'fr') {
+  if (dict.code !== SOURCE) {
     const all = { ...countryNames(dict.code), ...dict.catalogue };
     for (const k in all) texts[k.replace(/'/g, '\u2019')] = texts[k] = all[k];
   }

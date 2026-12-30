@@ -29,9 +29,9 @@ module.exports = {
         );
       });
     for (const [k, i, ch] of [
-      ['s', 'sat:25544', ['iml=aurore']],
-      ['t', 'EC35', ['imp=', 'iml=soir']],
-      ['t', 'A320', ['ima=EZY', 'iml=nuit']],
+      ['s', 'sat:25544', ['iml=aurora']],
+      ['t', 'EC35', ['imp=', 'iml=sunset']],
+      ['t', 'A320', ['ima=EZY', 'iml=night']],
     ]) {
       await q.evaluate(([k, i]) => Hangar.open({ card: [k, i] }), [k, i]);
       await q.waitForTimeout(900);

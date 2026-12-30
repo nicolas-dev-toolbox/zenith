@@ -23,7 +23,8 @@ export function enter(card, model, cardBox, button, canvas) {
   view.type = view.card.k === 't' ? view.card.id : '';
   view.dec = view.model.sp
     ? state.chosenSpaceLight
-    : { 1: 'nuit', 32: 'nuit', 8: 'soir', 16: 'orage', 2: 'matin', 4: 'jour', 64: 'gris' }[canvas] || state.chosenLight;
+    : { 1: 'night', 32: 'night', 8: 'sunset', 16: 'storm', 2: 'morning', 4: 'day', 64: 'cloudy' }[canvas] ||
+      state.chosenLight;
 
   view.airline = view.type && (lastPass(view.type) || viewWith(view.type));
 
@@ -146,7 +147,7 @@ function roomChoices(view) {
       paints.length
         ? paints
             .map(function (z) {
-              return [z.k, LG === 'fr' ? z.n : z.en || z.n];
+              return [z.k, LG === 'fr' ? z.fr || z.n : z.n];
             })
             .concat([['', 'Original']])
         : [],

@@ -333,10 +333,10 @@ function whiteModel(t) {
   if (!d || d.x) return null;
   var b = WHITE_OF[d.m] || {},
     m = b.m || d.m;
-  if (!Live.a('modeles/' + (b.s || m) + '/liv/BLC-1.webp')) return null;
+  if (!Live.a('airliners/' + (b.s || m) + '/liv/BLC-1.webp')) return null;
   return { def: b.m ? { m: m, p: b.p, real: d.real, v: d.v } : d, file: (b.f || '') + 'BLC-1.webp', whiteModel: 1 };
 }
-/* Styles: several paints for an aircraft without an airline (private, rescue, police, fire, military…). Catalogue "styles": {type:[{k,n,en,d,c}]}, d = the default one, c = callsigns that always wear it. Images x3d/<type>_<k>.webp and vignettes/<type>_<k>.webp. The choice is kept in the collection (G.st), '' = the model as it is. */
+/* Styles: several paints for an aircraft without an airline (private, rescue, police, fire, military…). Catalogue "styles": {type:[{k,n,fr,d,c}]}, d = the default one, c = callsigns that always wear it. Images x3d/<type>_<k>.webp and thumbnails/<type>_<k>.webp. The choice is kept in the collection (G.st), '' = the model as it is. */
 var STYLES = {};
 function styleOf(t, call) {
   var L = STYLES[t];

@@ -86,7 +86,7 @@
       te('f3', 'A Boeing 777 at sunset') +
       '</div><div><h2>Turn it in 3D, in its own sky</h2><p>Spin the aircraft with a finger. Change the sky: sunset, storm or night for planes, orbit, northern lights or the Milky Way for satellites.</p><p>Always the right picture: the colours of the airline that really flew over you, or a photo of that very aircraft. Never a lookalike.</p></div></section>' +
       '<section class="se du">' +
-      te('vitrine', 'A showcase of nine cards') +
+      te('showcase', 'A showcase of nine cards') +
       '<div><h2>Show your friends your showcase</h2><p>Arrange your nine best cards, send your link, compare. Who caught what, and who got it first.</p><p>No account. Your profile is encrypted, and your position is never part of it.</p></div></section>' +
       '<section class="se"><h2>Five ways to look at the sky</h2><p>A map, a poster, a radar, a boarding pass, a cabin window.</p><div class="ra" tabindex="0">' +
       [1, 2, 3, 4, 5]

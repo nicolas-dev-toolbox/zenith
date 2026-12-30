@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 B=https://raw.githubusercontent.com/Angel-Informatico/atlaspop-models/a5e5d0cc6366d2e37c8bde62bd38609acaff190c
-D=.cache/modeles; mkdir -p $D
+D=.cache/airliners; mkdir -p $D
 get() { [ -s "$D/$1" ] || { mkdir -p "$D/$(dirname "$1")"; curl -sf --retry 3 -m 90 -o "$D/$1" "$B/$(echo "$1" | sed 's/ /%20/g')" || { echo "absent : $1"; rm -f "$D/$1"; return 1; }; }; }
 get CREDITS.json; get LICENSE; get NOTICE.txt
 for m in a20n a320 b738 b737 e190 b77_ ; do [ "$m" = b77_ ] && continue; get $m/model.glb; python3 - "$D/$m/model.glb" <<'P' | while read -r t; do get "$m/$t"; done

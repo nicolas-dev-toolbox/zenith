@@ -1,4 +1,4 @@
-# x3d
+# 3D models
 
 3D models of light aircraft, helicopters, military and space objects (glTF binary).
 

@@ -91,7 +91,7 @@ var Credits = (function () {
           'Aircraft, helicopters and liveries',
           'GPL v2 or later',
           'https://www.flightgear.org',
-          'LICENSE-modeles-GPL2.txt',
+          'LICENSE-models-GPL2.txt',
         ],
         ['NASA', 'Space station and satellites', 'Free to use, source credited', 'https://nasa3d.arc.nasa.gov'],
         [

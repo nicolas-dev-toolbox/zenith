@@ -44,7 +44,7 @@ module.exports = {
     await q.evaluate(() => document.getElementById('im').click());
     await q.waitForSelector('#hv canvas', { timeout: 20000, state: 'attached' }).catch(() => {});
     ok('space detail page: 4 sceneries', (await q.locator('#hu button').count()) === 4);
-    await q.evaluate(() => document.querySelector('#hu [data-l=lever]').click());
+    await q.evaluate(() => document.querySelector('#hu [data-l=sunrise]').click());
     await q.waitForTimeout(2500);
     ok('sunrise displayed', (await q.locator('#hv canvas').count()) === 1);
     await snap(q, 'sat-3d');

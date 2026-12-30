@@ -410,7 +410,7 @@ class G:
             + b
         )
         d = total.max(0) - total.min(0)
-        print(f.split("/")[-1], [round(float(x), 1) for x in d], len(b) // 1024, "ko")
+        print(f.split("/")[-1], [round(float(x), 1) for x in d], len(b) // 1024, "kB")
 
 
 # ── aides ──

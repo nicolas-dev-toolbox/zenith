@@ -20,7 +20,7 @@ const [A, ...K] = process.argv.slice(2);
       k.getContext('2d').drawImage(i, 0, 0, 312, 173);
       return k.toDataURL('image/webp', 0.86);
     }, t);
-    writeImage(PUBLISHED + '/vignettes/BLC-' + t + '.webp', u);
+    writeImage(PUBLISHED + '/thumbnails/BLC-' + t + '.webp', u);
     n++;
   }
   console.log(n, T.join(' '));

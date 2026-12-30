@@ -10,8 +10,8 @@ const fs = require('fs'),
 const ROOT = path.join(__dirname, '../..'),
   BUILT = process.env.APPLI || path.join(ROOT, 'build/assets'),
   LANGUAGE = process.env.APP_LANG || 'fr',
-  PUBLISHED = path.join(ROOT, 'modeles'),
-  ATLASPOP = process.env.MODELES || path.join(ROOT, '.cache/modeles');
+  PUBLISHED = path.join(ROOT, 'published'),
+  ATLASPOP = process.env.AIRLINERS || path.join(ROOT, '.cache/airliners');
 
 /* Orbit of the Station, computed for December 2026. */
 const ISS = {
@@ -27,7 +27,7 @@ const GROUND = svg(
 
 /* The online catalogue, with the real passes of a private file when there is one (PASSAGES). */
 function catalogue() {
-  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'modeles/catalogue.json'), 'utf8')),
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'published/catalogue.json'), 'utf8')),
     passes = process.env.PASSAGES;
   all.hist = passes && fs.existsSync(passes) ? JSON.parse(fs.readFileSync(passes, 'utf8')) : {};
   return JSON.stringify(all);
@@ -37,8 +37,8 @@ function catalogue() {
 function builtFile(address) {
   const name = address === '/' ? 'index.html' : decodeURIComponent(address),
     places = [LANGUAGE === 'en' ? '' : path.join(BUILT, LANGUAGE, name), path.join(BUILT, name)];
-  if (name.startsWith('/modeles/')) places.unshift(path.join(PUBLISHED, name), path.join(ATLASPOP, name.slice(9)));
-  if (/^.(x3d|espace|vignettes)./.test(name)) places.push(path.join(PUBLISHED, name));
+  if (name.startsWith('/airliners/')) places.unshift(path.join(PUBLISHED, name), path.join(ATLASPOP, name.slice('/airliners/'.length)));
+  if (/^.(x3d|space|thumbnails)./.test(name)) places.push(path.join(PUBLISHED, name));
   return places.find((file) => file && fs.existsSync(file));
 }
 
@@ -91,7 +91,7 @@ async function session(browser, report, run, slowness = 1) {
         const contentType = { '.js': 'text/javascript', '.glb': 'model/gltf-binary' }[path.extname(file)];
         return route.fulfill({ path: file, contentType });
       }
-      if (!/sans-modele|^.modeles./.test(pathname)) bad('file missing ' + pathname);
+      if (!/sans-modele|^.airliners./.test(pathname)) bad('file missing ' + pathname);
       return route.fulfill({ status: 404, body: '' });
     }
     if (/World_Imagery|geopf/.test(host + pathname))

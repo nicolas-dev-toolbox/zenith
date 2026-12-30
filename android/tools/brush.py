@@ -1,6 +1,6 @@
 """Draws the paints in SVG from the true shapes of the aircraft: the lines follow the fuselage, the fin and the wings.
   node tools/shapes.js <folder> <TYPE>...      first, the shapes
-  then in Python:  from brush import Aircraft, Paint ; a=Aircraft(folder,'GLF6') ; p=Paint(a,'#fff') ; ... ; p.write_out('paints/GLF6_azur.svg')
+  then in Python:  from brush import Aircraft, Paint ; a=Aircraft(folder,'GLF6') ; p=Paint(a,'#fff') ; ... ; p.write_out('paints/GLF6_azure.svg')
 Frame of the fuselage: t = 0 at the nose, 1 at the tail; f = 0 on the back, 1 under the belly (f < 0 climbs into the fin).
 A curve is a list of points [(t,f), ...], smoothed. Wing: u = 0 at the leading edge, 1 at the trailing edge; v = 0 at the root, 1 at the tip.
 """
@@ -117,7 +117,7 @@ class Aircraft:
                         sc = (g[d : fin + 1]).sum()
                         if sc > best[0]:
                             best = (sc, (d, fin + 1))
-                        if fix.get("entier") and fin + 1 - d > 0.02 * ny:
+                        if fix.get("whole") and fin + 1 - d > 0.02 * ny:
                             R0.append((d, fin + 1))
                         d = None
             if R0:
@@ -132,7 +132,7 @@ class Aircraft:
         )  # line (x,y) below which to paint, or strip (y0,y1) to avoid: blades and hub keep their colour
         ok = np.where(~np.isnan(top))[0]
         xs = (np.arange(nx) + 0.5) / nx
-        s.t0, s.t1 = fix.get("nez", xs[ok[0]]), fix.get("queue", xs[ok[-1]])
+        s.t0, s.t1 = fix.get("nose", xs[ok[0]]), fix.get("tail", xs[ok[-1]])
         top = np.interp(xs, xs[ok], top[ok])
         belly_y = np.interp(xs, xs[ok], belly_y[ok])
         med = lambda a, r: np.array([np.median(a[max(0, i - r) : i + r + 1]) for i in range(len(a))])
@@ -146,25 +146,25 @@ class Aircraft:
 
         belly_y = smooth(close_up(belly_y, 24), 9)
         top = smooth(-close_up(-top, 9), 5)  # hollows due to the wing and the windows
-        if "pont" in fix:
-            x0, x1 = fix["pont"]
+        if "deck" in fix:
+            x0, x1 = fix["deck"]
             k = (xs > x0) & (xs < x1)
             top[k] = np.interp(
                 xs[k], [x0, x1], [np.interp(x0, xs, top), np.interp(x1, xs, top)]
             )  # hollow due to a canopy
-        if "plat" in fix:
+        if "flat" in fix:
             top = np.where(
                 xs > 0.55, np.maximum(top, np.interp(0.55, xs, top)), top
             )  # third engine on the back: it does not count
-        if "haut" in fix:
-            h = np.array(fix["haut"])
+        if "top" in fix:
+            h = np.array(fix["top"])
             top = (
                 curve([tuple(q) for q in h], nx)[1]
                 if h[0, 0] == 0 and h[-1, 0] == 1
                 else np.interp(xs, h[:, 0], h[:, 1])
             )
-        if "bas" in fix:
-            h = np.array(fix["bas"])
+        if "bottom" in fix:
+            h = np.array(fix["bottom"])
             belly_y = np.interp(xs, h[:, 0], h[:, 1])
         s.xs, s.top, s.belly_y = xs, top, belly_y
         # fin: what is thin and above the back, at the rear

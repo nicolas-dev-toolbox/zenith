@@ -25,7 +25,7 @@ Quality comes before numbers. Work that fails a check is not published. If a tar
 
 3. REPOSITORY
 Work in your fork: YOUR_NAME/zenith, on a new branch made from an up-to-date main of nicolas-dev-toolbox/zenith.
-You may change only: catalogue.json, CREDITS.md, x3d/, modeles/, espace/, vignettes/, android/peintures/, android/sources.json, android/reservations.json and the modelling tools in android/tools/. Leave the app, the tests, the documentation and the version alone.
+You may change only: catalogue.json, CREDITS.md, x3d/, airliners/, space/, thumbnails/, android/paints/, android/sources.json, android/reservations.json and the modelling tools in android/tools/. Leave the app, the tests, the documentation and the version alone.
 Nothing personal in files or commit messages: no name, no place, no real passage, no key, no token.
 
 4. START

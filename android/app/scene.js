@@ -1,7 +1,7 @@
 /* Poster theme: flat coastal landscape, painted with the real sun and weather. S = {el, cloud, rain} */
 var Scene = (function () {
   var P = {
-    espace: [
+    space: [
       '#0a1230',
       '#0a1230',
       '#0a1230',
@@ -14,7 +14,7 @@ var Scene = (function () {
       '#0a1230',
       '#0a1230',
     ],
-    jour: [
+    day: [
       '#0c5580',
       '#1b6f98',
       '#2f85a1',
@@ -27,7 +27,7 @@ var Scene = (function () {
       '#3f9aa6',
       '#08384a',
     ],
-    or: [
+    golden: [
       '#4d1a40',
       '#943047',
       '#c4502f',
@@ -40,7 +40,7 @@ var Scene = (function () {
       '#e58a4f',
       '#34112f',
     ],
-    nuit: [
+    night: [
       '#0a1130',
       '#121c47',
       '#1f2f66',
@@ -53,7 +53,7 @@ var Scene = (function () {
       '#5a6896',
       '#080d27',
     ],
-    gris: [
+    cloudy: [
       '#34495a',
       '#4d6472',
       '#6c808b',
@@ -68,7 +68,7 @@ var Scene = (function () {
     ],
   };
   function palette(S) {
-    return S.esp ? 'espace' : S.el < -5 ? 'nuit' : S.cloud > 0.75 ? 'gris' : S.el < 9 ? 'or' : 'jour';
+    return S.esp ? 'space' : S.el < -5 ? 'night' : S.cloud > 0.75 ? 'cloudy' : S.el < 9 ? 'golden' : 'day';
   }
   /* A space object has no place over the cliffs: black sky, stars and the Earth below. */
   function orbit() {
@@ -102,7 +102,7 @@ var Scene = (function () {
     var k = palette(S);
 
     view.c = P[k];
-    view.y = k === 'nuit' ? 242 : k === 'gris' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1);
+    view.y = k === 'night' ? 242 : k === 'cloudy' ? 250 : Math.round(300 - Math.max(-4, Math.min(45, S.el)) * 1.1);
     view.x = 278;
 
     var o = '';
@@ -118,12 +118,12 @@ var Scene = (function () {
       ci(236, view.c[1]) +
       ci(158, view.c[2]) +
       ci(94, view.c[3]) +
-      (k === 'gris' ? '' : ci(42, view.c[4]));
-    if (k === 'nuit') o += nightStarsHtml(view);
+      (k === 'cloudy' ? '' : ci(42, view.c[4]));
+    if (k === 'night') o += nightStarsHtml(view);
     if (S.cloud > 0.35)
       o +=
         '<g fill="' +
-        (k === 'nuit' ? view.c[2] : k === 'gris' ? '#c6cecf' : '#fff') +
+        (k === 'night' ? view.c[2] : k === 'cloudy' ? '#c6cecf' : '#fff') +
         '" opacity=".9"><path d="M-20 196h118a11 11 0 0 0-3-22 26 26 0 0 0-48-9 20 20 0 0 0-33 11H-20zM210 226h118a10 10 0 0 0-2-20 22 22 0 0 0-41-8 18 18 0 0 0-29 10h-46a9 9 0 0 0 0 18z"/></g>';
     /* Distant island, sea, reflection, cliffs. */
     o +=

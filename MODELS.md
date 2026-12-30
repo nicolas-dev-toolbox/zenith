@@ -28,7 +28,7 @@ The model must match what is written on the card **and** what a photo of that ex
 
 1. `node tools/reference.js <CODES>` gives the exact name expected, a checked reference photo, and the list of points to compare.
 2. Look at that photo before drawing, then side by side with the renders. A photo of a neighbour in the same family does not count.
-3. Write it in `sources.json`, section `references`: `"RV6": {"photo": "<title or address>", "vu": "<what was compared>"}`. `test/catalogue.js` refuses a new type without it.
+3. Write it in `sources.json`, section `references`: `"RV6": {"photo": "<title or address>", "checked": "<what was compared>"}`. `test/catalogue.js` refuses a new type without it.
 4. No photo could be seen: do not publish, note it and move on. The app then shows the photo listed in `app/photos.js`.
 
 Models published before this rule are being checked: `node tools/reference.js --to-check 30`.
@@ -80,10 +80,10 @@ Tools are in `android/tools`; each file starts with its full instructions.
 ```bash
 pip install numpy pillow embreex scipy pyfqmr
 git clone --depth 1 https://github.com/FGMEMBERS/<aircraft> /tmp/src
-python3 -I tools/ac2glb.py /tmp/src <aircraft>-set.xml ../x3d/<name>.glb long=8.3 env=11.0
+python3 -I tools/ac2glb.py /tmp/src <aircraft>-set.xml ../x3d/<name>.glb length=8.3 span=11.0
 ```
 
-Axes: `x3d/` has the nose towards +z and up towards +y, in metres. Airliners with liveries (`modeles/<m>/`) have the nose towards +x.
+Axes: `x3d/` has the nose towards +z and up towards +y, in metres. Airliners with liveries (`airliners/<m>/`) have the nose towards +x.
 
 ## Liveries and markings
 
@@ -98,22 +98,22 @@ An `x3d` model never changes for this. A paint is one small image projected on i
 ```bash
 cd android
 node tools/paint.js template FA7X /tmp/g.png                         # template: the aircraft under the three bands
-node tools/paint.js place FA7X anthracite paints/FA7X_anthracite.svg   # writes the image and its thumbnail
-node tools/paint.js sheet /tmp/p.jpg FA7X_anthracite FA7X_azur    # front, rear, both sides, top, night
+node tools/paint.js place FA7X charcoal paints/FA7X_charcoal.svg   # writes the image and its thumbnail
+node tools/paint.js sheet /tmp/p.jpg FA7X_charcoal FA7X_azure    # front, rear, both sides, top, night
 ```
 
-The drawing is an SVG of 1024 x 1536, kept in `android/peintures/<TYPE>_<k>.svg`, with three bands of 512:
+The drawing is an SVG of 1024 x 1536, kept in `android/paints/<TYPE>_<k>.svg`, with three bands of 512:
 
 1. left side, nose on the left;
 2. right side, nose on the right. Usually band 1 mirrored, but **text is drawn separately on each side**, so that it reads correctly;
 3. from above, centre line at the top, wing tip at the bottom: only what sticks out of the fuselage (wings, winglets, tailplane, side engines).
 
-Catalogue: `"styles":{"FA7X":[{"k":"azur","n":"Bleu nuit et or","en":"Navy and gold","d":1}, …]}`
+Catalogue: `"styles":{"FA7X":[{"k":"azure","n":"Navy and gold","fr":"Bleu nuit et or","d":1}, …]}`
 
 | Field | Meaning |
 |---|---|
 | `k` | 2 to 16 lowercase letters or digits |
-| `n`, `en` | name in French, in English |
+| `n`, `fr` | name in English, in French |
 | `d` | `1` on the paint shown by default, one at most |
 | `c` | callsign start that always wears it, as a regular expression (`SAMU`), only if certain |
 | `b` | brightness of the original paint, 0.55 if absent (white). For an olive or dark model, about 0.1 |
@@ -125,7 +125,7 @@ Rules:
 - No private company, no private owner, no logo. Official words and national roundels are allowed on real schemes.
 - At least two paints per type, up to six, really different. A new model is published with its paints: light, dark, two-tone, bright. Not the same recolour everywhere: follow the lines of each aircraft (cheat line, swoosh, tail block, belly colour, winglets, engines).
 - `d` goes to a generic paint for private aircraft. For a type mostly flown by public services, no `d` unless the scheme is certain for most of them.
-- 40 KB at most per image. Add the files to the credit entry "Peintures des appareils sans compagnie".
+- 40 KB at most per image. Add the files to the credit entry "Paints for aircraft without an airline".
 
 ## The catalogue
 
@@ -134,18 +134,19 @@ Rules:
 | Key | Example |
 |---|---|
 | `types` | `{"NH90":{"x":"nh90","real":[length,span],"rot":[x,y,z]}}`, or `{"A359":{"m":"a359","real":[...]}}` for an airliner with liveries. `near:1` when the model is only similar |
-| `liv`, `fleet` | `{"b738":{"TRA":"1"}}`, `{"TRA":["B738"]}` |
-| `cie` | `{"XXX":["Name","Country","site"]}` when the airline is unknown to the app |
+| `liveries`, `fleet` | `{"b738":{"TRA":"1"}}`, `{"TRA":["B738"]}` |
+| `airlines` | `{"XXX":["Name","Country","site"]}` when the airline is unknown to the app |
 | `spec` | `{"NH90":["20",300,900,1995]}`: seats or use, cruise km/h, range km, first flight |
-| `esp` | space objects: `re` is the start of the CelesTrak name |
+| `space` | space objects: `re` is the start of the CelesTrak name |
 | `credits` | `[{"name","author","license","url","files":[...]}]`, one entry per model or livery |
 | `styles` | paints to choose from, see above |
+| `fr` | French translation of the English texts of `spec`, `airlines` and `space`: `{"Seaplane":"Hydravion"}` |
 | `files`, `date` | written by `node test/catalogue.js --sha` |
 
 ## Checks
 
 ```bash
-cd android && bash fetch-models.sh && M=$PWD/.cache/modeles
+cd android && bash fetch-models.sh && M=$PWD/.cache/airliners
 node tools/sheet.js /tmp/sheet.png ../x3d/<name>.glb     # look at it: every angle, day and night
 node tools/nose.js /tmp/nose.jpg ../x3d/<name>.glb          # nose and windows, where holes hide
 node test/gaps.js $M --new                                 # see-through parts of the types just added (--batch: all)

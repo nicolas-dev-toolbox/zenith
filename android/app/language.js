@@ -12,20 +12,19 @@ function PHR(s) {
   for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]);
   return s;
 }
-/* Text coming from data (online catalogue), so missing from the code. */
+/* Text coming from the online catalogue, so missing from the code: its English, then the same rules as a translation file. */
 function TD(s) {
-  if (LG === 'fr' || typeof s !== 'string') return s;
+  if (LG === 'en' || typeof s !== 'string') return s;
   if (DICO[s]) return DICO[s];
   for (var i = 0; i < REGL.length; i++)
     if (new RegExp(REGL[i][0]).test(s)) s = s.replace(new RegExp(REGL[i][0], 'g'), REGL[i][1]);
   return s;
 }
-/* Name of a space object already saved, when the language changed since. */
+/* Name of a space object already saved: in English, or in French by an older version. */
 function TN(n) {
-  if (LG !== 'fr') return TD(n);
-  return (
-    { 'Tiangong station': 'Station Tiangong', 'Hubble telescope': 'Télescope Hubble' }[n] ||
-    String(n || '').replace(/^Rocket stage /, 'Étage de fusée ')
+  return TD(
+    { 'Station Tiangong': 'Tiangong station', 'Télescope Hubble': 'Hubble telescope' }[n] ||
+      String(n || '').replace(/^Étage de fusée /, 'Rocket stage '),
   );
 }
 

@@ -3,16 +3,16 @@ module.exports = {
   async run({ openPage, ok }) {
     const q = await openPage({}, () => {
       const M = {
-        v: 1,
+        v: 2,
         date: '2026-12-22',
         types: { RFAL: { x: 'gazl', real: [15.3, 10.9] } },
-        liv: { b738: { TRA: '1' } },
+        liveries: { b738: { TRA: '1' } },
         fleet: { TRA: ['B738'] },
-        spec: { RFAL: ['1 à 2', 1900, 3700, 1986] },
-        esp: [
-          { re: 'SL-16', k: 'fusee', n: 'Zenit', s: 'Étage', w: 'Zenit', spec: [['11 m', 'longueur']], rot: [0, 0, 0] },
+        spec: { RFAL: ['1 to 2', 1900, 3700, 1986] },
+        space: [
+          { re: 'SL-16', k: 'rocketstage', n: 'Zenit', s: 'Stage', w: 'Zenit', spec: [['11 m', 'length']], rot: [0, 0, 0] },
         ],
-        files: { 'x3d/gazl.glb': { sha: '0', n: 1 }, 'vignettes/TRA-B738.webp': { sha: '0', n: 1 } },
+        files: { 'x3d/gazl.glb': { sha: '0', n: 1 }, 'thumbnails/TRA-B738.webp': { sha: '0', n: 1 } },
       };
       let got = '';
       N.getModels = () => got;
@@ -22,7 +22,7 @@ module.exports = {
           if (__r !== 'ok') return __models(__r);
           const openPage = !got;
           got = JSON.stringify(M);
-          __models(openPage ? 'neuf' : 'ok');
+          __models(openPage ? 'new' : 'ok');
         }, 60);
       let pk = '',
         pd = '';
@@ -67,7 +67,7 @@ module.exports = {
         () =>
           MODELS.RFAL.x === 'gazl' &&
           model3d('B738', 'TRA1').file === 'TRA-1.webp' &&
-          Col.kind({ name: 'z', raw: 'SL-16 R/B' }) === 'fusee',
+          Col.kind({ name: 'z', raw: 'SL-16 R/B' }) === 'rocketstage',
       ),
     );
     await q.close();

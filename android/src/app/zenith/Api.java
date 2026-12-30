@@ -187,15 +187,16 @@ class Api {
   }
 
   static InputStream model(Context c, String p) throws Exception {
-    if (!modelPath(p)) throw new Exception("modele");
+    if (!modelPath(p)) throw new Exception("model");
     try {
-      return c.getAssets().open("modeles/" + p);
+      return c.getAssets().open("airliners/" + p);
     } catch (java.io.IOException e) {
       /* Not in the APK. */
     }
-    return new FileInputStream(
-      keep(new File(c.getFilesDir(), "modeles"), p.replace('/', '_'), MODELS + p.replace(" ", "%20"))
-    );
+    File folder = new File(c.getFilesDir(), "airliners"),
+      former = new File(c.getFilesDir(), "modeles"); // Name of the folder before 1.38.
+    if (former.exists() && !folder.exists()) former.renameTo(folder);
+    return new FileInputStream(keep(folder, p.replace('/', '_'), MODELS + p.replace(" ", "%20")));
   }
 
   static File keep(File dir, String name, String url) throws Exception {
@@ -203,7 +204,7 @@ class Api {
     if (f.length() > 0) return f;
     dir.mkdirs();
     byte[] b = get(url);
-    File t = File.createTempFile("modele", null, dir);
+    File t = File.createTempFile("model", null, dir);
     try {
       FileOutputStream o = new FileOutputStream(t);
       try {
@@ -211,7 +212,7 @@ class Api {
       } finally {
         o.close();
       }
-      if (!t.renameTo(f)) throw new Exception("ecriture");
+      if (!t.renameTo(f)) throw new Exception("write");
     } finally {
       t.delete();
     }

@@ -32,7 +32,7 @@ function closing(request) {
     if (so && so.rec && ZENITH.me()) maxElevation = Game.maxEl(so, ZENITH.me().lat);
     e = cardFamily(request.esp);
     ttl = request.nm || e.n;
-    thumbnail = e.flat ? '' : 'espace/' + e.k + '-soleil.webp';
+    thumbnail = e.flat ? '' : 'space/' + e.k + '-sun.webp';
     silhouetteName = silhouette('*');
     what = 'It unlocks';
     next = ZENITH.passes().find(function (z) {
@@ -155,7 +155,7 @@ function windowStyles(t, mode) {
           '" class="' +
           ((s ? s.k : '') === z.k ? 'on' : '') +
           '">' +
-          escapeHtml(LG === 'fr' ? z.n : z.k ? z.en || z.n : 'Original') +
+          escapeHtml(LG === 'fr' ? z.fr || z.n : z.n) +
           '</button>'
         );
       })

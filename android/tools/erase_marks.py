@@ -1,6 +1,6 @@
 """Decals (images of MASK materials) that leave holes or reversed letters.
-  python3 tools/erase_marks.py f.glb fond=r,g,b 2 3   fills the empty part of images 2 and 3 with this colour, marks kept
-  python3 tools/erase_marks.py f.glb uni=r,g,b 18     replaces image 18 by a plain colour: the mark disappears
+  python3 tools/erase_marks.py f.glb base=r,g,b 2 3   fills the empty part of images 2 and 3 with this colour, marks kept
+  python3 tools/erase_marks.py f.glb plain=r,g,b 18     replaces image 18 by a plain colour: the mark disappears
 Often the decal IS the surface: never make it transparent without looking. Numbers of the images: tools/blacks.py
 """
 
@@ -20,8 +20,8 @@ for i in ix:
     k = J["images"][i]["bufferView"]
     I = Image.open(io.BytesIO(parts[k]))
     o = io.BytesIO()
-    q = Image.new("RGBA", I.size if mode == "fond" else (4, 4), c)
-    if mode == "fond":
+    q = Image.new("RGBA", I.size if mode == "base" else (4, 4), c)
+    if mode == "base":
         q = Image.alpha_composite(q, I.convert("RGBA"))
     q.convert("RGB").save(o, I.format, **({"quality": 92} if I.format == "WEBP" else {}))
     parts[k] = o.getvalue()

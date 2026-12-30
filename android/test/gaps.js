@@ -11,7 +11,7 @@ const CAT = readCatalogue(),
   };
   const THRESHOLD = 0.4,
     IMG = (process.argv.find((x) => x.startsWith('--images=')) || '').slice(9),
-    { page: p, close } = await openModelPage({ data: true, atlaspop: process.argv[2] || '.cache/modeles' });
+    { page: p, close } = await openModelPage({ data: true, atlaspop: process.argv[2] || '.cache/airliners' });
 
   /* for each model, 8 angles: share of the silhouette where the sky shows through (hole), where the first surface is translucent (glass), where the inside of the hull shows (inside) */
   const measureAll = (t, a) =>
@@ -23,7 +23,7 @@ const CAT = readCatalogue(),
         const M = await Plane.modelOf(q.def);
         let tex = null;
         if (q.file) {
-          tex = await new T.TextureLoader().loadAsync('modeles/' + q.def.m + '/liv/' + q.file);
+          tex = await new T.TextureLoader().loadAsync('airliners/' + q.def.m + '/liv/' + q.file);
           tex.flipY = false;
           tex.wrapS = tex.wrapT = T.RepeatWrapping;
         }

@@ -5,23 +5,13 @@ suite       also an English word
 bas         airline code
 fond        material name inside the 3D files
 pneu        material name inside the 3D files
-modeles     published folder, read by installed apps
-vignettes   published folder, read by installed apps
-espace      published folder, and name of a scene stored in the collection
-ombre       end of a published file name
-soleil      end of a published file name
+thumbnails   published folder, read by installed apps
 ciel        name of a theme stored in the settings
 livree      name of a theme stored in the settings
 hublot      name of a theme stored in the settings
 jour        name of a scene stored in the settings
-matin       name of a scene stored in the settings
-soir        name of a scene stored in the settings
 nuit        name of a scene stored in the settings
 gris        name of a scene stored in the settings
-orage       name of a scene stored in the settings
-pluie       name of a scene stored in the settings
-orbite      name of a scene stored in the settings
-fusee       kind of a card stored in the collection
 modele      field stored in the collection
 defi        tab stored on the phone
 neuf        setting stored on the phone
@@ -43,3 +33,5 @@ sans        CSS font family
 vitrine     word of a translated text checked by a test
 derive787   name of a tool that derives one model from another
 derive788   name of a tool that derives one model from another
+espace      id of a notification, kept by the phone
+fusee       kind of a card before 1.38 (old-names.js)

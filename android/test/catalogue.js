@@ -8,14 +8,14 @@ global.N = { getModels: () => '' };
 global.localStorage = { getItem: () => null, setItem() {} };
 global.document = { getElementById: () => null };
 const app = path.join(__dirname, '../app'),
-  D = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) || path.join(__dirname, '../modeles')),
+  D = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) || path.join(__dirname, '../published')),
   F = D + '/catalogue.json';
 const C = JSON.parse(fs.readFileSync(F, 'utf8'));
 const walk = (d) =>
     fs
       .readdirSync(d, { withFileTypes: true })
       .flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [path.relative(D, d + '/' + e.name)])),
-  disk = ['x3d', 'espace', 'vignettes', 'modeles']
+  disk = ['x3d', 'space', 'thumbnails', 'airliners']
     .filter((d) => fs.existsSync(D + '/' + d))
     .flatMap((d) => walk(D + '/' + d))
     .filter((f) => /\.(glb|webp)$/.test(f))
@@ -55,10 +55,10 @@ const T = C.types || {},
   has = (f) => !!C.files[f],
   inApp = (f) => fs.existsSync(app + '/' + f);
 ok(
-  'chemins admis',
+  'allowed paths',
   Object.keys(C.files).filter(
     (f) =>
-      !/^(x3d|espace|vignettes|modeles\/[a-z0-9]{3,5}(\/tex|\/liv)?)\/[A-Za-z0-9_.-]{1,60}\.(glb|webp)$/.test(f) ||
+      !/^(x3d|space|thumbnails|airliners\/[a-z0-9]{3,5}(\/tex|\/liv)?)\/[A-Za-z0-9_.-]{1,60}\.(glb|webp)$/.test(f) ||
       f.includes('..'),
   ),
 );
@@ -80,7 +80,7 @@ ok(
   Object.keys(T).filter((t) =>
     T[t].x
       ? !has('x3d/' + T[t].x + '.glb') && !X.has(T[t].x)
-      : !has('modeles/' + T[t].m + '/model.glb') && !M.has(T[t].m),
+      : !has('airliners/' + T[t].m + '/model.glb') && !M.has(T[t].m),
   ),
 );
 ok(
@@ -98,13 +98,13 @@ ok(
     RF = JSON.parse(fs.readFileSync(__dirname + '/../sources.json', 'utf8')).references || {};
   ok(
     'new model compared with a photo of this model',
-    Object.keys(T).filter((t) => !AN.has(t) && !(RF[t] && RF[t].photo && String(RF[t].vu || '').length > 40)),
+    Object.keys(T).filter((t) => !AN.has(t) && !(RF[t] && RF[t].photo && String(RF[t].checked || '').length > 40)),
   );
 }
 ok(
   'thumbnails of the types',
   Object.keys(T).filter(
-    (t) => T[t].x && !T[t].near && !has('vignettes/' + t + '.webp') && !inApp('vignettes/' + t + '.webp'),
+    (t) => T[t].x && !T[t].near && !has('thumbnails/' + t + '.webp') && !inApp('thumbnails/' + t + '.webp'),
   ),
 );
 const pairs = Object.keys(C.fleet || {}).flatMap((a) => C.fleet[a].map((t) => [a, t]));
@@ -112,7 +112,7 @@ ok('liveries that can be displayed', pairs.filter(([a, t]) => !model3d(t, a + '1
 ok(
   'thumbnails of the liveries',
   pairs
-    .filter(([a, t]) => !has('vignettes/' + a + '-' + t + '.webp') && !inApp('vignettes/' + a + '-' + t + '.webp'))
+    .filter(([a, t]) => !has('thumbnails/' + a + '-' + t + '.webp') && !inApp('thumbnails/' + a + '-' + t + '.webp'))
     .map(String),
 );
 ok(
@@ -123,22 +123,22 @@ ok(
       Object.keys(LIV[MODELS[t].m] || {})
         .filter(
           (a) =>
-            a !== 'BLC' && !has('vignettes/' + a + '-' + t + '.webp') && !inApp('vignettes/' + a + '-' + t + '.webp'),
+            a !== 'BLC' && !has('thumbnails/' + a + '-' + t + '.webp') && !inApp('thumbnails/' + a + '-' + t + '.webp'),
         )
         .map((a) => a + '-' + t),
     ),
 );
 ok(
   'livery added = aircraft listed',
-  Object.keys(C.liv || {}).flatMap((m) =>
-    Object.keys(C.liv[m])
+  Object.keys(C.liveries || {}).flatMap((m) =>
+    Object.keys(C.liveries[m])
       .filter((a) => !pairs.some((p) => p[0] === a))
       .map((a) => a + ' ' + m),
   ),
 );
 ok(
-  'objets spatiaux complets',
-  (C.esp || [])
+  'complete space objects',
+  (C.space || [])
     .filter(
       (e) =>
         !(
@@ -150,15 +150,15 @@ ok(
           e.spec &&
           e.rot &&
           has('x3d/' + e.k + '.glb') &&
-          has('espace/' + e.k + '-soleil.webp') &&
-          has('espace/' + e.k + '-ombre.webp')
+          has('space/' + e.k + '-sun.webp') &&
+          has('space/' + e.k + '-shade.webp')
         ),
     )
     .map((e) => e.n),
 );
 const ST = C.styles || {};
 ok(
-  'styles complets',
+  'complete paints',
   Object.keys(ST)
     .flatMap((t) => [
       ...ST[t]
@@ -167,9 +167,9 @@ ok(
             !(
               /^[a-z0-9]{2,16}$/.test(s.k || '') &&
               s.n &&
-              s.en &&
+              s.fr &&
               has('x3d/' + t + '_' + s.k + '.webp') &&
-              has('vignettes/' + t + '_' + s.k + '.webp') &&
+              has('thumbnails/' + t + '_' + s.k + '.webp') &&
               C.files['x3d/' + t + '_' + s.k + '.webp'].n < 6e4 &&
               (!s.c || new RegExp(s.c))
             ),
@@ -196,7 +196,7 @@ ok(
         (c) =>
           (c.files || []).includes(f) &&
           c.author &&
-          /GPL|CC0|CC BY( |$|-SA)|domaine public|NASA/i.test(c.license || '') &&
+          /GPL|CC0|CC BY( |$|-SA)|public domain|NASA/i.test(c.license || '') &&
           !/NC|ND/.test(c.license) &&
           c.url,
       ),
