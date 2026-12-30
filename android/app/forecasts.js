@@ -210,19 +210,55 @@ var Forecasts = (function () {
       '">Not this one</button></div></div>'
     );
   }
-  function html() {
-    var L = mine()
+  /* Theirs and mine, the ones still going first. */
+  function shownOnes() {
+    return mine()
       .filter(function (f) {
         return !f.x;
       })
       .sort(function (a, b) {
         return (a.w ? 1 : 0) - (b.w ? 1 : 0) || b.a - a.a;
-      })
-      .slice(0, 8);
-    return (
-      '<h3>Forecasts</h3><p class="nt">A model that you both have, each under your own sky: who guesses best how many times it will pass? The closest wins the Forecast version of the card.</p>' +
-      (L.length ? '<div class="bx grl">' + L.map(rowHtml).join('') + '</div>' : '') +
-      '<div class="wr"><button class="pil main" data-fc="new">Challenge a friend</button></div>'
+      });
+  }
+  function boardOf(f) {
+    var type = f ? f.t : favourite();
+    return Scenes.board(
+      type ? app.picture(type) : '',
+      type || 'A320',
+      f && f.d && today() >= f.d ? Col.passes(f.t, f.d, f.k) : '?',
+      f ? f.g : '?',
+    );
+  }
+  /* The model that both see most often. */
+  function favourite() {
+    return app.friends().reduce(function (found, a) {
+      return found || common(a)[0] || '';
+    }, '');
+  }
+  function tileHtml() {
+    var going = shownOnes().filter(function (f) {
+      return !f.w;
+    });
+    return Scenes.tile(
+      {
+        name: 'board',
+        title: 'Forecasts',
+        line: going.length
+          ? PHR(going.length > 1 ? '{0} under way' : '{0} is under way', going.length)
+          : 'How many passes?',
+        attributes: 'data-fc="home"',
+      },
+      boardOf(going[0]),
+    );
+  }
+  function homePage() {
+    var L = shownOnes().slice(0, 12);
+    app.place(
+      'Forecasts',
+      Scenes.header('board', boardOf(L[0] && !L[0].w ? L[0] : null)) +
+        '<p class="lead">The same model, each under your own sky. Who guesses best how many times it will pass?</p>' +
+        '<div class="wr"><button class="pil main" data-fc="new">Challenge a friend</button></div>' +
+        (L.length ? '<div class="bx grl">' + L.map(rowHtml).join('') + '</div>' : ''),
     );
   }
   function common(friend) {
@@ -351,7 +387,7 @@ var Forecasts = (function () {
     if (s.i) add(s.p, { i: s.i, t: s.t, k: s.k, g: guess, d: today() + 1 });
     else add(s.p, { i: hex(6), t: s.t, k: s.k, g: guess });
     if (N.vibe) N.vibe('0,14');
-    app.home();
+    app.home({ k: 'fhome' });
     ZENITH.toast(PHR('Sent to {0}', app.nameOf(s.p)));
   }
   /* A tap on one of these screens; true when it was for us. */
@@ -362,7 +398,8 @@ var Forecasts = (function () {
     var invitation = invitations().filter(function (v) {
       return v.x.i === data.i;
     })[0];
-    if (act === 'new') {
+    if (act === 'home') app.goTo({ k: 'fhome' });
+    else if (act === 'new') {
       var ready = app.friends().filter(function (a) {
         return a.d;
       });
@@ -401,7 +438,8 @@ var Forecasts = (function () {
     invited: function () {
       return invitations().map(invitationHtml).join('');
     },
-    html: html,
+    tile: tileHtml,
+    home: homePage,
     page: function (s) {
       page({ p: s.p, t: s.t, k: s.k2, i: s.i });
     },

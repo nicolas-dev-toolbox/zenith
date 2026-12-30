@@ -318,3 +318,12 @@ Open Database License
 use strict
 .kc[data-ph],.crest[data-ph]
 page fi closed
+held larger
+Bennu
+Geographos
+Kleopatra
+Toutatis
+Mithra
+Golevka
+.pk, .rv, #guide
+park bay

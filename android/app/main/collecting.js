@@ -6,6 +6,7 @@ import { nearestDistance } from './distances.js';
 import { pending } from './life.js';
 import { unseen } from './passes.js';
 import { complete } from './planes.js';
+import { noteNearby } from './nearby.js';
 import { region } from './regions.js';
 import { pinnedObject } from './satellites.js';
 import { state } from './state.js';
@@ -30,13 +31,13 @@ export function collect() {
   if (state.demoMode || !state.position) return;
   var now = Date.now(),
     counted = 0,
-    lastType = '';
+    types = [];
   allTargets().forEach(function (p) {
     if (!p.type && p.lk.d < 50) complete(p);
     if (now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt))) {
       if (Col.plane({ id: p.id, type: p.type, call: p.call, reg: p.reg, alt: p.alt, d: nearestDistance(p) }, now)) {
         counted++;
-        lastType = p.type || lastType;
+        if (p.type) types.push(p.type);
       }
     } else if (p.inside && p.type) Col.trace(p.type, p.tr, state.position, p.inside, p.call);
     p.inside = now - p.seen < 15000 && Col.over(p.lk.d, reach(p.alt)) ? now : 0;
@@ -45,19 +46,23 @@ export function collect() {
   state.visibleOnes.forEach(function (v) {
     if (now >= v.cp.t) Col.space(v, v.cp.t, v.cp.d);
   });
-  stampHere(counted, lastType);
+  stampHere(counted, types);
+  noteNearby(allTargets());
   Col.flush();
   tellNews();
 }
 
 /* The region is sometimes known a little after the pass: what passed meanwhile is kept. */
-var notStamped = 0;
-function stampHere(counted, type) {
+var notStamped = 0,
+  typesToStamp = [];
+function stampHere(counted, types) {
   notStamped += counted;
+  typesToStamp = typesToStamp.concat(types);
   var here = notStamped && region();
   if (!here) return;
-  Play.stamp(here, notStamped, type);
+  Play.stamp(here, notStamped, typesToStamp);
   notStamped = 0;
+  typesToStamp = [];
 }
 
 export function tellNews() {

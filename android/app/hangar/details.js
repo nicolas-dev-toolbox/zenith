@@ -78,11 +78,7 @@ function closing(request) {
 
 /* A shower has a page of its own; other space objects share the one of their family. */
 function objectOf(request) {
-  return (
-    SPACE_OBJECTS.find(function (e) {
-      return e.own && e.id && e.id === request.sid;
-    }) || cardFamily(request.esp)
-  );
+  return cardFamily(request.esp, request.sid);
 }
 
 /* Family without a known model: what it is, what is known of the aircraft that passed, and what is not. */
@@ -252,15 +248,16 @@ function startDetails(view) {
   view.plane = view.request.plane;
 }
 
-/* sw: the 3D / Photo switch only exists if the 3D is the right one. Without its colours in 3D: the photo alone, and the white model only if no photo is found. */
+/* sw: the 3D / Photo switch. Without its colours in 3D, the photo of the aircraft comes first and the white model is one tap away;
+   a model that only exists in the paint of another airline says so. */
 function chooseMode(view) {
   view.has = !!view.detail;
   view.isNeutral = view.has && !view.object && !!view.type && neutral(view.type, view.airline);
-  view.sw = view.has && !view.isNeutral && !(view.object && view.object.own);
+  view.sw = view.has && !(view.object && view.object.own);
   view.mode = view.isNeutral
     ? view.request.withoutPhoto
       ? '3d'
-      : 'photo'
+      : (view.sw && view.request.mode) || 'photo'
     : view.request.mode || (view.has ? '3d' : 'photo');
   if (!view.has) view.mode = 'photo';
 }
@@ -472,7 +469,7 @@ function detailsHtml(view) {
         '">Photo</button></div>'
       : '') +
     '</div><div class="ft"><h2><span class="big" id="hh"></span></h2><p class="su">' +
-    escapeHtml(view.sub) +
+    escapeHtml(view.sub.charAt(0).toUpperCase() + view.sub.slice(1)) +
     '</p>' +
     (view.object
       ? view.request.sid
@@ -488,15 +485,17 @@ function detailsHtml(view) {
           ? 'The colours of ' + escapeHtml(fullTitle(view.airline)) + ' do not exist in 3D yet: '
           : 'Unknown airline: ') +
         'model shown in white.</p>'
-      : view.near
-        ? '<p class="nt">3D model of a similar aircraft. The photo shows the right one.</p>'
-        : FAM[view.type]
-          ? ''
-          : ((view.isNeutral && view.mode === 'photo') || !view.has) && !view.object
-            ? '<p class="nt">No faithful 3D yet ' +
-              (view.airline ? 'in this airline’s colours' : 'for this aircraft') +
-              ': here is a photo.</p>'
-            : '') +
+      : view.isNeutral && view.mode === '3d'
+        ? '<p class="nt">The right model, in the colours of another airline: these do not exist in 3D yet.</p>'
+        : view.near
+          ? '<p class="nt">3D model of a similar aircraft. The photo shows the right one.</p>'
+          : FAM[view.type]
+            ? ''
+            : ((view.isNeutral && view.mode === 'photo') || !view.has) && !view.object
+              ? '<p class="nt">No faithful 3D yet ' +
+                (view.airline ? 'in this airline’s colours' : 'for this aircraft') +
+                ': here is a photo.</p>'
+              : '') +
     (view.object || !view.type ? view.specs : '') +
     view.choices +
     (view.mode === '3d'

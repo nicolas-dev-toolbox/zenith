@@ -106,8 +106,17 @@ module.exports = {
       await q.evaluate(() => Play.count('gn') === 4 && /4/.test(document.querySelector('.gend').innerText)),
     );
     await q.evaluate(() => Hangar.back());
-    ok('played once a day', await q.evaluate(() => !document.querySelector('[data-page="guess"]')));
+    ok(
+      'played once a day',
+      await q.evaluate(() => {
+        document.querySelector('[data-page="guess"]').click();
+        const none = !document.querySelector('[data-guess]') && !!document.querySelector('.gend');
+        Hangar.back();
+        return none;
+      }),
+    );
     /* Fleets: single aircraft, not passes. */
+    await q.click('[data-span=long]');
     await q.click('[data-page="fleets"]');
     await q.waitForTimeout(300);
     await snap(q, 'play-fleets');
@@ -173,6 +182,7 @@ module.exports = {
       __dbg.s.me.lon = 5.4;
       Hangar.open({ tab: 'defi' });
     });
+    await q.click('[data-span=long]');
     await q.click('[data-page="places"]');
     await q.waitForTimeout(200);
     await snap(q, 'play-places');

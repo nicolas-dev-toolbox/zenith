@@ -1,5 +1,6 @@
 /* The logbook: a map of the world that fills up, and one postage stamp per region where something passed above. */
 import { byId, escapeHtml } from './base.js';
+import { shownName } from './catalog.js';
 import { header } from './travel.js';
 import { SILHOUETTES, silhouetteKey } from './silhouettes.js';
 import { regionsOf, worldMap } from './world-map.js';
@@ -84,7 +85,7 @@ function pictureHtml(region, ink) {
   );
 }
 
-function stampHtml(place, index) {
+export function stampHtml(place, index, still) {
   const seed = [...place.i].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7),
     ink = INKS[(seed >> 5) % INKS.length],
     name = place.m || place.i,
@@ -92,7 +93,7 @@ function stampHtml(place, index) {
     text = (y, px, weight, content) =>
       `<text x="10" y="${y}" font-size="${px}" font-weight="${weight}" fill="${ink}">${escapeHtml(content)}</text>`;
   return (
-    `<button class="stp" data-stamp="${index}" data-ink="${ink}"><svg viewBox="0 0 160 190" role="img" aria-label="${escapeHtml(name)}"><defs>` +
+    `<${still ? 'span' : 'button'} class="stp" data-stamp="${index}" data-ink="${ink}"><svg viewBox="0 0 160 190" role="img" aria-label="${escapeHtml(name)}"><defs>` +
     `<mask id="stm${index}"><rect width="160" height="190" fill="#fff"/><g fill="#000">${teeth(160, 190)}</g></mask>` +
     `<clipPath id="stc${index}"><rect x="${LEFT}" y="${TOP}" width="${WIDTH}" height="${HEIGHT}"/></clipPath></defs>` +
     `<g mask="url(#stm${index})"><rect width="160" height="190" fill="${PAPER}"/></g><rect x="${LEFT}" y="${TOP}" width="${WIDTH}" height="${HEIGHT}" fill="${ink}"/>` +
@@ -101,18 +102,20 @@ function stampHtml(place, index) {
     text(161, size.toFixed(1), 800, name) +
     text(177, 10.5, 500, countryName(place.c)) +
     postmark(place) +
-    `</svg><small>${PHR(place.n > 1 ? '{0} passes' : '{0} pass', ZENITH.fr(place.n))}</small></button>`
+    (still
+      ? '</svg></span>'
+      : `</svg><small>${PHR(place.n > 1 ? '{0} passes' : '{0} pass', ZENITH.fr(place.n))}</small></button>`)
   );
 }
 
 /* Pictures arrive when their stamp comes into view. */
-function fillStamps(page, places) {
+export function fillStamps(page, places) {
   const seen = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
         seen.unobserve(e.target);
-        const place = places[e.target.dataset.stamp];
+        const place = places[e.target.dataset.stamp.replace('tile', '')];
         regionsOf(place.c).then((regions) => {
           const region = regions && regions[place.i];
           if (region) e.target.querySelector('.scn').innerHTML = pictureHtml(region, e.target.dataset.ink);
@@ -127,6 +130,19 @@ function progressText(code, mine, total) {
   return total ? PHR('{0} of {1} regions', mine, total) : PHR(mine > 1 ? '{0} regions' : '{0} region', mine);
 }
 
+/* What this region has given: the first model, how many, the rarest. */
+function historyText(place) {
+  const types = place.k || [],
+    rarest = [...types].sort((a, b) => Game.r('t', b) - Game.r('t', a))[0];
+  return [
+    PHR('found on {0}', new Date(place.t).toLocaleDateString(LOC)),
+    place.y && PHR('first model: {0}', shownName(place.y)),
+    types.length > 1 && PHR('{0} models, the rarest: {1}', types.length, shownName(rarest)),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 export function placesPage() {
   const places = Play.places(),
     codes = [...new Set(places.map((p) => p.c || ''))],
@@ -138,7 +154,7 @@ export function placesPage() {
     );
   page.insertAdjacentHTML(
     'beforeend',
-    '<div class="wmap"><canvas id="wmc" role="img" aria-label="Map of the regions found"></canvas><p id="wmt" role="status"></p></div>' +
+    '<div class="wmap"><canvas id="wmc" role="img" aria-label="Map of the regions found"></canvas><i class="ink sea"></i><i class="ink land"></i><i class="ink near"></i><i class="ink found"></i><i class="ink mark"></i><p id="wmt" role="status"></p></div>' +
       (places.length
         ? '<div class="chp wmb"><button class="on" data-land="*">World</button>' +
           codes.map((c) => `<button data-land="${escapeHtml(c)}">${escapeHtml(countryName(c))}</button>`).join('') +
@@ -156,11 +172,7 @@ export function placesPage() {
         caption.textContent = countryText(hit.country);
         return;
       }
-      caption.textContent = !hit
-        ? worldText()
-        : hit.name +
-          ', ' +
-          (hit.place ? PHR('found on {0}', new Date(hit.place.t).toLocaleDateString(LOC)) : 'not yet');
+      caption.textContent = !hit ? worldText() : hit.name + ', ' + (hit.place ? historyText(hit.place) : 'not yet');
     }),
     worldText = () => {
       const all = Object.values(map.totals()).reduce((s, n) => s + n, 0);
@@ -193,7 +205,7 @@ export function placesPage() {
       light(place.c || '');
       page.scrollTo({ top: 0, behavior: 'smooth' });
       map.region(place);
-      caption.textContent = place.m + ', ' + PHR('found on {0}', new Date(place.t).toLocaleDateString(LOC));
+      caption.textContent = place.m + ', ' + historyText(place);
     }
   };
   [...page.children].slice(-3).forEach((b) => b.addEventListener('click', taps));

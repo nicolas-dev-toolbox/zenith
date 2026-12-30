@@ -178,6 +178,7 @@ module.exports = {
     await q.click('#hs [data-t=defi]');
     ok('missions', /Missions du jour/.test(await q.locator('#hg').innerText()));
     {
+      await q.click('[data-span=long]');
       const m = await q.evaluate(() => {
         const o = [],
           R = (e) => {
@@ -185,7 +186,7 @@ module.exports = {
             g.selectNodeContents(e);
             return g.getBoundingClientRect();
           };
-        hg.querySelectorAll('.df.tf').forEach((d) => {
+        hg.querySelectorAll('[data-part=long] .df.tf').forEach((d) => {
           const i = d.firstElementChild.getBoundingClientRect(),
             x = d.lastElementChild.getBoundingClientRect();
           if (x.left < i.right + 8 || x.left > i.right + 30) o.push('icône ' + d.innerText.slice(0, 20));
@@ -193,13 +194,13 @@ module.exports = {
             if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth) o.push('cut ' + e.textContent);
           });
         });
-        return [o, hg.querySelectorAll('.df.tf').length];
+        return [o, hg.querySelectorAll('[data-part=long] .df.tf').length];
       });
       ok('challenges and trophies: icon beside the text ' + m[0].slice(0, 4), !m[0].length && m[1] > 5);
-      await q.evaluate(() => document.querySelector('.df.tf').scrollIntoView());
+      await q.evaluate(() => document.querySelector('[data-part=long] .df.tf').scrollIntoView());
       await snap(q, 'defis-v');
       await q.evaluate(() => {
-        const L = hg.querySelectorAll('.df.tf');
+        const L = hg.querySelectorAll('[data-part=long] .df.tf');
         L[L.length - 6].scrollIntoView();
       });
       await snap(q, 'trophees-v');

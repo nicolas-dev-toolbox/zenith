@@ -37,7 +37,8 @@ function catalogue() {
 function builtFile(address) {
   const name = address === '/' ? 'index.html' : decodeURIComponent(address),
     places = [LANGUAGE === 'en' ? '' : path.join(BUILT, LANGUAGE, name), path.join(BUILT, name)];
-  if (name.startsWith('/airliners/')) places.unshift(path.join(PUBLISHED, name), path.join(ATLASPOP, name.slice('/airliners/'.length)));
+  if (name.startsWith('/airliners/'))
+    places.unshift(path.join(PUBLISHED, name), path.join(ATLASPOP, name.slice('/airliners/'.length)));
   if (/^.(x3d|space|thumbnails)./.test(name)) places.push(path.join(PUBLISHED, name));
   return places.find((file) => file && fs.existsSync(file));
 }
@@ -117,6 +118,7 @@ async function session(browser, report, run, slowness = 1) {
     await q.addInitScript((c) => {
       __m.cfg = JSON.stringify({ theme: 'ciel', radius: 10, ver: 33, ...c });
       if (!c.withCards) window.__noCards = 1;
+      if (!c.withGuides) window.__noGuides = 1;
     }, config);
     if (init) await q.addInitScript(init);
     await q.goto('https://zenith.local/');

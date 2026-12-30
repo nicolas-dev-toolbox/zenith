@@ -92,6 +92,7 @@ async function logbook(q, shot) {
     Hangar.open({ tab: 'defi' });
     document.querySelector('[data-page=places]').click();
   }, files);
+  await q.addStyleTag({ content: '#toast { display: none !important; }' });
   await q.waitForTimeout(1500);
   await q.evaluate(() => (hg.scrollTop = 900));
   await q.waitForTimeout(900);
@@ -176,12 +177,62 @@ async function finder(q, shot) {
   await q.waitForFunction(() => window.__dbg && __dbg.s.me);
   await q.evaluate(collection, [FLEET, PLACES]);
   await page('squadron', () => Hangar.open({ tab: 'defi' }));
+  await page('day', () => {
+    const start = new Date().setHours(0, 0, 0, 0),
+      busy = [7, 7, 8, 8, 8, 9, 10, 11, 11, 12, 12, 13, 14, 16, 17, 17, 17, 17, 18, 18, 18, 19, 20, 21];
+    /* A whole day behind us, whatever the hour of the capture. */
+    const real = Date.now;
+    Date.now = () => start + 22 * 36e5;
+    busy.forEach((h, i) => {
+      const [type, call] = [
+        ['A320', 'EZY'],
+        ['B738', 'RYR'],
+        ['B77W', 'AFR'],
+        ['EC35', ''],
+      ][i % 4];
+      Col.plane(
+        { id: 'day' + i, type, call: call && call + (200 + i), reg: 'X-D' + i, d: 2 + (i % 9), alt: 9000 },
+        start + h * 36e5 + i * 6e4,
+      );
+    });
+    Col.plane({ id: 'day4', type: 'A388', call: 'UAE73', reg: 'X-DAY', d: 6, alt: 11000 }, start + 15 * 36e5);
+    Date.now = real;
+    Col.get('v', 'day5').n = 7;
+    Hangar.open({ page: 'day' });
+  });
+  await q.evaluate(() => {
+    Hangar.close();
+    Hangar.open({ tab: 'defi' });
+  });
   await page('guess', () => document.querySelector('[data-page=guess]').click());
   await page('fleets', () => {
     Hangar.back();
     document.querySelector('[data-page=fleets]').click();
   });
   await q.evaluate(() => Hangar.close());
+  for (const [name, id, kind, label, facts] of [
+    ['asteroid', 'ast:2026GX3', 'asteroid', '2026 GX3', { km: 143200, v: 9.4, s: [40, 90], el: 52 }],
+    ['comet', 'com:2026K1', 'greatcomet', 'C/2026 K1', { km: 81e6, m: 4.2, el: 31 }],
+    ['fireball', 'met:BIG', 'fireball', 'Fireball', { v: 34, m: -6, h: [96, 41], el: 47 }],
+  ]) {
+    await q.evaluate(
+      ([id, kind, name, facts]) => {
+        const t = Date.now() - 36e5;
+        Col.space({ id, kind, name, facts: { t, ...facts } }, t);
+        Col.game().q = [];
+        Hangar.open({ obj: { id, kind, name } });
+      },
+      [id, kind, label, facts],
+    );
+    await q
+      .waitForFunction(() => document.querySelector('#hv canvas') && !document.querySelector('.hat'), null, {
+        timeout: 60000,
+      })
+      .catch(() => {});
+    await q.waitForTimeout(3000);
+    await shot(name);
+    await q.evaluate(() => Hangar.close());
+  }
   await logbook(q, shot);
   await finder(q, shot);
   await close();
@@ -193,10 +244,14 @@ from PIL import Image
 for n in sys.argv[2:]:
     m = Image.open('/tmp/shots/en/%s.png' % n).convert('RGB'); m.thumbnail((620, 1400)); m.save('%s/en/%s.webp' % (sys.argv[1], n), quality=82)`,
     OUT,
+    'day',
     'squadron',
     'guess',
     'fleets',
     'finder',
+    'asteroid',
+    'comet',
+    'fireball',
     'logbook-world',
     'logbook-country',
     'logbook-stamps',

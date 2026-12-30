@@ -44,6 +44,7 @@ window.__loc = function (l, err) {
     state.position = { lat: l.lat, lon: l.lon, alt: l.alt || 50 };
     state.locErr = '';
     byId('welcome').hidden = true;
+    Guides.visit('sky/map');
     if (!started) start();
     else {
       if (o && Sky.km(o.lat, o.lon, state.position.lat, state.position.lon) > 5) pollSky();

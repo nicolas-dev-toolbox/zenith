@@ -12,7 +12,7 @@ export function silhouetteOf(c) {
 
 export function placeholderImage(c) {
   if (c.k === 's') {
-    var f = cardFamily(c.kd);
+    var f = cardFamily(c.kd, c.id);
     return f.flat ? '' : 'space/' + modelName(f) + '-sun.webp';
   }
   var m = MODELS[c.id];
@@ -103,7 +103,7 @@ export function visualOf(x) {
 /* The real 3D model of what just passed; nothing if its livery does not exist, the picture is kept then. */
 export function modelFor(x) {
   if (x.k === 's') {
-    var f = cardFamily((Col.get('s', x.id) || {}).kind);
+    var f = cardFamily((Col.get('s', x.id) || {}).kind, x.id);
     return f.flat ? null : { d: { x: modelName(f), rot: f.rot }, f: '', sp: 1 };
   }
   var t = x.id,

@@ -31,6 +31,8 @@ android/app/          interface: classic scripts, one global per file, no framew
   collection.js       the collection                                                  global Col
   play.js             what the player decides: squadron, guessing, fleets, logbook, relays     global Play
   heavens.js          showers, comets, asteroids: names and geometry                 globals SHOWERS, Heavens
+  scenes.js           illustrated tiles: one scene per activity                      global Scenes
+  guides.js           short guides, first opening of each page, list in the settings   global Guides
   forecasts.js        forecasts between friends: rules and screens                     global Forecasts
   game.js rarity.js   points, levels, medals, versions; world rarity table            globals Game, RARE
   card.js             card drawing (SVG, one frame per rarity)                        global Card
@@ -67,6 +69,7 @@ resources/            example of a scheduled task for an AI agent that adds mode
 6. **Never a regression**: run the checks before changing anything, and the same ones after. For a refactoring, prove that nothing changed (same screens, same texts, same generated files) rather than hope so. A failed check is fixed, never disabled.
 7. **A new case of an old bug means the rule was wrong**: look for every case of the same kind, and add a check that covers them all.
 8. **Every version has its changelog entry**, in every language.
+9. **Every page has its guide** (`guides.js`): a short sheet shown the first time it opens, read again from the settings. A new feature comes with its guide or completes one; a page without an entry in `OF` fails `test/screens/guides.js`.
 
 ### Data that keeps its French names
 
@@ -158,7 +161,7 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 ## Interface
 
 - Buttons are as wide as their text. Actions go in the header as icons, settings in lists. No full-width bars.
-- One idea per screen, plain words, no jargon. In French, write "ami" for a friend, and never "verticale" for a distance: say how far to the side it passed.
+- One idea per screen, plain words, no jargon. An activity is an illustrated tile (`scenes.js`), never a title, a paragraph and a button. In French, write "ami" for a friend, and never "verticale" for a distance: say how far to the side it passed.
 - Text contrast at least 4.5:1, touch targets at least 44 px, no text over a picture.
 - Animate `transform` and `opacity` only. Nothing heavy on the main thread: long computations go to a Worker, card artwork is painted once before a pack opens (`Card.prepare`).
 - Before adding a CSS class, `grep` it: short names are often taken.

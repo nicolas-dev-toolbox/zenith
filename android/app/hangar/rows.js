@@ -42,6 +42,23 @@ export function typeRow(type) {
   );
 }
 
+/* Model that has only passed around the circle: how close, and when. */
+export function nearbyRow(type) {
+  var seen = (Col.game().nb || {})[type];
+  return cardRow(
+    'type',
+    type,
+    shownName(type),
+    seen ? PHR('{0} km away at its closest', ZENITH.fr(seen[2])) : kindOf(type),
+    thumbnailFor(type),
+    true,
+    silhouette(type),
+    '',
+    0,
+    Game.r('t', type),
+  );
+}
+
 /* Space: known objects, then everything CelesTrak lists as visible to the naked eye, then what was already seen. */
 export function spaceCatalogue() {
   var o = {},
@@ -65,23 +82,35 @@ export function spaceCatalogue() {
   return list;
 }
 
-export function cardFamily(k) {
-  return (
-    Live.esp().find(function (e) {
-      return e.k === k;
-    }) ||
-    SPACE_OBJECTS.find(function (e) {
-      return e.k === k;
-    }) ||
-    SPACE_OBJECTS.find(function (e) {
-      return e.k === 'satellite';
-    })
-  );
+/* id: gives the exact object, with its own model (each asteroid and comet keeps the same one for good). */
+export function cardFamily(k, id) {
+  var own = SPACE_OBJECTS.find(function (e) {
+      return e.own && e.id && e.id === id;
+    }),
+    family =
+      own ||
+      Live.esp().find(function (e) {
+        return e.k === k;
+      }) ||
+      SPACE_OBJECTS.find(function (e) {
+        return e.k === k;
+      }) ||
+      SPACE_OBJECTS.find(function (e) {
+        return e.k === 'satellite';
+      });
+  return family.shapes && id ? Object.assign({}, family, { x: shapeOf(family, id) }) : family;
+}
+
+function shapeOf(family, id) {
+  var seed = id.split('').reduce(function (n, c) {
+    return (n * 31 + c.charCodeAt(0)) >>> 0;
+  }, 7);
+  return family.shapes[(seed >>> 3) % family.shapes.length];
 }
 
 export function objectRow(object) {
   var entry = Col.get('s', object.id),
-    f = cardFamily(object.k),
+    f = cardFamily(object.k, object.id),
     known = SPACE_OBJECTS.find(function (e) {
       return e.id === object.id;
     });
@@ -113,7 +142,7 @@ export function rankOf(v) {
 
 export function seenRow(pass) {
   if (pass.sp) {
-    var family = cardFamily(pass.kind),
+    var family = cardFamily(pass.kind, pass.id),
       b0 = SPACE_OBJECTS.find(function (e) {
         return e.id === pass.id;
       });

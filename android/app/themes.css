@@ -524,6 +524,12 @@
 
 .t-affiche {
   --r: 0px;
+  --s1: var(--ac);
+  --s2: var(--ac);
+  --s3: var(--aci);
+  --s4: color-mix(in srgb, var(--aci) 16%, var(--ac));
+  --s5: #d8431f;
+  --ok: #157a4b;
 }
 .t-affiche .page:not(.rv) .hd {
   background: var(--ac);
@@ -565,6 +571,11 @@
 
 .t-format {
   --r: 3px;
+  --s1: #06170d;
+  --s2: #020805;
+  --s3: var(--i);
+  --s4: #103321;
+  --s5: #eaffb0;
 }
 .t-format .page:not(.rv, .fi) {
   background:
@@ -587,7 +598,7 @@
   color: var(--i);
   border-radius: 3px;
 }
-.t-format .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li) {
+.t-format .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .tile, .vac, .wmap, .bdc) {
   background: var(--b);
   border: 1px solid var(--ln);
 }
@@ -613,6 +624,12 @@
 
 .t-livree {
   --r: 10px;
+  --s1: var(--ac);
+  --s2: var(--ac);
+  --s3: var(--aci);
+  --s4: color-mix(in srgb, var(--aci) 18%, var(--ac));
+  --s5: var(--aci);
+  --ok: var(--aci);
 }
 .t-livree .page:not(.rv) .hd {
   background: var(--ac);
@@ -634,7 +651,7 @@
   background: var(--aci);
   color: var(--ac);
 }
-.t-livree .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
+.t-livree .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .tile, .chp button:not(.on)) {
   background: #fff;
 }
 .t-livree .page:not(.rv) .chp button:not(.on) {
@@ -648,13 +665,15 @@
 
 .t-hublot {
   --r: 16px;
+  --s1: color-mix(in srgb, #13262e 58%, var(--wa));
+  --s2: color-mix(in srgb, #13262e 52%, var(--wb));
 }
 .t-hublot #hn {
   background: #101716;
   color: #e6f2ee;
   border-radius: 10px;
 }
-.t-hublot .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .chp button:not(.on)) {
+.t-hublot .page:not(.rv) :is(.opt, #hq, #sqq, .trf button, .bx, .hr.li, .tile, .chp button:not(.on)) {
   background: linear-gradient(#fdfefd, #f1f4f2);
   border-color: transparent;
   box-shadow:
@@ -681,4 +700,15 @@
 .t-affiche #ph.d3 #tog {
   background: rgba(255, 255, 255, 0.72);
   color: #0a1118;
+}
+
+/* The sheet of a guide is a page of the theme laid over the other one. */
+.t-format .sheet {
+  border-top: 1px solid var(--i);
+}
+:is(.t-affiche, .t-format) .sheet {
+  border-radius: 0;
+}
+:is(.t-affiche, .t-format) :is(.tile, .vac) {
+  border-radius: var(--r);
 }

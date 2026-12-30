@@ -148,6 +148,12 @@ byId('sky').onclick = function () {
   }
 };
 
+/* The figures of the day open the day itself; those of an aircraft stay figures. */
+byId('nums').onclick = function (e) {
+  if (!document.body.classList.contains('calm')) return;
+  e.stopPropagation();
+  Hangar.open({ page: 'day' });
+};
 byId('zn').onclick = function () {
   if (followedLink) setView('aim');
 };

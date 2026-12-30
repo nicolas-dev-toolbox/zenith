@@ -37,7 +37,7 @@ export function stats(item) {
     }
   } else {
     var pass = (Col.get('s', item.id) || {}).x,
-      es = cardFamily((Col.get('s', item.id) || {}).kind),
+      es = cardFamily((Col.get('s', item.id) || {}).kind, item.id),
       rg = isGeneric(es) && Satcat.info(item.id);
     lines = (pass ? skyFigures(pass) : rg && rg.C.length > 1 ? rg.C : isGeneric(es) ? [] : es.spec).slice(0, 4);
   }

@@ -13,6 +13,8 @@ var Play = (function () {
     FORECAST = 80,
     FLEET_STEPS = [5, 15, 40, 100],
     FLEET_POINTS = [30, 80, 200, 500],
+    /* Passes a day to expect, by level of rarity in the world, before knowing better. */
+    WORLD = [0, 4, 1.5, 0.5, 0.15, 0.05, 0.02],
     DAY = 864e5,
     pending = [];
   function saved() {
@@ -43,11 +45,12 @@ var Play = (function () {
     }
     return q;
   }
-  /* The rarer a model is here, the more its pass counts: judged on what this phone has really seen. */
-  function progress(type) {
+  /* The rarer a model is here, the more its pass counts. A few days of history prove nothing: the rarity in the world counts for a week, then what this phone has really seen takes over. */
+  function progress(type, already) {
     var e = Col.get('t', type);
     if (!e) return 1;
-    var perDay = e.n / Math.max(1, (Date.now() - e.f) / DAY);
+    var perDay =
+      (e.n - (already || 0) + 7 * WORLD[Math.min(6, Game.r('t', type) || 1)]) / ((Date.now() - e.f) / DAY + 7);
     return perDay >= 3 ? 1 : perDay >= 1 ? 2 : perDay >= 1 / 7 ? 3 : 5;
   }
   function settle(q) {
@@ -62,7 +65,7 @@ var Play = (function () {
       });
       if (!pass) return;
       var e = Col.get('t', type),
-        gain = progress(type);
+        /* The pass that has just been counted does not lower the gain that was announced. */ gain = progress(type, 1);
       q.f[type] = [pass, gain];
       e.b = (e.b || 0) + gain;
       saved().sn = (saved().sn || 0) + 1;
@@ -144,8 +147,9 @@ var Play = (function () {
           return mine.indexOf(type) < 0;
         }),
       );
+    var again = missed().filter(drawable);
     while (questions.length < GUESSES && mine.length) {
-      var type = pick(mine),
+      var type = again.length ? take(mine, again.shift()) : pick(mine),
         kind = RARE.t[type].u,
         choices = [type],
         distinct = function (candidate) {
@@ -168,17 +172,44 @@ var Play = (function () {
           if (distinct(candidate)) choices.push(candidate);
         }
       });
+      var confused = (saved().gz || {})[type];
+      if (confused && choices.indexOf(confused[0]) < 0 && drawable(confused[0])) {
+        choices = choices.filter(function (c, i) {
+          return !i || (family(c) !== family(confused[0]) && shapeFile(c) !== shapeFile(confused[0]));
+        });
+        choices.splice(1, choices.length > 3 ? 1 : 0, confused[0]);
+      }
       var order = [];
       while (choices.length) order.push(pick(choices));
-      questions.push([type, order]);
+      questions.push(confused ? [type, order, 1] : [type, order]);
     }
     return questions;
+  }
+  /* What was missed comes back the days after, two at most, with the model it was mistaken for among the choices. */
+  function missed() {
+    var Z = saved().gz || {};
+    return Object.keys(Z)
+      .filter(function (type) {
+        return Z[type][1] < today();
+      })
+      .sort(function (a, b) {
+        return Z[a][1] - Z[b][1];
+      })
+      .slice(0, 2);
+  }
+  function take(list, type) {
+    var at = list.indexOf(type);
+    if (at >= 0) list.splice(at, 1);
+    return type;
   }
   function answer(type) {
     var g = guesses(),
       q = g.L[g.a.length];
     if (!q) return null;
     var right = q[0] === type;
+    var Z = (saved().gz = saved().gz || {});
+    if (right) delete Z[q[0]];
+    else Z[q[0]] = [type, today()];
     g.a.push(right ? 1 : 0);
     if (right) {
       saved().gn = (saved().gn || 0) + 1;
@@ -230,19 +261,34 @@ var Play = (function () {
   }
 
   /* ── places: one stamp per region of the world where something passed above ── */
-  function stamp(region, passes, type) {
+  function stamp(region, passes, types) {
+    types = [].concat(types || []);
     var R = (saved().rg = saved().rg || {}),
       s = R[region.i],
       now = Date.now();
     if (!s) {
-      s = R[region.i] = { c: region.c, t: now, n: 0, y: type || '' };
+      s = R[region.i] = { c: region.c, t: now, n: 0, y: types[0] || '', k: [] };
       earn(PLACE);
       pending.push(PHR('New stamp in your logbook: {0}', region.name) + ', +' + PLACE + ' points');
     }
     s.m = region.name;
     s.l = now;
     s.n += passes;
-    if (!s.y && type) s.y = type;
+    if (!s.y && types[0]) s.y = types[0];
+    s.k = s.k || knownHere(s, Object.keys(R).length);
+    types.forEach(function (type) {
+      if (s.k.indexOf(type) < 0) s.k.push(type);
+    });
+  }
+  /* Stamp given before the models were noted: they are certain only while there is a single region. */
+  function knownHere(s, regions) {
+    var V = Col.all('v'),
+      L = [];
+    if (regions > 1) return L;
+    Object.keys(V).forEach(function (i) {
+      if (V[i].type && V[i].l >= s.t && L.indexOf(V[i].type) < 0) L.push(V[i].type);
+    });
+    return L;
   }
   function places() {
     var R = saved().rg || {};
