@@ -1,5 +1,6 @@
 /* Reading the sky: merge the services, decide when to ask again. */
 import { balloons } from './balloons.js';
+import { bestService, rememberService } from './best-service.js';
 import { collect } from './collecting.js';
 import { demoTick } from './demo.js';
 import { readGliders } from './gliders.js';
@@ -26,7 +27,7 @@ function union(A, B) {
 
 /* No answer after 2.5 s: the next service is asked at the same time.
      An empty list is never taken at its word: it has to be confirmed, by three services if possible.
-     A meaningless reading is treated the same way, and the services complete each other. Every 5 min another service, each in turn, adds what it alone can see; if it sees clearly more aircraft it goes first (15 min). Same rule in the background watch. */
+     A meaningless reading is treated the same way, and the services complete each other. Every 5 min another service, each in turn, adds what it alone can see; if it sees clearly more aircraft it goes first, and is remembered for this place (best-service.js). Same rule in the background watch. */
 export function airborne(L) {
   return L.filter(function (a) {
     return a.lat != null && a.alt_baro !== 'ground';
@@ -40,7 +41,7 @@ function readSky(here) {
   return new Promise(function (resolve, reject) {
     var reading = { here: here, resolve: resolve, reject: reject };
 
-    if (state.serviceIndex && Date.now() - state.sourceAnswerAt > 9e5) state.serviceIndex = 0;
+    if (Date.now() - state.sourceAnswerAt > 9e5) state.serviceIndex = bestService(here, RADAR.length);
     reading.count = RADAR.length;
     reading.first = state.serviceIndex;
     reading.tries = 0;
@@ -131,9 +132,13 @@ function trySource(reading) {
         ctrlAt = Date.now();
         return trySource(reading);
       }
-      if (doubtful > reading.isGood.n * 1.3 + 2)
+      if (doubtful > reading.isGood.n * 1.3 + 2) {
         reading.isGood = { L: union(list, reading.isGood.L), n: doubtful, i: index };
-      else reading.isGood.L = union(reading.isGood.L, list);
+        rememberService(reading.here, index);
+      } else {
+        if (!index && doubtful >= reading.isGood.n) rememberService(reading.here, 0);
+        reading.isGood.L = union(reading.isGood.L, list);
+      }
       endReading(reading);
     })
     .catch(function (e) {

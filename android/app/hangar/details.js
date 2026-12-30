@@ -350,6 +350,9 @@ function readType(view) {
   var vz = view.plane && Col.get('v', view.plane.id || view.request.vid);
   if (vz && vz.d != null) view.scenery = 'Passed ' + ZENITH.sideText(vz.d);
   typeFigures(view);
+  /* Two airlines can share the same colours (Wizz Air and Wizz Air Malta): one choice at most is ever ticked. */
+  var painted = paintOf(view.type, view.airline),
+    ticked = met.indexOf(view.airline) >= 0 ? view.airline : met.indexOf(painted) >= 0 ? painted : '';
   if (met.length > 1)
     view.choices =
       '<h3>Liveries seen</h3><div class="chp">' +
@@ -359,7 +362,7 @@ function readType(view) {
             '<button data-c="' +
             a +
             '" class="' +
-            (a === view.airline || paintOf(view.type, view.airline) === a ? 'on' : '') +
+            (a === ticked ? 'on' : '') +
             '">' +
             escapeHtml(CIE[a][0]) +
             '</button>'

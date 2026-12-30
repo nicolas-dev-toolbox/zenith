@@ -13,7 +13,12 @@ concurrency:
 jobs:
   screens:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
+    # Twelve machines at the same time: a few minutes instead of twenty-five. Parts of equal length: test/screens.js.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - run: sudo timedatectl set-timezone Europe/Paris
@@ -26,5 +31,5 @@ jobs:
           git init -q /tmp/atlaspop && cd /tmp/atlaspop
           git fetch -q --depth 1 https://github.com/Angel-Informatico/atlaspop-models "$commit" && git checkout -q FETCH_HEAD
         working-directory: android
-      - run: MODELES=/tmp/atlaspop NODE_PATH=$(npm root -g) node test/screens.js all
+      - run: MODELES=/tmp/atlaspop NODE_PATH=$(npm root -g) node test/screens.js all --part=${{ matrix.part }}/12
         working-directory: android

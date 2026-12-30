@@ -74,3 +74,18 @@ enum Quota {
         return "{" + ordre.map { h in let e = status(h, now); return "\"\(h)\":{\"n\":\(e[1]),\"max\":\(S[h]!.max),\"pause\":\(e[2]),\"ok\":\(e[4]),\"code\":\(e[5])}" }.joined(separator: ",") + "}"
     }
 }
+
+// The aircraft service that sees the most, place by place. Same rule in main/best-service.js and BestService.java.
+enum BestService {
+    private static func placeOf(_ lat: Double, _ lon: Double) -> String { "\(Int((lat / 3).rounded())),\(Int((lon / 3).rounded())):" }
+    private static func read() -> [String] { Storage.s("bestService").components(separatedBy: ";").filter { !$0.isEmpty } }
+    static func at(_ lat: Double, _ lon: Double, _ count: Int) -> Int {
+        let place = placeOf(lat, lon); guard let e = read().first(where: { $0.hasPrefix(place) }), let i = Int(e.dropFirst(place.count)), i < count else { return 0 }
+        return i
+    }
+    // Service 0 is not written down: it is the rule when nothing is known.
+    static func remember(_ lat: Double, _ lon: Double, _ service: Int) {
+        let place = placeOf(lat, lon), before = read(), others = before.filter { !$0.hasPrefix(place) }, L = Array(((service > 0 ? [place + "\(service)"] : []) + others).prefix(40))
+        if L != before { Storage.store("bestService", L.joined(separator: ";")) }
+    }
+}

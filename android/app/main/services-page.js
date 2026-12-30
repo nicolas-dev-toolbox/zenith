@@ -1,5 +1,6 @@
 /* Settings, "Aircraft services" page. */
 import { balloonsondes, urlBalloons } from './balloons.js';
+import { bestService } from './best-service.js';
 import { byId, formatNumber, native, toast } from './base.js';
 import { readGliderNetwork, urlOgn } from './gliders.js';
 import { httpGet } from './network.js';
@@ -32,7 +33,9 @@ export function serviceCount() {
 export function servicesPage() {
   var E = servicesState(),
     hasItalianKey = native.hasFi && native.hasFi(),
-    now = Date.now();
+    now = Date.now(),
+    here = homePosition(),
+    best = here ? bestService([here.lat, here.lon], RADAR.length) : 0;
   return (
     '<p class="txt0">Zénith asks the first one, checks with the others and moves on to the next as soon as a service stops answering.</p><div class="bx grl">' +
     SERVICES.map(function (service, i) {
@@ -59,6 +62,7 @@ export function servicesPage() {
           (used.n > 1 ? ' requests' : ' request') +
           (used.max ? ' of ' + formatNumber(used.max) : '') +
           ' today';
+      if (best && i === best) detail = 'Sees the most aircraft here, asked first. ' + detail;
       return infoRow(
         service[1],
         detail,

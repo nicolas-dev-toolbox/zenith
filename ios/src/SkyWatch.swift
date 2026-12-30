@@ -103,7 +103,7 @@ final class SkyWatch {
     }
     // An empty list is believed only if confirmed, an empty record neither; every 20 minutes another service completes the reading.
     private func readSky(_ lat: Double, _ lon: Double, _ km: Double) async throws -> [Record] {
-        let now = nowMs(); if src > 0 && now - srcAt > 1800000 { src = 0 }
+        let now = nowMs(); if now - srcAt > 1800000 { src = BestService.at(lat, lon, SkyWatch.U.count) }
         let everything = now - thinAt > 600000, ctrl = now - ctrlAt > 1200000, n = SkyWatch.U.count, i0 = src; var better: [Record]?, valid: [Record]?, err: Error?, emptyCount = 0, d = 0
         if ctrl { d = turnIndex % (n - 1); turnIndex += 1 }
         for k in 0..<n {
@@ -113,7 +113,7 @@ final class SkyWatch {
             if v == 0 { emptyCount += 1; if valid != nil || emptyCount > 2 || now - emptyAt < 900000 { break }; continue }
             if SkyWatch.isThin(L) { better = better.map { SkyWatch.fusion($0, L) } ?? L; if valid != nil || !everything { break }; continue }
             guard let b = valid else { valid = L; if src != i { src = i; srcAt = now }; if !ctrl || emptyCount > 0 { break }; ctrlAt = now; continue }
-            if Double(v) > Double(SkyWatch.flying(b)) * 1.3 + 2 { src = i; srcAt = now; valid = SkyWatch.union(L, b) } else { valid = SkyWatch.union(b, L) }
+            if Double(v) > Double(SkyWatch.flying(b)) * 1.3 + 2 { src = i; srcAt = now; valid = SkyWatch.union(L, b); BestService.remember(lat, lon, i) } else { if i == 0 && v >= SkyWatch.flying(b) { BestService.remember(lat, lon, 0) }; valid = SkyWatch.union(b, L) }
             break
         }
         if let b = valid { thinAt = 0; return b }; if let m = better { thinAt = now; return m }

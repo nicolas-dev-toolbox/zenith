@@ -2,6 +2,12 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.37 (2026-12-30)
+
+- Only one livery is ever ticked on an aircraft page: two airlines with the same colours could be ticked together
+- Elsewhere in the world: the app remembers, place by place, which free service sees the most aircraft, and asks it first
+- Map: if the world images do not answer, those of the country take over (France, Spain, Switzerland, Austria, Netherlands, United States, Japan)
+
 ## 1.36 (2026-12-30)
 
 - The passes of the Station and satellites are computed in advance again: version 1.35 had broken their alerts and the catch-up of those missed

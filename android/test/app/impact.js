@@ -11,7 +11,16 @@ const ANDROID = path.join(__dirname, '../..'),
   /* A function used everywhere: this many checks, the quickest ones, are enough here. The complete pass runs on GitHub. */
   PER_FUNCTION = 6,
   /* What the page looks like is not in the functions. */
-  APPEARANCE = ['layout', 'hangar-themes', 'large-map', 'settings-icons'];
+  APPEARANCE = [
+    'layout-sky',
+    'layout-poster',
+    'layout-format',
+    'layout-livery',
+    'layout-porthole',
+    'hangar-themes',
+    'large-map',
+    'settings-icons',
+  ];
 
 const group = (script) => ({ 'app.js': 'main', 'hangar.js': 'hangar' })[script] || script;
 
@@ -96,7 +105,7 @@ function concerned(since, names, why) {
     const before = chosen.size,
       screen = /^test\/screens\/(.+)\.js$/.exec(file);
     if (screen) add([screen[1]]);
-    else if (/^test\/app\//.test(file)) add(['layout', 'settings', 'circle-and-details']);
+    else if (/^test\/app\//.test(file)) add(['layout-sky', 'settings', 'circle-and-details']);
     else if (/^app\/.*\.(css|html)$/.test(file)) add(APPEARANCE);
     else if (/^app\/.*\.js$/.test(file) && !/\.min\.js$/.test(file)) {
       const [, folder, name] = /^app\/(?:(main|hangar)\/)?(.+)$/.exec(file),

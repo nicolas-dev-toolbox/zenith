@@ -1,7 +1,8 @@
-module.exports = {
-  title: 'Every theme and state: separate blocks, no text on a picture, no name twice',
+/* One file per theme in screens/ (layout-…): they run side by side. */
+module.exports = (...themes) => ({
+  title: 'Theme ' + themes + ', every state: separate blocks, no text on a picture, no name twice',
   async run({ openPage, ok, snap, layoutFaults }) {
-    for (const th of ['ciel', 'affiche', 'format', 'livree', 'hublot'])
+    for (const th of themes)
       for (const [w, h] of [
         [384, 780],
         [360, 692],
@@ -107,4 +108,4 @@ module.exports = {
         await q.close();
       }
   },
-};
+});

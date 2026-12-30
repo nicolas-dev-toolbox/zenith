@@ -4,6 +4,7 @@
 //   node test/screens.js changed         the same, then the checks that run the functions changed since origin/main (or: changed <commit>)
 //   node test/screens.js all             everything (about 15 min): change of the watch, the readings, the collection
 //   node test/screens.js all --map       the same, and records which check runs which function (coverage.json)
+//   node test/screens.js all --part=2/12   one twelfth of them: GitHub runs the twelve at the same time (complete.yml)
 //   node test/screens.js list            the subjects
 // APP_LANG=en: general pass in another language than French. VERBOSE=1: also lists what passed.
 const fs = require('fs'),
@@ -17,6 +18,7 @@ const FOLDER = path.join(__dirname, 'screens'),
 const words = process.argv.slice(2).map((w) => w.toLowerCase()),
   all = words[0] === 'all',
   map = all && words.includes('--map'),
+  part = /--part=(\d+)\/(\d+)/.exec(words.join(' ')),
   tests = fs
     .readdirSync(FOLDER)
     .filter((f) => f.endsWith('.js'))
@@ -25,6 +27,21 @@ const words = process.argv.slice(2).map((w) => w.toLowerCase()),
 if (words[0] === 'list') {
   tests.forEach((t) => console.log(t.name.padEnd(28) + t.title));
   process.exit();
+}
+
+/* Parts of about the same length, from the seconds in coverage.json: the longest first, each to the emptiest part. */
+function inPart(list) {
+  if (!part) return list;
+  const file = path.join(__dirname, 'coverage.json'),
+    seconds = new Map(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).tests : []),
+    length = (t) => seconds.get(t.name) || 30,
+    parts = Array.from({ length: +part[2] }, () => ({ total: 0, list: [] }));
+  for (const t of [...list].sort((a, b) => length(b) - length(a) || (a.name < b.name ? -1 : 1))) {
+    const emptiest = parts.reduce((a, b) => (b.total < a.total ? b : a));
+    emptiest.list.push(t);
+    emptiest.total += length(t);
+  }
+  return parts[part[1] - 1].list;
 }
 
 const { launch, session } = require('./app/harness'),
@@ -82,7 +99,7 @@ async function runOne(browser, test, slowness = 1) {
 /* Several at a time; what fails is run again alone, because gestures and animations depend on the speed of the machine. */
 (async () => {
   const browser = await launch(),
-    queue = chosen.slice(),
+    queue = inPart(chosen),
     again = [];
   let failures = 0;
   const worker = async () => {
