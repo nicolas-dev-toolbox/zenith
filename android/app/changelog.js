@@ -1,6 +1,47 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.37',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Only one livery is ever ticked on an aircraft page: two airlines with the same colours could be ticked together',
+        'Elsewhere in the world: the app remembers, place by place, which free service sees the most aircraft, and asks it first',
+        'Map: if the world images do not answer, those of the country take over (France, Spain, Switzerland, Austria, Netherlands, United States, Japan)',
+      ],
+      fr: [
+        'Une seule livrée peut être cochée sur la page d’un avion : deux compagnies aux mêmes couleurs l’étaient en même temps',
+        'Partout dans le monde : l’appli retient, endroit par endroit, quel service gratuit voit le plus d’avions, et l’interroge en premier',
+        'Carte : si les images mondiales ne répondent pas, celles du pays prennent le relais (France, Espagne, Suisse, Autriche, Pays-Bas, États-Unis, Japon)',
+      ],
+      es: [
+        'Solo se puede marcar una librea en la página de un avión: dos compañías con los mismos colores podían estar marcadas a la vez',
+        'En cualquier parte del mundo: la app recuerda, lugar por lugar, qué servicio gratuito ve más aviones, y lo consulta primero',
+        'Mapa: si las imágenes mundiales no responden, las del país toman el relevo (Francia, España, Suiza, Austria, Países Bajos, Estados Unidos, Japón)',
+      ],
+      de: [
+        'Auf der Seite eines Flugzeugs ist nur noch eine Lackierung ausgewählt: zwei Fluggesellschaften mit gleichen Farben konnten es zugleich sein',
+        'Überall auf der Welt: die App merkt sich Ort für Ort, welcher kostenlose Dienst die meisten Flugzeuge sieht, und fragt ihn zuerst',
+        'Karte: antworten die weltweiten Bilder nicht, springen die des Landes ein (Frankreich, Spanien, Schweiz, Österreich, Niederlande, USA, Japan)',
+      ],
+      it: [
+        'Nella pagina di un aereo è selezionata una sola livrea: due compagnie con gli stessi colori potevano esserlo insieme',
+        'In tutto il mondo: l’app ricorda, luogo per luogo, quale servizio gratuito vede più aerei, e lo interroga per primo',
+        'Mappa: se le immagini mondiali non rispondono, subentrano quelle del Paese (Francia, Spagna, Svizzera, Austria, Paesi Bassi, Stati Uniti, Giappone)',
+      ],
+      pt: [
+        'Só uma pintura fica marcada na página de um avião: duas companhias com as mesmas cores podiam estar marcadas ao mesmo tempo',
+        'Em todo o mundo: a app memoriza, lugar a lugar, que serviço gratuito vê mais aviões, e consulta-o primeiro',
+        'Mapa: se as imagens mundiais não respondem, as do país assumem (França, Espanha, Suíça, Áustria, Países Baixos, Estados Unidos, Japão)',
+      ],
+      nl: [
+        'Op de pagina van een vliegtuig is nog maar één kleurstelling gekozen: twee maatschappijen met dezelfde kleuren konden het tegelijk zijn',
+        'Overal ter wereld: de app onthoudt per plek welke gratis dienst de meeste vliegtuigen ziet en vraagt die eerst',
+        'Kaart: als de wereldbeelden niet antwoorden, nemen die van het land het over (Frankrijk, Spanje, Zwitserland, Oostenrijk, Nederland, Verenigde Staten, Japan)',
+      ],
+    },
+  },
+  {
     version: '1.36',
     date: '2026-12-30',
     notes: {

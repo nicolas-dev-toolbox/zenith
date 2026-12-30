@@ -53,7 +53,7 @@ resources/            example of a scheduled task for an AI agent that adds mode
 
 1. **English everywhere**: names of variables, functions, files and folders, comments, texts, commit names. The only French is in `languages/`, in the French part of `changelog.js`, and in the data listed below. `node tools/english.js`, part of `check.sh`, refuses the rest.
 2. **Names that say what the thing is**: `readSky`, `sureAirline`, `publishProfile`. A very short name is fine for a coordinate or inside three lines, nowhere else.
-3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 9 below.
+3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 10 below.
    Modules of `main/` and `hangar/`: one subject per file, its first line says which. A value changed by several modules goes in `state.js` (`state.position`); a value changed by one module stays there and is exported. The other scripts only use `window.ZENITH` and `window.Hangar`. Do not read an import while a module is loading, except a plain constant: modules import each other.
 4. **Small functions** (80 lines at most, `node tools/long-functions.js` checks it), **early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
 5. **No new dependency.** The build only gathers `main/` and `hangar/`, translates and lightens. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
@@ -75,7 +75,7 @@ A change is delivered after the checks it concerns, not after all of them. Whate
 
 1. **While working**: `bash build.sh`, then `node test/screens.js changed`. It compares the code with `origin/main` (`changed <commit>` for another point), finds the functions touched, and runs the checks that execute them, at most 6 per function, the quickest. `test/coverage.json` holds the list. Seconds to a few minutes.
 2. **To deliver**: `bash check.sh`. The same, plus what is quick and covers everything: every screen opened in two languages, translations, background watch, friends, photos, catalogue.
-3. **After the push**: the `Complete pass` workflow runs all the checks on GitHub. It is the safety net: targeted checks cannot see an effect on code that never runs the changed function. If it fails, fix that before anything else.
+3. **After the push**: the `Complete pass` workflow runs all the checks on GitHub, on twelve machines at once (a few minutes). It is the safety net: targeted checks cannot see an effect on code that never runs the changed function. If it fails, fix that before anything else.
 
 | Changed | Runs |
 | --- | --- |
@@ -144,7 +144,8 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
-9. **Copies of the same rule**: `sureAirline` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Alerts.java`, `readSky()` and `Watch.readSky`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Rules.swift`, `SkyWatch.swift`).
+9. **Sources by place**: every free aircraft service is worldwide, so none is tied to a country; `best-service.js` remembers which one sees the most in each place. Aerial images do exist by country: `map-regions.js`, one line per country, tried when the world map does not answer.
+10. **Copies of the same rule**: `best-service.js`, `BestService.java` and `BestService` in `Network.swift`, `sureAirline` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Alerts.java`, `readSky()` and `Watch.readSky`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Rules.swift`, `SkyWatch.swift`).
 
 ## Interface
 

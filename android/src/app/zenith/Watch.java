@@ -756,7 +756,7 @@ public class Watch extends Service {
   /** test: simulated answers, one per source (null = down or budget exhausted). */
   static JSONArray readSky(double lat, double lon, double km, JSONArray[] test) throws Exception {
     long now = System.currentTimeMillis();
-    if (src > 0 && now - srcAt > 1800000) src = 0;
+    if (now - srcAt > 1800000) src = BestService.at(lat, lon, U.length);
     boolean everything = now - thinAt > 600000,
       ctrl = now - ctrlAt > 1200000;
     JSONArray better = null,
@@ -795,7 +795,11 @@ public class Watch extends Service {
         src = i;
         srcAt = now;
         valid = union(L, valid);
-      } else valid = union(valid, L);
+        BestService.remember(lat, lon, i);
+      } else {
+        if (i == 0 && v >= flying(valid)) BestService.remember(lat, lon, 0);
+        valid = union(valid, L);
+      }
       break;
     } catch (Exception e) {
       if (err == null || !(e instanceof Api.Http && ((Api.Http) e).code == Quota.REFUSED)) err = e;

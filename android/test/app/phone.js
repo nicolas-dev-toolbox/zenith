@@ -282,7 +282,11 @@ module.exports = function phone(iss) {
       S.alw = 1;
     },
     follow() {
-      setTimeout(() => (S.deny ? window.__loc(null, 'denied') : window.__loc({ lat: 43.3, lon: 5.4, alt: 60 })), 50);
+      setTimeout(
+        () =>
+          S.deny ? window.__loc(null, 'denied') : window.__loc({ lat: S.lat || 43.3, lon: S.lon || 5.4, alt: 60 }),
+        50,
+      );
     },
     askCamera() {
       setTimeout(() => window.__cam(true), 30);

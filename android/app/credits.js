@@ -51,6 +51,12 @@ var Credits = (function () {
           'Open Licence 2.0 (France)',
           'https://geoservices.ign.fr',
         ],
+        ['IGN, PNOA', 'Satellite imagery, as a fallback', 'CC BY 4.0 (Spain), scne.es', 'https://pnoa.ign.es'],
+        ['swisstopo', 'Satellite imagery, as a fallback', 'Open data (Switzerland)', 'https://www.swisstopo.admin.ch'],
+        ['basemap.at', 'Satellite imagery, as a fallback', 'CC BY 4.0 (Austria)', 'https://basemap.at'],
+        ['PDOK, Beeldmateriaal', 'Satellite imagery, as a fallback', 'CC BY 4.0 (Netherlands)', 'https://www.pdok.nl'],
+        ['USGS', 'Satellite imagery, as a fallback', 'Public domain (United States)', 'https://www.usgs.gov'],
+        ['GSI', 'Satellite imagery, as a fallback', 'Reuse with credit (Japan)', 'https://maps.gsi.go.jp'],
       ],
     ],
     [

@@ -1,47 +1,26 @@
 /* Background images of the map. */
 import { ctx } from './base.js';
 import { mapCenterY, pixelRatio, tiles, worldSize } from './map-camera.js';
+import { nationalTiles } from './map-regions.js';
 import { state } from './state.js';
 
-/* Esri imagery, IGN as a fallback; Esri place names on top. */
-var TILE_SOURCES = {
-  sat: [
-    function (z, X, Y) {
-      return (
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + Y + '/' + X
-      );
-    },
-    function (z, X, Y) {
-      return (
-        'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=' +
-        z +
-        '&TILEROW=' +
-        Y +
-        '&TILECOL=' +
-        X
-      );
-    },
-  ],
-  lab: [
-    function (z, X, Y) {
-      return (
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/' +
-        z +
-        '/' +
-        Y +
-        '/' +
-        X
-      );
-    },
-  ],
-};
+var IMAGES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/',
+  PLACE_NAMES =
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/';
+
+/* Addresses of a map image, in the order they are tried: Esri everywhere, then the national images. Place names: Esri. */
+function tileAddresses(layer, z, X, Y) {
+  var tile = z + '/' + Y + '/' + X;
+  return layer === 'sat' ? [IMAGES + tile].concat(nationalTiles(z, X, Y)) : [PLACE_NAMES + tile];
+}
+
 function mapTile(layer, z, X, Y, load) {
   var key = layer + z + '/' + X + '/' + Y,
     entry = tiles[key];
   if (!entry) {
     if (!load) return null;
+    var addresses = tileAddresses(layer, z, X, Y);
     entry = tiles[key] = new Image();
-    entry.n = 0;
     entry.onload = function () {
       entry.ok = 1;
       if (layer === 'sat') {
@@ -50,7 +29,7 @@ function mapTile(layer, z, X, Y, load) {
       }
     };
     entry.onerror = function () {
-      if (++entry.n < TILE_SOURCES[layer].length) entry.src = TILE_SOURCES[layer][entry.n](z, X, Y);
+      if (addresses.length) entry.src = addresses.shift();
       else {
         if (layer === 'sat') state.tileErrors++;
         setTimeout(function () {
@@ -58,7 +37,7 @@ function mapTile(layer, z, X, Y, load) {
         }, 15000);
       }
     };
-    entry.src = TILE_SOURCES[layer][0](z, X, Y);
+    entry.src = addresses.shift();
     var ks = Object.keys(tiles);
     if (ks.length > 420)
       ks.sort(function (a, b) {
