@@ -1,0 +1,26 @@
+name: Sky data
+# Meteors and close asteroids of the last days, on the branch "sky" (android/tools/sky-data.js). Read by the app from raw.githubusercontent.com.
+on:
+  schedule:
+    - cron: '20 6,14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: sky-data }
+jobs:
+  sky:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: sky, path: sky }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node android/tools/sky-data.js sky
+      - run: |
+          cd sky
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || { git commit -qm "Sky data" && git push; }
