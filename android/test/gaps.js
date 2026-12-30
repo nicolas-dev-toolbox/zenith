@@ -67,7 +67,7 @@ const CAT = readCatalogue(),
           L.push({
             m,
             o,
-            solide: disc ? null : new T.MeshBasicMaterial({ color: '#fff', side: T.DoubleSide }),
+            solid: disc ? null : new T.MeshBasicMaterial({ color: '#fff', side: T.DoubleSide }),
             real: disc
               ? null
               : mk('gl_FragColor=vec4(' + (o.transparent ? 'aV<.9?1.:0.' : '0.') + ',gl_FrontFacing?0.:1.,1.,1.);'),
@@ -94,22 +94,22 @@ const CAT = readCatalogue(),
           tr = 0,
           ve = 0,
           de = 0,
-          pire = ['', 0];
+          worst = ['', 0];
         for (const [n, v] of Object.entries({
           q: [0.8, 0.25, 0.8],
           q2: [-0.8, 0.25, 0.8],
           q3: [0.8, 0.25, -0.8],
           side: [0.02, 0.08, 1],
-          nez: [1, 0.12, 0.3],
+          nose: [1, 0.12, 0.3],
           above: [0.05, 1, 0.05],
-          dessous: [0.3, -0.8, 0.6],
-          queue: [-1, 0.2, 0.35],
+          below: [0.3, -0.8, 0.6],
+          tail: [-1, 0.2, 0.35],
         })) {
           cam.position.copy(new T.Vector3(...v).normalize().multiplyScalar(D * 2.1)).add(c);
           cam.lookAt(c);
           cam.updateMatrixWorld();
-          const A = px('solide'),
-            B = px('vrai');
+          const A = px('solid'),
+            B = px('real');
           let s0 = 0,
             t0 = 0,
             v0 = 0,
@@ -153,13 +153,13 @@ const CAT = readCatalogue(),
           ve += v0;
           de += d0;
           const x = (t0 + v0) / s0;
-          if (x > pire[1]) pire = [n, x];
+          if (x > worst[1]) worst = [n, x];
         }
         if (window.__view) {
           cam.position.copy(new T.Vector3(...window.__view).normalize().multiplyScalar(D * 2.1)).add(c);
           cam.lookAt(c);
           cam.updateMatrixWorld();
-          const B = px('vrai'),
+          const B = px('real'),
             k = document.createElement('canvas');
           k.width = W;
           k.height = H;
@@ -181,7 +181,7 @@ const CAT = readCatalogue(),
         }
         s.remove(M.o);
         if (tex) tex.dispose();
-        return { enferme: tv, trou: (tr / S) * 100, verre: (ve / S) * 100, dedans: (de / S) * 100, pire };
+        return { enferme: tv, trou: (tr / S) * 100, verre: (ve / S) * 100, dedans: (de / S) * 100, worst };
       },
       [t, a],
     );
@@ -238,17 +238,17 @@ const CAT = readCatalogue(),
       k ? 'FAILED' : 'ok',
       t,
       a,
-      'trou',
+      'hole',
       r.trou.toFixed(2),
-      'verre',
+      'glass',
       r.verre.toFixed(2),
-      'dedans',
+      'inside',
       r.dedans.toFixed(1),
       '%, enclosed sky',
       r.enferme,
       'px at the nose, worst',
-      r.pire[0],
-      (r.pire[1] * 100).toFixed(1),
+      r.worst[0],
+      (r.worst[1] * 100).toFixed(1),
     );
   }
   console.log(bad ? bad + ' models let the sky through' : 'NO TRANSPARENT MODEL', lot.length);
