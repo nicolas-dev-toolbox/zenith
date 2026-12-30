@@ -144,7 +144,7 @@ export function firstPlace(k, id) {
     [
       o.c && ', flight ' + o.c,
       o.g && ', ' + militaryNumber(o.g),
-      o.h > 50 && ', à ' + ZENITH.fr(Math.round(o.h / 10) * 10) + ' m',
+      o.h > 50 && ', at ¦altitude' + ZENITH.fr(Math.round(o.h / 10) * 10) + ' m',
     ]
       .filter(Boolean)
       .join('')

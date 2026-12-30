@@ -64,6 +64,12 @@ module.exports = {
     );
     ok('model impossible at this speed: set aside ' + R.t, !/aa3:DA42/.test(R.t) && /aa4:DA42/.test(R.t));
     await q.evaluate(() => localStorage.removeItem('col'));
+    ok(
+      'unknown model flying too fast: looked up by its address; a high balloon keeps its name',
+      await q.evaluate(
+        () => !typePossible('ZZZZ', 450, 11000) && typePossible('ZZZZ', 110, 900) && typePossible('RS41', 60, 28000),
+      ),
+    );
     await q.close();
   },
 };

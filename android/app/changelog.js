@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.39',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'Satellites missed since version 1.35 are recovered: it moved on without counting them. The first opening looks again at that time and gives their cards',
+        'An aircraft announced without its model is looked up by its address again, and gives the right card',
+      ],
+      fr: [
+        'Les satellites perdus depuis la version 1.35 sont rattrapés : elle avançait sans les compter. À la première ouverture, l’appli recalcule cette période et donne leurs cartes',
+        'Un avion annoncé sans son modèle est de nouveau cherché par son adresse, et donne la bonne carte',
+      ],
+      es: [
+        'Se recuperan los satélites perdidos desde la versión 1.35, que avanzaba sin contarlos. En la primera apertura, la app vuelve a calcular ese periodo y da sus cartas',
+        'Un avión anunciado sin su modelo se busca de nuevo por su dirección y da la carta correcta',
+      ],
+      de: [
+        'Seit Version 1.35 verpasste Satelliten werden nachgeholt: sie wurden nicht gezählt. Beim ersten Öffnen wird diese Zeit neu berechnet und ihre Karten kommen dazu',
+        'Ein ohne Modell gemeldetes Flugzeug wird wieder über seine Adresse gesucht und gibt die richtige Karte',
+      ],
+      it: [
+        'I satelliti persi dalla versione 1.35 vengono recuperati: andava avanti senza contarli. Alla prima apertura l’app ricalcola quel periodo e dà le loro carte',
+        'Un aereo annunciato senza modello viene di nuovo cercato con il suo indirizzo e dà la carta giusta',
+      ],
+      pt: [
+        'Os satélites perdidos desde a versão 1.35 são recuperados: ela avançava sem os contar. Na primeira abertura, a app volta a calcular esse período e dá as suas cartas',
+        'Um avião anunciado sem o seu modelo volta a ser procurado pelo endereço e dá a carta certa',
+      ],
+      nl: [
+        'Satellieten die sinds versie 1.35 gemist zijn, worden ingehaald: die telde ze niet. Bij de eerste keer openen berekent de app die periode opnieuw en geeft hun kaarten',
+        'Een vliegtuig zonder gemeld model wordt weer via zijn adres opgezocht en geeft de juiste kaart',
+      ],
+    },
+  },
+  {
     version: '1.38',
     date: '2026-12-30',
     notes: {

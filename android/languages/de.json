@@ -1487,7 +1487,9 @@
   "Unknown aircraft": "Unbekanntes Flugzeug",
   "At {0} m": "In {0} m",
   "to": "nach",
-  "This page cannot be opened": "Diese Seite lässt sich nicht öffnen"
+  "This page cannot be opened": "Diese Seite lässt sich nicht öffnen",
+  ", at ¦time": ", um ",
+  ", at ¦altitude": ", in "
  },
  "catalogue": {
   "speed": "Tempo",

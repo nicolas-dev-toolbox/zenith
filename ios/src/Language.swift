@@ -70,7 +70,7 @@ enum AircraftNames {
     }
     static func possible(_ t: String, _ kt: Double, _ m: Double) -> Bool {
         lockBox.lock(); defer { lockBox.unlock() }; downloading()
-        let engine = word[t] ?? ""; if engine == "P0" { return true }  // balloon, glider: no limit
+        let engine = word[t] ?? ""; if engine == "P0" && t != "ZZZZ" { return true }  // balloon, glider: no limit
         switch engine.prefix(1) { case "P": return !(kt > 400 || m > 10700); case "H": return !(kt > 230 || m > 7600); default: return true }
     }
     static func code(_ call: String) -> String { paste("[A-Z]{3}\\d.*", call) ? String(call.prefix(3)) : "" }

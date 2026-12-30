@@ -30,7 +30,7 @@ function awayRow(pass) {
       pass.name === 'ISS' ? 'International Space Station' : pass.name,
       dayText +
         time +
-        ', à ' +
+        ', at ¦altitude' +
         ZENITH.fr(pass.alt / 1000) +
         ' km up' +
         (pass.d != null ? ', ' + ZENITH.sideText(pass.d) + '' : ''),

@@ -1493,7 +1493,9 @@
   "At {0} m": "À {0} m",
   "to": "vers",
   "/^(S|s)ame model, Wikipedia$/": "/^(M|m)ême modèle, Wikipédia$/",
-  "This page cannot be opened": "Impossible d’ouvrir cette page"
+  "This page cannot be opened": "Impossible d’ouvrir cette page",
+  ", at ¦time": ", à ",
+  ", at ¦altitude": ", à "
  },
  "catalogue": {},
  "patterns": [

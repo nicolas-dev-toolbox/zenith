@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.39 (2026-12-30)
+
+- Satellites missed since version 1.35 are recovered: it moved on without counting them. The first opening looks again at that time and gives their cards
+- An aircraft announced without its model is looked up by its address again, and gives the right card
+
 ## 1.38 (2026-12-30)
 
 - Everything is now named in English behind the scenes: folders, files, catalogue and paints. Your cards, your chosen paints and the models already downloaded are kept

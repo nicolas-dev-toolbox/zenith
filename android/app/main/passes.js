@@ -138,6 +138,7 @@ export function scanSats() {
       });
       try {
         localStorage.setItem('satVu', end);
+        localStorage.setItem('satAgain', 1);
       } catch (e) {}
       unseen();
       if (got && awayPeriod.n === count) {
@@ -181,7 +182,7 @@ export function nextOnes() {
         d: c.d,
         text:
           SideText(c.d) +
-          ', à ' +
+          ', at ¦time' +
           clockTime(c.t) +
           (q && q.lit && Sky.sunAlt(state.position, c.t) < -6 ? '. Visible to the naked eye, look up' : ''),
       });

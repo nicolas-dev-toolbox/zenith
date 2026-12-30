@@ -1488,7 +1488,9 @@
   "Unknown aircraft": "Aeronave desconocida",
   "At {0} m": "A {0} m",
   "to": "a",
-  "This page cannot be opened": "No se puede abrir esta página"
+  "This page cannot be opened": "No se puede abrir esta página",
+  ", at ¦time": ", a las ",
+  ", at ¦altitude": ", a "
  },
  "catalogue": {
   "speed": "velocidad",
