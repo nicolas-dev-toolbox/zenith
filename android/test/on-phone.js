@@ -50,6 +50,7 @@ async function talk(address) {
     const m = JSON.parse(data);
     if (m.method === 'Runtime.exceptionThrown') {
       const { exception, text, url, lineNumber } = m.params.exceptionDetails;
+      console.log('error in the page: ' + JSON.stringify(m.params.exceptionDetails).slice(0, 400));
       errors.push(`${(exception && exception.description) || text} ${url || ''}:${lineNumber}`);
     }
     if (waiting[m.id]) waiting[m.id](m.result || {});
@@ -113,7 +114,14 @@ const start = () => shell(`am start -W -n ${APP}/.MainActivity`),
   counts = `JSON.stringify(['t', 'a', 's', 'v'].map((k) => Object.keys(Col.all(k)).length))`;
 
 async function useIt(page) {
-  ok('the page has every part', await page.read(`!!(window.Hangar && window.Friends && ZENITH && Col && Plane)`));
+  const parts = `['ZENITH', 'Col', 'Hangar', 'Friends', 'Plane'].filter((name) => !window[name]).join()`;
+  let missing = await page.read(parts);
+  /* The 3D engine loads after the rest, slowly on a phone without a graphics card. */
+  for (let left = 20; left && missing !== ''; left--) {
+    await sleep(2);
+    missing = await page.read(parts);
+  }
+  ok('the page has every part ' + missing, missing === '');
   const text = (id) =>
       page.read(`document.getElementById('${id}').hidden ? '' : document.getElementById('${id}').innerText`),
     clear = () => page.read(`(() => { for (let i = 0; i < 6 && __back(); i++); })()`);
@@ -148,6 +156,20 @@ async function model(page) {
   shell('svc wifi enable; svc data enable');
 }
 
+/* A page that does not start: Android itself must offer the repair. The page is broken on purpose, before Android looks at it. */
+async function rescue(page) {
+  page.close();
+  shell(`am force-stop ${APP}`);
+  start();
+  const broken = await connect();
+  await broken.read('window.Hangar = undefined');
+  await sleep(15);
+  shell('uiautomator dump /sdcard/screen.xml');
+  ok('a page that does not start offers a repair', /Look for a repair/.test(shell('cat /sdcard/screen.xml')));
+  picture('rescue');
+  broken.close();
+}
+
 (async () => {
   adb('root');
   await sleep(3);
@@ -175,12 +197,13 @@ async function model(page) {
   ok(`the collection is still there: ${has}`, !!had && JSON.parse(had).every((n, i) => JSON.parse(has)[i] >= n));
   await useIt(page);
   await model(page);
-  ok('no error in the page ' + page.errors.join(' | ').slice(0, 600), !page.errors.length);
+  const errors = page.errors.slice();
+  await rescue(page);
+  ok('no error in the page ' + errors.join(' | ').slice(0, 600), !errors.length);
   const crashes = shell('logcat -d -b crash')
     .split('\n')
     .filter((l) => l.includes(APP));
   ok('the app never stopped ' + crashes.slice(0, 3).join(' '), !crashes.length);
-  page.close();
   process.exit(failures ? 1 : 0);
 })().catch((e) => {
   console.log('FAILED ' + e.message);

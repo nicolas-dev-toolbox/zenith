@@ -1882,8 +1882,15 @@
   "less than 1 km away": "a menos de 1 km",
   "{0} km away": "a {0} km",
   "My sky, {0}": "O meu céu, {0}",
-  "+{0} in 7 days": "+{0} em 7 dias",
-  "The last 7 days": "Os últimos 7 dias"
+  "The last 7 days": "Os últimos 7 dias",
+  "Zénith did not open properly": "O Zénith não abriu corretamente",
+  "Your cards are safe: do not uninstall the app. A newer version may repair it.": "As tuas cartas estão seguras: não desinstales a aplicação. Uma versão mais recente pode repará-la.",
+  "Look for a repair": "Procurar uma reparação",
+  "No newer version yet, try again later": "Ainda não há versão mais recente, tenta mais tarde",
+  "{0} cards in all": "{0} cartas ao todo",
+  "{0} card in all": "{0} carta ao todo",
+  "+{0} in 7 days, {1} points": "+{0} em 7 dias, {1} pontos",
+  "Looking for a newer version": "À procura de uma versão mais recente"
  },
  "catalogue": {
   "speed": "velocidade",

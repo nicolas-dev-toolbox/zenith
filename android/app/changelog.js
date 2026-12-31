@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.48',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'If a version ever fails to open, Android itself now offers the repair, without the app',
+        'Friends: the total number of cards first, then the new ones of the last 7 days',
+      ],
+      fr: [
+        'Si une version refusait un jour de s’ouvrir, Android propose maintenant lui-même la réparation',
+        'Amis : d’abord le nombre total de cartes, puis les nouvelles des 7 derniers jours',
+      ],
+      es: [
+        'Si alguna versión no llegara a abrirse, ahora el propio Android ofrece la reparación',
+        'Amigos: primero el total de cartas, después las nuevas de los últimos 7 días',
+      ],
+      de: [
+        'Falls sich eine Version einmal nicht öffnet, bietet jetzt Android selbst die Reparatur an',
+        'Freunde: zuerst die Gesamtzahl der Karten, dann die neuen der letzten 7 Tage',
+      ],
+      it: [
+        'Se una versione non dovesse aprirsi, ora è Android stesso a proporre la riparazione',
+        'Amici: prima il totale delle carte, poi le nuove degli ultimi 7 giorni',
+      ],
+      pt: [
+        'Se um dia uma versão não abrir, agora é o próprio Android a propor a reparação',
+        'Amigos: primeiro o total de cartas, depois as novas dos últimos 7 dias',
+      ],
+      nl: [
+        'Als een versie ooit niet opent, biedt Android nu zelf het herstel aan',
+        'Vrienden: eerst het totale aantal kaarten, dan de nieuwe van de laatste 7 dagen',
+      ],
+    },
+  },
+  {
     version: '1.47',
     date: '2026-12-31',
     notes: {

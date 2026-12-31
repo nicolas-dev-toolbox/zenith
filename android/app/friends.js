@@ -655,11 +655,10 @@ var Friends = (function () {
       (a.isMe ? ' <i class="toi">you</i>' : '') +
       '</b><small>' +
       (a.d
-        ? PHR(cards.length > 1 ? '{0} cards' : '{0} card', formatNumber(cards.length)) +
-          (w.length ? ', ' + PHR('+{0} in 7 days', formatNumber(w.length)) : '')
+        ? PHR(cards.length > 1 ? '{0} cards in all' : '{0} card in all', formatNumber(cards.length)) +
+          (w.length ? '<br>' + PHR('+{0} in 7 days, {1} points', formatNumber(w.length), formatNumber(p)) : '')
         : 'Waiting for their profile') +
       '</small></span>' +
-      (p ? '<span class="va">' + PHR('{0} points', formatNumber(p)) + '</span>' : '') +
       CHV +
       '</button>'
     );

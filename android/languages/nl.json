@@ -1881,8 +1881,15 @@
   "less than 1 km away": "minder dan 1 km ver",
   "{0} km away": "{0} km ver",
   "My sky, {0}": "Mijn hemel, {0}",
-  "+{0} in 7 days": "+{0} in 7 dagen",
-  "The last 7 days": "De laatste 7 dagen"
+  "The last 7 days": "De laatste 7 dagen",
+  "Zénith did not open properly": "Zénith is niet goed geopend",
+  "Your cards are safe: do not uninstall the app. A newer version may repair it.": "Je kaarten zijn veilig: verwijder de app niet. Een nieuwere versie kan het herstellen.",
+  "Look for a repair": "Herstel zoeken",
+  "No newer version yet, try again later": "Nog geen nieuwere versie, probeer het later",
+  "{0} cards in all": "{0} kaarten in totaal",
+  "{0} card in all": "{0} kaart in totaal",
+  "+{0} in 7 days, {1} points": "+{0} in 7 dagen, {1} punten",
+  "Looking for a newer version": "Zoeken naar een nieuwere versie"
  },
  "catalogue": {
   "speed": "snelheid",

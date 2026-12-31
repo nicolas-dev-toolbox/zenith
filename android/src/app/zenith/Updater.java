@@ -139,6 +139,10 @@ public class Updater extends BroadcastReceiver {
     return null;
   }
 
+  static String[] latest() throws Exception {
+    return readEntry(new org.json.JSONObject(new String(Api.get(API), "UTF-8")));
+  }
+
   /** A version is announced only once, then every three days until it is installed; never at night. */
   static boolean say(String v, String deja, long passTime, long now, int hourOf) {
     return hourOf >= 9 && hourOf < 21 && (!v.equals(deja) || now - passTime > 3 * 86400000L);
@@ -159,7 +163,7 @@ public class Updater extends BroadcastReceiver {
           ).newWakeLock(1, "zenith:maj");
           try {
             w.acquire(300000);
-            String[] r = readEntry(new org.json.JSONObject(new String(Api.get(API), "UTF-8")));
+            String[] r = latest();
             if (r == null || !plus(r[0], version(c))) return;
             boolean auto = cfg.optBoolean("majAuto", true);
             if (auto && wifi(c) && !r[0].equals(ready(c))) download(c, "v" + r[0], r[1]);

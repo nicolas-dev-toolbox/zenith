@@ -808,6 +808,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     if (android.os.Build.VERSION.SDK_INT >= 35) takeWholeScreen();
     setContentView(frameBox);
     web.loadUrl(HOME);
+    Rescue.watch(this, web);
     if (copyText(getIntent())) restoreCopy(getIntent().getData());
   }
 

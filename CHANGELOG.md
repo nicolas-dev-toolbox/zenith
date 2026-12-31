@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.48 (2026-12-31)
+
+- If a version ever fails to open, Android itself now offers the repair, without the app
+- Friends: the total number of cards first, then the new ones of the last 7 days
+
 ## 1.47 (2026-12-31)
 
 - The app opens again: 1.46 stayed blank on phones that already had a collection. Nothing was lost
