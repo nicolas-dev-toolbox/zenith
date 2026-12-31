@@ -5,7 +5,7 @@ Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 ## 1.48 (2026-12-31)
 
 - If a version ever fails to open, Android itself now offers the repair, without the app
-- Friends: the total number of cards first, then the new ones of the last 7 days
+- Friends: the ranking shows and follows the total number of cards
 
 ## 1.47 (2026-12-31)
 

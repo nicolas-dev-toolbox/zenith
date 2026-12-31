@@ -177,17 +177,6 @@ var Friends = (function () {
       return { p: a.p, n: (received.p[a.p] || {}).n || a.n || 'Friend', d: received.p[a.p], K: a.K };
     });
   }
-  function week(L) {
-    var j = day(Date.now()) - 6;
-    return L.filter(function (c) {
-      return c.j >= j;
-    });
-  }
-  function pointsOf(L) {
-    return L.reduce(function (s, c) {
-      return s + Game.NIV[c.z].x;
-    }, 0);
-  }
   /* Exchanges */
   function publishProfile(force) {
     if (!me.n || startedAt) return Promise.resolve();
@@ -641,9 +630,7 @@ var Friends = (function () {
     return '<button class="pil' + (m ? ' main' : '') + '" data-act="' + a + '">' + t + '</button>';
   }
   function chipRow(a, i, max) {
-    var cards = list(a.d),
-      w = week(cards),
-      p = pointsOf(w);
+    var cards = list(a.d);
     return (
       '<button class="ln qpl" data-friend="' +
       a.p +
@@ -655,8 +642,7 @@ var Friends = (function () {
       (a.isMe ? ' <i class="toi">you</i>' : '') +
       '</b><small>' +
       (a.d
-        ? PHR(cards.length > 1 ? '{0} cards in all' : '{0} card in all', formatNumber(cards.length)) +
-          (w.length ? '<br>' + PHR('+{0} in 7 days, {1} points', formatNumber(w.length), formatNumber(p)) : '')
+        ? PHR(cards.length > 1 ? '{0} cards' : '{0} card', formatNumber(cards.length))
         : 'Waiting for their profile') +
       '</small></span>' +
       CHV +
@@ -698,7 +684,7 @@ var Friends = (function () {
     var ranking = mine
       .concat(others)
       .map(function (a) {
-        return { a: a, s: pointsOf(week(list(a.d))) };
+        return { a: a, s: list(a.d).length };
       })
       .sort(function (x, y) {
         return y.s - x.s;
@@ -726,7 +712,7 @@ var Friends = (function () {
       (me.n ? Forecasts.invited() : '') +
       friendWindow() +
       (others.length
-        ? '<h3>The last 7 days</h3><div class="bx grl">' +
+        ? '<h3>Ranking</h3><div class="bx grl">' +
           ranking
             .map(function (t, i) {
               return chipRow(t.a, i);

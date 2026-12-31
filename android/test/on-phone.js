@@ -132,9 +132,14 @@ async function useIt(page) {
     ['friends', 'po', /\w{3}/],
     ['gear', 'set', /Report a problem/],
   ]) {
-    await clear();
-    await tap(page, `#${tab}`);
-    ok(`tab ${tab} opens under the finger`, expected.test((await text(screen)) || ''));
+    let opened = false;
+    /* A satellite may offer its card at that very moment: a finger then tries again. */
+    for (let left = 3; left && !opened; left--) {
+      await clear();
+      await tap(page, `#${tab}`);
+      opened = expected.test((await text(screen)) || '');
+    }
+    ok(`tab ${tab} opens under the finger`, opened);
     picture(tab);
   }
   await clear();
@@ -182,7 +187,7 @@ async function rescue(page) {
   start();
   await sleep(8);
   fill();
-  adb('emu', 'geo', 'fix', '2.55', '49.01');
+  adb('emu', 'geo', 'fix', '-20', '-30'); // Middle of the ocean: no aircraft comes and opens a card under the finger.
   start();
   const before = await connect();
   await sleep(4);
