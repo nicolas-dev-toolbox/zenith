@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws airline liveries on the white hull of an airliner, from SVG shapes placed in metres. Shapes and colours come from the photos quoted in sources.json, section liveries_compared.
-   python3 -I tools/draw_livery.py <AIRLINE> <model> <model.glb> <blank.webp> <output.webp>
+   python3 -I tools/draw_livery.py <AIRLINE> <model> <model.glb> <blank.webp> <output.webp> [<blank.webp>, when the first image is already a livery]
 A livery is drawn once, seen from the left (nose on the left): d metres from the nose, h metres above the axis of the fuselage, at the size of the aircraft in the photo (`on`).
 It is carried over to the model: nose by the nose, tail by the tail, fin by its edges. Titles are written separately on each side, so that they always read correctly.
 Windows and doors of the blank image stay. Always look at the result with tools/livery-sheet.js, next to a photo.
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from transfer_paint import edges, lit, load_file, measures, normals, on_hull, weave
 
 Z = 48  # pixels per metre of the drawing
-UP = 14  # metres drawn above the axis
+UP = 18  # metres drawn above the axis
 DOWN = 6
 # length, radius, top of the fuselage, top of the fin, fin: leading and trailing edge at the root, at the top (metres from the nose)
 SIZE = {
@@ -24,9 +24,13 @@ SIZE = {
     "a321": (44.5, 1.99, 2.13, 8.06, 36.9, 42.2, 41.8, 43.7),
     "b738": (39.4, 1.87, 1.97, 9.34, 31.6, 37.7, 37.5, 39.4),
     "a333": (63.0, 2.95, 2.93, 10.98, 52.5, 59.8, 60.1, 63.0),
+    "a332": (58.8, 2.95, 2.93, 10.98, 48.0, 55.3, 55.6, 58.5),
     "b789": (62.7, 2.89, 2.96, 11.86, 50.9, 58.5, 59.6, 61.9),
     "b788": (57.0, 2.89, 2.96, 11.86, 45.1, 52.8, 53.8, 56.2),
     "bcs3": (38.4, 1.82, 1.84, 8.06, 30.6, 35.9, 35.8, 37.9),
+    "b763": (54.7, 2.70, 2.70, 11.82, 42.85, 51.25, 52.26, 54.79),
+    "a359": (66.8, 3.04, 3.04, 11.66, 55.5, 62.9, 63.7, 66.9),
+    "a388": (72.9, 3.30, 3.20, 16.62, 55.4, 66.8, 68.25, 72.85),
     "b772": (64.4, 3.10, 3.10, 12.36, 51.3, 59.6, 60.1, 63.1),
 }
 
@@ -80,7 +84,7 @@ def star(x, y, r, colour, width):
     return line(p, colour, width)
 
 
-ALL = [(-2, 14), (70, 14), (70, -6), (-2, -6)]
+ALL = [(-2, 18), (75, 18), (75, -6), (-2, -6)]
 
 
 def nouvelair():
@@ -657,14 +661,14 @@ def rgb(s):
     return np.array([int(s[i : i + 2], 16) for i in (1, 3, 5)], float)
 
 
-def to_photo(d, h, on, model):
-    """from the model to the aircraft of the photo, along the fuselage"""
+def to_photo(d, h, on, model, join=0.5):
+    """from the model to the aircraft of the photo, along the fuselage; join: share of the length where the frame of the nose gives way to that of the tail"""
     a, b = SIZE[on], SIZE[model]
     if a is b or on == "a321":
         return d, h
     k = a[1] / b[1]
     front, rear = d * k, a[4] - (b[4] - d) * k
-    t = np.clip((d / b[4] - 0.5) / 0.1, 0, 1)
+    t = np.clip((d / b[4] - join) / 0.1, 0, 1)
     return front * (1 - t) + rear * t, h * k
 
 
@@ -692,7 +696,9 @@ def parts(T, M):
 
 def main():
     airline, model, glb, blank, out = sys.argv[1:6]
-    S = LIVERIES[airline]()
+    from livery_photos import MORE
+
+    S = {**LIVERIES, **MORE}[airline]()
     on = S["on"]
     T, U = on_hull(*load_file(glb, ["livery"]))
     M = measures(T)
@@ -722,16 +728,24 @@ def main():
     E = np.asarray(E.resize((W, W * E.size[1] // E.size[0]), Image.LANCZOS), float)
     H = E.shape[0]
     part = parts(T, M)
-    last = np.argsort(
-        part > 0, kind="stable"
-    )  # where two parts share the same piece of the image, the hull and the fin win
+    dots = []
+    if S.get("plain"):  # leading edge of the fin and tail cone: each takes its colour from one point of the image
+        c = T.mean(1)
+        edge = (np.abs(c[:, 2]) < 0.75) & (c[:, 1] > M["yt"] + 0.1) & (c[:, 0] < n - 0.75 * M["L"])
+        edge |= (c[:, 0] < n - 0.965 * M["L"]) & (c[:, 1] < M["yt"])
+        dots = U[edge & (np.ptp(U, axis=1).max(1) < 0.002)].mean(1) % 1
+    last = np.argsort(part > 0, kind="stable")  # where two parts share a piece of the image, hull and fin win
     T, U, N, part = where[last], U[last], N[last], part[last]
-    F = (U - np.floor(U.min(1, keepdims=True) + 1e-6)) * [W, H]
+    F = (U - np.floor(U.mean(1, keepdims=True))) * [W, H]
     R = weave(F, np.concatenate([T, np.repeat(N[:, None], 3, 1), np.repeat(part[:, None, None], 3, 1)], -1), W, H)
     R[..., 6] = np.round(R[..., 6])
     white = np.median(E[E.min(-1) > 200], 0)
     shade = np.clip(E / white, 0, 1)
     o = E.copy()
+    if len(sys.argv) > 6:  # livery given in place of the blank image: outside the fuselage, everything comes from the blank one
+        plain = np.asarray(lit(sys.argv[6]).resize((W, H), Image.LANCZOS), float)
+        away = R[..., 6] != 1
+        o[away] = plain[away]
     length = SIZE[on][0]
     ground = rgb(S.get("paint", "#f1f2f6"))
     side = np.where(np.abs(R[..., 2]) > 0.05, np.sign(R[..., 2]), np.sign(R[..., 5]))
@@ -747,18 +761,24 @@ def main():
             )
         fin = draw(marks, [S["logo"]] if "logo" in S else [], right, length)
         body = draw(S.get("body", []), [], right, length)
-        over = draw(S.get("both", []), S["titles"], right, length)
+        both = list(S.get("both", []))
+        if "readable" in S:  # name drawn by hand, read from left to right on both sides
+            x, shapes = S["readable"]
+            both.append('<g transform="translate(%s 0) scale(-1 1)">%s</g>' % (2 * x, "".join(shapes)) if right else "".join(shapes))
+        over = draw(both, S["titles"], right, length)
         m = (R[..., 6] == 1) & s
         P = R[m]
-        d, h = to_photo(n - P[:, 0], P[:, 1] - M["yc"], on, model)
-        c = lay(np.tile(ground, (len(P), 1)), body, d, h)
+        d, h = to_photo(n - P[:, 0], P[:, 1] - M["yc"], on, model, S.get("join", 0.5))
+        under = E[m] / np.maximum(shade[m], 0.05) if S.get("keep") else np.tile(ground, (len(P), 1))
+        c = lay(under, body, d, h)
         up = np.abs(P[:, 5]) > 0.12
         c[up] = lay(c[up], over, d[up], h[up])
         o[m] = c * shade[m]
         m = (R[..., 6] == 2) & s
         P = R[m]
         d, h = fin_to_photo(n - P[:, 0], P[:, 1] - M["yc"], on, model)
-        o[m] = lay(np.tile(ground, (len(P), 1)), fin, d, h) * shade[m]
+        under = E[m] if S.get("still") else np.tile(ground, (len(P), 1))
+        o[m] = lay(under, fin, d, h) * (1 if S.get("keep") else shade[m])
     m = R[..., 6] == 3
     o[m] = (rgb(S["engine"]) if "engine" in S else white) * shade[m]
     if "tips" in S:
@@ -768,6 +788,9 @@ def main():
     far, near = nd.distance_transform_edt(~g, return_indices=True)
     b = (far > 0) & (far < 5)
     o[b] = o[near[0][b], near[1][b]]
+    for u, v in dots:
+        x, y = int(u * W), int(v * H)
+        o[max(y - 6, 0) : y + 7, max(x - 6, 0) : x + 7] = ground
     im = Image.fromarray(o.clip(0, 255).astype("uint8"))
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     im.save(out, quality=88, method=6)

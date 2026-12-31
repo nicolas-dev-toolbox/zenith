@@ -219,6 +219,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Embraer ERJ-145, American Eagle (Piedmont) livery | Emmanuel Baranger, Gary Brown, Jonathan Redpath | GPL v2 | https://github.com/FGMEMBERS/Embraer-ERJ-145 |
 | Embraer KC-390 Millennium | Isaias Valente Prestes | GPL-2.0 | https://github.com/FGMEMBERS/KC-390 |
 | Embraer Legacy 600 | Chuck Dome, Innis Cunningham | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/Embraer-Legacy |
+| Emirates liveries: name from the FlightGear 777 and A380, fin drawn for Zénith (tools/livery_photos.py) | FlightGear contributors, Ampere K. Hardraade and contributors, Zénith | GPL v2 | https://github.com/FGMEMBERS/A380 |
 | Envoy Air (American Eagle), E75L livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/E70 |
 | Ercoupe 415 | Erik Hofman, Ron Jensen, pab, Harald Johnsen | GPL-2.0 | https://github.com/FGMEMBERS/ercoupe |
 | Ethiopian Airlines, B788 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/787 |
@@ -516,6 +517,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a332/liv/ALK-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a332/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/a332/liv/DAH-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
+| `airliners/a332/liv/EIN-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/a332/liv/MAU-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a332/liv/RWD-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a332/liv/TAR-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
@@ -528,6 +530,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a333/liv/CRL-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/a333/liv/CSN-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a333/liv/DAL-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
+| `airliners/a333/liv/EIN-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/a333/liv/FIN-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a333/liv/FJI-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
 | `airliners/a333/liv/FWI-1.webp` | GPL-2.0 | Innis Cunningham, Brett Harrison |
@@ -561,6 +564,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a359/liv/SAS-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/a359/liv/SIA-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/a359/liv/THY-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
+| `airliners/a359/liv/UAE-1.webp` | GPL v2 | FlightGear contributors, Ampere K. Hardraade and contributors, Zénith |
 | `airliners/a359/model.glb` | GPL v2+ | vezza, Sbyx, Jormappapa and contributors FlightGear |
 | `airliners/a35k/liv/BAW-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/a35k/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
@@ -569,6 +573,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a35k/liv/VIR-1.webp` | GPL v2 | contributors FlightGear (787) |
 | `airliners/a35k/model.glb` | GPL v2+ | vezza, Sbyx, Jormappapa and contributors FlightGear |
 | `airliners/a388/liv/BAW-1.webp` | GPL v2 | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton and contributors FlightGear |
+| `airliners/a388/liv/UAE-1.webp` | GPL v2 | FlightGear contributors, Ampere K. Hardraade and contributors, Zénith |
 | `airliners/a388/model.glb` | GPL v2 | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton and contributors FlightGear |
 | `airliners/at72/liv/ANZ-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/at72/liv/ASL-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
@@ -593,7 +598,9 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b737/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/b737/liv/DAH-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/b737/liv/RYR-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
+| `airliners/b737/liv/SWA-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/ABR-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
+| `airliners/b738/liv/ACA-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/b738/liv/AEA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/ANA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/ASA-1.webp` | GPL-2.0 | Brett Harrison |
@@ -612,6 +619,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b738/liv/FPO-1.webp` | GPL v2 | contributors FlightGear (AI/Aircraft/734) |
 | `airliners/b738/liv/GLO-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/IAW-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/b738/liv/ICE-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/JAL-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/KQA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/LGL-1.webp` | GPL-2.0 | Brett Harrison |
@@ -623,6 +631,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b738/liv/SEJ-1.webp` | GPL v2 | Pilot2938, David Culp, Syd Adams, Innis Cunningham |
 | `airliners/b738/liv/SNJ-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/SQP-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/b738/liv/SWA-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/SWT-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/SXS-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/TKJ-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
@@ -646,6 +655,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b763/liv/AJT-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
 | `airliners/b763/liv/ATN-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
 | `airliners/b763/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
+| `airliners/b763/liv/CJT-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b763/liv/LAN-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
 | `airliners/b763/liv/MMZ-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
 | `airliners/b763/liv/QFA-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
@@ -708,12 +718,15 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b78x/model.glb` | GPL v2+ | Iskender Wang and contributors, via atlaspop-models |
 | `airliners/bcs1/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/bcs1/liv/CTN-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
+| `airliners/bcs1/liv/ITY-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/bcs1/liv/SWR-1.webp` | GPL v2 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |
 | `airliners/bcs1/model.glb` | GPL v2 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |
+| `airliners/bcs3/liv/ACA-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/bcs3/liv/AFR-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/bcs3/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/bcs3/liv/BTI-1.webp` | GPL v2 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |
 | `airliners/bcs3/liv/CTN-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
+| `airliners/bcs3/liv/ITY-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/bcs3/liv/LZB-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/bcs3/liv/SWR-1.webp` | GPL-2.0 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |
 | `airliners/bcs3/model.glb` | GPL v2 | ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Gabriel Hernandez |

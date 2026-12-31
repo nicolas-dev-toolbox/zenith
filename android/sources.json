@@ -2220,7 +2220,8 @@
   "curiosity-ai/aviation-intelligence-demo": "data/reference/aircraft.csv: 1,285 types with the year of the first flight",
   "Kadepic/Provara": "datasets/lecteur/annee_premier_vol_aeronef.jsonl: 1,447 years of first flight",
   "landesbergn/tailspot": "ios/Tailspot/Tailspot/TypeInfo.json: first flight and length by ICAO code",
-  "pablopacaut17-sudo/cotes-et-routes": "f/*.html: French Wikipedia articles on aircraft"
+  "pablopacaut17-sudo/cotes-et-routes": "f/*.html: French Wikipedia articles on aircraft",
+  "gaetanslrt/alphazuluspotting": "1,675 photos of a spotter, type and airline of each in scripts/script.js: airlines, business aircraft, French military and historical aircraft; only to look at. 3 GB: clone with --filter=blob:none, then checkout of the folders needed"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -2336,9 +2337,9 @@
   "787": "models repaired by tools/derive787.py; 788 : 788-default.xml length=56.72 span=60.12; 789 : 789-default.xml length=62.81; transfer with dy=-0.45 keep=1. Done: see the catalogue. Rejected or to check: Oman Air, Royal Jordanian (new livery), Uzbekistan, Aeromexico, Avianca, ANA and China Southern 787-8 (large launch \"787\"), Royal Air Maroc 787-8 (old), Saudia, Thai, Norwegian",
   "E190 E195": "windows brought back (tools/cabin_windows.py). cowlings=2,5.9,2.6,5.6,1.2,<e190/liv/default.webp, black background whitened>. AI windows and doors to erase before the transfer. TAP E190: paint of the E95, stretch=1. Left: Bulgaria Air (prepared, fleet to check). Austrian: \"myAustrian\", outdated",
   "A300": "ABY-default.xml length=54.08 span=44.84, paint ABY-tex.png; cowlings=-0.5,5,6.5,9.3,-0.7,<a306/liv/DLH-2.webp>. EgyptAir Cargo and Air Hong Kong: fleet to check",
-  "A380": "very good transfer (Singapore, Qatar, Etihad, Lufthansa, Korean), but the a388 model keeps the British blue cowlings and part of the rudder stays white: redo the model (cowlings in the \"livery\" material) before publishing",
+  "A380": "the cowlings are now in the livery image (tools/cowlings.py, rectangle 0.08,0.35,0.42,0.52 of the image, plain); paints of FGMEMBERS/A380 fit as they are once this rectangle is filled",
   "A350-1000": "British Airways: 787-9 paint of the 787 folder, stretch=1, windows erased",
-  "A220-300": "Swiss: repainted from the A220-100 livery. Air France: tried from the A319, refused (seahorse missing, red stripe broken)",
+  "A220-300": "the cowlings are now in the livery image (tools/cowlings.py, rectangle 0.015,0.375,0.225,0.462)",
   "A320 A321 738 AT7 A333 (2512-1341)": "a20n, b738, at72, a333: keep=1, nothing else to set (A333: length=63.66 span=60.30). A321: put its paint on the AI A320 (same image layout), fin shifted by 22 pixels. Rejected, old liveries: Aegean, Gulf Air, Etihad, Cebu, Kuwait, Royal Jordanian (A320), Jet2 and EVA (A321), WestJet, AnadoluJet, Malaysia (738), Korean, China Eastern, Saudia, Virgin Atlantic (A333), CSA (ATR). To check: Nouvelair (new identity?), MEA, Azores (one message per aircraft), United A320, JetBlue, Aeromexico, Pegasus 737-800, Norra, BRA, SAS ATR.",
   "next": "A343 with liveries (Lufthansa, Edelweiss, Swiss: make a model m=a343), A380 and 747-8 (model to repair first), A330-300 Edelweiss, Brussels, AirAsia X, Oman Air; ATR 72 Fiji Link, Cebgo; 787-8 Royal Brunei, Thai, LATAM; types A30B, M18, MD83 (ready_types). Whether still current: to judge.",
   "777 (2512-1741)": "keep=1. 77W-default.xml length=73.86 span=64.80; 77L and 77F length=63.73 span=60.93. Left: Korean (new livery in 2025), Aeroflot, Emirates and Qatar cargo (key already used by the passenger version), Air India (old)",
@@ -2365,14 +2366,13 @@
   "AA5": "same: drawn, range and first flight not found"
  },
  "liveries_not_found": {
-  "date": "2026-12-25",
+  "date": "2026-12-31",
   "CTM A332": "only paint found: grey A330-MRTT without markings (robwor/fgdata)",
   "AME A332": "nothing",
   "ABD B744": "nothing",
   "FSE AT72": "nothing",
   "CLG AT75": "nothing",
   "TLJ E145": "nothing",
-  "ACA BCS3": "transfer from a20n/ACA-1 very good, but the cowlings of the bcs3 model are not in the livery image: white instead of black",
   "AZU E195": "the right side of the e195 image smears the title of the A320 and A330 paints; photos in DavidPcpUser/imagens-aeronaves (PR-AXE)",
   "IGO AT72": "transfer good, no photo of the fin of the ATR, nacelles blue on the aircraft",
   "NOS B789": "three photos (aeroguesser Boeing 787 Dreamliner A1, spotter.github EI-XIN, EI-NUA), no paint: to be drawn, mark of the fin to be traced",
@@ -2381,7 +2381,16 @@
   "ROT A320": "only aircraft seen is chartered (9H-MLB)",
   "DAH A320": "chartered aircraft, no Air Algérie colours",
   "ASL BCS3": "aircraft chartered from airBaltic",
-  "SWT AT76": "two liveries: FedEx Feeder and its own"
+  "SWT AT76": "two liveries: FedEx Feeder and its own",
+  "ROU A319, AEH A319, MSC A20N": "drawn from good photos (tools/livery_photos.py) and right except for the cowlings, red, green and purple on the aircraft: on the a20n and a320 models they are not in the livery image",
+  "JBU BCS3": "drawn from good photos (tools/livery_photos.py), not published: the airline has been repainting its A220 since November 2024",
+  "SAS A333": "the seven photos seen show the former livery (red cowlings)",
+  "ARG A332": "the photos show a blue nose and a new fin, not the livery of the 737 paint",
+  "QFA A388": "transfer from the 787-9 wrong on the fin, only one photo, from below",
+  "DLH A388": "only photos of the belly in cruise",
+  "EVE A339": "only the fin and the rear of the aircraft seen",
+  "VOI A21N, VIV A20N": "paints of atlaspop: special (100 aircraft) or not on the photos",
+  "MXY BCS3": "one photo, name of the airline half hidden"
  },
  "paints": {
   "note": "paints to choose from (tools/shapes.js then tools/brush.py). A real scheme is compared with the textures of two independent FlightGear repositories: the web search only returns titles. Field \"b\" very low (0.003 to 0.06) to cover the old markings; separate windows are not touched.",
@@ -4500,6 +4509,183 @@
    "licence": "GPL v2+ (white hull of atlaspop)",
    "author": "Zénith",
    "settings": "tools/draw_livery.py BCS"
+  },
+  "a333/EIN": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/aerlingus 7"
+   ],
+   "confirmed": [
+    "mediacentre.aerlingus.com, Aer Lingus unveils Brand Refresh",
+    "airlinegeeks.com, Livery of the Week: Aer Lingus (October 2026)"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/EIN-1, then tools/draw_livery.py \"EIN a333\"",
+   "note": "three of the seven photos still show the former green livery"
+  },
+  "a332/EIN": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/aerlingus 7 (same livery, A330-300)"
+   ],
+   "confirmed": [
+    "mediacentre.aerlingus.com, Aer Lingus unveils Brand Refresh",
+    "airlinegeeks.com, Livery of the Week: Aer Lingus (October 2026)"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/EIN-1, then tools/draw_livery.py \"EIN a332\""
+  },
+  "b738/ACA": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/air_canada 5 (C-GEJL)"
+   ],
+   "confirmed": [
+    "aircanada.com, New Livery",
+    "airlinegeeks.com, Livery of the Week: Air Canada"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/ACA-1, then tools/draw_livery.py \"ACA b738\"",
+   "note": "black belly and cowlings drawn from the photo"
+  },
+  "bcs3/ACA": {
+   "state": "done",
+   "photos": [
+    "aeroguesser/Aircraft-Library Airbus A220 None A7.jpg"
+   ],
+   "confirmed": [
+    "aircanada.com, New Livery",
+    "airlinegeeks.com, Livery of the Week: Air Canada"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/ACA-1, then tools/draw_livery.py \"ACA bcs3\"",
+   "note": "cowlings of the model moved into the livery image (tools/cowlings.py)"
+  },
+  "bcs3/ITY": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/ita 1, 2, 3 (EI-HLB)"
+   ],
+   "confirmed": [
+    "airwaysmag.com, ITA first blue Airbus A220",
+    "aviationweek.com, ITA receives first blue A220"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/ITY-1, then tools/draw_livery.py \"ITY bcs3\""
+  },
+  "bcs1/ITY": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/ita 1, 2, 3"
+   ],
+   "confirmed": [
+    "airwaysmag.com, ITA takes delivery A220-100",
+    "aviationweek.com, ITA receives first blue A220"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from a20n/ITY-1, then tools/draw_livery.py \"ITY bcs1\""
+  },
+  "a359/UAE": {
+   "state": "done",
+   "photos": [
+    "aeroguesser/Aircraft-Library Airbus A350 None A7.webp"
+   ],
+   "confirmed": [
+    "emirates.com media centre, Emirates unveils new signature livery",
+    "onemileatatime.com, Emirates Unveils New Livery"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from b773/UAE-4, then tools/draw_livery.py \"UAE a359\"",
+   "note": "fin of 2023 drawn from the photo, name carried over from the 777; the white name under the belly is missing"
+  },
+  "a388/UAE": {
+   "state": "done",
+   "photos": [
+    "aeroguesser/Aircraft-Library Airbus A380 Emirates Play_Prof.png (fin of 2023)",
+    "flightsenses/flight-senses a380-800.jpg, a380.jpg (former livery)",
+    "aviatlas/t-air airbus-a380-800.webp (former livery)"
+   ],
+   "confirmed": [
+    "emirates.com media centre, Emirates unveils new signature livery",
+    "onemileatatime.com, Emirates Unveils New Livery"
+   ],
+   "repository": "https://github.com/FGMEMBERS/A380",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/transfer_paint.py from FGMEMBERS/A380 UAE.png, then tools/draw_livery.py \"UAE a388\"",
+   "note": "fin of 2023, name enlarged by 1.3 as announced; the white name under the belly is missing"
+  },
+  "b738/SWA": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/southwest 7 (N8701Q), 2"
+   ],
+   "confirmed": [
+    "southwest50.com, Our Heart livery",
+    "airlinegeeks.com, Livery of the Week: Southwest"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/draw_livery.py SWA",
+   "note": "winglets white: they are not in the image of the model"
+  },
+  "b737/SWA": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/southwest 3"
+   ],
+   "confirmed": [
+    "southwest50.com, Our Heart livery",
+    "airlinegeeks.com, Livery of the Week: Southwest"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/draw_livery.py SWA"
+  },
+  "b738/ICE": {
+   "state": "done",
+   "photos": [
+    "flightsenses/flight-senses 737-max-8.jpg (TF-ICY)"
+   ],
+   "confirmed": [
+    "icelandair.us, Icelandair new livery",
+    "flightglobal.com, Icelandair reveals new livery on Boeing 737 Max"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/draw_livery.py ICE",
+   "note": "the stripe of the fin has several colours in the fleet: the yellow one"
+  },
+  "b763/CJT": {
+   "state": "done",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines/cargojet 1 to 5 (C-FOIJ)"
+   ],
+   "confirmed": [
+    "cargojet.com, fleet",
+    "aircargonews.net, Cargojet adds converted 767F"
+   ],
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "settings": "tools/draw_livery.py CJT"
   }
  },
  "to_redo": {

@@ -357,7 +357,7 @@ def main():
             ),
         )
 
-    F = (Ud - np.floor(Ud.min(1, keepdims=True) + 1e-6)) * [W, H]
+    F = (Ud - np.floor(Ud.mean(1, keepdims=True))) * [W, H]
     K = np.repeat(cl[:, None, None], 3, 1)
     R = weave(F, np.concatenate([Td, np.repeat(Nd[:, None], 3, 1), K], -1), W, H)
     R[..., 6] = np.round(R[..., 6])
