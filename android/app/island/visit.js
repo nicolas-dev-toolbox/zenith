@@ -7,7 +7,7 @@ import { level } from './level.js';
 import { tick } from './loop.js';
 import { now } from './now.js';
 import { host } from './page.js';
-import { closeSheet, draw } from './panels.js';
+import { closeSheet, draw, panel, up } from './panels.js';
 import { game, save, write } from './saved.js';
 import { start } from './start.js';
 
@@ -60,19 +60,21 @@ export async function open(left, friend) {
 }
 /** request: page of the app to open instead of the sky. */
 export function leave(request) {
+  if (now.sheet) closeSheet();
   pause();
   host.hidden = true;
   onLeave(request);
 }
-/** Back key: closes what is open, then the island. */
+/** Back key: one level up, then asks before leaving; pressed again there, it leaves. */
 export function back() {
   if (host.hidden) return false;
   if (!$('gift').hidden) $('gift').hidden = true;
-  else if (now.sheet) closeSheet();
+  else if (now.sheet === 'quit') leave();
+  else if (now.sheet) up() || closeSheet();
   else if (now.flight) land(0);
   else if (now.view === 'hall' || now.view === 'above') $('out').click();
   else if (now.guest) comeHome();
-  else leave();
+  else panel('quit');
   return true;
 }
 $('quit').onclick = () => leave();

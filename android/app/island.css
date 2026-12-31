@@ -274,6 +274,11 @@ small {
 #sheet.low .x {
   display: none;
 }
+.x.up {
+  float: left;
+  left: 0;
+  margin: -8px 8px 0 -8px;
+}
 .x {
   position: sticky;
   float: right;
@@ -1323,6 +1328,18 @@ h3 small {
   padding: 0 13px;
   border-bottom: 3px solid transparent;
 }
+.mf button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mf svg {
+  width: 20px;
+  height: 20px;
+}
+.mf small {
+  opacity: 0.7;
+}
 .tabs .on {
   border-color: var(--sea);
   color: var(--sea);
@@ -2130,4 +2147,9 @@ h3 > svg {
   margin: 10px 0 0;
   min-height: 44px;
   font-size: 15px;
+}
+.ac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

@@ -70,7 +70,7 @@ export function crash(why) {
     }
   } else {
     burst(o.x, o.y + 1, o.z, 40, ['#ffb347', '#ff7a2e', '#ffe08a'], 11, 1.4);
-    for (let i = 0; i < 26; i++)
+    for (let i = 0; i < 12; i++)
       puff(
         o.x + rand() * 4 - 2,
         o.y + 1 + rand() * 2,
@@ -79,11 +79,11 @@ export function crash(why) {
         2 + rand() * 5,
         rand() * 5 - 2.5,
         pick(['#4a4644', '#6b6663', '#35312f']),
-        3,
-        2.6,
-        0,
-        0.6,
         2.4,
+        2.8,
+        0,
+        0.42,
+        2,
       );
   }
 }
@@ -95,7 +95,7 @@ export function wreck(dt) {
     o.y -= dt * 0.9;
     f.p.m.rotation.x += dt * 0.12;
     if (rand() < dt * 14) puff(o.x + rand() * 3 - 1.5, 0.2, o.z + rand() * 3 - 1.5, 0, 1.4, 0, '#eaf7f8', 0.7, 1);
-  } else if (rand() < dt * 16)
+  } else if (rand() < dt * 8)
     puff(
       o.x + rand() * 2 - 1,
       o.y + 1,
@@ -104,11 +104,11 @@ export function wreck(dt) {
       3.4,
       0.4,
       pick(['#4a4644', '#6b6663']),
-      2.2,
-      2.8,
+      1.7,
+      3,
       0,
-      0.55,
-      2,
+      0.4,
+      1.5,
     );
   f.p.m.rpm = smooth1(f.p.m.rpm, 0, 3, dt);
   whirl(f.p.m, dt);

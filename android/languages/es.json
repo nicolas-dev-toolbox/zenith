@@ -886,7 +886,7 @@
   "Log": "Diario",
   "Challenges": "Retos",
   "Last seen": "Últimas vistas",
-  "Rarest": "Más raras",
+  "Rarest": "Más raros",
   "Most often seen": "Más veces vistas",
   "Closest passes¦feminine": "Las que pasaron más cerca",
   "A to Z": "De la A a la Z",
@@ -2564,7 +2564,14 @@
   "A small plane turns tight, a big one needs room.": "Un avión pequeño gira cerrado, uno grande necesita espacio.",
   "Your friends can come and walk on your island.": "Tus amigos pueden venir a pasear por tu isla.",
   "Move my objects": "Mover mis objetos",
-  "Tap an object, then drag it": "Toca un objeto y arrástralo"
+  "Tap an object, then drag it": "Toca un objeto y arrástralo",
+  "Leave the island": "Salir de la isla",
+  "Leave the island?": "¿Salir de la isla?",
+  "Everything is saved: you will find it as you leave it.": "Todo queda guardado: la encontrarás tal como la dejas.",
+  "Leave¦the island": "Salir",
+  "Stay": "Quedarme",
+  "Most seen": "Más vistos",
+  "No card here.": "No hay cartas aquí."
  },
  "catalogue": {
   "speed": "velocidad",

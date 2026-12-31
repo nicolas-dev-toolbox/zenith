@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { pictureOf } from './cards.js';
 import { height } from './gfx.js';
 import { livery } from './livery.js';
 import { EXPO, dress } from './museum.js';
@@ -304,7 +305,7 @@ const SPUTNIK = '<path d="M44 17L6 6M44 21L4 16M44 23L4 27M44 25L8 36"/><circle 
 export function pic(k) {
   const d = EXPO[k],
     rust = d.mine || (game.mus[k] || 0) > 4 ? '' : 'ru',
-    file = Hangar.thumbnailFor(d.type || k);
+    file = pictureOf(d.type || k);
   return k === 'sputnik'
     ? `<svg class="sp ${rust}" viewBox="0 0 64 40" fill="none">${SPUTNIK}</svg>`
     : `<img src="${file}" alt="" class="${rust}" loading="lazy">`;

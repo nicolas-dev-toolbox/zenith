@@ -28,8 +28,13 @@ const paintsOf = (type) =>
     type + '_' + s.k,
   ]);
 
-/** An aircraft that can fly here: known 3D model, real size, and an engine. */
-export const canCome = (type) => !!(MODELS[type] && MODELS[type].real && GLO[type] && GLO[type].m !== '0');
+/* An airline whose colours are known on this type, for the few without a white model. */
+export const wornBy = (type) => Object.keys(FLEET).find((a) => FLEET[a].includes(type) && Hangar.thumbnailFor(type, a));
+/** Its picture: plain, all white, or in the colours of an airline. */
+export const pictureOf = (type) =>
+  Hangar.thumbnailFor(type) || Hangar.thumbnailFor(type, 'BLC') || Hangar.thumbnailFor(type, wornBy(type) || 'BLC');
+/** An aircraft that can fly here: known 3D model with its picture, real size, and an engine. */
+export const canCome = (type) => !!(MODELS[type]?.real && GLO[type] && GLO[type].m !== '0' && pictureOf(type));
 
 export function describe(type) {
   const length = MODELS[type].real[0],

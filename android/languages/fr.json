@@ -2570,7 +2570,14 @@
   "A small plane turns tight, a big one needs room.": "Un petit avion vire court, un gros a besoin de place.",
   "Your friends can come and walk on your island.": "Tes amis peuvent venir se balader sur ton île.",
   "Move my objects": "Déplacer mes objets",
-  "Tap an object, then drag it": "Touche un objet, puis fais-le glisser"
+  "Tap an object, then drag it": "Touche un objet, puis fais-le glisser",
+  "Leave the island": "Quitter l’île",
+  "Leave the island?": "Quitter l’île ?",
+  "Everything is saved: you will find it as you leave it.": "Tout est enregistré : tu la retrouveras telle que tu la laisses.",
+  "Leave¦the island": "Quitter",
+  "Stay": "Rester",
+  "Most seen": "Plus vus",
+  "No card here.": "Aucune carte ici."
  },
  "catalogue": {},
  "patterns": [

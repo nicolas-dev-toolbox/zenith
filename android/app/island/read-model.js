@@ -1,5 +1,6 @@
 /* From a type of aircraft to its model on the island. */
 import * as T from 'three';
+import { wornBy } from './cards.js';
 import { model } from './models.js';
 import { EXPO, sputnik } from './museum.js';
 
@@ -8,7 +9,11 @@ const textures = new T.TextureLoader();
 let queue = Promise.resolve();
 
 async function airliner(type, call) {
-  const found = (call && model3d(type, call)) || whiteModel(type) || model3d(type, 'XXX1');
+  const found =
+    (call && model3d(type, call)) ||
+    whiteModel(type) ||
+    model3d(type, 'XXX1') ||
+    model3d(type, (wornBy(type) || 'XXX') + '1');
   const def = found ? found.def : MODELS[type];
   let tex;
   if (found && found.file) {

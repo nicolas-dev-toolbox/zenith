@@ -1,6 +1,47 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.53',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'The Island: all your cards, with filters by type and three ways to sort them; no more empty pictures',
+        'The Island: a back arrow in every menu, and a question before leaving',
+        'The Island: lighter smoke that spreads and fades',
+      ],
+      fr: [
+        'L’Île : toutes tes cartes, avec des filtres par type et trois tris ; plus d’images vides',
+        'L’Île : une flèche retour dans chaque menu, et une question avant de quitter',
+        'L’Île : une fumée plus légère, qui s’étale et se disperse',
+      ],
+      es: [
+        'La Isla: todas tus cartas, con filtros por tipo y tres formas de ordenarlas; sin imágenes vacías',
+        'La Isla: una flecha para volver en cada menú y una pregunta antes de salir',
+        'La Isla: un humo más ligero que se dispersa',
+      ],
+      de: [
+        'Die Insel: alle deine Karten, nach Art gefiltert und auf drei Arten sortiert; keine leeren Bilder mehr',
+        'Die Insel: ein Zurück-Pfeil in jedem Menü und eine Frage vor dem Verlassen',
+        'Die Insel: leichterer Rauch, der sich verteilt',
+      ],
+      it: [
+        'L’Isola: tutte le tue carte, con filtri per tipo e tre ordinamenti; niente più immagini vuote',
+        'L’Isola: una freccia indietro in ogni menu e una domanda prima di uscire',
+        'L’Isola: un fumo più leggero che si disperde',
+      ],
+      pt: [
+        'A Ilha: todas as tuas cartas, com filtros por tipo e três ordenações; sem imagens vazias',
+        'A Ilha: uma seta para voltar em cada menu e uma pergunta antes de sair',
+        'A Ilha: um fumo mais leve que se dispersa',
+      ],
+      nl: [
+        'Het Eiland: al je kaarten, met filters per soort en drie sorteringen; geen lege plaatjes meer',
+        'Het Eiland: een pijl terug in elk menu en een vraag voor je vertrekt',
+        'Het Eiland: lichtere rook die uitwaaiert',
+      ],
+    },
+  },
+  {
     version: '1.52',
     date: '2026-12-31',
     notes: {

@@ -10,8 +10,13 @@ import { away, back, lineRow } from './routes.js';
 import { game } from './saved.js';
 import { PANELS } from './sheets.js';
 
-const CATEGORIES = ['light', 'heli', 'liner', 'special'],
-  view = { tab: '', query: '' };
+const CATEGORIES = ['liner', 'light', 'heli', 'special'],
+  SORTS = [
+    ['rare', 'Rarest'],
+    ['seen', 'Most seen'],
+    ['name', 'Name'],
+  ],
+  view = { tab: '', query: '', only: '', sort: 'rare' };
 const onIsland = (k) => game.fleet.includes(k);
 const room = (c) => cap(c) - used(c);
 const freeText = (c) => (room(c) > 0 ? PHR(room(c) > 1 ? '{0} free places' : '{0} free place', room(c)) : 'Full');
@@ -49,23 +54,38 @@ function addButton(k) {
     ? button('add', 'Add¦to the island', `data-in="${k}"`)
     : `<span class="no">${svg('lock')}No place left</span>`;
 }
+const ORDER = {
+  rare: (a, b) => Game.r('t', b) - Game.r('t', a),
+  seen: (a, b) => Col.all('t')[b].n - Col.all('t')[a].n,
+  name: () => 0,
+};
+const byName = (a, b) => EXPO[a].n.localeCompare(EXPO[b].n);
+const cards = () => Object.keys(EXPO).filter((k) => EXPO[k].mine && Col.has('t', k));
+function filters(all) {
+  const one = (c, name, n) =>
+    `<button data-mf="${c}" class="${view.only === c ? 'on' : ''}">${c ? svg(c) : ''}${name}<small>${n}</small></button>`;
+  return `<div class="tabs mf">${one('', 'All', all.length)}${CATEGORIES.map((c) =>
+    one(c, CAPS[c][0], all.filter((k) => EXPO[k].cat === c).length),
+  ).join('')}</div><div class="seg">${SORTS.map(
+    ([id, name]) => `<button data-mo="${id}" class="${view.sort === id ? 'on' : ''}">${name}</button>`,
+  ).join('')}</div>`;
+}
 function collection() {
-  const all = Object.keys(EXPO).filter((k) => EXPO[k].mine && Col.has('t', k)),
-    found = all.filter((k) => plain(EXPO[k].n + k).includes(plain(view.query)));
+  const all = cards(),
+    found = all
+      .filter((k) => (!view.only || EXPO[k].cat === view.only) && plain(EXPO[k].n + k).includes(plain(view.query)))
+      .sort((a, b) => ORDER[view.sort](a, b) || byName(a, b));
   if (!all.length)
     return '<p class="nt">No aircraft yet. The first one arrives as soon as it passes above you, in the Sky tab.</p>';
-  return `<input id="mq" type="search" placeholder="Search" aria-label="Search" value="${escapeText(view.query)}">${CATEGORIES.map(
-    (c) => {
-      const L = found.filter((k) => EXPO[k].cat === c).sort((a, b) => EXPO[a].n.localeCompare(EXPO[b].n));
-      return L.length
-        ? `<div id="c-${c}"></div>${heading(c)}${L.map((k) => row(k, k, addButton(k), 'one')).join('')}`
-        : '';
-    },
-  ).join('')}${found.length ? '' : '<p class="nt">Nothing with this name.</p>'}`;
+  return `<input id="mq" type="search" placeholder="Search" aria-label="Search" value="${escapeText(view.query)}">${filters(all)}${
+    view.only ? heading(view.only) : ''
+  }${found.map((k) => row(k, CAPS[EXPO[k].cat][0], addButton(k), 'one')).join('')}${
+    found.length ? '' : '<p class="nt">No card here.</p>'
+  }`;
 }
 PANELS.cards = () => {
   const tab = view.tab || (game.fleet.length ? 'mine' : 'all'),
-    count = Object.keys(EXPO).filter((k) => EXPO[k].mine && Col.has('t', k)).length,
+    count = cards().length,
     tabs = [
       ['mine', 'On my island', game.fleet.length],
       ['all', 'My cards', count],
@@ -88,8 +108,15 @@ export function myAircraftClick(d, sheet) {
   } else if (d.ct) {
     view.tab = 'all';
     view.query = '';
+    view.only = d.ct;
     keepY();
-    sheet.querySelector('#c-' + d.ct)?.scrollIntoView();
+    sheet.scrollTop = 0;
+  } else if (d.mf !== undefined || d.mo) {
+    if (d.mo) view.sort = d.mo;
+    else view.only = d.mf;
+    const x = sheet.querySelector('.mf').scrollLeft;
+    keepY();
+    sheet.querySelector('.mf').scrollLeft = x;
   } else if (d.in) {
     deploy(d.in);
     view.tab ||= 'all';

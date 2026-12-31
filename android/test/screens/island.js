@@ -60,6 +60,17 @@ module.exports = {
     await inside("$('[data-in=C172]').click()");
     await inside("$('[data-in=R44]').click()");
     ok('one place per category at first: the others wait', await inside("return !!$('.mr .no')"));
+    await inside("$('[data-mf=heli]').click()");
+    ok(
+      'only helicopters when asked',
+      await inside("return $$('.mr').length > 0 && $$('.mr').length === +$('[data-mf=heli] small').textContent"),
+    );
+    ok(
+      'every card shown has its picture',
+      await inside(
+        "$('[data-mf=\"\"]').click(); return $$('.mr img').length === $$('.mr').length && $$('.mr img').every((i) => i.getAttribute('src'))",
+      ),
+    );
     await inside("$('[data-mt=mine]').click()");
     ok('my fleet: two aircraft, free places left', await inside("return $$('[data-go]').length === 2 && !!$('.fr')"));
     await snap(q, 'island-fleet');
@@ -84,6 +95,14 @@ module.exports = {
     await snap(q, 'island-hangar');
     await inside("$('#out').click()");
 
+    await inside("$('#mn').click(); $('[data-p=airline]').click(); $('[data-p=cards]').click()");
+    await inside("$('.x.up').click()");
+    ok('the arrow goes back one level', await inside("return !!$('#hl') && !!$('.x.up')"));
+    await q.evaluate(() => window.__back());
+    ok('the back key too', await inside("return !!$('[data-p=quit]') && !$('.x.up')"));
+    await q.evaluate(() => (window.__back(), window.__back()));
+    ok('it asks before leaving', await inside("return !!$('#bye') && !!$('#stay')"));
+    await inside("$('#stay').click()");
     await inside("$('#gm').click(); $('[data-app=challenges]').click()");
     ok(
       'the challenges open, without the tabs',

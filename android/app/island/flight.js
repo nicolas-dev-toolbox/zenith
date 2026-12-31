@@ -386,6 +386,28 @@ function flyPlane(base, f, dt, o, pf, sx, sy) {
   }
   return false;
 }
+/* One puff every two metres, whatever the speed of the phone. */
+function trailSmoke(o, f, dt) {
+  f.sm = Math.min(12, (f.sm || 0) + f.v * dt);
+  const c = smoke();
+  for (; f.sm >= 2; f.sm -= 2) {
+    const back = f.e * 0.5 + f.sm - 2;
+    puff(
+      o.x - Math.sin(f.yaw) * back,
+      o.y + 0.4,
+      o.z - Math.cos(f.yaw) * back,
+      rand() * 0.6 - 0.3,
+      0.15,
+      rand() * 0.6 - 0.3,
+      c,
+      1.4,
+      4.5,
+      0,
+      0.75,
+      0.9,
+    );
+  }
+}
 function fillTank(o, f, dt) {
   for (let i = 0; i < 2; i++)
     puff(
@@ -535,22 +557,7 @@ export function fly(dt) {
   o.y = Math.min(130, o.y);
   turnBack(o, f, dt);
   f.p.m.rotation.set(-f.pitch, f.yaw, f.roll, 'YXZ');
-  if (f.smoke)
-    for (let i = 0; i < 2; i++)
-      puff(
-        o.x - Math.sin(f.yaw) * f.e * 0.5,
-        o.y + 0.5,
-        o.z - Math.cos(f.yaw) * f.e * 0.5,
-        0,
-        0.2,
-        0,
-        smoke(),
-        1.7,
-        5.5,
-        0,
-        0.85,
-        0.6,
-      );
+  if (f.smoke) trailSmoke(o, f, dt);
   const n = now.rings.findIndex((r) => r.on);
   if (n >= 0) {
     if (crossRing(n, o, f, dt)) return;

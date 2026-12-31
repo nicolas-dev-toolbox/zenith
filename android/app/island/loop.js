@@ -254,7 +254,7 @@ function burn(dt) {
       0.95,
       -1,
     );
-  if (rand() < dt * 9)
+  if (rand() < dt * 6)
     puff(
       now.fire.x + rand() * 5 - 2.5,
       now.fire.y + 5,
@@ -263,11 +263,11 @@ function burn(dt) {
       6,
       0,
       '#5c5a58',
-      5,
+      3.4,
       4,
       0,
-      0.42,
-      2.2,
+      0.34,
+      1.8,
     );
 }
 function sailBoat(t) {

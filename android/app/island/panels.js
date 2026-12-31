@@ -12,7 +12,7 @@ import { select } from './gestures.js';
 import { height } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
-import { svg } from './icons.js';
+import { button, svg } from './icons.js';
 import { LEVELS, level } from './level.js';
 import { hour } from './life.js';
 import { company, livery } from './livery.js';
@@ -171,6 +171,7 @@ Object.assign(PANELS, {
         'Sound, time, quality',
         '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
       ],
+      ['quit', 'Leave the island', 'Back to the sky', '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'],
     ]
       .map(
         (t) =>
@@ -178,6 +179,8 @@ Object.assign(PANELS, {
       )
       .join('')}</div>`;
   },
+  quit: () =>
+    `<h2>Leave the island?</h2><p>Everything is saved: you will find it as you leave it.</p><div class="ac">${button('back', 'Leave¦the island', 'id="bye"')}${button('home', 'Stay', 'id="stay"', 'alt')}</div>`,
   build: () => {
     const cats = [...new Set(Object.values(O.T_).map((d) => d.g))];
     return `<h2>Build</h2>${segments(
@@ -273,8 +276,30 @@ export const slot = (i) => {
   const k = now.mixing[i];
   return !k ? '?' : O.MATS[k] ? `<i style="background:${O.MATS[k][1]}"></i>` : `<img src="${thumbnail(k)}" alt="">`;
 };
+/* The panels gone through to reach this one: the arrow goes back to the one before. */
+let trail = [];
+const SIDE_BY_SIDE = ['build', 'terrain', 'mixes'];
+function remember(k) {
+  const from = now.sheet;
+  if (!from) trail = [];
+  else if (from !== k && !(SIDE_BY_SIDE.includes(from) && SIDE_BY_SIDE.includes(k)))
+    trail.push({ k: from, y: $('sheet').scrollTop, current: now.current });
+}
+/** Back to the panel before. false: this one was the first. */
+export function up() {
+  const p = trail.pop();
+  if (!p) return false;
+  const rest = [...trail];
+  now.current = p.current;
+  panel(p.k);
+  trail = rest;
+  draw();
+  $('sheet').scrollTop = p.y;
+  return true;
+}
 export function panel(k) {
   if (now.sheet === k && !['airline', 'routes', 'aircraft'].includes(k)) return closeSheet();
+  remember(k);
   if (now.sel) select(null);
   if (!now.wasOrb) cut();
   now.sheet = k;
@@ -314,6 +339,7 @@ export function panel(k) {
 export function draw() {
   $('sheet').innerHTML =
     `<button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
+    (trail.length ? `<button class="x up" aria-label="Back¦go back">${svg('back')}</button>` : '') +
     PANELS[now.sheet]();
 }
 export function closeSheet() {
@@ -432,6 +458,9 @@ $('sheet').onclick = (e) => {
   if (!b) return;
   const d = b.dataset;
   if (plusClick(b, d)) return;
+  if (b.className === 'x up') return up();
+  if (b.id === 'bye') return leave();
+  if (b.id === 'stay') return closeSheet();
   if (b.className === 'x') {
     closeSheet();
     if (now.view === 'above' && !now.sel) switchView('foot');

@@ -2,6 +2,12 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.53 (2026-12-31)
+
+- The Island: all your cards, with filters by type and three ways to sort them; no more empty pictures
+- The Island: a back arrow in every menu, and a question before leaving
+- The Island: lighter smoke that spreads and fades
+
 ## 1.52 (2026-12-31)
 
 - The Island: moving your objects now starts from Build; the View button, which did nothing, is gone

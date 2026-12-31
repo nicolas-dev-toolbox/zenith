@@ -886,7 +886,7 @@
   "Log": "Logboek",
   "Challenges": "Uitdagingen",
   "Last seen": "Laatst gezien",
-  "Rarest": "Zeldzaamste",
+  "Rarest": "Zeldzaamst",
   "Most often seen": "Vaakst gezien",
   "Closest passes¦feminine": "Dichtst langsgekomen",
   "A to Z": "Van A tot Z",
@@ -2563,7 +2563,14 @@
   "A small plane turns tight, a big one needs room.": "Een klein vliegtuig draait krap, een groot heeft ruimte nodig.",
   "Your friends can come and walk on your island.": "Je vrienden kunnen op je eiland komen wandelen.",
   "Move my objects": "Mijn objecten verplaatsen",
-  "Tap an object, then drag it": "Tik op een object en sleep het"
+  "Tap an object, then drag it": "Tik op een object en sleep het",
+  "Leave the island": "Eiland verlaten",
+  "Leave the island?": "Het eiland verlaten?",
+  "Everything is saved: you will find it as you leave it.": "Alles is bewaard: je vindt het terug zoals je het achterlaat.",
+  "Leave¦the island": "Verlaten",
+  "Stay": "Blijven",
+  "Most seen": "Meest gezien",
+  "No card here.": "Geen kaart hier."
  },
  "catalogue": {
   "speed": "snelheid",
