@@ -1880,7 +1880,9 @@
   "1 pass today": "1 Vorbeiflug heute",
   "less than 1 km away": "weniger als 1 km entfernt",
   "{0} km away": "{0} km entfernt",
-  "My sky, {0}": "Mein Himmel, {0}"
+  "My sky, {0}": "Mein Himmel, {0}",
+  "+{0} in 7 days": "+{0} in 7 Tagen",
+  "The last 7 days": "Die letzten 7 Tage"
  },
  "catalogue": {
   "speed": "Tempo",

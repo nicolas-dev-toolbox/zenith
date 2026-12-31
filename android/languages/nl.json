@@ -1880,7 +1880,9 @@
   "1 pass today": "1 passage vandaag",
   "less than 1 km away": "minder dan 1 km ver",
   "{0} km away": "{0} km ver",
-  "My sky, {0}": "Mijn hemel, {0}"
+  "My sky, {0}": "Mijn hemel, {0}",
+  "+{0} in 7 days": "+{0} in 7 dagen",
+  "The last 7 days": "De laatste 7 dagen"
  },
  "catalogue": {
   "speed": "snelheid",

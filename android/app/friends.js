@@ -655,11 +655,11 @@ var Friends = (function () {
       (a.isMe ? ' <i class="toi">you</i>' : '') +
       '</b><small>' +
       (a.d
-        ? w.length
-          ? PHR(w.length > 1 ? '+{0} cards, {1} points' : '+{0} card, {1} points', w.length, formatNumber(p))
-          : PHR(cards.length > 1 ? '{0} cards' : '{0} card', formatNumber(cards.length))
+        ? PHR(cards.length > 1 ? '{0} cards' : '{0} card', formatNumber(cards.length)) +
+          (w.length ? ', ' + PHR('+{0} in 7 days', formatNumber(w.length)) : '')
         : 'Waiting for their profile') +
       '</small></span>' +
+      (p ? '<span class="va">' + PHR('{0} points', formatNumber(p)) + '</span>' : '') +
       CHV +
       '</button>'
     );
@@ -727,7 +727,7 @@ var Friends = (function () {
       (me.n ? Forecasts.invited() : '') +
       friendWindow() +
       (others.length
-        ? '<h3>This week</h3><div class="bx grl">' +
+        ? '<h3>The last 7 days</h3><div class="bx grl">' +
           ranking
             .map(function (t, i) {
               return chipRow(t.a, i);

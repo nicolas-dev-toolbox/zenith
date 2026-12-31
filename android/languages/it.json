@@ -1885,7 +1885,9 @@
   "1 pass today": "1 passaggio oggi",
   "less than 1 km away": "a meno di 1 km",
   "{0} km away": "a {0} km",
-  "My sky, {0}": "Il mio cielo, {0}"
+  "My sky, {0}": "Il mio cielo, {0}",
+  "+{0} in 7 days": "+{0} in 7 giorni",
+  "The last 7 days": "Gli ultimi 7 giorni"
  },
  "catalogue": {
   "speed": "velocità",
