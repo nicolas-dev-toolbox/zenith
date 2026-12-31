@@ -216,6 +216,103 @@ var Friends = (function () {
         return a.c && Date.now() - a.c[3] < 7 * DAY;
       });
   }
+  /* ── islands: mine for my friends, theirs to walk on, presents between us ── */
+  var ISLAND_NAME = 'zenith-island',
+    MOST_LAND = 60000;
+  /* Encrypted with my key, like my profile: only those who have my link can read it. */
+  function publishIsland(o) {
+    if (!me.n || !me.L.length) return Promise.resolve(false);
+    var h = Nobl.hash(JSON.stringify(o));
+    if (me.ih === h || Date.now() - (me.it || 0) < 6e5) return Promise.resolve(false);
+    return Relays.encryptText(me.K, o)
+      .then(function (c) {
+        return Relays.publish(Relays.signEvent(me.sk, [['d', ISLAND_NAME]], c));
+      })
+      .then(function (n) {
+        if (!n) return false;
+        me.ih = h;
+        me.it = Date.now();
+        keep();
+        return true;
+      });
+  }
+  function validThing(t) {
+    return (
+      Array.isArray(t) &&
+      /^[a-z]{2,20}$/.test(t[0]) &&
+      t.slice(1, 6).every(isFinite) &&
+      Math.abs(t[1]) < 220 &&
+      Math.abs(t[2]) < 220 &&
+      (!t[6] || /^[a-zA-Z0-9]{2,8}$/.test(t[6]))
+    );
+  }
+  function validIsland(o) {
+    if (!o || o.v !== 1 || typeof o.land !== 'string' || o.land.length > MOST_LAND || !Array.isArray(o.things))
+      return null;
+    if (!Array.isArray(o.co) || o.co.length !== 4 || !o.co.every((c) => /^#[0-9a-f]{6}$/i.test(c))) return null;
+    if (!Array.isArray(o.run) || o.run.length !== 4 || !o.run.every(isFinite)) return null;
+    o.name = cleanName(o.name);
+    o.cn = cleanName(o.cn);
+    o.things = o.things.filter(validThing).slice(0, 400);
+    return o;
+  }
+  /* The island of a friend, or null: no network, or a friend whose app has not shared one yet. */
+  function islandOf(p) {
+    var a = friendOf(p);
+    if (!a) return Promise.resolve(null);
+    return Relays.lit([{ kinds: [Relays.EVENT_KIND], authors: [p], '#d': [ISLAND_NAME], limit: 1 }])
+      .then(function (R) {
+        var last = R.L.filter(function (e) {
+          return e.pubkey === p && Relays.userName(e) === ISLAND_NAME;
+        }).sort(function (x, y) {
+          return y.created_at - x.created_at;
+        })[0];
+        return last ? Relays.decryptText(a.K, last.content).then(validIsland) : null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+  /* A present: [number, kind, how many]. Never a card. One a day for each friend; the last ones travel in every word, in case one is lost. */
+  function canOffer(p) {
+    var L = (me.gi || {})[p] || [];
+    return !L.length || day(L[L.length - 1][0]) !== day(Date.now());
+  }
+  function offer(p, kind, n) {
+    if (!friendOf(p) || !canOffer(p)) return false;
+    me.gi = me.gi || {};
+    me.gi[p] = (me.gi[p] || []).concat([[Date.now(), kind, n]]).slice(-7);
+    keep();
+    word(friendOf(p));
+    return true;
+  }
+  function validPresent(g) {
+    return (
+      Array.isArray(g) && g[0] > 0 && g[0] < Date.now() + DAY && /^[a-z]{2,20}$/.test(g[1]) && g[2] > 0 && g[2] <= 5
+    );
+  }
+  /* Presents received and not opened yet; opened() remembers the last one of each friend. */
+  function presents() {
+    return me.L.flatMap(function (a) {
+      var L = ((received.r[a.p] || {}).g || []).filter(function (g) {
+        return g[0] > ((me.go || {})[a.p] || 0);
+      });
+      return L.map(function (g) {
+        return {
+          p: a.p,
+          n: (received.p[a.p] || {}).n || a.n || 'Friend',
+          at: g[0],
+          kind: g[1],
+          count: Math.floor(g[2]),
+        };
+      });
+    });
+  }
+  function opened(present) {
+    me.go = me.go || {};
+    me.go[present.p] = Math.max(me.go[present.p] || 0, present.at);
+    keep();
+  }
   /* Exchanges */
   function publishProfile(force) {
     if (!me.n || startedAt) return Promise.resolve();
@@ -358,6 +455,7 @@ var Friends = (function () {
       r: me.rel ? relayPrints(a) : [],
       p: Forecasts.outgoing(a.p),
       c: (me.ch || {})[a.p],
+      g: (me.gi || {})[a.p],
     })
       .then(function (c) {
         return Relays.publish(
@@ -389,6 +487,7 @@ var Friends = (function () {
           });
         received.r[cheer.pubkey] = {
           ch: validChallenge(o.c),
+          g: (Array.isArray(o.g) ? o.g : []).filter(validPresent).slice(-7),
           n: cleanName(o.n) || 'Friend',
           K: q.K,
           b: B,
@@ -598,6 +697,7 @@ var Friends = (function () {
     plus: 'M9 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 20.500c0-4 3-6.500 7-6.500 1.700 0 3.200.4 4.400 1.200M18.500 14v7M15 17.500h7',
     mont: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8',
     reg: 'M5 12h.01M12 12h.01M19 12h.01',
+    isle: 'M3 18.500c3 1.500 6 1.500 9 0s6-1.500 9 0M5.500 15.500c1.500-4 11.500-4 13 0M12 12.500c0-4 .5-6 1.500-8M13.500 4.500c2.500-1 4.500 0 5 2M13.500 4.500c-2.500-1.500-5-.5-5.500 1.500',
   };
   function iconButton(k, a, l) {
     return (
@@ -1071,7 +1171,7 @@ var Friends = (function () {
       view.html,
       view.isMine
         ? iconButton('mont', 'mvit', 'Show off my showcase') + iconButton('reg', 'reg', 'Profile settings')
-        : '',
+        : iconButton('isle', 'isle', 'Visit the island'),
     );
   }
 
@@ -1517,7 +1617,8 @@ var Friends = (function () {
       if (N.vibe) N.vibe('0,14');
       back();
       publishProfile(true);
-    } else if (view.data.act === 'mvit') revealWindow();
+    } else if (view.data.act === 'isle') Isle.visit(pageStack[pageStack.length - 1].p);
+    else if (view.data.act === 'mvit') revealWindow();
     else if (view.data.act === 'chg') {
       close();
       Hangar.open({ vit: 1 });
@@ -1660,6 +1761,12 @@ var Friends = (function () {
     list: list,
     readAgain: readAgain,
     publishProfile: publishProfile,
+    publishIsland: publishIsland,
+    islandOf: islandOf,
+    offer: offer,
+    canOffer: canOffer,
+    presents: presents,
+    opened: opened,
     timesOf: timesOf,
     challenge: challenge,
     challenges: challenges,

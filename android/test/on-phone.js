@@ -186,7 +186,7 @@ async function rescue(page) {
   await sleep(13);
   let read = '';
   /* Android sometimes answers that there is nothing on the screen: ask again. */
-  for (let left = 10; left && !/Look for a repair/i.test(read); left--) {
+  for (let left = 20; left && !/Look for a repair/i.test(read); left--) {
     await sleep(3);
     read = shell(
       'rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml 2>&1; cat /sdcard/screen.xml 2>/dev/null; true',

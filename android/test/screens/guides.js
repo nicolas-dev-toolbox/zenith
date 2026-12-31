@@ -20,6 +20,11 @@ module.exports = {
       Col.game().q = [];
       Hangar.open({ tab: 'defi' });
     });
+    /* On a phone, a position arrives every second: it must not chase the guide away. */
+    for (let i = 0; i < 6; i++) {
+      await q.evaluate(() => __loc({ lat: 48, lon: 2.3 }));
+      await wait(200);
+    }
     await wait();
     ok('challenges', (await shown()) === 'Défis');
     await close();

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { height } from './gfx.js';
 import { livery } from './livery.js';
 import { EXPO, dress } from './museum.js';
 import { now } from './now.js';
@@ -237,10 +238,23 @@ export const shown = {};
 export const loading = {};
 now.spot = null;
 now.sweep = null;
+/* While the colours are chosen before any aircraft is there: one of the cards, small and quick to read, wears them on the runway. */
+const modelForColours = () =>
+  Object.keys(EXPO)
+    .filter((k) => EXPO[k].mine && Col.has('t', k))
+    .sort((a, b) => EXPO[b].jet - EXPO[a].jet || EXPO[a].l - EXPO[b].l)[0];
+function besideRunway() {
+  const [ax, az, bx, bz] = game.run,
+    x = ax + (bx - ax) * 0.3,
+    z = az + (bz - az) * 0.3;
+  return { x, z, y: height(x, z) - 0.2, r: Math.atan2(bx - ax, bz - az) };
+}
 export function expose() {
   if (now.flight && shown[now.flight.k] === now.flight.p.m) return;
   const by = {};
   for (const t of game.things) if (t.e && !away(t.e)) by[t.e] = t;
+  const model = now.sheet === 'brand' && !game.fleet.length && modelForColours();
+  if (model) by[model] = besideRunway();
   for (const k in shown) if (!by[k] && !(now.flight && now.flight.k === k)) shown[k].visible = false;
   for (const k in by) {
     const g = shown[k],

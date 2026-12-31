@@ -34,6 +34,11 @@ const SHAPES = {
   paint:
     '<path d="M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9z"/><circle cx="8" cy="10" r="1"/><circle cx="12.500" cy="7.500" r="1"/>',
   hangar: '<path d="M3 20V10l9-5.500 9 5.500v10M7 20v-7h10v7M7 16.500h10"/>',
+  friends:
+    '<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.500 1 4 3 4 5.800"/>',
+  present:
+    '<path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6.500 7 5s3-2 5 2.500C14 3 17 3.500 17 5s-2 2.500-5 2.500z"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   sky: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/>',
 };
 export const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[name]}</svg>`;

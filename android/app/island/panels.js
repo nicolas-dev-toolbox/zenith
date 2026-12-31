@@ -11,6 +11,7 @@ import { APP_PAGES } from './games.js';
 import { select } from './gestures.js';
 import { height } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
+import { guestClick } from './guest.js';
 import { LEVELS, level } from './level.js';
 import { hour } from './life.js';
 import { company, livery } from './livery.js';
@@ -156,6 +157,12 @@ Object.assign(PANELS, {
         'Style',
         'Water, runway, sky, climate',
         '<path d="M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9z"/>',
+      ],
+      [
+        'guide',
+        'How it works',
+        'The guide of the island',
+        '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 16.500v.1"/>',
       ],
       [
         'settings',
@@ -428,6 +435,7 @@ $('sheet').onclick = (e) => {
     return;
   }
   if (d.app) return leave(APP_PAGES[d.app]);
+  if (d.p === 'guide') return Guides.show('island');
   if (d.p) return panel(d.p);
   if (d.put) return put(d.put);
   if (d.tool) {
@@ -824,8 +832,7 @@ export function plusClick(b, d) {
     return true;
   }
   if (flyClick(d)) return true;
-  if (myAircraftClick(d, $('sheet'))) return true;
-  if (rivalsClick(d, race)) return true;
+  if (myAircraftClick(d, $('sheet')) || rivalsClick(d, race) || guestClick(d)) return true;
   if (d.fx) {
     repair(d.fx);
     return true;

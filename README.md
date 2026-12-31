@@ -63,6 +63,7 @@ A game around the cards, in 3D: an island with a runway, a character to walk wit
 - **My fleet**: bring in the aircraft of your cards, paint them in the colours of your airline, fly them, or send them to a real city: they are away for the time the trip really takes.
 - **Fly**: throttle, flaps, brakes, hover for helicopters. A small plane turns tight, a big one needs room. Water and buildings break the aircraft, and a landing only counts when it is gentle.
 - **Five timed circuits**, the same for everyone: medals, the ghost of your best run, the times of your friends on the same aircraft, and challenges.
+- **Visit** the islands of your friends and leave them a present. You can look at everything there and change nothing.
 - **Build** and enlarge the island, restore historic machines in the museum.
 
 Whatever really passes above you flies over the island too and drops a parcel, and every level won in the sky gives one more extension. Chance and materials stay there: nothing on the island ever changes a card.

@@ -239,6 +239,32 @@ const ok = (n, v) => {
     await z.waitForTimeout(1500);
     const seen = await z.evaluate(() => [Friends.timesOf('C172', 1), Friends.challenges()]);
     ok('time of a friend on a circuit ' + JSON.stringify(seen[0]), seen[0].length === 1 && seen[0][0].t === 47.2);
+    const island = {
+      v: 1,
+      name: 'Skerry',
+      cn: '',
+      co: ['#ffffff', '#a8233a', '#123440', '#123440'],
+      run: [6, -62, 104, 52],
+      land: 'AA==',
+      things: [
+        ['bench', 3, 4, 0, 1, 1, 0, 0],
+        ['<b>', 3, 4, 0, 1, 1, 0, 0],
+      ],
+    };
+    await a.evaluate((o) => Friends.publishIsland(o), island);
+    const visited = await z.evaluate(() => Friends.islandOf(Friends.all()[0].p));
+    ok('island of a friend, checked', visited && visited.name === 'Skerry' && visited.things.length === 1);
+    const given = await a.evaluate(() => [1, 2].map(() => Friends.offer(Friends.all()[0].p, 'metal', 3)));
+    ok('one present a day ' + given, given.join() === 'true,false');
+    await a.waitForTimeout(1500);
+    await z.evaluate(() => Friends.readAgain());
+    await z.waitForTimeout(1500);
+    const presents = await z.evaluate(() => {
+      const L = Friends.presents();
+      L.forEach(Friends.opened);
+      return [L.map((g) => g.kind + g.count).join(), Friends.presents().length];
+    });
+    ok('present received once ' + presents, presents.join() === 'metal3,0');
     ok('challenge of a friend ' + JSON.stringify(seen[1]), seen[1].length === 1 && seen[1][0].c[2] === 47.2);
   }
   /* Relays: the same aircraft above both the same day; another one above a single phone. */

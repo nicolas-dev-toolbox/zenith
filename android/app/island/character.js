@@ -83,6 +83,7 @@ export function hud() {
   c.toggle('fly', !!now.flight);
   c.toggle('above', now.view === 'above' && !now.flight);
   c.toggle('hall', now.view === 'hall' && !now.flight);
+  c.toggle('guest', !!now.guest);
   if (now.hangarRoom) now.hangarRoom.visible = now.view === 'hall' && !now.flight;
   todo();
 }
@@ -254,6 +255,12 @@ function aroundThings(add) {
   }
 }
 /* Everything that answers the button, from the closest to the most useful. */
+/* On the island of a friend, only the hangar opens. */
+function aroundGuest(add, L) {
+  for (const t of game.things)
+    if (t.k === 'hangar') add(t.x, t.z, radiusOf(t) + 2.5, 'Enter the hangar', () => enterHall(), '', 6, t.y);
+  return L.sort((a, b) => a.s - b.s);
+}
 export function around(all) {
   const L = [],
     add = (x, z, r, t, run, an, w = 0, y = 0) => {
@@ -273,7 +280,7 @@ export function around(all) {
     };
   if (now.view === 'hall') {
     add(0, HL.L0, 5, 'Go out', () => leaveHall(), '', 3);
-    if (now.hangarRoom)
+    if (now.hangarRoom && !now.guest)
       for (const k in now.hangarRoom.items) {
         const h = now.hangarRoom.items[k],
           d = EXPO[k];
@@ -293,6 +300,7 @@ export function around(all) {
       }
     return L.sort((a, b) => a.s - b.s);
   }
+  if (now.guest) return aroundGuest(add, L);
   for (const d of drops)
     if (!d.open && d.y < height(d.x, d.z) + 0.3)
       add(d.x, d.z, 3.4, 'Open the parcel', () => openCrate(d), 'Interact', 4, d.y);

@@ -306,7 +306,7 @@ export const thing = (p) =>
     (t) => radiusOf(t) * 0.9,
     (t) => O.T_[t.k].h,
   );
-$('vw').onclick = () => {
+$('vw').onclick = $('gv').onclick = () => {
   closeSheet();
   if (now.sel) select(null);
   Object.assign(eye, {
@@ -351,6 +351,7 @@ export function tap(p) {
     )
   )
     return signal();
+  if (now.guest && now.view === 'above') return;
   if (now.view === 'above') {
     return tapFromAbove(p);
     return;

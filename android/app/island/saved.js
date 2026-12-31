@@ -23,6 +23,7 @@ export const fresh = () => ({
   obn: 0,
   pal: 0,
   told: -1,
+  guide: 2,
   pre: 0,
   inv: {
     lamp: 1,
@@ -88,6 +89,8 @@ export function unpack(d) {
     ...fresh(),
     ...r,
   });
+  /* The first steps changed order: those already done are skipped, the others are explained. */
+  if (r.guide !== 2) Object.assign(game, { guide: 2, ob: 0, obn: 0, told: -1 });
   const a = new Int16Array(unbase64(h).buffer),
     b = unbase64(q);
   for (let i = 0; i < a.length; i++) H[i] = a[i] / 100;
@@ -102,7 +105,8 @@ export const save = () => {
 };
 /** Written every few seconds when something changed, and when the island is left. */
 export function write() {
-  if (!now.dirty) return;
+  /* What is under the feet belongs to a friend. */
+  if (now.guest || !now.dirty) return;
   now.dirty = 0;
   try {
     localStorage.setItem(KEY, JSON.stringify(pack()));

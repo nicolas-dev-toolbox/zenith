@@ -53,6 +53,7 @@ async function welcome(pass) {
   }
 }
 export function traffic(t, dt) {
+  if (now.guest) return;
   if (!now.visitor) {
     now.visitorIn -= dt;
     if (now.visitorIn > 0 || now.flight || !game.fleet.length) return;
@@ -226,8 +227,7 @@ export function openCrate(d) {
   burst(d.x, d.y + 1.5, d.z, 46, ['#ffd24a', '#ff7f66', '#6fd3c7', '#fff', COL[d.c]], 12, 1.2);
   setTimeout(() => {
     gift(d.txt, {
-      mats: someMaterials(3 + ((rand() * 3) | 0)),
-      ...content(d),
+      ...(d.give || { mats: someMaterials(3 + ((rand() * 3) | 0)), ...content(d) }),
     });
     happened('parcel');
     todo();

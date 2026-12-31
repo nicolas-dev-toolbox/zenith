@@ -1,6 +1,61 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.51',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'The Island: Mado welcomes you and shows you around, step by step; a new start in front of the hangar and a new loading screen',
+        'Walk on the islands of your friends: their buildings, their fleet, their hangar. You can look at everything and change nothing',
+        'Offer a friend an object or materials, once a day',
+        'A button on the page of a friend takes you to their island',
+        'The guides open again when a page is seen for the first time, the one of the island included',
+      ],
+      fr: [
+        'L’Île : Mado t’accueille et te guide pas à pas ; nouveau départ face au hangar et nouvel écran de chargement',
+        'Balade-toi sur les îles de tes amis : leurs bâtiments, leur flotte, leur hangar. Tu peux tout regarder et rien changer',
+        'Offre un objet ou des matériaux à un ami, une fois par jour',
+        'Un bouton sur la page d’un ami t’emmène sur son île',
+        'Les guides s’ouvrent à nouveau à la première visite d’une page, celui de l’île compris',
+      ],
+      es: [
+        'La Isla: Mado te recibe y te guía paso a paso; nuevo comienzo frente al hangar y nueva pantalla de carga',
+        'Pasea por las islas de tus amigos: sus edificios, su flota, su hangar. Puedes mirarlo todo y no cambiar nada',
+        'Regala a un amigo un objeto o materiales, una vez al día',
+        'Un botón en la página de un amigo te lleva a su isla',
+        'Las guías vuelven a abrirse la primera vez que se ve una página, también la de la isla',
+      ],
+      de: [
+        'Die Insel: Mado empfängt dich und führt dich Schritt für Schritt; neuer Start vor dem Hangar und neuer Ladebildschirm',
+        'Spaziere über die Inseln deiner Freunde: ihre Gebäude, ihre Flotte, ihr Hangar. Du kannst dir alles ansehen und nichts verändern',
+        'Schenke einem Freund einmal am Tag ein Objekt oder Material',
+        'Ein Knopf auf der Seite eines Freundes bringt dich auf seine Insel',
+        'Die Leitfäden öffnen sich wieder beim ersten Besuch einer Seite, auch der der Insel',
+      ],
+      it: [
+        'L’Isola: Mado ti accoglie e ti guida passo passo; nuova partenza davanti all’hangar e nuova schermata di caricamento',
+        'Passeggia sulle isole dei tuoi amici: i loro edifici, la loro flotta, il loro hangar. Puoi guardare tutto e non cambiare nulla',
+        'Regala a un amico un oggetto o dei materiali, una volta al giorno',
+        'Un pulsante nella pagina di un amico ti porta sulla sua isola',
+        'Le guide si aprono di nuovo alla prima visita di una pagina, compresa quella dell’isola',
+      ],
+      pt: [
+        'A Ilha: a Mado recebe-te e guia-te passo a passo; novo ponto de partida em frente ao hangar e novo ecrã de carregamento',
+        'Passeia nas ilhas dos teus amigos: os edifícios, a frota, o hangar deles. Podes ver tudo e não mudar nada',
+        'Oferece a um amigo um objeto ou materiais, uma vez por dia',
+        'Um botão na página de um amigo leva-te à ilha dele',
+        'Os guias voltam a abrir na primeira visita a uma página, incluindo o da ilha',
+      ],
+      nl: [
+        'Het Eiland: Mado verwelkomt je en leidt je stap voor stap rond; nieuw startpunt voor de hangar en een nieuw laadscherm',
+        'Wandel over de eilanden van je vrienden: hun gebouwen, hun vloot, hun hangar. Je kunt alles bekijken en niets veranderen',
+        'Geef een vriend één keer per dag een voorwerp of materialen',
+        'Een knop op de pagina van een vriend brengt je naar zijn eiland',
+        'De gidsen openen weer bij het eerste bezoek aan een pagina, ook die van het eiland',
+      ],
+    },
+  },
+  {
     version: '1.50',
     date: '2026-12-31',
     notes: {

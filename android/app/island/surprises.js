@@ -144,6 +144,7 @@ export function happen(k) {
   return true;
 }
 export function unforeseen(dt) {
+  if (now.guest) return;
   if (now.surprise) {
     const t = U.uT.value;
     raft.position.y = Math.sin(t * 1.3) * 0.2;

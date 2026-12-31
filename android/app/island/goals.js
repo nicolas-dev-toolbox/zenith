@@ -4,7 +4,9 @@ import { player } from './character.js';
 import { CIRCUITS } from './circuits.js';
 import { height } from './gfx.js';
 import { level } from './level.js';
+import { washed } from './looks.js';
 import { EXPO } from './museum.js';
+import { showCollection } from './my-aircraft.js';
 import { now } from './now.js';
 import { closeSheet, panel } from './panels.js';
 import { drops, gift, roll, someMaterials } from './parcels.js';
@@ -53,10 +55,34 @@ export const seaView = (t) =>
   [0, 1, 2, 3, 4, 5, 6, 7].some((i) => alt(t.x + Math.cos(i * 0.785) * 20, t.z + Math.sin(i * 0.785) * 20) < 0);
 export const GOALS = [
   {
+    t: 'Create your airline',
+    e: 'co',
+    go: () => panel('brand'),
+    then: 1,
+    say: [
+      'Welcome! I am Mado. This island is yours, and I will show you around.',
+      'First you need an airline. The name, the colours: you decide everything, and your whole fleet will wear them.',
+    ],
+  },
+  {
+    t: 'Open the washed-up parcel',
+    e: 'parcel',
+    pre: () => drops.some((d) => !d.open) || washed(1, 'Washed up on the beach'),
+    m: () => nearest(drops.filter((d) => !d.open)),
+    say: [
+      'Superb! Even your uniform matches.',
+      'Look, the sea brought a parcel. Push the stick on the left to walk, follow the yellow arrow, and open it.',
+    ],
+  },
+  {
     t: 'Choose your first aircraft',
     e: 'expo',
-    go: () => panel('cards'),
-    say: ['Look through your cards and bring in the aircraft you like.'],
+    go: () => (showCollection(), panel('cards')),
+    then: 1,
+    say: [
+      'Now, an aircraft! Every one you have seen in the real sky can live here.',
+      'Press Add next to the one you like. You will get more places as your island grows.',
+    ],
   },
   {
     t: 'Fly it through the rings',
@@ -65,24 +91,10 @@ export const GOALS = [
     m: () => ride(),
     go: () => (game.fleet.length ? talk('Mado', ['Walk up to your aircraft and press Fly.']) : panel('cards')),
     say: [
-      'Magnificent, and in your colours!',
-      'Go and fly it through a few rings. The lever on the right is the throttle. Land gently on the runway: that is what makes the flight count.',
+      'Magnificent, and in your colours! Walk up to it and press Fly.',
+      'The lever on the right is the throttle: push it up. When you are fast enough, push the stick up to take off, then aim at the rings.',
+      'Land gently on the runway: that is what makes the flight count.',
     ],
-  },
-  {
-    t: 'Create your airline',
-    e: 'co',
-    go: () => panel('brand'),
-    say: [
-      'Welcome! I am Mado. This island is yours.',
-      'First you need an airline. The name, the colours: you decide everything, and your whole fleet will wear them.',
-    ],
-  },
-  {
-    t: 'Open the washed-up parcel',
-    e: 'parcel',
-    m: () => nearest(drops.filter((d) => !d.open)),
-    say: ['Superb! Even your uniform matches.', 'Look, the sea brought a parcel. Follow the yellow arrow and open it.'],
   },
   {
     t: 'Shake trees to find wood',
@@ -191,6 +203,10 @@ export const GOALS = [
 ];
 export const goalNow = () => GOALS[game.ob] || null;
 export function todo() {
+  if (now.guest) {
+    $('todo').innerHTML = '';
+    return;
+  }
   const g = goalNow();
   let t = '',
     k = 'ob',
@@ -253,8 +269,28 @@ export function brief() {
     g.pre();
   }
   todo();
+  if (game.told !== game.ob && !game.quiet && g.say) whenFree(() => explain(g));
+  save();
+}
+/* Mado explains each step once, when nothing else is on the screen; the page it is about then opens by itself. */
+function explain(g) {
+  if (g !== goalNow() || game.told === game.ob) return;
   game.told = game.ob;
   save();
+  talk(g.who || 'Mado', g.say, g.then && g.go, () => {
+    game.quiet = 1;
+    save();
+  });
+}
+let waiting = 0;
+function whenFree(f) {
+  clearInterval(waiting);
+  waiting = setInterval(() => {
+    const free = $('gift').hidden && $('talk').hidden && $('boot').hidden && !now.sheet && !now.flight && !now.sel;
+    if (!now.running || now.guest || !free || now.view === 'hall') return;
+    clearInterval(waiting);
+    f();
+  }, 400);
 }
 export function nextOb() {
   const g = goalNow();
@@ -288,14 +324,17 @@ export function quest() {
 }
 /* Someone speaks: one sentence at a time, tap to go on. */
 now.talkId = 0;
-export function talk(who, L, then) {
+/* skip: what to do when the player would rather explore alone. */
+export function talk(who, L, then, skip) {
   let i = 0;
   const id = ++now.talkId,
     box = $('talk'),
     show = () => {
       const s = L[i];
       let n = 0;
-      box.innerHTML = '<b></b><p></p><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+      box.innerHTML =
+        '<b></b><p></p><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+        (skip ? '<button class="lk" id="alone">Explore alone</button>' : '');
       box.firstChild.textContent = who;
       const p = box.children[1];
       const run = () => {
@@ -308,7 +347,13 @@ export function talk(who, L, then) {
         else p.dataset.all = 1;
       };
       run();
-      box.onclick = () => {
+      box.onclick = (e) => {
+        if (e.target.id === 'alone') {
+          skip();
+          i = L.length;
+          p.dataset.all = 1;
+          then = null;
+        }
         if (!p.dataset.all) {
           p.dataset.all = 1;
           p.textContent = s;

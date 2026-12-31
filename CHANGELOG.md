@@ -2,6 +2,14 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.51 (2026-12-31)
+
+- The Island: Mado welcomes you and shows you around, step by step; a new start in front of the hangar and a new loading screen
+- Walk on the islands of your friends: their buildings, their fleet, their hangar. You can look at everything and change nothing
+- Offer a friend an object or materials, once a day
+- A button on the page of a friend takes you to their island
+- The guides open again when a page is seen for the first time, the one of the island included
+
 ## 1.50 (2026-12-31)
 
 - New Island tab: an island in 3D that is yours, with a character, a runway and a hangar

@@ -25,6 +25,8 @@ async function openIsland(q) {
       (code) => new Function('$', code)((s) => document.getElementById('island').shadowRoot.querySelector(s)),
       code,
     );
+  await q.waitForFunction(() => !document.getElementById('island').shadowRoot.querySelector('#talk').hidden);
+  await inside("$('#alone').click()");
   await inside("$('#mn').click(); $('[data-p=airline]').click(); $('#lv').click()");
   await inside(`const write = (e, value) => { e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); };
     write($('#cn'), 'Horizon');

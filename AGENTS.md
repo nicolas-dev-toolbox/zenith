@@ -23,6 +23,7 @@ android/app/          interface: classic scripts, one global per file, no framew
     page.js icons.js sheets.js       its own page (shadow DOM, island.css), pictures of the commands, panels
     visit.js cards.js read-model.js  opening and leaving, the collection seen from there, models of the app
     my-aircraft.js airline.js games.js circuits.js rivals.js   fleet, airline, games, timed circuits, friends
+    guest.js share.js                visiting a friend, presents; what friends receive of an island
     flight.js courses.js accidents.js motor.js                 flying, landing, crashes, engines
     stage.js gfx.js plants.js loop.js saved.js now.js          scene, shaders, plants, each frame, what is kept, what modules change
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
@@ -172,7 +173,7 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 4. **No luck, no currency, no energy, no fights on the cards.** A card changes only through real passages. The Island is the exception and the place for chance, materials and building: nothing won there ever changes a card, a level of the app or what passes in the sky. The other way is free: cards, real passes and levels give something on the Island.
 5. **Rarity shows first**: frame, background and panel keep the colours of the level.
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
-7. **Privacy**: a friend profile never contains position, time, distance or registration. Relays, off by default, send coded prints (aircraft and day, hashed with a secret shared by the two friends). No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
+7. **Privacy**: a friend profile never contains position, time, distance or registration. Neither does the island that friends can visit (`share.js`), encrypted like the profile. Relays, off by default, send coded prints (aircraft and day, hashed with a secret shared by the two friends). No secret and no personal data in the repository or the APK (`tools/secrets.sh`).
 8. **Free services are shared**: respect their budgets (`Quota.java`), keep them in relay, never add one that forbids this use. Add every new source, font or library to `app/credits.js`.
 9. **Sources by place**: every free aircraft service is worldwide, so none is tied to a country; `best-service.js` remembers which one sees the most in each place. Aerial images do exist by country: `map-regions.js`, one line per country, tried when the world map does not answer.
 10. **Copies of the same rule**: `best-service.js`, `BestService.java` and `BestService` in `Network.swift`, `sureAirline` / `typePossible` and `Names.sure` / `Names.possible` (does this airline fly this type? can this type fly this way?), `alerts.js` and `Alerts.java`, `readSky()` and `Watch.readSky`, `Sky.fits` and `Route`, `Col.eu` and `Store.fresh` (is this model already owned?). Change both, and the Swift version in `ios/src` (`Rules.swift`, `SkyWatch.swift`).

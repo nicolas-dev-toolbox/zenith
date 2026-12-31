@@ -27,6 +27,10 @@ export function level() {
   $('lvl').innerHTML =
     `<b></b><span>${LEVELS[game.lv][1]}${nx ? ` <i><i style="width:${Math.max(4, Math.min(100, ((p - lo) / (nx[0] - lo)) * 100))}%"></i></i>` : ''}</span>`;
   $('lvl').firstChild.textContent = game.name;
+  if (now.guest) {
+    $('lvl').lastChild.textContent = PHR('Island of {0}', now.guest.n);
+    return;
+  }
   todo();
   if (nx && p >= nx[0] && $('talk').hidden && $('gift').hidden && !now.flight && !now.sel && !indoors()) {
     game.lv++;

@@ -50,7 +50,7 @@ function addButton(k) {
     : `<span class="no">${svg('lock')}No place left</span>`;
 }
 function collection() {
-  const all = Object.keys(EXPO).filter((k) => EXPO[k].mine),
+  const all = Object.keys(EXPO).filter((k) => EXPO[k].mine && Col.has('t', k)),
     found = all.filter((k) => plain(EXPO[k].n + k).includes(plain(view.query)));
   if (!all.length)
     return '<p class="nt">No aircraft yet. The first one arrives as soon as it passes above you, in the Sky tab.</p>';
@@ -65,7 +65,7 @@ function collection() {
 }
 PANELS.cards = () => {
   const tab = view.tab || (game.fleet.length ? 'mine' : 'all'),
-    count = Object.keys(EXPO).filter((k) => EXPO[k].mine).length,
+    count = Object.keys(EXPO).filter((k) => EXPO[k].mine && Col.has('t', k)).length,
     tabs = [
       ['mine', 'On my island', game.fleet.length],
       ['all', 'My cards', count],

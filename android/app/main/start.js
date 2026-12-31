@@ -53,9 +53,11 @@ window.__loc = function (l, err) {
     state.position = { lat: l.lat, lon: l.lon, alt: l.alt || 50 };
     state.locErr = '';
     byId('welcome').hidden = true;
-    Guides.visit('sky/map');
-    if (!started) start();
-    else {
+    if (!started) {
+      /* Once only: a position arriving later must not take the place of the guide of the page in front. */
+      Guides.visit('sky/map');
+      start();
+    } else {
       if (o && Sky.km(o.lat, o.lon, state.position.lat, state.position.lon) > 5) pollSky();
       if (
         state.satellitePhotoFor &&

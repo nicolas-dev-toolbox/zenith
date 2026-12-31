@@ -16,6 +16,7 @@ import './my-aircraft.js';
 import './games.js';
 import './airline.js';
 import './rivals.js';
+import './guest.js';
 import './shaping.js';
 import './models.js';
 import './fleet.js';

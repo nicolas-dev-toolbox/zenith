@@ -5,7 +5,10 @@ module.exports = {
   async run({ openPage, ok, snap, catalogue }) {
     const collection = filled();
     for (const type of ['C172', 'R44', 'CL2T']) collection.t[type] = { n: 2, f: Date.now() - 9e8, l: Date.now() - 9e6 };
-    const q = await openPage({}, `localStorage.setItem('col', ${JSON.stringify(JSON.stringify(collection))})`);
+    const q = await openPage(
+      { withGuides: true },
+      `localStorage.setItem('guides', '{"sky":1,"cards":1,"challenges":1}'); localStorage.setItem('col', ${JSON.stringify(JSON.stringify(collection))})`,
+    );
     const inside = (code) =>
         q.evaluate(
           (code) =>
@@ -31,6 +34,19 @@ module.exports = {
     await q.click('#play');
     ok('the island opens', await until("$('#boot') && $('#boot').hidden && $('#lvl').textContent"));
 
+    ok('Mado greets the player', await until("!$('#talk').hidden && $('#talk p').textContent.length > 10"));
+    for (let i = 0; i < 4; i++) await inside("$('#talk').click()");
+    ok('then opens the airline', await until("!$('#sheet').hidden && !!$('#cok')"));
+    await snap(q, 'island-airline');
+    await inside(
+      `$('#cn').value = 'Mistral'; $('#cn').dispatchEvent(new Event('input', { bubbles: true })); $('#cok').click()`,
+    );
+    ok(
+      'and explains the next step: the parcel',
+      await until("!$('#talk').hidden && $('#talk p').textContent.length > 10"),
+    );
+    await inside("$('#alone').click()");
+    ok('the player may go on alone', await inside("return $('#talk').hidden && $('#bar').offsetHeight > 0"));
     await inside("$('#ca').click()");
     ok('every card with a 3D model can be chosen', await inside("return $$('[data-in]').length >= 6"));
     await inside("$('[data-in=C172]').click()");
@@ -67,6 +83,31 @@ module.exports = {
     );
     await q.evaluate(() => window.__back());
     ok('back: the island again', await q.evaluate(() => hg.hidden && !document.getElementById('island').hidden));
+    /* The island goes out to friends as it is; the same one comes back under another name. */
+    await q.evaluate(() => {
+      const leo = { p: 'f'.repeat(64), n: 'Léo' };
+      Friends.all = () => [leo];
+      Friends.publishIsland = async (o) => (window.__shared = JSON.stringify(o));
+      Friends.islandOf = async () => ({ ...JSON.parse(window.__shared), name: 'Skerry', cn: 'Leo Air' });
+      Friends.canOffer = () => true;
+      Friends.offer = (p, kind, n) => (window.__offered = [kind, n]);
+      while (!document.getElementById('island').hidden) window.__back();
+      document.getElementById('play').click();
+    });
+    await q.waitForFunction(() => window.__shared).catch(() => {});
+    const size = await q.evaluate(() => (window.__shared || '').length);
+    ok('the island I share is light: ' + size, size > 500 && size < 40000);
+    const mine = await inside("return $('#lvl').textContent");
+    await inside("$('#gm').click(); $('[data-p=visits]').click()");
+    await inside("$('[data-vi]').click()");
+    ok('on the island of a friend', await until("/Skerry/.test($('#lvl').textContent)"));
+    ok('nothing to change there', await inside("return !$('#bar').offsetHeight && $('#guest').offsetHeight > 0"));
+    await q.waitForTimeout(3000);
+    await snap(q, 'island-visit');
+    await inside("$('#go').click(); $('[data-pr=metal]').click()");
+    ok('a present leaves my chest', await q.evaluate(() => String(window.__offered) === 'metal,3'));
+    await inside("$('#gh').click()");
+    ok('home again, as it was', (await inside("return $('#lvl').textContent")) === mine);
     await q.evaluate(() => {
       for (let i = 0; i < 6 && window.__back(); i++);
     });

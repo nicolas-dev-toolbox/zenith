@@ -2,6 +2,7 @@
 import { $ } from './base.js';
 import { levelOfApp, readCards } from './cards.js';
 import { land } from './flight.js';
+import { comeHome, dropPresents, shareMine, visitFriend } from './guest.js';
 import { level } from './level.js';
 import { tick } from './loop.js';
 import { now } from './now.js';
@@ -36,9 +37,10 @@ function pause() {
   clearInterval(writing);
   write();
   now.audio?.suspend();
+  shareMine();
 }
-/** Shows the island. left: called when the player goes back to the app. */
-export async function open(left) {
+/** Shows the island. left: called when the player goes back to the app; friend: whose island to visit at once. */
+export async function open(left, friend) {
   onLeave = left;
   host.hidden = false;
   readCards(game.fleet || []);
@@ -47,10 +49,14 @@ export async function open(left) {
     ready = null;
     return;
   }
-  growWithLevel();
+  if (!now.guest) {
+    growWithLevel();
+    dropPresents();
+  }
   level();
   if (now.sheet) draw();
   if (!host.hidden) run();
+  if (friend) visitFriend(friend);
 }
 /** request: page of the app to open instead of the sky. */
 export function leave(request) {
@@ -65,6 +71,7 @@ export function back() {
   else if (now.sheet) closeSheet();
   else if (now.flight) land(0);
   else if (now.view === 'hall' || now.view === 'above') $('out').click();
+  else if (now.guest) comeHome();
   else leave();
   return true;
 }

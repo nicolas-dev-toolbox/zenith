@@ -23,7 +23,8 @@ function visitPage(request) {
   });
   watch.observe(byId('hg'), { attributes: true, attributeFilter: ['hidden'] });
 }
-export async function openIsland() {
+/* friend: whose island to walk on, mine otherwise. */
+export async function openIsland(friend) {
   if (coming) return;
   coming = true;
   closeOthers();
@@ -31,12 +32,11 @@ export async function openIsland() {
   state.onIsland = true;
   try {
     island ||= await import(new URL('island.js', location.href).href);
-    Guides.visit('island');
-    island.open((request) => {
+    await island.open((request) => {
       state.onIsland = false;
       if (request) visitPage(request);
       else ZENITH.paint();
-    });
+    }, friend);
   } catch (e) {
     state.onIsland = false;
     console.warn('island', e);
@@ -45,5 +45,5 @@ export async function openIsland() {
   coming = false;
 }
 export const islandBack = () => !!island && island.back();
-byId('play').onclick = openIsland;
-window.Isle = { open: openIsland, back: islandBack };
+byId('play').onclick = () => openIsland();
+window.Isle = { visit: openIsland, back: islandBack };

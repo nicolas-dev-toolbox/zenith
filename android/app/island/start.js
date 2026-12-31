@@ -1,7 +1,7 @@
 import * as NA from './nature.js';
 import * as O from './things.js';
 import * as X from './gfx.js';
-import { $ } from './base.js';
+import { $, pick } from './base.js';
 import { hero, hud, islanders, person, play, player, spotNear } from './character.js';
 import { height } from './gfx.js';
 import { brief, newDay, today, todo } from './goals.js';
@@ -110,25 +110,58 @@ function showIsland() {
   plantAll();
   todo();
 }
+/* In front of the hangar and the runway, with Mado waiting a few steps ahead. */
+const HOME = [-6, -30],
+  FACING = 2.2;
+/* Free of trees and rocks too. */
+const blocked = (x, z, r) => [...now.trees, ...now.rocks].some((v) => Math.hypot(v.x - x, v.z - z) < r);
+function openSpot(x, z) {
+  for (let i = 0; i < 60; i++) {
+    const q = spotNear(x + Math.cos(i * 2.4) * i * 0.18, z + Math.sin(i * 2.4) * i * 0.18);
+    if (!blocked(...q, 3)) return q;
+  }
+  return [x, z];
+}
+/* A few steps ahead of the player, on the screen and not behind a rock. */
+function inView(x, z) {
+  for (const d of [4.5, 5.5, 3.5, 6.5])
+    for (const a of [-0.2, 0.2, -0.12, 0.12, -0.28, 0.28]) {
+      const q = [x + Math.sin(FACING + a) * d, z + Math.cos(FACING + a) * d];
+      if (!blocked(...q, 2.2)) return q;
+    }
+  return spotNear(x, z);
+}
 function placePeople() {
-  const [x, z] = spotNear(-12, 34);
+  const [x, z] = openSpot(...HOME);
   Object.assign(player, {
     x,
     z,
     y: height(x, z),
-    a: 0.4,
-    cy: 0.4 + Math.PI,
+    a: FACING,
+    cy: FACING + Math.PI,
     goal: null,
   });
   eye.x = x;
   eye.z = z;
   people.forEach((p, i) => {
-    const q = spotNear(x + 5 + i * 9, z - 6 + (i % 2) * 14);
+    const q = i ? spotNear(x + 8 + i * 9, z - 6 + (i % 2) * 14) : inView(x, z);
     p.x = q[0];
     p.z = q[1];
   });
 }
 /* Start */
+/** The land has changed under the feet: a visit, or coming home. */
+export function arrive() {
+  drops.length = 0;
+  now.fire = null;
+  now.surprise = null;
+  history.length = 0;
+  showIsland();
+  placePeople();
+  now.view = 'foot';
+  hud();
+  level();
+}
 export function begin(anew) {
   let d = null;
   if (!anew)
@@ -161,7 +194,7 @@ export function begin(anew) {
       morning(n, g);
     }
   } else {
-    const [x, z] = spotNear(-4, 62);
+    const [x, z] = spotNear(HOME[0] - 12, HOME[1] + 14);
     drops.push({
       x,
       z,
@@ -218,19 +251,27 @@ async function invite() {
 /** Builds the island, once. false: something is missing (no network, no 3D). */
 export async function start() {
   $('boot').hidden = false;
-  $('boot').querySelector('p').textContent = '';
+  $('quit').hidden = true;
+  const tips = [
+    'Every aircraft that really passes above you drops a parcel here.',
+    'An aircraft sent to a city is away for the time the trip really takes.',
+    'A small plane turns tight, a big one needs room.',
+    'Your friends can come and walk on your island.',
+  ];
+  $('boot').querySelector('p').textContent = pick(tips);
   try {
     await load();
   } catch (e) {
     $('boot').querySelector('p').textContent = navigator.onLine
       ? '3D does not start on this phone.'
       : 'The island is downloaded the first time: connect to the network, then come back.';
+    $('quit').hidden = false;
     console.warn('island', e);
     return false;
   }
   invite().catch(() => {});
   $('boot').classList.add('off');
   setTimeout(() => ($('boot').hidden = true), 900);
-  setTimeout(brief, 1500);
+  setTimeout(brief, 900);
   return true;
 }

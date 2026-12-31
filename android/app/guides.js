@@ -164,7 +164,7 @@ var Guides = (function () {
       L: [
         'Fleet: bring in aircraft from your cards, fly them, send them on a route.',
         'Build: buildings, gardens, land. Each level won in the sky gives one more extension.',
-        'Games: timed circuits, missions, silhouettes. What passes above you drops parcels here.',
+        'Games: timed circuits, missions, silhouettes, the islands of your friends. What passes above you drops parcels here.',
       ],
     },
     forecasts: {
@@ -337,5 +337,13 @@ var Guides = (function () {
   function opened() {
     return !!document.getElementById('guide');
   }
-  return { visit: visit, close: close, opened: opened, list: list, names: Object.keys(ALL), pages: Object.keys(OF) };
+  return {
+    visit: visit,
+    show: show,
+    close: close,
+    opened: opened,
+    list: list,
+    names: Object.keys(ALL),
+    pages: Object.keys(OF),
+  };
 })();
