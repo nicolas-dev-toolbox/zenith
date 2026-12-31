@@ -2247,7 +2247,16 @@
   "Kadepic/Provara": "datasets/lecteur/annee_premier_vol_aeronef.jsonl: 1,447 years of first flight",
   "landesbergn/tailspot": "ios/Tailspot/Tailspot/TypeInfo.json: first flight and length by ICAO code",
   "pablopacaut17-sudo/cotes-et-routes": "f/*.html: French Wikipedia articles on aircraft",
-  "gaetanslrt/alphazuluspotting": "1,675 photos of a spotter, type and airline of each in scripts/script.js: airlines, business aircraft, French military and historical aircraft; only to look at. 3 GB: clone with --filter=blob:none, then checkout of the folders needed"
+  "gaetanslrt/alphazuluspotting": "1,675 photos of a spotter, type and airline of each in scripts/script.js: airlines, business aircraft, French military and historical aircraft; only to look at. 3 GB: clone with --filter=blob:none, then checkout of the folders needed",
+  "AN24": "tools/series7.py AN24; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "AN26": "tools/series7.py AN26; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts); same airframe as the An-24 (wing, engines, tail), so 0.967 at the twins check: the differences drawn are the ones of the photos, three small round windows instead of nine, crew door at the front, rear rising for the ramp, two strakes under the tail, blister on the left; default paint grey against white",
+  "AN32": "tools/series7.py AN32; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "SH33": "tools/series7.py SH33; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "SH36": "tools/series7.py SH36; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "BA11": "tools/series7.py BA11; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "DC95": "tools/series7.py DC95; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "MD83": "tools/series7.py MD83; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "G222": "tools/series7.py G222; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -4169,6 +4178,42 @@
   "E120": {
    "photo": "github.com/aviatlas/t-air assets/photos/embraer-emb-120.webp",
    "checked": "low straight wing, two engines with four blades, T-tail, narrow round hull, one row of windows"
+  },
+  "AN24": {
+   "photo": "github.com/aviatlas/t-air assets/photos/antonov-an-24.webp; github.com/aeroguesser/Aircraft-Library Antonov An-24 Coke NA4.jpg",
+   "checked": "high wing with drooping tips, two long nacelles reaching behind the wing with four blades, tall fin with a long fillet, stabiliser with dihedral, one fin under the tail, round windows, flight deck glazing: compared, all match"
+  },
+  "AN26": {
+   "photo": "github.com/aviatlas/t-air assets/photos/antonov-an-26.webp",
+   "checked": "wing and engines of the An-24, hardly any windows, crew door at the front, fuselage rising at the rear for the ramp, two strakes instead of the single fin under the tail; the blister of the left side is not visible on the photo: compared, all match"
+  },
+  "AN32": {
+   "photo": "github.com/aviatlas/t-air assets/photos/antonov-an-32.webp",
+   "checked": "An-26 fuselage, two very large engines on top of the wing with bigger propellers turning above the fuselage: compared, all match"
+  },
+  "SH33": {
+   "photo": "github.com/aviatlas/t-air assets/photos/shorts-330.webp",
+   "checked": "box fuselage, long drooping nose, braced straight high wing, two rectangular fins, wheels on stub fairings, five blades: compared, all match"
+  },
+  "SH36": {
+   "photo": "github.com/aviatlas/t-air assets/photos/shorts-360.webp",
+   "checked": "longer 330 with a single swept fin, same strut and stub fairings, row of square windows, sloping nose: compared, all match"
+  },
+  "BA11": {
+   "photo": "github.com/aviatlas/t-air assets/photos/bac-one-eleven-500.webp",
+   "checked": "two short engines on the rear fuselage, T-tail on a swept fin, moderately swept low wing, one row of windows, round nose: compared, all match"
+  },
+  "DC95": {
+   "photo": "github.com/aviatlas/t-air assets/photos/mcdonnell-douglas-dc-9-50.webp",
+   "checked": "long DC-9 fuselage, slim engines at the rear, T-tail, low wing well behind the middle, one row of windows: compared, all match"
+  },
+  "MD83": {
+   "photo": "github.com/aviatlas/t-air assets/photos/mcdonnell-md-83.webp",
+   "checked": "very long thin fuselage, wing behind the middle, two fat engines at the rear, T-tail, two overwing exits: compared, all match"
+  },
+  "G222": {
+   "photo": "github.com/aviatlas/t-air assets/photos/aeritalia-g-222.webp",
+   "checked": "round fuselage with a black nose, tall flight deck glazing, straight shoulder wing, two engines with three blades, sponsons, tall fin with a low stabiliser: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4842,10 +4887,12 @@
   "A169": "number of tail rotor blades unreadable on the photos seen",
   "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none",
   "BL8 BE23 C320 PA38 LA4 COL3 EN28": "BL8, BE23 and C320 are drawn in tools/series4.py and compared, not published: range (BL8) or year of the first flight (BE23, C320) not found; the others: photos seen in aeroguesser/Aircraft-Library, year of the first flight missing",
-  "C206": "real difference with the published T206 is only the engine: to be drawn with an earlier nose",
   "SBR1 HA4T": "photos seen in aeroguesser/Aircraft-Library, dimensions found, not drawn yet",
-  "DHC7 M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo",
-  "FA7X F900": "engine cowlings drawn inside out (tools/aircraft.py, red in test/gaps.js --images): nothing to see on the render, to be turned over as in tools/series3.py centre()"
+  "FA7X F900": "engine cowlings drawn inside out (tools/aircraft.py, red in test/gaps.js --images): nothing to see on the render, to be turned over as in tools/series3.py centre()",
+  "B721": "photo of aviatlas/t-air (boeing-727-100) shows a 727-200: find another one",
+  "B742 B743": "photos of aviatlas/t-air are the same aircraft for both",
+  "R135 B720 E737": "photos seen (aviatlas/t-air, aeroguesser/Aircraft-Library), figures known; to derive from K35R (long nose, cheeks), B703 (shorter, 39.88 m wing) and B737 (antenna)",
+  "M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo"
  },
  "drawn_series4": {
   "note": "drawn with tools/series4.py (YK40, YK42: series3.py); sources of the dimensions and of the figures",
