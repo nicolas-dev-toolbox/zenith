@@ -162,10 +162,12 @@ async function rescue(page) {
   shell(`am force-stop ${APP}`);
   start();
   const broken = await connect();
-  await broken.read('window.Hangar = undefined');
+  await broken.read(`Object.defineProperty(window, 'Hangar', { get() {}, set() {}, configurable: true }) && 1`);
   await sleep(15);
-  shell('uiautomator dump /sdcard/screen.xml');
-  ok('a page that does not start offers a repair', /Look for a repair/.test(shell('cat /sdcard/screen.xml')));
+  /* The window in front is not the app's page any more but a dialog of its own; its text is read when Android lets it be read. */
+  const read = shell('uiautomator dump /sdcard/screen.xml 2>&1; cat /sdcard/screen.xml 2>/dev/null; true');
+  ok('a page that does not start offers a repair', /Look for a repair/i.test(read));
+  if (!/Look for a repair/i.test(read)) console.log(read.slice(0, 1500), await broken.read('typeof window.Hangar'));
   picture('rescue');
   broken.close();
 }
