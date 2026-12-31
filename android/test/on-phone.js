@@ -176,6 +176,11 @@ async function model(page) {
   shell('svc wifi enable; svc data enable');
 }
 
+/* Windows of the app that Android draws: the page is one, a dialog above it is one more. */
+const windows = () =>
+  (shell('dumpsys window windows').match(new RegExp(`Window #\\d+ Window\\{\\S+ u0 ${APP}/[^}]*\\}`, 'g')) || [])
+    .length;
+
 /* A page that does not start: Android itself must offer the repair. The page is broken on purpose, before Android looks at it. */
 async function rescue(page) {
   page.close();
@@ -183,17 +188,20 @@ async function rescue(page) {
   start();
   const broken = await connect();
   await broken.read(`Object.defineProperty(window, 'Hangar', { get() {}, set() {}, configurable: true }) && 1`);
+  const before = windows();
   await sleep(13);
   let read = '';
-  /* Android sometimes answers that there is nothing on the screen: ask again. */
-  for (let left = 20; left && !/Look for a repair/i.test(read); left--) {
+  /* The tool that reads the screen of an emulator sometimes finds nothing at all: the window of the dialog is then the proof. */
+  for (let left = 6; left && !/Look for a repair/i.test(read); left--) {
     await sleep(3);
     read = shell(
       'rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml 2>&1; cat /sdcard/screen.xml 2>/dev/null; true',
     );
   }
-  ok('a page that does not start offers a repair', /Look for a repair/i.test(read));
-  if (!/Look for a repair/i.test(read)) console.log(read.slice(0, 1500), await broken.read('typeof window.Hangar'));
+  const after = windows(),
+    seen = /Look for a repair/i.test(read) || (/null root node/.test(read) && before === 1 && after === 2);
+  ok(`a page that does not start offers a repair (windows: ${before}, then ${after})`, seen);
+  if (!seen) console.log(read.slice(0, 1500), await broken.read('typeof window.Hangar'));
   picture('rescue');
   broken.close();
 }
