@@ -6,6 +6,8 @@ module.exports = {
       N.tracks = () => '{}';
     });
     await q.evaluate((c) => {
+      if (typeof c === 'string') c = JSON.parse(c);
+      delete c.liveries.bcs3.AFR; // this check needs an airline without a livery, whatever the catalogue gains
       Live.apply(c);
       const t = Date.now();
       Col.plane({ id: '39b1', type: 'BCS3', call: 'AFR12', reg: 'F-HZUA', alt: 9000, d: 6.8 }, t);
