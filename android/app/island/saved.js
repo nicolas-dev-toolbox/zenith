@@ -23,7 +23,7 @@ export const fresh = () => ({
   obn: 0,
   pal: 0,
   told: -1,
-  guide: 2,
+  guide: 3,
   pre: 0,
   inv: {
     lamp: 1,
@@ -90,7 +90,9 @@ export function unpack(d) {
     ...r,
   });
   /* The first steps changed order: those already done are skipped, the others are explained. */
-  if (r.guide !== 2) Object.assign(game, { guide: 2, ob: 0, obn: 0, told: -1 });
+  if (!(r.guide >= 2)) Object.assign(game, { ob: 0, obn: 0 });
+  /* Until 1.53, a step was marked as explained as soon as Mado began to speak. */
+  if (r.guide !== 3) Object.assign(game, { guide: 3, told: -1, quiet: 0 });
   const a = new Int16Array(unbase64(h).buffer),
     b = unbase64(q);
   for (let i = 0; i < a.length; i++) H[i] = a[i] / 100;

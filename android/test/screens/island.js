@@ -35,7 +35,12 @@ module.exports = {
     ok('the island opens', await until("$('#boot') && $('#boot').hidden && $('#lvl').textContent"));
 
     ok('Mado greets the player', await until("!$('#talk').hidden && $('#talk p').textContent.length > 10"));
-    for (let i = 0; i < 4; i++) await inside("$('#talk').click()");
+    await inside("$('#talk').click()");
+    ok(
+      'a step left before its end is not marked as explained',
+      await q.evaluate(() => JSON.parse(localStorage.getItem('zenith.island') || '{}').told !== 0),
+    );
+    for (let i = 0; i < 3; i++) await inside("$('#talk').click()");
     ok('then opens the airline', await until("!$('#sheet').hidden && !!$('#cok')"));
     await snap(q, 'island-airline');
     await inside(
@@ -47,6 +52,9 @@ module.exports = {
     );
     await inside("$('#alone').click()");
     ok('the player may go on alone', await inside("return $('#talk').hidden && $('#bar').offsetHeight > 0"));
+    await inside("$('#mn').click(); $('[data-p=mado]').click()");
+    ok('Mado explains again when asked', await until("!$('#talk').hidden && $('#talk p').textContent.length > 10"));
+    await inside("$('#alone').click()");
     await inside("$('#bu').click()");
     await inside("$('#mv').click()");
     ok(

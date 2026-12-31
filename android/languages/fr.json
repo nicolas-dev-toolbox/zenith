@@ -2577,7 +2577,9 @@
   "Leave¦the island": "Quitter",
   "Stay": "Rester",
   "Most seen": "Plus vus",
-  "No card here.": "Aucune carte ici."
+  "No card here.": "Aucune carte ici.",
+  "Ask Mado": "Demander à Mado",
+  "What to do now, step by step": "Quoi faire maintenant, pas à pas"
  },
  "catalogue": {},
  "patterns": [

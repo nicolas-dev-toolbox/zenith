@@ -2,6 +2,10 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.54 (2026-12-31)
+
+- The Island: Mado’s guide comes back if you leave before the end, and you can ask her for help from the menu
+
 ## 1.53 (2026-12-31)
 
 - The Island: all your cards, with filters by type and three ways to sort them; no more empty pictures

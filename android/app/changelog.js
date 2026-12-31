@@ -1,6 +1,25 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.54',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'The Island: Mado’s guide comes back if you leave before the end, and you can ask her for help from the menu',
+      ],
+      fr: [
+        'L’Île : le guide de Mado revient si tu pars avant la fin, et tu peux lui demander de l’aide depuis le menu',
+      ],
+      es: ['La Isla: la guía de Mado vuelve si sales antes del final, y puedes pedirle ayuda desde el menú'],
+      de: ['Die Insel: Mados Einführung kommt wieder, wenn du vorher gehst, und du kannst sie im Menü um Hilfe bitten'],
+      it: ['L’Isola: la guida di Mado torna se esci prima della fine, e puoi chiederle aiuto dal menu'],
+      pt: ['A Ilha: o guia da Mado volta se saíres antes do fim, e podes pedir-lhe ajuda no menu'],
+      nl: [
+        'Het Eiland: de gids van Mado komt terug als je eerder weggaat, en je kunt haar via het menu om hulp vragen',
+      ],
+    },
+  },
+  {
     version: '1.53',
     date: '2026-12-31',
     notes: {

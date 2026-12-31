@@ -10,7 +10,7 @@ import { takeoff } from './flight.js';
 import { APP_PAGES } from './games.js';
 import { select } from './gestures.js';
 import { height } from './gfx.js';
-import { brief, dayGift, happened, quest, today, todo } from './goals.js';
+import { askMado, brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
 import { button, svg } from './icons.js';
 import { LEVELS, level } from './level.js';
@@ -159,6 +159,7 @@ Object.assign(PANELS, {
         'Water, runway, sky, climate',
         '<path d="M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9z"/>',
       ],
+      ['mado', 'Ask Mado', 'What to do now, step by step', '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>'],
       [
         'guide',
         'How it works',
@@ -473,6 +474,7 @@ $('sheet').onclick = (e) => {
   }
   if (d.app) return leave(APP_PAGES[d.app]);
   if (d.p === 'guide') return Guides.show('island');
+  if (d.p === 'mado') return (closeSheet(), askMado() || Guides.show('island'));
   if (d.p) return panel(d.p);
   if (d.put) return put(d.put);
   if (d.tool) {

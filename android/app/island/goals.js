@@ -272,15 +272,28 @@ export function brief() {
   if (game.told !== game.ob && !game.quiet && g.say) whenFree(() => explain(g));
   save();
 }
-/* Mado explains each step once, when nothing else is on the screen; the page it is about then opens by itself. */
+/* Mado explains each step once, when nothing else is on the screen; the page it is about then opens by itself.
+   A step counts as explained when its last sentence was read: leaving before that brings it back the next time. */
 function explain(g) {
   if (g !== goalNow() || game.told === game.ob) return;
-  game.told = game.ob;
-  save();
-  talk(g.who || 'Mado', g.say, g.then && g.go, () => {
+  const heard = () => {
+    game.told = game.ob;
+    game.met = 1;
+    save();
+    if (g.then) g.go();
+  };
+  talk(g.who || 'Mado', game.met || g === GOALS[0] ? g.say : [GOALS[0].say[0], ...g.say], heard, () => {
     game.quiet = 1;
     save();
   });
+}
+/** From the menu: Mado explains again what to do now, and goes on with the next steps. */
+export function askMado() {
+  const g = goalNow();
+  if (!g || !g.say) return false;
+  Object.assign(game, { quiet: 0, told: -1 });
+  explain(g);
+  return true;
 }
 let waiting = 0;
 function whenFree(f) {
