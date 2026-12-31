@@ -50,7 +50,9 @@ public class MainActivity extends Activity implements SensorEventListener {
   volatile boolean gotRot = false;
   volatile String target = "";
 
-  void js(final String s) {
+  /** Calls a function of the page, if the page is already there to receive it. */
+  void js(String call) {
+    final String s = call.replaceFirst("^window\\.(__\\w+)\\(", "window.$1&&window.$1(");
     runOnUiThread(
       new Runnable() {
         public void run() {
