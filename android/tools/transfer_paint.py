@@ -192,6 +192,14 @@ def lit(f):
     return b.convert("RGB")
 
 
+def on_hull(T, U):
+    """the triangles that really use their piece of the image: the wing tip lights of the 777 are tiny and cover it whole"""
+    size = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)
+    a, b = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    k = (np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) < 0.2) | (size > 1)
+    return T[k], U[k]
+
+
 def ech(I, u, v):
     H, W = I.shape[:2]
     return np.stack(
@@ -216,7 +224,7 @@ def main():
     o = dict(O)
     mats = o.get("mat", "livery").split(",")
     Ts, Us = load_file(src, mats)
-    Td, Ud = load_file(dst, mats)
+    Td, Ud = on_hull(*load_file(dst, mats))
     S = measures(Ts)
     D = measures(Td)
     for q, v in O:  # imposed measures: S.R=2.9 D.yc=0.1 (source, target)

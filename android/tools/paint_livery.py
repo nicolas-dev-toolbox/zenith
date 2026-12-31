@@ -91,6 +91,7 @@ def main():
     T, U = load_file(model, ["livery"])
     M = measures(T)
     N = normals(T)
+    k = M["R"] / 1.99  # the shapes are drawn at the size of the A320
     E = lit(blank)
     W = 2048
     E = np.asarray(E.resize((W, W * E.size[1] // E.size[0]), Image.LANCZOS), float)
@@ -111,11 +112,11 @@ def main():
     P = R[m]
     # a picture hides one side behind the other: the side is read from the position, or from the normal at the top and the bottom
     side = np.where(np.abs(P[:, 2]) > 0.05, np.sign(P[:, 2]), np.sign(P[:, 5]))
-    o[m] = body(M["nose"] - P[:, 0], P[:, 1] - M["yc"], side, M["L"], np.abs(P[:, 5]) > 0.12) * shade[m]
+    o[m] = body((M["nose"] - P[:, 0]) / k, (P[:, 1] - M["yc"]) / k, side, M["L"] / k, np.abs(P[:, 5]) > 0.12) * shade[m]
     m = R[..., 6] == 2
     P = R[m]
     Y, _, back = edges(T, M)
-    o[m] = fin(P[:, 0] - np.interp(P[:, 1], Y, back), P[:, 1] - M["yt"]) * shade[m]
+    o[m] = fin((P[:, 0] - np.interp(P[:, 1], Y, back)) / k, (P[:, 1] - M["yt"]) / k) * shade[m]
     g = ~np.isnan(R[..., 0])
     far, near = nd.distance_transform_edt(~g, return_indices=True)
     b = (far > 0) & (far < 5)

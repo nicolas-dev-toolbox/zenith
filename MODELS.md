@@ -76,6 +76,7 @@ Tools are in `android/tools`; each file starts with its full instructions.
 | Rocket stages and satellites | `orbit.py`, then `space-images.js` for the images |
 | Longer or shorter variant | `lengthen.py`, `wing_tips.py`, `stretch.py` |
 | Livery texture | `livery.py` (convert, erase outdated text, whiten), `white_model.py` (plain white from all liveries) |
+| Livery that exists nowhere | `draw_livery.py`: drawn in metres from photos, titles written on each side, carried over to the hull; `transfer_paint.py` when the airline already has it on another type |
 
 ```bash
 pip install numpy pillow embreex scipy pyfqmr

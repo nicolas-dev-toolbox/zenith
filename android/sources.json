@@ -2372,13 +2372,16 @@
   "FSE AT72": "nothing",
   "CLG AT75": "nothing",
   "TLJ E145": "nothing",
-  "REU B788": "only the old livery of the 777s",
   "ACA BCS3": "transfer from a20n/ACA-1 very good, but the cowlings of the bcs3 model are not in the livery image: white instead of black",
   "AZU E195": "the right side of the e195 image smears the title of the A320 and A330 paints; photos in DavidPcpUser/imagens-aeronaves (PR-AXE)",
   "IGO AT72": "transfer good, no photo of the fin of the ATR, nacelles blue on the aircraft",
-  "TRA A21N": "same paint as a20n/TVF, but cowlings white instead of green and only a distant photo (PH-YHP)",
   "NOS B789": "three photos (aeroguesser Boeing 787 Dreamliner A1, spotter.github EI-XIN, EI-NUA), no paint: to be drawn, mark of the fin to be traced",
-  "CCA B737": "the photo called Boeing 737 None A13 shows a 737-800"
+  "CCA B737": "the photo called Boeing 737 None A13 shows a 737-800",
+  "AUA E195": "right side of the image of the model smears the title",
+  "ROT A320": "only aircraft seen is chartered (9H-MLB)",
+  "DAH A320": "chartered aircraft, no Air Algérie colours",
+  "ASL BCS3": "aircraft chartered from airBaltic",
+  "SWT AT76": "two liveries: FedEx Feeder and its own"
  },
  "paints": {
   "note": "paints to choose from (tools/shapes.js then tools/brush.py). A real scheme is compared with the textures of two independent FlightGear repositories: the web search only returns titles. Field \"b\" very low (0.003 to 0.06) to cover the old markings; separate windows are not touched.",
@@ -4161,6 +4164,342 @@
    "photos": [
     "transavia320-code/spotter.github F-HBXG.png"
    ]
+  },
+  "a20n/LBT": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Nouvelair Tunisie Airbus A320-214 TS-INU (DSC02307).jpg, TS-INO.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py LBT"
+  },
+  "a20n/MAC": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: CN-NMP @ BRU, 2022-12-01.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py MAC"
+  },
+  "a20n/OCN": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Discover Airlines, D-AIUQ, Airbus A320-214.jpg, D-AIUU (53549175974).jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py OCN"
+  },
+  "a20n/BEL": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Brussels Airlines Airbus A320-251N OO-SBH (DSC03925).jpg, OO-SBA.jpg, A330-300 OO-SFX MD1.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py BEL"
+  },
+  "a20n/KNE": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: flynas Airbus A320-251N HZ-NS67 (DSC09769).jpg, HZ-NS33.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py KNE"
+  },
+  "a20n/LZB": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Bulgaria Air A220 landing at Amsterdam Schiphol Airport.jpg, LZ-ROM.png; LZ-FBC Airbus A320"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py LZB"
+  },
+  "a20n/VKG": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: OY-VKB A321neo, Sunclass, Palma de Mallorca 09-04-26.jpg, OY-VKA @ FNC, 2024-04-15.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py VKG"
+  },
+  "a20n/TSC": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Air Transat Airbus A321neo (C-GOIP) @ MAN, June 2023 (01).jpg, (02).jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py TSC"
+  },
+  "a20n/PVG": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: EC-NLJ (51644745233).jpg, Privilege Style, EC-NLJ, Airbus A321-231.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py PVG"
+  },
+  "a20n/TRA": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Transavia Airbus A321-251NX PH-YHY.jpg, PH-YHC @ AMS, 2025-04-29.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py TRA"
+  },
+  "a333/BEL": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Brussels Airlines Airbus A320-251N OO-SBH (DSC03925).jpg, OO-SBA.jpg, A330-300 OO-SFX MD1.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py BEL"
+  },
+  "a333/WFL": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: World2Fly Portugal, CS-WFP, Airbus A330-343 (53665984307).jpg, EC-OND at Lisbon 2025 279.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py WFL"
+  },
+  "a333/VIR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Virgin Atlantic Airbus A330-900 G-VEII IAD VA1.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from a35k/VIR-1: engines=200,16,46 tips=200,16,46,2.2"
+  },
+  "a333/ITY": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: ITA Airways Airbus A330-900 EI-HJN departing Boston July 2026 1.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/paint_livery.py ITY"
+  },
+  "bcs3/AFR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: F-HZUH Air France A220-EGCC.jpg, F-HZUB.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from a20n/AFR-1"
+  },
+  "bcs3/CTN": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Croatia Airlines - 9A-CAP - Airbus A220-300 - London Heathrow Airport (LHR).jpg, 9A-CAN A220 Croatia tailfin ARN 01.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py CTN"
+  },
+  "bcs3/LZB": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Bulgaria Air A220 landing at Amsterdam Schiphol Airport.jpg, LZ-ROM.png; LZ-FBC Airbus A320"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py LZB"
+  },
+  "bcs1/CTN": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Croatia Airlines - 9A-CAP - Airbus A220-300 - London Heathrow Airport (LHR).jpg, 9A-CAN A220 Croatia tailfin ARN 01.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py CTN"
+  },
+  "a359/THY": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Turkish Airlines, TC-LGM, Airbus A350-941.jpg, TC-LGD.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b789/THY-1: belly=0"
+  },
+  "a359/KAL": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Airbus A350-900 Korean Air.jpg, HL8597 @ FUK, 2025-03-29.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b772/KAL-2: belly=0, dark patches of the belly filled in grey"
+  },
+  "b789/AFR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: F-HZUH Air France A220-EGCC.jpg, F-HZUB.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from a359/AFR-1"
+  },
+  "b789/QTR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Qatar Airways, A7-BHB, Boeing 787-9 Dreamliner.jpg, A7-BHD.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b788/QTR-1"
+  },
+  "b789/CSH": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: 20240107 Boeing 787-9 of Shanghai Airlines (B-20CD) at SHA 01.jpg, 02.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py CSH"
+  },
+  "b788/RAM": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Royal Air Maroc Boeing 787-8 CN-RGC MD1.jpg, CN-RGB MD1.jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b789/RAM-1"
+  },
+  "b788/REU": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Air Austral, F-OLRC, Boeing 787-8 Dreamliner (49589490037).jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py REU"
+  },
+  "b737/RYR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: same livery as the 737-800"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b738/RYR-1"
+  },
+  "b737/DAH": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Air Algerie Boeing 737-600 7T-VJQ FRA 2014-05-16.png"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b738/DAH-1"
+  },
+  "b739/TVS": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: same livery as the 737-800"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b738/TVS-1"
+  },
+  "b773/KQA": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Kenya Airways, Boeing 777-300, 5Y-KZX - LHR (19039963450).jpg"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b788/KQA-1"
+  },
+  "b772/FDX": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: same livery as the 767"
+   ],
+   "repository": "already in the app",
+   "settings": "tools/transfer_paint.py from b763/FDX-2"
+  },
+  "b772/AZG": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: VP-BMU Silk Way West Airlines Boeing 777F VGHS.jpg, 20240427 Boeing 777-F of Silk Way West Airlines at CGO 03.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py AZG"
+  },
+  "b738/ENT": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: Enter Air, SP-EXB, Boeing 737-8 MAX (49565664852).jpg (several aircraft wear other colours)"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py ENT"
+  },
+  "b738/SWT": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: EC-NXU 737 DHL Aviation SCQ 02.jpg (flown for DHL)"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py SWT"
+  },
+  "b738/ABR": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: ASL Airlines Ireland Amazon Air Boeing 737-86Q(SF)(WL) EI-AZD (DSC02813).jpg, EI-DAC (DSC07403).jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py ABR"
+  },
+  "b738/TKJ": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: AJet Boeing 737-8 MAX TC-OHF (DSC3048).jpg, TC-LAG 737 MAX AJet ARN 01.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py TKJ"
+  },
+  "b738/DHL": {
+   "state": "done",
+   "photos": [
+    "Wikimedia Commons: EC-NXU 737 DHL Aviation SCQ 02.jpg"
+   ],
+   "repository": "drawn",
+   "licence": "GPL v2+ (white hull of atlaspop)",
+   "author": "Zénith",
+   "settings": "tools/draw_livery.py BCS"
   }
  },
  "to_redo": {
