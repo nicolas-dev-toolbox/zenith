@@ -876,6 +876,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/ASTR_indigo.webp` | GPL v2+ | Zénith |
 | `x3d/AT45_green.webp` | GPL v2+ | Zénith |
 | `x3d/AT45_red.webp` | GPL v2+ | Zénith |
+| `x3d/ATLA_navy.webp` | GPL v2+ | Zénith |
+| `x3d/ATLA_sea.webp` | GPL v2+ | Zénith |
 | `x3d/ATP_ink.webp` | GPL v2+ | Zénith |
 | `x3d/ATP_sunset.webp` | GPL v2+ | Zénith |
 | `x3d/B06_blue.webp` | GPL v2+ | Zénith |

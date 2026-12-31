@@ -11505,6 +11505,14 @@
    "sha": "7e15900ed680fe9018e69a732b898ed22be2b8a5750e3e89ffa25b7494e38465",
    "n": 6106
   },
+  "thumbnails/ATLA_navy.webp": {
+   "sha": "e32011a93b81f25088c7c12cd659999b3881666359418b119fbbce5270ef13d8",
+   "n": 6390
+  },
+  "thumbnails/ATLA_sea.webp": {
+   "sha": "0a11793ef376c5fd57c1b51e1c89bb91ef152e93f19aebeb53931a574b0f50d3",
+   "n": 6490
+  },
   "thumbnails/ATN-B763.webp": {
    "sha": "699936885f077ef84774fcb0d8652406f2489981b1ce9b277548dc6c4820400e",
    "n": 6862
@@ -20704,6 +20712,14 @@
   "x3d/AT45_red.webp": {
    "sha": "7a7c1de44fa0386d3c2a7ac9efe304ad4960966acc62ca662be3af227b7c9601",
    "n": 18208
+  },
+  "x3d/ATLA_navy.webp": {
+   "sha": "4c4d492c8250f948ce135fc0d928f004b1d8899de3f4fb0ce457f6a1f2643cae",
+   "n": 8482
+  },
+  "x3d/ATLA_sea.webp": {
+   "sha": "4327d03ddbef87ae20f74086717833e07b25f10605db3e783643e973fbf8a1d9",
+   "n": 13522
   },
   "x3d/ATP_ink.webp": {
    "sha": "a44e9f5ec246af0509d000c4c4d0d7ba36ae5109f4e5cc6e5fe3a16e391de611",
@@ -32121,7 +32137,9 @@
     "x3d/E314_jungle.webp",
     "x3d/E314_white.webp",
     "x3d/TEX2_navy.webp",
-    "x3d/TEX2_orange.webp"
+    "x3d/TEX2_orange.webp",
+    "x3d/ATLA_sea.webp",
+    "x3d/ATLA_navy.webp"
    ]
   },
   {
@@ -40639,6 +40657,22 @@
     "n": "White and signal orange",
     "fr": "Blanc et orange vif",
     "l": 0.63
+   }
+  ],
+  "ATLA": [
+   {
+    "k": "sea",
+    "n": "Sea grey and white belly",
+    "fr": "Gris mer et ventre blanc",
+    "l": 1.65,
+    "b": 0.3
+   },
+   {
+    "k": "navy",
+    "n": "Grey and navy blue",
+    "fr": "Gris et bleu marine",
+    "l": 1.65,
+    "b": 0.3
    }
   ]
  },
