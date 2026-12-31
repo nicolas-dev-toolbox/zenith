@@ -95,7 +95,7 @@
                 (z) =>
                   z.imageinfo &&
                   z.imageinfo[0].width > z.imageinfo[0].height * 1.2 &&
-                  Media.vue(
+                  Media.captionView(
                     z.title,
                     ((z.imageinfo[0].extmetadata && z.imageinfo[0].extmetadata.Categories) || {}).value,
                   ),
@@ -114,7 +114,7 @@
                 (z) =>
                   z.imageinfo &&
                   z.imageinfo[0].width > z.imageinfo[0].height * 1.2 &&
-                  Media.vue(
+                  Media.captionView(
                     z.title,
                     ((z.imageinfo[0].extmetadata && z.imageinfo[0].extmetadata.Categories) || {}).value,
                     t,
@@ -177,7 +177,7 @@
           if (!i) abs.push(t);
           return { n: t + ' ' + GLO[t].f + ' ' + GLO[t].n + (i ? '' : ' ABSENTE'), i: [i && [i.thumburl]] };
         });
-        h.list = 'absentes ' + abs.length + ' ' + abs.join(' ');
+        h.list = 'missing ' + abs.length + ' ' + abs.join(' ');
         document.getElementById('n').textContent = h.list;
       }
       const D = m === '3d',
@@ -244,6 +244,6 @@
       );
       document.getElementById('n').textContent =
         p * N + 1 + ' to ' + (p * N + T.length) + ' of ' + tot + (h.list ? ' : ' + h.list : '') + ', ready';
-    })().catch((e) => (document.getElementById('n').textContent = 'Erreur : ' + e.message));
+    })().catch((e) => (document.getElementById('n').textContent = 'Error: ' + e.message));
   </script>
 </html>
