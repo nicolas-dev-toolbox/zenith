@@ -1,6 +1,21 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.52',
+    date: '2026-12-31',
+    notes: {
+      en: ['The Island: moving your objects now starts from Build; the View button, which did nothing, is gone'],
+      fr: [
+        'L’Île : déplacer tes objets se fait maintenant depuis Construire ; le bouton Vue, qui ne faisait rien, disparaît',
+      ],
+      es: ['La Isla: mover tus objetos se hace ahora desde Construir; desaparece el botón Vista, que no hacía nada'],
+      de: ['Die Insel: Objekte verschiebst du jetzt über Bauen; der Knopf Ansicht, der nichts tat, ist weg'],
+      it: ['L’Isola: ora sposti i tuoi oggetti da Costruisci; il pulsante Vista, che non faceva nulla, non c’è più'],
+      pt: ['A Ilha: agora moves os teus objetos a partir de Construir; o botão Vista, que não fazia nada, desapareceu'],
+      nl: ['Het Eiland: objecten verplaats je nu via Bouwen; de knop Uitzicht, die niets deed, is weg'],
+    },
+  },
+  {
     version: '1.51',
     date: '2026-12-31',
     notes: {

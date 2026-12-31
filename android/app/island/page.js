@@ -39,12 +39,10 @@ const HTML = `<link rel="stylesheet" href="island.css">
     <button id="ca">${svg('fleet')}Fleet¦aircraft of the player</button>
     <button id="bu">${svg('build')}Build¦verb</button>
     <button id="gm">${svg('games')}Games</button>
-    <button id="vw">${svg('above')}View¦from above</button>
     <button id="mn">${svg('menu')}Menu</button>
   </nav>
   <nav id="guest">
     <button id="go">${svg('present')}Offer</button>
-    <button id="gv">${svg('above')}View¦from above</button>
     <button id="gh">${svg('home')}Home¦go back to my island</button>
   </nav>
   <button class="rd" id="out" aria-label="Back¦go back">${svg('close')}</button>

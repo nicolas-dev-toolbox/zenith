@@ -2,6 +2,10 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.52 (2026-12-31)
+
+- The Island: moving your objects now starts from Build; the View button, which did nothing, is gone
+
 ## 1.51 (2026-12-31)
 
 - The Island: Mado welcomes you and shows you around, step by step; a new start in front of the hangar and a new loading screen

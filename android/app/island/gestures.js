@@ -1,7 +1,6 @@
 import * as HL from './hall.js';
 import * as O from './things.js';
 import * as T from 'three';
-import { $ } from './base.js';
 import { around, doIt, floorAt, player } from './character.js';
 import { SIZE, height } from './gfx.js';
 import { quest } from './goals.js';
@@ -306,16 +305,6 @@ export const thing = (p) =>
     (t) => radiusOf(t) * 0.9,
     (t) => O.T_[t.k].h,
   );
-$('vw').onclick = $('gv').onclick = () => {
-  closeSheet();
-  if (now.sel) select(null);
-  Object.assign(eye, {
-    tx: 0,
-    tz: 4,
-    td: innerWidth < innerHeight ? 400 : 330,
-    tp: 0.75,
-  });
-};
 /* Seen from above: a tap selects, two bring the view closer. */
 function tapFromAbove(p) {
   const t = thing(p);

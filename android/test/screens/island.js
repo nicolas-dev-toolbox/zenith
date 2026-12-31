@@ -47,6 +47,14 @@ module.exports = {
     );
     await inside("$('#alone').click()");
     ok('the player may go on alone', await inside("return $('#talk').hidden && $('#bar').offsetHeight > 0"));
+    await inside("$('#bu').click()");
+    await inside("$('#mv').click()");
+    ok(
+      'Build leads to moving the objects, seen from above',
+      await inside("return $('#hud').classList.contains('above') && $('#sheet').hidden"),
+    );
+    await inside("$('#out').click()");
+    ok('and back on foot', await inside("return !$('#hud').classList.contains('above') && $('#bar').offsetHeight > 0"));
     await inside("$('#ca').click()");
     ok('every card with a 3D model can be chosen', await inside("return $$('[data-in]').length >= 6"));
     await inside("$('[data-in=C172]').click()");

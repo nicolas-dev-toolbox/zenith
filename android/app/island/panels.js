@@ -12,6 +12,7 @@ import { select } from './gestures.js';
 import { height } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
+import { svg } from './icons.js';
 import { LEVELS, level } from './level.js';
 import { hour } from './life.js';
 import { company, livery } from './livery.js';
@@ -196,7 +197,9 @@ Object.assign(PANELS, {
         const n = game.inv[k] || 0;
         return `<button class="it ${n || (d.f && can(d.f)) ? '' : 'poor'}" data-put="${k}" style="--r:${O.RC[d.r]}"><img src="${thumbnail(k)}" alt=""><b>${d.n}</b>${n ? `<i>${n}</i>` : d.f ? `<span class="co">${cost(d.f)}</span>` : '<small>To find</small>'}</button>`;
       })
-      .join('')}</div><p class="nt">Some objects cannot be built: they come from cities, parcels and mixes.</p>`;
+      .join('')}</div><p class="nt">Some objects cannot be built: they come from cities, parcels and mixes.</p>${
+      game.things.some((t) => !t.pk) ? `<button class="btn alt" id="mv">${svg('above')}Move my objects</button>` : ''
+    }`;
   },
   mixes: () =>
     `<h2>Mixes</h2>${segments(
@@ -433,6 +436,11 @@ $('sheet').onclick = (e) => {
     closeSheet();
     if (now.view === 'above' && !now.sel) switchView('foot');
     return;
+  }
+  if (b.id === 'mv') {
+    closeSheet();
+    switchView('above');
+    return toast('Tap an object, then drag it');
   }
   if (d.app) return leave(APP_PAGES[d.app]);
   if (d.p === 'guide') return Guides.show('island');

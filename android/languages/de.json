@@ -2456,7 +2456,6 @@
   "Fleet¦aircraft of the player": "Flotte",
   "Build¦verb": "Bauen",
   "Games": "Spiele",
-  "View¦from above": "Ansicht",
   "Menu": "Menü",
   "Undo": "Rückgängig",
   "Throttle": "Gas",
@@ -2562,7 +2561,9 @@
   "Every aircraft that really passes above you drops a parcel here.": "Jedes Flugzeug, das wirklich über dich fliegt, wirft hier ein Paket ab.",
   "An aircraft sent to a city is away for the time the trip really takes.": "Ein Flugzeug auf Reisen ist so lange weg, wie der Flug wirklich dauert.",
   "A small plane turns tight, a big one needs room.": "Ein kleines Flugzeug kurvt eng, ein großes braucht Platz.",
-  "Your friends can come and walk on your island.": "Deine Freunde können auf deiner Insel spazieren gehen."
+  "Your friends can come and walk on your island.": "Deine Freunde können auf deiner Insel spazieren gehen.",
+  "Move my objects": "Meine Objekte verschieben",
+  "Tap an object, then drag it": "Tippe auf ein Objekt und ziehe es"
  },
  "catalogue": {
   "speed": "Tempo",
