@@ -4073,6 +4073,102 @@
   "C206": {
    "photo": "aeroguesser/Aircraft-Library Cessna 206 Stationaire NG19_R18.jpg, G14_R18.jpg",
    "checked": "high wing on single struts, three windows and a small rear one, bare spring legs with large wheels, flat nose, swept fin with a fillet: compared, all match"
+  },
+  "B06": {
+   "photo": "github.com/aviatlas/t-air assets/photos/bell-206b.webp",
+   "checked": "two-blade rotor and mast, skids, rounded cabin with four doors, horizontal stabiliser with end plates, swept fin above and below the boom"
+  },
+  "C30J": {
+   "photo": "github.com/aviatlas/t-air assets/photos/lockheedmartin-c-130j.webp",
+   "checked": "high wing, four engines with six curved blades, straight tall fin, low tailplane, round nose and flight deck glazing, sponsons"
+  },
+  "CL35": {
+   "photo": "github.com/efimovnikita/luaw-aircraft-photos CL35.jpg",
+   "checked": "T-tail, two rear engines, large canted winglets, door ahead of the cabin; corrected on 31/12/2026: seven windows close together instead of eight spread along the cabin"
+  },
+  "CL30": {
+   "photo": "github.com/aeroguesser/Aircraft-Library Bombardier BD-100 Challenger_300 P1.jpg",
+   "checked": "T-tail, two rear engines, winglets, windshield; corrected on 31/12/2026: seven windows close together instead of eight spread along the cabin"
+  },
+  "E550": {
+   "photo": "github.com/efimovnikita/luaw-aircraft-photos E550.jpg",
+   "checked": "T-tail, two rear engines, winglets, door; corrected on 31/12/2026: seven windows close together and one apart at the rear"
+  },
+  "C17": {
+   "photo": "github.com/aviatlas/t-air assets/photos/boeing-c-17.webp",
+   "checked": "high swept wing with anhedral and winglets, four engines ahead of the wing on pylons, T-tail, low windows of the flight deck, sponsons, raised rear"
+  },
+  "CRJ2": {
+   "photo": "github.com/aviatlas/t-air assets/photos/bombardier-crj200.webp",
+   "checked": "T-tail, two rear engines, winglets, one row of small windows, pointed nose"
+  },
+  "B190": {
+   "photo": "github.com/efimovnikita/luaw-aircraft-photos B190.jpg",
+   "checked": "high cabin of the D, T-tail with taillets, stabilons, winglets, strakes under the rear, four-blade propellers"
+  },
+  "SF34": {
+   "photo": "github.com/efimovnikita/luaw-aircraft-photos SF34.jpg",
+   "checked": "low straight wing, two engines ahead of it, large dorsal fin, tailplane with dihedral, one row of windows"
+  },
+  "D228": {
+   "photo": "github.com/aviatlas/t-air assets/photos/dornier-228.webp",
+   "checked": "high wing with tapered tips, long flat nose, square windows, low tailplane, sponsons for the main gear; the photo is a 228NG with five blades"
+  },
+  "D328": {
+   "photo": "github.com/aviatlas/t-air assets/photos/dornier-328.webp",
+   "checked": "high wing, two engines with six blades, swept fin with T-tail, sponsons, short round fuselage"
+  },
+  "H47": {
+   "photo": "github.com/aviatlas/t-air assets/photos/boeing-ch-47f.webp",
+   "checked": "two three-blade rotors, tall rear pylon with two engines, side tanks, round windows, four wheels"
+  },
+  "H64": {
+   "photo": "github.com/aviatlas/t-air assets/photos/boeing-ah-64d.webp",
+   "checked": "tandem stepped cockpit, stub wings with weapons, engines on the shoulders, four-blade rotors, nose sensors and gun; the model has the mast radar, the photo does not"
+  },
+  "K35R": {
+   "photo": "github.com/efimovnikita/luaw-aircraft-photos K35R.jpg",
+   "checked": "four large turbofans, swept wing, straight-topped fin with low tailplane, refuelling boom, no cabin windows"
+  },
+  "P8": {
+   "photo": "github.com/aviatlas/t-air assets/photos/boeing-p-8.webp",
+   "checked": "737-800 hull with a few windows only, raked wing tips, two CFM engines, dorsal fin, aerials and bulges"
+  },
+  "BK17": {
+   "photo": "github.com/aeroguesser/Aircraft-Library MBB-Kawasaki BK_117 None H5.jpg",
+   "checked": "four-blade rotor, glazed round nose, high boom with end plates, tail rotor on the fin, skids"
+  },
+  "TIGR": {
+   "photo": "github.com/aviatlas/t-air assets/photos/airbus-tiger.webp",
+   "checked": "tandem cockpit, four-blade rotor, end plates, three-blade tail rotor, fixed gear; the photo is the German version with the mast sight, the model the French one with the roof sight"
+  },
+  "A400": {
+   "photo": "github.com/aviatlas/t-air assets/photos/airbus-a400m.webp",
+   "checked": "high wing with little sweep, four engines with eight curved blades, T-tail, sponsons, round nose with the refuelling probe"
+  },
+  "C160": {
+   "photo": "github.com/aviatlas/t-air assets/photos/transall-c-160.webp",
+   "checked": "high wing, two engines with four blades, square fin with a long dorsal fillet, low tailplane, sponsons, raised rear"
+  },
+  "FOUG": {
+   "photo": "github.com/aviatlas/t-air assets/photos/fouga-cm-170-magister.webp",
+   "checked": "V-tail, tip tanks, two engines against the hull, long tandem canopy, straight wing"
+  },
+  "MI24": {
+   "photo": "github.com/aviatlas/t-air assets/photos/mil-mi-24v.webp",
+   "checked": "two bubble canopies in tandem, five-blade rotor, stub wings with anhedral and end pylons, nose gun turret, tail rotor on the left of a swept fin"
+  },
+  "SB20": {
+   "photo": "github.com/aviatlas/t-air assets/photos/saab-2000.webp",
+   "checked": "long hull, low straight wing, six-blade propellers, dorsal fin, tailplane with dihedral"
+  },
+  "JS41": {
+   "photo": "github.com/aviatlas/t-air assets/photos/bae-jetstream-41.webp",
+   "checked": "low wing under the hull with a fairing, five-blade propellers, cruciform tail with dorsal fin, long nose"
+  },
+  "E120": {
+   "photo": "github.com/aviatlas/t-air assets/photos/embraer-emb-120.webp",
+   "checked": "low straight wing, two engines with four blades, T-tail, narrow round hull, one row of windows"
   }
  },
  "liveries_compared": {
