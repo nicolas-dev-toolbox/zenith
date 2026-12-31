@@ -3019,6 +3019,48 @@
     6.2,
     9.45
    ]
+  },
+  "ST75": {
+   "x": "st75",
+   "real": [
+    7.54,
+    9.8
+   ]
+  },
+  "Q9": {
+   "x": "q9",
+   "real": [
+    11,
+    20
+   ]
+  },
+  "TOR": {
+   "x": "tor",
+   "real": [
+    16.72,
+    13.91
+   ]
+  },
+  "F50": {
+   "x": "f50",
+   "real": [
+    25.25,
+    29
+   ]
+  },
+  "DHC7": {
+   "x": "dhc7",
+   "real": [
+    24.54,
+    28.35
+   ]
+  },
+  "C206": {
+   "x": "dc206",
+   "real": [
+    8.53,
+    10.92
+   ]
   }
  },
  "liveries": {
@@ -6556,6 +6598,42 @@
    850,
    10415,
    1999
+  ],
+  "TOR": [
+   "2",
+   778,
+   2963,
+   1974
+  ],
+  "DHC7": [
+   "50",
+   428,
+   1300,
+   1975
+  ],
+  "C206": [
+   "6",
+   262,
+   1350,
+   1964
+  ],
+  "ST75": [
+   "2",
+   154,
+   813,
+   1934
+  ],
+  "Q9": [
+   "Drone",
+   313,
+   1852,
+   2001
+  ],
+  "F50": [
+   "50",
+   500,
+   1700,
+   1985
   ]
  },
  "airlines": {
@@ -12394,6 +12472,18 @@
    "sha": "b9008fab6f7cbec17c6a3b5f1dc9307a0e60529b613b9d112b2a5ded784d8dd0",
    "n": 7780
   },
+  "thumbnails/C206.webp": {
+   "sha": "871e4c35abecf0c2f5c23c1da0c6ed3d0e210382eadbc51324948b66833fa258",
+   "n": 6518
+  },
+  "thumbnails/C206_green.webp": {
+   "sha": "75cc684ff6be3fa0d1e393e46d79874b34f9c3e18ccfe4a129d436f666e8932a",
+   "n": 7508
+  },
+  "thumbnails/C206_sand.webp": {
+   "sha": "4424c9c2f82feee142b371c61526b34c75e4b93a4ed6daefc1d0c19baa14b69a",
+   "n": 7842
+  },
   "thumbnails/C208.webp": {
    "sha": "faa0d79ab4260aff235250869831d4888eb4165da633e76a66014f244a865d0b",
    "n": 7130
@@ -13822,6 +13912,18 @@
    "sha": "6418f67b3243ea14bb52b367bf54b4097004103e49bf28e193d20df5d0e0d840",
    "n": 8376
   },
+  "thumbnails/DHC7.webp": {
+   "sha": "e5c9a56b58d7a2bbee1b10279caa46a675ba10ca11326509912c9d6ead67c297",
+   "n": 6214
+  },
+  "thumbnails/DHC7_green.webp": {
+   "sha": "3fbdb2b0b493ff6bbed8e1cfc22446045539355a91226beec36f508373c4716f",
+   "n": 7048
+  },
+  "thumbnails/DHC7_red.webp": {
+   "sha": "1bdbfbecf5c211dd4c4c0d4929208920c930b8896fd5a3578a01dafd532b6a15",
+   "n": 7388
+  },
   "thumbnails/DHL-A306.webp": {
    "sha": "6cc439f428fa936e7d6431e40a31415ac52e6cef56edde7c51066a35c94d5232",
    "n": 7208
@@ -14741,6 +14843,18 @@
   "thumbnails/F4_grey.webp": {
    "sha": "e75e611af5ab275f2a26fe07c45f88003e57a7da0e60ee3c10f51a4f3fddd0b3",
    "n": 4876
+  },
+  "thumbnails/F50.webp": {
+   "sha": "ffc7635979f40c6b3eb4f3c4f46e47204cf55267c408cd56394a675134ca1bc3",
+   "n": 5754
+  },
+  "thumbnails/F50_orange.webp": {
+   "sha": "f9c8ec635e3ccee893e2529f5610923b20f0215f7a2a2e02aeb8513fe5d494a0",
+   "n": 6728
+  },
+  "thumbnails/F50_teal.webp": {
+   "sha": "b4a0a7df2eea8d0e77a3643cbb65f6b663b787218cd15fb686e2eb2589ecf904",
+   "n": 6406
   },
   "thumbnails/F70.webp": {
    "sha": "d141681e1673cd5e4a6058b4c800c1537054ef901284d0d45c8d5ba0c36644c3",
@@ -17798,6 +17912,18 @@
    "sha": "21318940add4db65d27fc37c8c0056c0c6198abd3faf269fac152088d79f88b3",
    "n": 4072
   },
+  "thumbnails/Q9.webp": {
+   "sha": "3dfede45d5df6d69a0abb235dfa061b5c967081438c3b5375da594c462ac5a8b",
+   "n": 5836
+  },
+  "thumbnails/Q9_grey.webp": {
+   "sha": "4b9884e0391d8305f4d2838cd7178ccc8a0bfb0c30c075938614bc8133975522",
+   "n": 5730
+  },
+  "thumbnails/Q9_white.webp": {
+   "sha": "b064c3bb5000726e9c9b11fbbeecee3a62231b0c71536ad218108aa8cb91b818",
+   "n": 6568
+  },
   "thumbnails/QFA-A338.webp": {
    "sha": "2912b54835e60f786b8d7514ab05776a4d4ca4da37cb5192397959e725c083f8",
    "n": 5856
@@ -18618,6 +18744,18 @@
    "sha": "fdbd0f60eb37520272b60a844655ef2a9cf563e916907458f89e69d3315bb306",
    "n": 7578
   },
+  "thumbnails/ST75.webp": {
+   "sha": "4d91997a979b4a0792dcc696071c6e593773ca8c7975446e854b5dd08496f4ba",
+   "n": 11372
+  },
+  "thumbnails/ST75_cream.webp": {
+   "sha": "d238521c3d8f1874b0257fdedaa929d9e32f43d0758d5cb975168ae096fb75ce",
+   "n": 11554
+  },
+  "thumbnails/ST75_silver.webp": {
+   "sha": "0ca3efa6dc7854b66e7380fa19cb36df36a0eba5e65d9f3b0548dceee9e6608d",
+   "n": 11528
+  },
   "thumbnails/STAR.webp": {
    "sha": "627da93e3b8a11b6d614bbf4c01087c93a93d6f06826de688085efccf4465a3e",
    "n": 5216
@@ -19141,6 +19279,18 @@
   "thumbnails/TOM-B789.webp": {
    "sha": "4937e9b1a3e141ce8f596eaac7526bad9bd051549eeb7fba971159aab3015f3c",
    "n": 6242
+  },
+  "thumbnails/TOR.webp": {
+   "sha": "a3a3bdc8193a04b2977a930824409a4c9ba885e6eba1b78a17c5f806277ff999",
+   "n": 6464
+  },
+  "thumbnails/TOR_camouflage.webp": {
+   "sha": "8e430c86495748fb7601a4bb706aedae7c5735f59fb3191b171365c9eb17086b",
+   "n": 5986
+  },
+  "thumbnails/TOR_sand.webp": {
+   "sha": "114f8de0dd2d8add69ad4c79fd3204a97ffa572fc5a7bbd2cc1cad646dccf70f",
+   "n": 6710
   },
   "thumbnails/TPC-AT72.webp": {
    "sha": "a3e7511ab28e2718b4ffd14ad2b2e1607567943557038836316e8986669e70ab",
@@ -20666,6 +20816,14 @@
    "sha": "2b4162a057ac0de5b8d22ca5ee9d78dfab427e929ea949236a0be022e07c5144",
    "n": 25176
   },
+  "x3d/C206_green.webp": {
+   "sha": "2405cbf30e24cabeeb1de308a91b68b0fc62b3d1bc5a6c081c884f4241fecfb8",
+   "n": 22118
+  },
+  "x3d/C206_sand.webp": {
+   "sha": "175e978e90fe1e8de0352e61ddd1882d7349665edadb869f3a247b82d86e39bc",
+   "n": 18496
+  },
   "x3d/C208_blue.webp": {
    "sha": "fce216052dfba740442de555ca0719947eb2b96f6e5a92b4057d2d46a09ae6f3",
    "n": 26418
@@ -21402,6 +21560,14 @@
    "sha": "2c2224edc619a19b8a969d31e4a87ff403114e51fef64700428f9cf5e0278f6a",
    "n": 16390
   },
+  "x3d/DHC7_green.webp": {
+   "sha": "cc3592ba291356d93a647408ff58f4f22be0d62c727bc5e190403d8ef1e4731b",
+   "n": 12570
+  },
+  "x3d/DHC7_red.webp": {
+   "sha": "a368a36565f20e80df365f4b1b42567823697b58100705d62308edaf4f8359f8",
+   "n": 16600
+  },
   "x3d/DIMO_blue.webp": {
    "sha": "6b71d9e126c2ceb9b933091595cacb52ef23d94d99a6ff41ce538dec0114fe0d",
    "n": 13996
@@ -21869,6 +22035,14 @@
   "x3d/F4_grey.webp": {
    "sha": "900b92767655e89068d1c8aa96344946cddbfb55d5542ae8635bda1a23038466",
    "n": 5648
+  },
+  "x3d/F50_orange.webp": {
+   "sha": "96f8f058f0b8043a4a046b54f167bf635de1b735716b7628ae334f4f4629d26f",
+   "n": 22334
+  },
+  "x3d/F50_teal.webp": {
+   "sha": "1603cf0f8e7a9c464a329a396a0db05540335425f2556f0fb7d2ecd8c026bb3a",
+   "n": 17922
   },
   "x3d/F70_coral.webp": {
    "sha": "da746306f8809051fc9246e5009801ce7290962a537ea8a6966f0d164c38eaa1",
@@ -23290,6 +23464,14 @@
    "sha": "8e1e03a5a70483b4700c98329561be443ab9113592b5e0768089f01ba623f3d2",
    "n": 7976
   },
+  "x3d/Q9_grey.webp": {
+   "sha": "12bdd6cebd798c996044c07ad9cd8d7f5db5f3b398df2c9b63a04fa49f858619",
+   "n": 4532
+  },
+  "x3d/Q9_white.webp": {
+   "sha": "c83af04909f2f940ae661ee4bdd491cbca1079dd4eb85ead27e383a77039fe92",
+   "n": 29350
+  },
   "x3d/QIC2_red.webp": {
    "sha": "1daac483ae333b1103cb49ec1d7f18a1700ddb8fa809bf39fb54d16f84f48744",
    "n": 25158
@@ -23578,6 +23760,14 @@
    "sha": "b5b6ab1f39653e7de86ccbdf9db3dc0bc346feea68c91bc154a884f30cfc62a1",
    "n": 11618
   },
+  "x3d/ST75_cream.webp": {
+   "sha": "56b9beefc5a65d6bb3eef28295ef82712efb057d5bf871ca084957a90f26569b",
+   "n": 23784
+  },
+  "x3d/ST75_silver.webp": {
+   "sha": "334df1dabacfe292c9125360f820753b2727dcca71997371b26ce0be63962ff9",
+   "n": 8450
+  },
   "x3d/STAR_blue.webp": {
    "sha": "b76fd371c5ce9dd3236274fed74bfb6403ba9191c4dcec105a3547d40337e987",
    "n": 34950
@@ -23765,6 +23955,14 @@
   "x3d/TOBA_sand.webp": {
    "sha": "9aaa188c1602b534d2eaa6f9b84445233dc77b6c63a96be11d06fbd9bcd62a1e",
    "n": 21860
+  },
+  "x3d/TOR_camouflage.webp": {
+   "sha": "368134b432c831d5c41afc8546672c738170d536ea1ff8f51da9a140aceb3935",
+   "n": 10832
+  },
+  "x3d/TOR_sand.webp": {
+   "sha": "fc05a1a931e8892fe4e078577359f0ecf8c836325f7626b4ebad7d07953db1b7",
+   "n": 4576
   },
   "x3d/TRIM_blue.webp": {
    "sha": "324c2a1b75d96e51baf8380f4178494659296f99084d8ca667e7b3cf85b7a11f",
@@ -24470,6 +24668,10 @@
    "sha": "fdd14aba50e557a0231f5cbaec2964c0605e8347d27858207e05212e97f5025b",
    "n": 1219568
   },
+  "x3d/dc206.glb": {
+   "sha": "8358d997760f61cac834ffacbe9a29251b41bd9a77839846f3a2b7a9e3ff5b57",
+   "n": 1258540
+  },
   "x3d/dc210.glb": {
    "sha": "08f93bce22f933d42856b3b428a52a12c396593717c4a7f6c9a3a103fe482d74",
    "n": 1062528
@@ -24826,6 +25028,10 @@
    "sha": "08dd825c004952f21886060bc005537574706703aa303eae237ed6b18612a028",
    "n": 986640
   },
+  "x3d/dhc7.glb": {
+   "sha": "f99123851b9184ac1f4d4a67975872bc07d9906c419247e80cbcf3f709a2f286",
+   "n": 58996
+  },
   "x3d/dhdjt.glb": {
    "sha": "b5897b45e80ca5c415ff79c9e70e81188faee4c4f369a2c5463527cada3f36ff",
    "n": 1264544
@@ -25177,6 +25383,10 @@
   "x3d/f4.glb": {
    "sha": "db0d7b870a18a98dc41a714c528ce95a535af6477aa49210d80144e612041b5e",
    "n": 277220
+  },
+  "x3d/f50.glb": {
+   "sha": "3ab2b23a1a7dc6a92cf533d02570985f5473b191d2e5e24335a1af0365ba2ce3",
+   "n": 90064
   },
   "x3d/f70.glb": {
    "sha": "29f2721d65fd86208810e7a5cfd21f9be10f966048391bd857b10b83fac6f5a0",
@@ -25618,6 +25828,10 @@
    "sha": "97a1953b43c265d58a6c125472f8278f57aa31e1b2788f3da32caefc94aab979",
    "n": 500956
   },
+  "x3d/q9.glb": {
+   "sha": "d046f7d7c9aed7a314547065f349343d341ae44ed2a9291c741be89b17c833a3",
+   "n": 1099224
+  },
   "x3d/qic2.glb": {
    "sha": "7bce8a65a156569a74da119ed54b194f691ebd05039d22ed09bc334e8686cf3d",
    "n": 331328
@@ -25818,6 +26032,10 @@
    "sha": "a46e684fdb4a52e87663cdb06013d13f253aa2afb4adeffc4f23ce862279b686",
    "n": 674256
   },
+  "x3d/st75.glb": {
+   "sha": "abc2455d9dc6a57b7bc62288b5a0ac9c1b5c9f7cd7ac21553d85f45fc4cefb89",
+   "n": 1818628
+  },
   "x3d/star.glb": {
    "sha": "d6660375357f8b3ced7f50a4d8c3b86a04fe9d0658c8d8d17fd5db289c575068",
    "n": 335176
@@ -25857,6 +26075,10 @@
   "x3d/tigr.glb": {
    "sha": "5f3b1e29870067a250baae1c29eacfa7e4ff3f6bfc9d4159b37e4f20e7d2b487",
    "n": 928212
+  },
+  "x3d/tor.glb": {
+   "sha": "ea29c89311d502c2975c037c92bd8d86c0da7b5500dd581e866893a3a1aaa0cf",
+   "n": 651084
   },
   "x3d/trim.glb": {
    "sha": "f11dbc4f3c034e57d0f4c04032fe07706b79a7c67b62f230d3fd57152c6ce7a8",
@@ -28727,7 +28949,8 @@
     "x3d/dwt9.glb",
     "x3d/dyk40.glb",
     "x3d/dyk42.glb",
-    "x3d/dyk52.glb"
+    "x3d/dyk52.glb",
+    "x3d/dc206.glb"
    ]
   },
   {
@@ -31206,7 +31429,19 @@
     "x3d/YS11_coral.webp",
     "x3d/YS11_fir.webp",
     "x3d/ZERO_green.webp",
-    "x3d/ZERO_grey.webp"
+    "x3d/ZERO_grey.webp",
+    "x3d/ST75_silver.webp",
+    "x3d/ST75_cream.webp",
+    "x3d/Q9_grey.webp",
+    "x3d/Q9_white.webp",
+    "x3d/TOR_camouflage.webp",
+    "x3d/TOR_sand.webp",
+    "x3d/F50_teal.webp",
+    "x3d/F50_orange.webp",
+    "x3d/DHC7_green.webp",
+    "x3d/DHC7_red.webp",
+    "x3d/C206_green.webp",
+    "x3d/C206_sand.webp"
    ]
   },
   {
@@ -31508,6 +31743,51 @@
    "files": [
     "airliners/a359/liv/UAE-1.webp",
     "airliners/a388/liv/UAE-1.webp"
+   ]
+  },
+  {
+   "name": "Boeing Stearman PT-17",
+   "author": "Emmanuel Baranger",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/Stearman",
+   "files": [
+    "x3d/st75.glb"
+   ]
+  },
+  {
+   "name": "General Atomics MQ-9 Reaper",
+   "author": "Petar Jedvaj",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/MQ-9",
+   "files": [
+    "x3d/q9.glb"
+   ]
+  },
+  {
+   "name": "Panavia Tornado GR.4",
+   "author": "Heiko Schulz, Markus Zojer, Stuart C",
+   "license": "GPL-2.0",
+   "url": "https://github.com/FGMEMBERS/tornado",
+   "files": [
+    "x3d/tor.glb"
+   ]
+  },
+  {
+   "name": "Fokker 50",
+   "author": "Erik Hofman",
+   "license": "GPL-2.0",
+   "url": "https://github.com/robwor/fgdata/tree/next/AI/Aircraft/Fokker-50",
+   "files": [
+    "x3d/f50.glb"
+   ]
+  },
+  {
+   "name": "De Havilland Canada DHC-7",
+   "author": "FlightGear contributors (AI traffic)",
+   "license": "GPL-2.0",
+   "url": "https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH7",
+   "files": [
+    "x3d/dhc7.glb"
    ]
   }
  ],
@@ -39342,6 +39622,97 @@
     "fr": "Argent, graphite et cuivre",
     "l": 1.45
    }
+  ],
+  "ST75": [
+   {
+    "k": "silver",
+    "n": "Silver and orange",
+    "fr": "Argent et orange",
+    "l": 0.46,
+    "b": 0.012
+   },
+   {
+    "k": "cream",
+    "n": "Cream and dark green",
+    "fr": "Crème et vert sombre",
+    "l": 0.46,
+    "b": 0.012
+   }
+  ],
+  "Q9": [
+   {
+    "k": "grey",
+    "n": "Light grey",
+    "fr": "Gris clair",
+    "l": 0.55,
+    "b": 0.03
+   },
+   {
+    "k": "white",
+    "n": "White and blue survey",
+    "fr": "Blanc et bleu, surveillance",
+    "l": 0.55,
+    "b": 0.03
+   }
+  ],
+  "TOR": [
+   {
+    "k": "camouflage",
+    "n": "Grey and green camouflage",
+    "fr": "Camouflage gris et vert",
+    "l": 1.3,
+    "b": 0.1
+   },
+   {
+    "k": "sand",
+    "n": "Desert sand",
+    "fr": "Sable du désert",
+    "l": 1.3,
+    "b": 0.1
+   }
+  ],
+  "F50": [
+   {
+    "k": "teal",
+    "n": "White and teal",
+    "fr": "Blanc et bleu canard",
+    "l": 1.35
+   },
+   {
+    "k": "orange",
+    "n": "White, orange and grey",
+    "fr": "Blanc, orange et gris",
+    "l": 1.35
+   }
+  ],
+  "DHC7": [
+   {
+    "k": "green",
+    "n": "White and forest green",
+    "fr": "Blanc et vert forêt",
+    "l": 1.4
+   },
+   {
+    "k": "red",
+    "n": "White and red",
+    "fr": "Blanc et rouge",
+    "l": 1.4
+   }
+  ],
+  "C206": [
+   {
+    "k": "green",
+    "n": "White and green",
+    "fr": "Blanc et vert",
+    "d": 1,
+    "l": 0.61
+   },
+   {
+    "k": "sand",
+    "n": "White, red and sand",
+    "fr": "Blanc, rouge et sable",
+    "l": 0.61
+   }
   ]
  },
  "fr": {
@@ -39617,6 +39988,7 @@
   "unfolded antennas": "antennes dépliées",
   "wingspan": "envergure",
   "with the panel": "avec le panneau",
-  "Reunion": "La Réunion"
+  "Reunion": "La Réunion",
+  "Drone": "Drone"
  }
 }

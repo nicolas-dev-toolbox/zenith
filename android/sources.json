@@ -681,11 +681,10 @@
    "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range"
   },
   "FGMEMBERS/SIAI-Marchetti-S.205R": {
-   "licence": "COPYING",
+   "licence": "GPL-2.0 (COPYING)",
    "key": "S05R",
    "state": "todo",
-   "options": "s205-set.xml gear=0 length=8.0 span=10.86",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range"
+   "options": "s205-set.xml gear=0 length=8.0 span=10.86"
   },
   "FGMEMBERS/SIAI-Marchetti-SF.260": {
    "licence": "GPL-2.0",
@@ -744,18 +743,16 @@
    "reason": "no licence in the repository"
   },
   "FGMEMBERS/Stampe-SV4": {
-   "licence": "COPYING",
+   "licence": "GPL-2.0 (COPYING)",
    "key": "SV4",
    "state": "todo",
-   "options": "stampe-set.xml gear=1 length=6.81 span=8.40",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range"
+   "options": "stampe-set.xml gear=1 length=6.81 span=8.40"
   },
   "FGMEMBERS/Stearman": {
-   "licence": "COPYING",
+   "licence": "GPL-2.0 (COPYING)",
    "key": "ST75",
-   "state": "todo",
-   "options": "stearman-set.xml gear=1 length=7.54 span=9.80 tri=55000",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range"
+   "state": "done",
+   "options": "stearman-set.xml gear=1 length=7.54 span=9.80 tri=55000"
   },
   "FGMEMBERS/Stieglitz": {
    "state": "rejected",
@@ -1617,9 +1614,8 @@
   "FGMEMBERS/Fiat-G91": {
    "key": "G91",
    "state": "todo",
-   "reason": "good render (Frecce Tricolori), cruise speed not found",
    "options": "g91-set.xml gear=0 length=10.3 span=8.56",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range"
+   "licence": "GPL-2.0 (COPYING)"
   },
   "FGMEMBERS/F-22": {
    "key": "F22",
@@ -1921,8 +1917,8 @@
   "FGMEMBERS/SaabJ35F": {
    "key": "SB35",
    "state": "todo",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range",
-   "options": "SaabJ35F-set.xml gear=0 length=15.34 span=9.4"
+   "options": "SaabJ35F-set.xml gear=0 length=15.35 span=9.42",
+   "licence": "GPL-2.0 (COPYING)"
   },
   "FGMEMBERS/Hunter": {
    "key": "HUNT",
@@ -1933,8 +1929,8 @@
   "FGMEMBERS/Polikarpov-I16": {
    "key": "I16",
    "state": "todo",
-   "note": "converted and looked at on 26/12/2026, very good render, dimensions known; no source yet for cruise speed or range",
-   "options": "i16-set.xml gear=0 length=6.13 span=9.0"
+   "options": "i16-set.xml gear=0 length=6.13 span=9.0",
+   "licence": "GPL-2.0 (COPYING)"
   },
   "FGMEMBERS/OV10": {
    "key": "V10",
@@ -2191,6 +2187,36 @@
   "reference photos on GitHub": {
    "state": "done",
    "note": "aeroguesser/Aircraft-Library (1000 photos named by type), transavia320-code/spotter.github (190 photos named by registration), efimovnikita/luaw-aircraft-photos (68, by ICAO code), flightsenses/flight-senses, balancedmedia2025-del/flyingturbo-images, DavidPcpUser/imagens-aeronaves (Azul), juanoa/airplanes.juan.md: only to look at, nothing to take. ex247/AeroVisitors: drawings, not photos"
+  },
+  "FGMEMBERS/Albatross": {
+   "key": "U16",
+   "licence": "GPL-2.0 (COPYING)",
+   "state": "todo",
+   "options": "Albatross-set.xml gear=0 length=19.16 span=29.46"
+  },
+  "FGMEMBERS/MQ-9": {
+   "key": "Q9",
+   "licence": "GPL-2.0 (COPYING)",
+   "state": "done",
+   "options": "MQ-9-JSBSim-set.xml gear=0 length=11.0 span=20.0"
+  },
+  "FGMEMBERS/tornado": {
+   "key": "TOR",
+   "licence": "GPL-2.0 (COPYING)",
+   "state": "done",
+   "options": "tornado-GR4a-set.xml gear=0 length=16.72 span=13.91 prop:surface-positions/wing-sweep-pos-norm=1 keep=vapour|sweepwing|flaps|slat|aileron|spoiler, after copying Models/GR4.jpg to Models/default.png"
+  },
+  "robwor/fgdata/Fokker-50": {
+   "key": "F50",
+   "licence": "GPL-2.0 (fgdata)",
+   "state": "done",
+   "options": "AI/Aircraft/Fokker-50 Fokker-50-default.xml gear=0 length=25.25 span=29.0 hide=strut|wheel|^box|Tire|WheelCore|markings, then the six cockpit panes filled with tools/glass.py"
+  },
+  "robwor/fgdata/DH7": {
+   "key": "DHC7",
+   "licence": "GPL-2.0 (fgdata)",
+   "state": "done",
+   "options": "AI/Aircraft/DH7 DH7-default.xml gear=0 length=24.54 span=28.35 hide=tyres|NoName.30|strut|gear"
   }
  },
  "data_sheets": {
@@ -4023,6 +4049,30 @@
   "ULAC": {
    "photo": "same model and same photos as C42",
    "checked": "generic code for any microlight: high wing on struts, two seats side by side, fixed gear, as the Ikarus C42"
+  },
+  "ST75": {
+   "photo": "gaetanslrt/alphazuluspotting photos/historical 145, 146, 158, 160, 162",
+   "checked": "two open cockpits, uncovered radial engine, single struts at the ends of the two equal wings, tall faired legs, round fin: compared, all match"
+  },
+  "Q9": {
+   "photo": "aviatlas/t-air ga-mq-9.webp",
+   "checked": "bulged nose, long straight wing, V tail and ventral fin, pusher propeller, camera ball: compared, all match"
+  },
+  "TOR": {
+   "photo": "aeroguesser/Aircraft-Library Panavia GR4 Tornado F8.jpg, F12.jpg, NF10.jpg, NF17.jpg",
+   "checked": "swing wing at 25 degrees, very tall fin, square slanted intakes, two seats under one canopy, large stabilisers, drop tanks: compared, all match (GR.4)"
+  },
+  "F50": {
+   "photo": "aviatlas/t-air fokker-50.webp",
+   "checked": "high straight wing, two long nacelles, six blades, tall fin with a long fillet, low stabiliser, small round nose: compared, all match"
+  },
+  "DHC7": {
+   "photo": "aviatlas/t-air dhc-7-dash-7.webp; aeroguesser/Aircraft-Library De_Havilland_Canada DHC-7, None NA7.jpg",
+   "checked": "four turboprops on a high wing, T tail on a wide fin, long row of windows, four blades: compared, all match (simple model)"
+  },
+  "C206": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 206 Stationaire NG19_R18.jpg, G14_R18.jpg",
+   "checked": "high wing on single struts, three windows and a small rear one, bare spring legs with large wheels, flat nose, swept fin with a fillet: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4808,5 +4858,340 @@
   "FA6X": "dassault-aviation.com",
   "ATLA": "dassault-aviation.com, migflug.com, fas.org",
   "generic": "GLID shows the ASK 21 and ULAC the Ikarus C42: these codes name a kind of aircraft, not a model"
+ },
+ "ready_not_published": {
+  "note": "31/12/2026: converted or drawn, compared with photos, at least two paints ready in android/paints (recipes of tools/paint_patterns.py), below 0.93 in twins.py. Only the characteristics are missing: publish as soon as they are found in a readable source. Fields of each: options or tool, photo, what was compared, half-width l and brightness b of the paints, what is missing",
+  "SV4": {
+   "missing": "range (cruise 140 km/h: README of the repository; first flight 1933)",
+   "made": "stampe-set.xml gear=1 length=6.81 span=8.40",
+   "dimensions": [
+    6.81,
+    8.4
+   ],
+   "photo": "gaetanslrt/alphazuluspotting photos/historical 149, 152, 156, 157",
+   "checked": "two open cockpits, in-line engine, two swept wings of the same span with rounded tips, crossed legs, round fin and tail skid: compared, all match",
+   "paints": [
+    {
+     "k": "red",
+     "n": "White and red",
+     "fr": "Blanc et rouge",
+     "l": 0.4,
+     "b": 0.012
+    },
+    {
+     "k": "silver",
+     "n": "Silver and blue",
+     "fr": "Argent et bleu",
+     "l": 0.4,
+     "b": 0.012
+    }
+   ]
+  },
+  "S05R": {
+   "missing": "range (cruise 255 km/h: yasim file; first flight 1965). Use Models/Liveries/1024x1024/classic.png instead of texture.png (shark mouth and registration)",
+   "made": "s205-set.xml gear=0 length=8.0 span=10.86",
+   "dimensions": [
+    8,
+    10.86
+   ],
+   "photo": "aeroguesser/Aircraft-Library SIAI-Marchetti S.205 None G10.jpg, NG15.jfif",
+   "checked": "low wing with a straight tapered outline, four seats, windshield in one piece, two side windows, swept fin with a straight rear edge, low stabiliser: compared, all match (gear up in flight)",
+   "paints": [
+    {
+     "k": "white",
+     "n": "White, red and navy",
+     "fr": "Blanc, rouge et bleu nuit",
+     "d": 1,
+     "l": 0.58,
+     "b": 0.012
+    },
+    {
+     "k": "sand",
+     "n": "Sand and brown",
+     "fr": "Sable et brun",
+     "l": 0.58,
+     "b": 0.012
+    }
+   ]
+  },
+  "G91": {
+   "missing": "cruise speed (range 1,150 km, first flight 1956: trylinux/AirplaneFinder)",
+   "made": "g91-set.xml gear=0 length=10.3 span=8.56",
+   "dimensions": [
+    10.3,
+    8.56
+   ],
+   "photo": "aviatlas/t-air fiat-g91r.webp",
+   "checked": "chin air intake under a pointed nose, swept wing and stabiliser, single swept fin, bubble canopy: compared, all match (R version, camera nose)",
+   "paints": [
+    {
+     "k": "green",
+     "n": "Grey and green camouflage",
+     "fr": "Camouflage gris et vert",
+     "d": 1,
+     "l": 0.75,
+     "b": 0.02
+    },
+    {
+     "k": "silver",
+     "n": "Metal and red",
+     "fr": "Métal et rouge",
+     "l": 0.75,
+     "b": 0.02
+    }
+   ]
+  },
+  "SB35": {
+   "missing": "cruise speed (range 1,296 to 2,750 km according to the source, first flight 1955)",
+   "made": "SaabJ35F-set.xml gear=0 length=15.35 span=9.42",
+   "dimensions": [
+    15.35,
+    9.42
+   ],
+   "photo": "aviatlas/t-air saab-j-35f.webp; aeroguesser/Aircraft-Library Saab 35 Draken NF5.png",
+   "checked": "double delta wing, no stabiliser, oval intakes beside the canopy, short pointed fin: compared, all match",
+   "paints": [
+    {
+     "k": "grey",
+     "n": "Two-tone grey",
+     "fr": "Gris deux tons",
+     "l": 0.95,
+     "b": 0.012
+    },
+    {
+     "k": "red",
+     "n": "White and red display",
+     "fr": "Blanc et rouge, présentation",
+     "l": 0.95,
+     "b": 0.012
+    }
+   ]
+  },
+  "I16": {
+   "missing": "cruise speed (first flight 1933, range 440 to 700 km)",
+   "made": "i16-set.xml gear=0 length=6.13 span=9.0",
+   "dimensions": [
+    6.13,
+    9
+   ],
+   "photo": "aviatlas/t-air polikarpov-i-16.webp",
+   "checked": "very short barrel fuselage, radial engine with a ring of holes, open cockpit against a rounded fin, tapered wing: compared, all match",
+   "paints": [
+    {
+     "k": "silver",
+     "n": "Silver and red",
+     "fr": "Argent et rouge",
+     "l": 0.62,
+     "b": 0.012
+    },
+    {
+     "k": "blue",
+     "n": "Dark green, sky blue belly",
+     "fr": "Vert sombre, ventre bleu ciel",
+     "l": 0.62,
+     "b": 0.012
+    }
+   ]
+  },
+  "U16": {
+   "missing": "cruise speed and range (first flight 1949)",
+   "made": "Albatross-set.xml gear=0 length=19.16 span=29.46",
+   "dimensions": [
+    19.16,
+    29.46
+   ],
+   "photo": "aeroguesser/Aircraft-Library Grumman HU-16 Albatross B3.jpg; Grumman G-111 Albatross B4.jpg",
+   "checked": "boat hull, two radial engines on a high straight wing, fixed floats, tall fin with a cruciform stabiliser, square windows: compared, all match (wheels folded against the hull)",
+   "paints": [
+    {
+     "k": "rescue",
+     "n": "White, orange and black",
+     "fr": "Blanc, orange et noir",
+     "d": 1,
+     "l": 1.15
+    },
+    {
+     "k": "navy",
+     "n": "Navy blue and white",
+     "fr": "Bleu marine et blanc",
+     "l": 1.15
+    }
+   ]
+  },
+  "BE23": {
+   "missing": "first flight (1963 in Wikidata copies, to be confirmed); 206 km/h and 1,482 km: Aircraft-Performance-Database",
+   "made": "tools/series4.py BE23",
+   "dimensions": [
+    7.84,
+    9.98
+   ],
+   "photo": "aeroguesser/Aircraft-Library Beechcraft 23 Musketeer G10.webp, NG15.jfif",
+   "checked": "tall cabin with three side windows, constant-chord low wing, swept fin, rectangular low stabiliser, three legs under the wing: compared, all match",
+   "paints": [
+    {
+     "k": "blue",
+     "n": "White, blue and gold",
+     "fr": "Blanc, bleu et or",
+     "d": 1,
+     "l": 0.6
+    },
+    {
+     "k": "olive",
+     "n": "Cream and olive",
+     "fr": "Crème et olive",
+     "l": 0.6
+    }
+   ]
+  },
+  "C320": {
+   "missing": "first flight; 395 km/h and 1,361 km: Aircraft-Performance-Database",
+   "made": "tools/series4.py C320",
+   "dimensions": [
+    9,
+    11.25
+   ],
+   "photo": "aeroguesser/Aircraft-Library Cessna 320 Skynight G3.jpg, NG8.jpg",
+   "checked": "canted wing-tip tanks, two engines on the wing with three blades, windows in a row, swept fin: compared, all match",
+   "paints": [
+    {
+     "k": "burgundy",
+     "n": "White and burgundy",
+     "fr": "Blanc et bordeaux",
+     "d": 1,
+     "l": 0.62
+    },
+    {
+     "k": "sky",
+     "n": "White and sky blue",
+     "fr": "Blanc et bleu ciel",
+     "l": 0.62
+    }
+   ]
+  },
+  "BL8": {
+   "missing": "first flight; 226 km/h and 769 km: AeroSandbox planephd",
+   "made": "tools/series4.py BL8",
+   "dimensions": [
+    6.91,
+    11.02
+   ],
+   "photo": "aeroguesser/Aircraft-Library American_Champion 8GCBC Scout GT1.jpg, GT2.jpg, NGT2.jpg",
+   "checked": "high constant-chord wing on V struts, two seats in tandem, spring legs with large tyres, square swept fin, tailwheel: compared, all match",
+   "paints": [
+    {
+     "k": "yellow",
+     "n": "Yellow and black",
+     "fr": "Jaune et noir",
+     "d": 1,
+     "l": 0.4
+    },
+    {
+     "k": "red",
+     "n": "Red and white",
+     "fr": "Rouge et blanc",
+     "l": 0.4
+    }
+   ]
+  },
+  "COL3": {
+   "missing": "first flight; 335 km/h and 2,087 km: AeroSandbox planephd",
+   "made": "tools/series6.py COL3",
+   "dimensions": [
+    7.68,
+    11
+   ],
+   "photo": "aeroguesser/Aircraft-Library Cessna 350 Corvalis G9.jpg, NG14.avif",
+   "checked": "low tapered wing, sloping windshield, two doors and a small rear window, tall swept fin, three faired legs: compared, all match",
+   "paints": [
+    {
+     "k": "red",
+     "n": "Red belly and white",
+     "fr": "Ventre rouge et blanc",
+     "d": 1,
+     "l": 0.62
+    },
+    {
+     "k": "graphite",
+     "n": "Graphite and silver",
+     "fr": "Graphite et argent",
+     "l": 0.62
+    }
+   ]
+  },
+  "PA38": {
+   "missing": "first flight; 185 km/h and 867 km: graphrag-toolkit 1202452.md",
+   "made": "tools/series6.py PA38",
+   "dimensions": [
+    7.04,
+    10.36
+   ],
+   "photo": "aeroguesser/Aircraft-Library Piper PA-38 Tomahawk G8.jpg, NG13.jpg",
+   "checked": "T tail, glazed cabin all round, constant-chord low wing, wide bare gear: compared, all match",
+   "paints": [
+    {
+     "k": "blue",
+     "n": "White and royal blue",
+     "fr": "Blanc et bleu roi",
+     "d": 1,
+     "l": 0.57
+    },
+    {
+     "k": "orange",
+     "n": "White and orange",
+     "fr": "Blanc et orange",
+     "l": 0.57
+    }
+   ]
+  },
+  "LA4": {
+   "missing": "first flight; 241 km/h and 843 km: Aircraft-Performance-Database",
+   "made": "tools/series6.py LA4",
+   "dimensions": [
+    7.59,
+    11.58
+   ],
+   "photo": "aeroguesser/Aircraft-Library Lake LA-4 Buccaneer B2.jpg, NB6.jpg",
+   "checked": "boat hull, engine and pusher propeller on a pylon above the wing, wing floats, stabiliser half way up an upright fin, one side window: compared, all match (wheels up)",
+   "paints": [
+    {
+     "k": "red",
+     "n": "White, red and navy",
+     "fr": "Blanc, rouge et bleu nuit",
+     "d": 1,
+     "l": 0.62
+    },
+    {
+     "k": "lagoon",
+     "n": "White and lagoon",
+     "fr": "Blanc et lagon",
+     "l": 0.62
+    }
+   ]
+  },
+  "LJ75": {
+   "missing": "first flight; 861 km/h and 3,780 km: Aeropedia, Touchdown",
+   "made": "tools/series6.py LJ75",
+   "dimensions": [
+    17.56,
+    15.51
+   ],
+   "photo": "efimovnikita/luaw-aircraft-photos LJ75.jpg",
+   "checked": "eight square windows a side, tall canted winglets, T tail, engines on the rear fuselage, long pointed nose: compared, all match",
+   "paints": [
+    {
+     "k": "silver",
+     "n": "Silver and burgundy",
+     "fr": "Argent et bordeaux",
+     "d": 1,
+     "l": 0.98
+    },
+    {
+     "k": "blue",
+     "n": "White and deep blue",
+     "fr": "Blanc et bleu profond",
+     "l": 0.98
+    }
+   ]
+  }
  }
 }

@@ -125,6 +125,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Boeing E-3 Sentry | FlightGear community | GPL-2.0 | https://github.com/FGMEMBERS/E3B |
 | Boeing KC-135R Stratotanker | FlightGear community | GPL-2.0 | https://github.com/FGMEMBERS/KC135 |
 | Boeing P-8 Poseidon | Innis Cunningham, Michael Soitanen (737-800 turned into P-8 for Zénith) | GPL-2.0 | https://github.com/FGMEMBERS/737-800 |
+| Boeing Stearman PT-17 | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Stearman |
 | Bombardier Challenger 650 | Ryan Miller, Henning S., D-ECHO | GPL-2.0 | https://github.com/FGMEMBERS/Challenger650 |
 | Bombardier CRJ1000 | Ryan Miller, Henning S. | GPL-2.0 | https://github.com/FGMEMBERS/CRJ700-family |
 | Bombardier CRJ200, plain white | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/CR2 |
@@ -185,6 +186,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | De Havilland Canada DHC-2 Beaver | Syd Adams, Tom Haigh | GPL-2.0 | https://github.com/FGMEMBERS/dhc2 |
 | De Havilland Canada DHC-3 Otter | Emmanuel Baranger, Pierre Geoffroy, Laurent Hayvel | GPL-2.0 | https://github.com/FGMEMBERS/dhc3 |
 | De Havilland Canada DHC-6 Twin Otter | Syd Adams, Christian Thiriot, Jonathan Schellhase | GPL-2.0 | https://github.com/FGMEMBERS/dhc6 |
+| De Havilland Canada DHC-7 | FlightGear contributors (AI traffic) | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH7 |
 | De Havilland DH.82 Tiger Moth | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH82 |
 | De Havilland DH.88 Comet | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/DH-88 |
 | Delta Air Lines, B739 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/739 |
@@ -244,12 +246,14 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | FK9 | Emmanuel Baranger, Maik Justus | GPL-2.0 | https://github.com/FGMEMBERS/FK9MK2 |
 | flydubai, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
 | Fokker 100, Iran Air livery | Erik Hofman, Isaias Prestes, Michel Maia, Thomas Ito-Haigh | GPL v2 | https://github.com/FGMEMBERS/Fokker100 |
+| Fokker 50 | Erik Hofman | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/Fokker-50 |
 | Fokker 70, plain white | Erik Hofman, Michel Maia, Thomas Ito-Haigh | GPL v2 | https://github.com/FGMEMBERS/Fokker100 |
 | Fokker Dr.I | Erik Hofman | GPL-2.0 | https://github.com/FGMEMBERS/fkdr1 |
 | Ford Trimotor | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Ford-Trimotor |
 | Fouga Magister | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Fouga-Magister |
 | French Bee, A359 livery | Yves (Ian) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A350 |
 | Garuda Indonesia, A333 livery | Innis Cunningham, Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A333 |
+| General Atomics MQ-9 Reaper | Petar Jedvaj | GPL-2.0 | https://github.com/FGMEMBERS/MQ-9 |
 | Generic satellite and rocket stage | Zénith | CC0-1.0 (original work) | https://github.com/nicolas-dev-toolbox/zenith |
 | Gloster Gladiator | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Gloster-Gladiator |
 | GOL, B738 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/738 |
@@ -348,6 +352,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | Pakistan International Airlines, B772 livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777 |
 | Pakistan International Airlines, B77W livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/777 |
 | PAL Express, DH8D livery | Ian (Yves) Tolosa | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH4 |
+| Panavia Tornado GR.4 | Heiko Schulz, Markus Zojer, Stuart C | GPL-2.0 | https://github.com/FGMEMBERS/tornado |
 | Philippine Airlines, A320 / A321 livery | Brett Harrison | GPL-2.0 | https://github.com/robwor/fgdata/tree/next/AI/Aircraft/A320 |
 | Piaggio P.166DL3, Guardia Costiera | Emmanuel Baranger | GPL-2.0 | https://github.com/FGMEMBERS/Piaggio-P166 |
 | Piaggio P.180 Avanti | Guillaume Chauvat (registration removed) | GPL-2.0 | https://github.com/FGMEMBERS/P180 |
@@ -1005,6 +1010,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C188_blue.webp` | GPL v2+ | Zénith |
 | `x3d/C188_green.webp` | GPL v2+ | Zénith |
 | `x3d/C188_red.webp` | GPL v2+ | Zénith |
+| `x3d/C206_green.webp` | GPL v2+ | Zénith |
+| `x3d/C206_sand.webp` | GPL v2+ | Zénith |
 | `x3d/C208_blue.webp` | GPL v2+ | Zénith |
 | `x3d/C208_safari.webp` | GPL v2+ | Zénith |
 | `x3d/C208_yellow.webp` | GPL v2+ | Zénith |
@@ -1189,6 +1196,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/DHC6_grey.webp` | GPL v2+ | Zénith |
 | `x3d/DHC6_lagoon.webp` | GPL v2+ | Zénith |
 | `x3d/DHC6_polar.webp` | GPL v2+ | Zénith |
+| `x3d/DHC7_green.webp` | GPL v2+ | Zénith |
+| `x3d/DHC7_red.webp` | GPL v2+ | Zénith |
 | `x3d/DIMO_blue.webp` | GPL v2+ | Zénith |
 | `x3d/DIMO_orange.webp` | GPL v2+ | Zénith |
 | `x3d/DR1_blue.webp` | GPL v2+ | Zénith |
@@ -1306,6 +1315,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/F406_yellow.webp` | GPL v2+ | Zénith |
 | `x3d/F4_camo.webp` | GPL v2+ | Zénith |
 | `x3d/F4_grey.webp` | GPL v2+ | Zénith |
+| `x3d/F50_orange.webp` | GPL v2+ | Zénith |
+| `x3d/F50_teal.webp` | GPL v2+ | Zénith |
 | `x3d/F70_coral.webp` | GPL v2+ | Zénith |
 | `x3d/F70_slate.webp` | GPL v2+ | Zénith |
 | `x3d/F86_forest.webp` | GPL v2+ | Zénith |
@@ -1661,6 +1672,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/PTS1_blue.webp` | GPL v2+ | Zénith |
 | `x3d/Q4_dark.webp` | GPL v2+ | Zénith |
 | `x3d/Q4_white.webp` | GPL v2+ | Zénith |
+| `x3d/Q9_grey.webp` | GPL v2+ | Zénith |
+| `x3d/Q9_white.webp` | GPL v2+ | Zénith |
 | `x3d/QIC2_red.webp` | GPL v2+ | Zénith |
 | `x3d/QIC2_yellow.webp` | GPL v2+ | Zénith |
 | `x3d/R22_emerald.webp` | GPL v2+ | Zénith |
@@ -1733,6 +1746,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/SS2P_blue.webp` | GPL v2+ | Zénith |
 | `x3d/SS2P_gold.webp` | GPL v2+ | Zénith |
 | `x3d/SS2P_white.webp` | GPL v2+ | Zénith |
+| `x3d/ST75_cream.webp` | GPL v2+ | Zénith |
+| `x3d/ST75_silver.webp` | GPL v2+ | Zénith |
 | `x3d/STAR_blue.webp` | GPL v2+ | Zénith |
 | `x3d/STAR_graphite.webp` | GPL v2+ | Zénith |
 | `x3d/SU25_camo.webp` | GPL v2+ | Zénith |
@@ -1780,6 +1795,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/TOBA_azure.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_orange.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_sand.webp` | GPL v2+ | Zénith |
+| `x3d/TOR_camouflage.webp` | GPL v2+ | Zénith |
+| `x3d/TOR_sand.webp` | GPL v2+ | Zénith |
 | `x3d/TRIM_blue.webp` | GPL v2+ | Zénith |
 | `x3d/TRIM_red.webp` | GPL v2+ | Zénith |
 | `x3d/TU95_grey.webp` | GPL v2+ | Zénith |
@@ -1956,6 +1973,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dc180.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dc185.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dc188.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
+| `x3d/dc206.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dc210.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dc25a.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dc25b.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
@@ -2045,6 +2063,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dhc3.glb` | GPL-2.0 | Emmanuel Baranger, Pierre Geoffroy, Laurent Hayvel |
 | `x3d/dhc4.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/dhc6.glb` | GPL-2.0 | Syd Adams, Christian Thiriot, Jonathan Schellhase |
+| `x3d/dhc7.glb` | GPL-2.0 | FlightGear contributors (AI traffic) |
 | `x3d/dhdjt.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dhusk.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
 | `x3d/dil18.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py) |
@@ -2133,6 +2152,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/f260.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/f35.glb` | GPL-3.0 | Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown (F-35B turned into F-35A for Zénith) |
 | `x3d/f4.glb` | GPL-2.0 | FlightGear team |
+| `x3d/f50.glb` | GPL-2.0 | Erik Hofman |
 | `x3d/f70.glb` | GPL v2 | Erik Hofman, Michel Maia, Thomas Ito-Haigh |
 | `x3d/f8.glb` | GPL-2.0 | Gerard Robin, ALVA, grthteam |
 | `x3d/f86.glb` | GPL-2.0 | Detlef Faber, Gary Brown, Robert Maheu |
@@ -2243,6 +2263,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/plazma.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/priroda.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
 | `x3d/pts1.glb` | GPL-2.0 | Stuart Buchanan, Dave Perry |
+| `x3d/q9.glb` | GPL-2.0 | Petar Jedvaj |
 | `x3d/qic2.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/r22.glb` | GPL-2.0 | Syd Adams, Maik Justus, Heiko Schulz |
 | `x3d/r44.glb` | GPL v2 | Emmanuel Baranger (3D) |
@@ -2293,6 +2314,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/sond.glb` | CC0 | Zénith |
 | `x3d/spit.glb` | GPL-2.0 | Detlef Faber |
 | `x3d/sr22.glb` | GPL v2+ | FlightGear contributors |
+| `x3d/st75.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/star.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/su25.glb` | GPL-3.0 | Petar Jedvaj, Stuart Cassie, Raptor, Gary Brown |
 | `x3d/su27.glb` | GPL-2.0 | Lee Elliott, StuartC, VooDoo |
@@ -2303,6 +2325,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/tbm.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/terra.glb` | NASA, free of rights | NASA |
 | `x3d/tigr.glb` | GPL v2 | Emmanuel Baranger (3D), Fabien Barbier |
+| `x3d/tor.glb` | GPL-2.0 | Heiko Schulz, Markus Zojer, Stuart C |
 | `x3d/trim.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/tselina.glb` | NASA, free of rights | NASA |
 | `x3d/tselinad.glb` | CC0-1.0 (original work) | Zénith (tools/orbit.py) |
