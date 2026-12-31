@@ -1,0 +1,193 @@
+/* The real app on an Android phone (emulator with root): a version already installed, with its collection, is updated, then used with real taps.
+     node test/on-phone.js <installed.apk> <new.apk> [folder for the screenshots]
+   What the screen checks cannot see: Android, the WebView, the files of the APK, the update over real data. Called by release.yml before publishing. */
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const filledCollection = require('./app/filled-collection.js');
+
+const [installed, updated, SHOTS = '/tmp/on-phone'] = process.argv.slice(2),
+  APP = 'app.zenith',
+  PREFS = `/data/data/${APP}/shared_prefs/zenith.xml`,
+  PORT = 9333;
+
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e8, timeout: 180e3 }).trim(),
+  shell = (command) => adb('shell', command),
+  sleep = (s) => new Promise((done) => setTimeout(done, s * 1000));
+
+let failures = 0;
+function ok(name, passed) {
+  console.log((passed ? 'ok ' : 'FAILED ') + name);
+  if (!passed) failures++;
+}
+
+/* The page of the app, through the debugging port that a test phone opens for every WebView. */
+async function connect() {
+  for (let left = 40; left; left--) {
+    await sleep(1.5);
+    try {
+      const pid = shell(`pidof ${APP}`);
+      adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
+      const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(),
+        page = pages.find((p) => /zenith\.local/.test(p.url));
+      if (page) return await talk(page.webSocketDebuggerUrl);
+    } catch (e) {
+      /* Not started yet. */
+    }
+  }
+  throw new Error('The page of the app never opened');
+}
+
+async function talk(address) {
+  const socket = new WebSocket(address),
+    waiting = {},
+    errors = [];
+  let last = 0;
+  await new Promise((done, fail) => {
+    socket.onopen = done;
+    socket.onerror = fail;
+  });
+  socket.onmessage = ({ data }) => {
+    const m = JSON.parse(data);
+    if (m.method === 'Runtime.exceptionThrown') {
+      const { exception, text, url, lineNumber } = m.params.exceptionDetails;
+      errors.push(`${(exception && exception.description) || text} ${url || ''}:${lineNumber}`);
+    }
+    if (waiting[m.id]) waiting[m.id](m.result || {});
+  };
+  const send = (method, params = {}) =>
+    new Promise((done) => {
+      waiting[++last] = done;
+      socket.send(JSON.stringify({ id: last, method, params }));
+      setTimeout(() => done({}), 60e3);
+    });
+  await send('Runtime.enable');
+  return {
+    errors,
+    close: () => socket.close(),
+    /* Value of an expression in the page; undefined when it fails. */
+    read: async (expression) => {
+      const { result, exceptionDetails } = await send('Runtime.evaluate', {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      return exceptionDetails || !result ? undefined : result.value;
+    },
+  };
+}
+
+/* A finger on the middle of an element. */
+async function tap(page, selector) {
+  const at = await page.read(
+    `(() => { const b = document.querySelector('${selector}').getBoundingClientRect(), r = devicePixelRatio;
+      return [(b.left + b.width / 2) * r, (b.top + b.height / 2) * r].map(Math.round); })()`,
+  );
+  if (at) shell(`input tap ${at[0]} ${at[1]}`);
+  await sleep(2.5);
+}
+
+function picture(name) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  fs.writeFileSync(`${SHOTS}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8 }));
+}
+
+/* The collection goes where the app keeps it, while the app is stopped. */
+function fill() {
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'),
+    file = '/tmp/zenith-prefs.xml',
+    /* Written the way the page writes it: no undefined value. */
+    collection = JSON.stringify(filledCollection()),
+    settings = JSON.stringify({ theme: 'affiche', radius: 25, vis43: 1, collect: false });
+  fs.writeFileSync(
+    file,
+    `<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name="col">${escape(collection)}</string>\n<string name="cfg">${escape(settings)}</string>\n</map>\n`,
+  );
+  shell(`am force-stop ${APP}`);
+  const owner = shell(`stat -c %u:%g /data/data/${APP}`);
+  shell(`mkdir -p /data/data/${APP}/shared_prefs`);
+  adb('push', file, PREFS);
+  shell(`chown -R ${owner} /data/data/${APP}/shared_prefs && chmod 660 ${PREFS} && restorecon -R /data/data/${APP}`);
+}
+
+const start = () => shell(`am start -W -n ${APP}/.MainActivity`),
+  counts = `JSON.stringify(['t', 'a', 's', 'v'].map((k) => Object.keys(Col.all(k)).length))`;
+
+async function useIt(page) {
+  ok('the page has every part', await page.read(`!!(window.Hangar && window.Friends && ZENITH && Col && Plane)`));
+  const text = (id) =>
+      page.read(`document.getElementById('${id}').hidden ? '' : document.getElementById('${id}').innerText`),
+    clear = () => page.read(`(() => { for (let i = 0; i < 6 && __back(); i++); })()`);
+  ok('the Sky screen says something', ((await page.read('document.body.innerText')) || '').length > 60);
+  picture('sky');
+  for (const [tab, screen, expected] of [
+    ['hangar', 'hg', /A320/],
+    ['friends', 'po', /\w{3}/],
+    ['gear', 'set', /Report a problem/],
+  ]) {
+    await clear();
+    await tap(page, `#${tab}`);
+    ok(`tab ${tab} opens under the finger`, expected.test((await text(screen)) || ''));
+    picture(tab);
+  }
+  await clear();
+}
+
+/* Models are not in the APK: the phone has to fetch one, then have it without network. */
+async function model(page) {
+  const size = `fetch('/' + Object.keys(JSON.parse(N.getModels()).files).find((f) => /^x3d.*glb$/.test(f)))
+    .then((r) => r.arrayBuffer()).then((b) => b.byteLength)`;
+  let first = 0;
+  for (let left = 12; left && !(first > 1e4); left--) {
+    await sleep(3);
+    first = await page.read(size);
+  }
+  ok(`3D model downloaded: ${first} bytes`, first > 1e4);
+  shell('svc wifi disable; svc data disable');
+  await sleep(2);
+  ok('kept on the phone, without network', (await page.read(size)) === first);
+  shell('svc wifi enable; svc data enable');
+}
+
+(async () => {
+  adb('root');
+  await sleep(3);
+  adb('wait-for-device');
+  adb('install', '-r', installed);
+  for (const right of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'])
+    shell(`pm grant ${APP} android.permission.${right} || true`);
+  start();
+  await sleep(8);
+  fill();
+  adb('emu', 'geo', 'fix', '2.55', '49.01');
+  start();
+  const before = await connect();
+  await sleep(4);
+  const had = await before.read(counts);
+  console.log('before the update: ' + had);
+  before.close();
+  shell('logcat -c');
+  adb('install', '-r', updated);
+  start();
+  const page = await connect();
+  await sleep(8);
+  /* What passes above the test phone meanwhile may add to it. */
+  const has = (await page.read(counts)) || '[]';
+  ok(`the collection is still there: ${has}`, !!had && JSON.parse(had).every((n, i) => JSON.parse(has)[i] >= n));
+  await useIt(page);
+  await model(page);
+  ok('no error in the page ' + page.errors.join(' | ').slice(0, 600), !page.errors.length);
+  const crashes = shell('logcat -d -b crash')
+    .split('\n')
+    .filter((l) => l.includes(APP));
+  ok('the app never stopped ' + crashes.slice(0, 3).join(' '), !crashes.length);
+  page.close();
+  process.exit(failures ? 1 : 0);
+})().catch((e) => {
+  console.log('FAILED ' + e.message);
+  try {
+    picture('failure');
+  } catch (x) {
+    /* No phone left. */
+  }
+  process.exit(1);
+});

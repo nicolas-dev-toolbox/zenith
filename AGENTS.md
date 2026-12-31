@@ -101,6 +101,10 @@ A change is delivered after the checks it concerns, not after all of them. Whate
 | `src/` (Java) | `test/watch.sh`, always; `test/watch-compare.sh` for a refactoring of the watch: same readings through the old and the new code, same result expected line by line |
 | `ios/` | nothing here: the `iOS` workflow builds it |
 
+4. **Before anything is published**, the `Release` workflow refuses to go on unless the complete pass is green on that commit **and** the new file survived `android/test/on-phone.js`: a real Android phone (emulator) that already has the published version and weeks of collection is updated, every tab is opened with a real tap, a 3D model is downloaded then read without network. Never publish another way.
+
+**Check on data that already exists.** A new user has nothing; a real one has months of cards. Anything that runs at start or reads the collection is tried with `test/app/filled-collection.js`: `existing-collection` always runs. Version 1.46 passed every check and opened blank on every phone in use, because all of them started from an almost empty collection.
+
 - One file per subject in `test/screens/`, each with a new browser session: a check never depends on another. Run one by its name: `node test/screens.js balloons`. List: `node test/screens.js list`.
 - New feature or bug fixed: add its check to the file of its subject, or a new file. Check that it fails without the fix.
 - Many functions moved or renamed, or a new check file: `node test/screens.js all --map` rewrites `coverage.json` (about 15 min).

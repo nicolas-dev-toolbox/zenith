@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/release.yml']
+    paths: ['.github/workflows/release.yml', '.github/on-phone.sh', 'android/test/on-phone.js']
 permissions:
   contents: read
 jobs:
@@ -46,8 +46,39 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then apksigner verify --print-certs android/zenith.apk | grep -q 378404616c29440d44fd9ec49a2dea16b203d79639561c1630ee56c64239ea06 || { echo "::error::This is not the key of the previous versions"; exit 1; }; fi
       - uses: actions/upload-artifact@v4
         with: { name: android, path: android/zenith.apk, retention-days: 7 }
-  publie:
+  # The file that is about to be published is installed over the current version on an Android phone that already has a collection, then used.
+  phone:
     needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android, path: output }
+      - run: bash .github/on-phone.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone, path: /tmp/on-phone, retention-days: 7 }
+  # Every screen check must be green on this very commit.
+  screens:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      actions: read
+    steps:
+      - run: |
+          for i in $(seq 110); do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/complete.yml/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"')
+            case "$s" in "completed success") exit 0;; completed*) echo "::error::Complete pass: $s"; exit 1;; esac
+            sleep 20
+          done; echo "::error::Complete pass never finished: $s"; exit 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+  publie:
+    needs: [android, phone, screens]
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
