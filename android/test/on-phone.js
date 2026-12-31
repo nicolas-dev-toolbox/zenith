@@ -113,6 +113,8 @@ function fill() {
 const start = () => shell(`am start -W -n ${APP}/.MainActivity`),
   counts = `JSON.stringify(['t', 'a', 's', 'v'].map((k) => Object.keys(Col.all(k)).length))`;
 
+const filled = (had) => !!had && JSON.parse(had).every((n) => n > 0);
+
 async function useIt(page) {
   const parts = `['ZENITH', 'Col', 'Hangar', 'Friends', 'Plane'].filter((name) => !window[name]).join()`;
   let missing = await page.read(parts);
@@ -184,16 +186,19 @@ async function rescue(page) {
   adb('install', '-r', installed);
   for (const right of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'])
     shell(`pm grant ${APP} android.permission.${right} || true`);
-  start();
-  await sleep(8);
-  fill();
   adb('emu', 'geo', 'fix', '-20', '-30'); // Middle of the ocean: no aircraft comes and opens a card under the finger.
-  start();
-  const before = await connect();
-  await sleep(4);
-  const had = await before.read(counts);
-  console.log('before the update: ' + had);
-  before.close();
+  /* Before the first start: an app already running would write its own empty collection over this one. */
+  let had = '';
+  for (let left = 3; left && !filled(had); left--) {
+    fill();
+    start();
+    const before = await connect();
+    await sleep(4);
+    had = (await before.read(counts)) || '';
+    console.log('before the update: ' + had);
+    before.close();
+  }
+  ok('the installed version has a collection', filled(had));
   shell('logcat -c');
   adb('install', '-r', updated);
   start();
@@ -201,7 +206,7 @@ async function rescue(page) {
   await sleep(8);
   /* What passes above the test phone meanwhile may add to it. */
   const has = (await page.read(counts)) || '[]';
-  ok(`the collection is still there: ${has}`, !!had && JSON.parse(had).every((n, i) => JSON.parse(has)[i] >= n));
+  ok(`the collection is still there: ${has}`, filled(had) && JSON.parse(had).every((n, i) => JSON.parse(has)[i] >= n));
   await useIt(page);
   await model(page);
   const errors = page.errors.slice();
