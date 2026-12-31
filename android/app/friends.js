@@ -15,6 +15,7 @@ var Friends = (function () {
   var me = { L: [] },
     received = { p: {}, r: {}, vu: 0 },
     pageStack = [],
+    cheersShown = {},
     enc = 0,
     startedAt = 0,
     err = '';
@@ -509,15 +510,26 @@ var Friends = (function () {
         return received.r[p].n;
       });
   }
+  /* Cheers not seen yet. Those on the screen stay until the page is closed; later they are read on the card itself. */
   function cheersAt() {
-    var R = [];
+    var R = [],
+      seen = received.bv || {};
     Object.keys(received.r).forEach(function (p) {
       Object.keys(received.r[p].b).forEach(function (k) {
-        R.push({ n: received.r[p].n, k: k, t: received.r[p].b[k] });
+        var t = received.r[p].b[k],
+          id = p.slice(0, 12) + k + t;
+        if ((seen[id] || t <= (received.vub || 0)) && !cheersShown[id]) return;
+        if (myCard(k)) R.push({ n: received.r[p].n, k: k, t: t, id: id });
       });
     });
     return R.sort(function (a, b) {
       return b.t - a.t;
+    });
+  }
+  function cheersSeen(cheers) {
+    received.bv = received.bv || {};
+    cheers.forEach(function (b) {
+      cheersShown[b.id] = received.bv[b.id] = 1;
     });
   }
   function brandNews() {
@@ -528,9 +540,7 @@ var Friends = (function () {
       }).length +
       requests().length +
       Forecasts.count() +
-      cheersAt().filter(function (b) {
-        return b.t > (received.vub || 0);
-      }).length
+      cheersAt().length
     );
   }
   function badge() {
@@ -748,7 +758,7 @@ var Friends = (function () {
           : '');
     place('Friends', 0, html, me.n ? iconButton('plus', 'lien', 'Add a friend') : '');
     received.vuj = news.length ? Math.max(received.vuj || 0, news[0].c.j) : received.vuj;
-    received.vub = Date.now();
+    cheersSeen(view.cheered);
     saveRequests();
     badge();
   }
@@ -775,7 +785,6 @@ var Friends = (function () {
 
   function cheersHtml(view) {
     return view.cheered
-      .slice(0, 5)
       .map(function (b) {
         var c = myCard(b.k);
         return c
@@ -1417,6 +1426,7 @@ var Friends = (function () {
   }
   function open() {
     pageStack = [];
+    cheersShown = {};
     show();
     byId('po').scrollTop = 0;
     if (Date.now() - (received.lu || 0) > 6e4) turning();

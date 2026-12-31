@@ -1,6 +1,19 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.49',
+    date: '2026-12-31',
+    notes: {
+      en: ['Friends: a cheer you have seen leaves the page; it stays written on its card'],
+      fr: ['Amis : un bravo déjà vu quitte la page ; il reste noté sur sa carte'],
+      es: ['Amigos: un aplauso ya visto deja la página; sigue anotado en su carta'],
+      de: ['Freunde: Ein gesehener Glückwunsch verschwindet von der Seite; auf der Karte bleibt er vermerkt'],
+      it: ['Amici: un complimento già visto lascia la pagina; resta scritto sulla sua carta'],
+      pt: ['Amigos: um parabéns já visto sai da página; fica anotado na respetiva carta'],
+      nl: ['Vrienden: een bravo die je hebt gezien verdwijnt van de pagina; hij blijft op de kaart staan'],
+    },
+  },
+  {
     version: '1.48',
     date: '2026-12-31',
     notes: {

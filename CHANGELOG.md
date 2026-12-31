@@ -2,6 +2,10 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.49 (2026-12-31)
+
+- Friends: a cheer you have seen leaves the page; it stays written on its card
+
 ## 1.48 (2026-12-31)
 
 - If a version ever fails to open, Android itself now offers the repair, without the app

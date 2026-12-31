@@ -216,6 +216,14 @@ const ok = (n, v) => {
   t = await txt(a);
   ok('Max follows Léo, cheer received', /Max/.test(t) && (process.env.APP_LANG ? /well done/ : /te dit bravo/).test(t));
   await shot(a, 'p-bravo');
+  const cheer = process.env.APP_LANG ? /says well done/ : /te dit bravo/;
+  await a.evaluate(() => Friends.readAgain());
+  await a.waitForTimeout(600);
+  ok('cheer still there while the page is open', cheer.test(await txt(a)));
+  await a.evaluate(() => Friends.close());
+  await handleClick(a, '#friends');
+  await a.waitForTimeout(500);
+  ok('cheer gone once seen', !cheer.test(await txt(a)));
   await handleClick(a, '[data-yes]');
   await a.waitForTimeout(1200);
   ok('followed back', /A400|Hubble/.test(await txt(a)));
