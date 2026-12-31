@@ -181,12 +181,16 @@
         document.getElementById('n').textContent = h.list;
       }
       const D = m === '3d',
-        W = Math.floor(
-          innerWidth /
-            (D || m === 'without' ? Math.max(1, Math.round(innerWidth / 384)) : Math.max(2, Math.round(innerWidth / 240))),
-        ),
+        W =
+          +Q.get('w') ||
+          Math.floor(
+            innerWidth /
+              (D || m === 'without'
+                ? Math.max(1, Math.round(innerWidth / 384))
+                : Math.max(2, Math.round(innerWidth / 240))),
+          ),
         L = Math.floor(innerWidth / W),
-        H = D ? 190 : 188,
+        H = +Q.get('h') || (D ? 190 : 188),
         g = document.getElementById('g'),
         x = ((g.width = L * W), (g.height = Math.ceil(h.length / L) * H), g.getContext('2d')),
         dodo = (t) => new Promise((r) => setTimeout(r, t));
