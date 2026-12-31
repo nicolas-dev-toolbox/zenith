@@ -19,6 +19,12 @@ android/app/          interface: classic scripts, one global per file, no framew
     report.js widget.js                                        reporting a problem, what the widget shows
     state.js                                                   what several of these modules change
     index.js                                                   the public functions, window.ZENITH
+  island/             the game around the cards, a 3D island; built into island.js, read when its tab opens
+    page.js icons.js sheets.js       its own page (shadow DOM, island.css), pictures of the commands, panels
+    visit.js cards.js read-model.js  opening and leaving, the collection seen from there, models of the app
+    my-aircraft.js airline.js games.js circuits.js rivals.js   fleet, airline, games, timed circuits, friends
+    flight.js courses.js accidents.js motor.js                 flying, landing, crashes, engines
+    stage.js gfx.js plants.js loop.js saved.js now.js          scene, shaders, plants, each frame, what is kept, what modules change
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
     list.js filters.js rows.js cards.js                        lists
     details.js airline-page.js enter.js facts.js               pages
@@ -69,11 +75,15 @@ resources/            example of a scheduled task for an AI agent that adds mode
 3. **One place per rule.** Before writing a function, search for it: `sideText`, `whenText`, `thumbnailFor`, `airlineOf`, `kindOf` exist. Two screens that do the same thing share the same code (`live-view.js` is the example to follow). What cannot be shared, because it exists in JavaScript, Java and Swift, is listed in rule 10 below.
    Modules of `main/` and `hangar/`: one subject per file, its first line says which. A value changed by several modules goes in `state.js` (`state.position`); a value changed by one module stays there and is exported. The other scripts only use `window.ZENITH` and `window.Hangar`. Do not read an import while a module is loading, except a plain constant: modules import each other.
 4. **Small functions** (80 lines at most, `node tools/long-functions.js` checks it), **early returns, no dead code**, no commented-out code, no setting nobody uses. A comment says why, not what.
-5. **No new dependency.** The build only gathers `main/` and `hangar/`, translates and lightens. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
+5. **No new dependency.** The build only gathers `main/`, `hangar/` and `island/`, translates and lightens. Format before committing: 2 spaces, 120 columns, single quotes in JavaScript.
 6. **Never a regression**: run the checks before changing anything, and the same ones after. For a refactoring, prove that nothing changed (same screens, same texts, same generated files) rather than hope so. A failed check is fixed, never disabled.
 7. **A new case of an old bug means the rule was wrong**: look for every case of the same kind, and add a check that covers them all.
 8. **Every version has its changelog entry**, in every language.
 9. **Every page has its guide** (`guides.js`): a short sheet shown the first time it opens, read again from the settings. A new feature comes with its guide or completes one; a page without an entry in `OF` fails `test/screens/guides.js`.
+
+### The Island
+
+Its scenery (`x3d/island_*`) is downloaded the first time, like the models. It pauses the map while it is open, and saves in `zenith.island` (in the backup). Every command has a picture and a word (`button()` in `icons.js`). Which module may use another while loading is a real constraint there: a `const` read at the top level of a file must come from a module without a way back to it; panels go in `PANELS` (`sheets.js`).
 
 ### Data that keeps its French names
 
@@ -159,7 +169,7 @@ ios/src/Screen.swift  WKWebView, native side of `N`, sharing, backup
 1. **Nothing false.** A route that does not fit the aircraft's position is shown as not confirmed. A livery that is not certain is not shown: use the white model. Unknown figures stay blank. A type that no longer flies, or that no tracker has ever seen, is not offered as something to find (`unfindable` in `families.js`).
 2. **Never remove a card someone has**, even when a rule changes. Migrate the data.
 3. **The circle is 25 km**, measured on the ground, around the current position. Outside it: shown on the map, never counted. There is no home position. Meteors, comets and asteroids are the exception: they are far too high for a circle, so they count if they were above the horizon of the user, at night, while the user was there.
-4. **No luck, no currency, no energy, no fights.** A card changes only through real passages.
+4. **No luck, no currency, no energy, no fights on the cards.** A card changes only through real passages. The Island is the exception and the place for chance, materials and building: nothing won there ever changes a card, a level of the app or what passes in the sky. The other way is free: cards, real passes and levels give something on the Island.
 5. **Rarity shows first**: frame, background and panel keep the colours of the level.
 6. **3D first**: photo only when no model exists or when an airliner has no 3D livery yet, always with its credit.
 7. **Privacy**: a friend profile never contains position, time, distance or registration. Relays, off by default, send coded prints (aircraft and day, hashed with a secret shared by the two friends). No secret and no personal data in the repository or the APK (`tools/secrets.sh`).

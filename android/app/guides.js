@@ -156,6 +156,17 @@ var Guides = (function () {
         'Your position and the time of a pass are never sent.',
       ],
     },
+    island: {
+      n: 'The Island',
+      s: function () {
+        return Scenes.apron([picture('A320'), picture('EC35'), picture('UAE-B77W')]);
+      },
+      L: [
+        'Fleet: bring in aircraft from your cards, fly them, send them on a route.',
+        'Build: buildings, gardens, land. Each level won in the sky gives one more extension.',
+        'Games: timed circuits, missions, silhouettes. What passes above you drops parcels here.',
+      ],
+    },
     forecasts: {
       n: 'Forecasts',
       s: function () {
@@ -209,6 +220,7 @@ var Guides = (function () {
     'hangar/guess': 'guess',
     'hangar/fleets': 'fleets',
     'hangar/places': 'logbook',
+    island: 'island',
     'friends/home': 'friends',
     'friends/friend': '',
     'friends/carte': '',

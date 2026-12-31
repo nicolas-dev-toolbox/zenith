@@ -62,7 +62,7 @@ module.exports = {
     {
       ok(
         'no Airlines category any more',
-        !/Compagnies/.test(await T()) && (await q.locator('#hs button').count()) === 4,
+        !/Compagnies/.test(await T()) && (await q.locator('#hs button').count()) === 3,
       );
       const goodOnes = { L: 'A320', M: 'RFAL', H: 'EC35', A: 'GLF6', G: 'C172', S: 'sat:25544|iss' };
       for (const g in goodOnes) {
@@ -236,7 +236,7 @@ module.exports = {
     await q.evaluate(() => {
       hg.scrollTop = 0;
     });
-    await q.locator('[data-t=col]').click();
+    await q.click('#hb');
     await q.click('#hr0');
     await q.waitForTimeout(300);
     ok('reveal from the Hangar', /1 sur 1/.test(await T()));

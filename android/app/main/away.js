@@ -10,7 +10,7 @@ import { state } from './state.js';
 export var awayPasses = [];
 export var awayPeriod = { from: 0, gap: 0, n: 0 };
 state.lastUp = +(cacheRaw('ouvert') || 0);
-export var pageMemory = ['ouvert', 'zn.non', 'satVu', 'eco', 'potes_d'];
+export var pageMemory = ['ouvert', 'zn.non', 'satVu', 'eco', 'potes_d', 'zenith.island'];
 export function cacheRaw(k) {
   try {
     return localStorage.getItem(k);

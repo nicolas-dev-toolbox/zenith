@@ -341,3 +341,33 @@ notifications
 battery
 nothing
 off
+Sauna
+Torii
+Ajaccio
+Reykjavik
+Istanbul
+Tromsø
+Dakar
+Fokker Dr.I
+Spitfire
+Constellation
+Antonov An-225
+An-225
+.webp) center/135%
+Cheer
+Mado
+Sami
+Idle
+Interact
+Use_Item
+Running_A
+Walking_A
+Shift
+Control
+km/h
+FlightGear
+Quaternius
+Kayque Rotondo
+Sketchbook
+Gabarito
+SIL Open Font License

@@ -893,7 +893,9 @@ public class MainActivity extends Activity implements SensorEventListener {
       { ".css", "text/css" },
       { ".webp", "image/webp" },
       { ".woff2", "font/woff2" },
-      { ".glb", "model/gltf-binary" }
+      { ".glb", "model/gltf-binary" },
+      { ".json", "application/json" },
+      { ".mp3", "audio/mpeg" }
     };
     for (String[] t : types) if (p.endsWith(t[0])) return t[1];
     return "application/octet-stream";

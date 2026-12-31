@@ -2,7 +2,7 @@
 # bash assets.sh <folder>: the interface ready to ship (every language, lightened scripts, base models). Called by build.sh and ../ios/build.sh.
 set -e
 D=$(mkdir -p "$1" && cd "$1" && pwd); cd "$(dirname "$0")"
-cp -r app/. "$D"/ && rm -rf "$D/main" "$D/hangar" # gathered into app.js and hangar.js by tools/languages.js
+cp -r app/. "$D"/ && rm -rf "$D/main" "$D/hangar" "$D/island" # gathered into app.js, hangar.js and island.js by tools/languages.js
 # No 3D model: each one is downloaded the first time it is shown, then kept on the phone.
 # No secret in the app: keys are entered in the settings. Another configuration: CONFIG=path.json bash build.sh
 [ -z "$CONFIG" ] || cp "$CONFIG" "$D/config.json"

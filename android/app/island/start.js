@@ -1,0 +1,236 @@
+import * as NA from './nature.js';
+import * as O from './things.js';
+import * as X from './gfx.js';
+import { $ } from './base.js';
+import { hero, hud, islanders, person, play, player, spotNear } from './character.js';
+import { height } from './gfx.js';
+import { brief, newDay, today, todo } from './goals.js';
+import { level } from './level.js';
+import { people } from './life.js';
+import { company } from './livery.js';
+import { grow, morning, style, washed } from './looks.js';
+import { envSoon } from './loop.js';
+import { now } from './now.js';
+import { drawThumbnails } from './panels.js';
+import { drops } from './parcels.js';
+import { radiusOf, seat, settle, sync } from './placed.js';
+import { plantAll } from './plants.js';
+import { quality, size } from './quality.js';
+import { clock } from './routes.js';
+import { KEY, fresh, game, refill, unpack } from './saved.js';
+import { history, marks, runway } from './shaping.js';
+import { camera, eye, renderer, scene, slope } from './stage.js';
+import { HARVEST_MS, PRODUCES } from './works.js';
+
+function firstVillage() {
+  const a = (k, x, z, r, c, l = 1, e) => {
+    const d = O.T_[k];
+    if (!d.water && !d.shore)
+      for (let i = 0; i < 200; i++) {
+        const q = i * 0.7,
+          s = i * 0.25,
+          X1 = x + Math.cos(q) * s,
+          Z1 = z + Math.sin(q) * s;
+        if (
+          height(X1, Z1) > 1.7 &&
+          slope(X1, Z1) < 0.5 &&
+          X.mask(X1, Z1, 0) < 20 &&
+          !game.things.some((t) => Math.hypot(t.x - X1, t.z - Z1) < radiusOf(t) + d.rad)
+        ) {
+          x = X1;
+          z = Z1;
+          break;
+        }
+      }
+    game.things.push({
+      k,
+      x,
+      z,
+      r,
+      c,
+      l,
+      e,
+      b: Date.now(),
+    });
+  };
+  a('pier', -26, 62, 0.12, 0);
+  a('house', -58, 44, 0.9, 14, 2);
+  a('house', -42, 16, 0.35, 15);
+  a('house', 6, 40, -0.6, 16);
+  a('cafe', -16, 22, 0.5, 12);
+  a('lighthouse', -92, 84, 0.6, 12);
+  a('hangar', 34, -78, 0.84, 12);
+  a('tower', 104, 4, -0.8, 12);
+  a('workshop', 72, -34, 0.84, 12);
+  a('tanker', 60, -44, 0.9, 12);
+  a('rowboat', -8, 84, 0.8, 14);
+  a('lamp', -30, 34, 0, 0);
+  a('lamp', -18, 38, 0, 0);
+  a('bench', -60, 60, 2.6, 16);
+  a('planter', -36, 26, 0.35, 16);
+  a('flag', 26, 14, 0, 13);
+  a('pad', -4, -14, 0.9, 0, 1, 'dr1');
+  for (const t of game.things) {
+    if (t.k === 'hangar') settle(t);
+    seat(t);
+  }
+}
+function newIsland() {
+  refill(fresh());
+  X.defaultLand();
+  runway();
+  firstVillage();
+  history.length = 0;
+  for (const [ax, az, bx, bz] of [
+    [-58, 40, -18, 30],
+    [-18, 30, 6, 34],
+    [6, 34, 40, 60],
+    [-18, 30, -4, -12],
+    [-4, -12, 34, -60],
+    [-24, 58, -18, 30],
+    [40, 60, 84, 60],
+  ])
+    for (let i = 0; i < 70; i++) {
+      const u = i / 69;
+      X.dab(ax + (bx - ax) * u + Math.sin(u * 9) * 2, az + (bz - az) * u + Math.cos(u * 7) * 1.6, 3, 1, 255, 0.55);
+    }
+}
+function showIsland() {
+  for (const t of game.things) {
+    game.seen[t.k] = 1;
+    if (PRODUCES[t.k] && !t.p) t.p = clock() - HARVEST_MS * 1.2;
+  }
+  X.climate(game.cl);
+  style();
+  company();
+  X.touchLand();
+  X.touchMask();
+  marks();
+  sync();
+  plantAll();
+  todo();
+}
+function placePeople() {
+  const [x, z] = spotNear(-12, 34);
+  Object.assign(player, {
+    x,
+    z,
+    y: height(x, z),
+    a: 0.4,
+    cy: 0.4 + Math.PI,
+    goal: null,
+  });
+  eye.x = x;
+  eye.z = z;
+  people.forEach((p, i) => {
+    const q = spotNear(x + 5 + i * 9, z - 6 + (i % 2) * 14);
+    p.x = q[0];
+    p.z = q[1];
+  });
+}
+/* Start */
+export function begin(anew) {
+  let d = null;
+  if (!anew)
+    try {
+      d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    } catch (e) {
+      d = null;
+    }
+  drops.length = 0;
+  now.fire = null;
+  history.length = 0;
+  if (d && d.H) {
+    try {
+      unpack(d);
+    } catch (e) {
+      d = null;
+    }
+  } else d = null;
+  if (!d) {
+    newIsland();
+  }
+  showIsland();
+  if (d) {
+    const min = (Date.now() - (d.t || Date.now())) / 6e4,
+      g = grow();
+    if (min > 90 && game.fleet.length) {
+      const n = game.date !== today() ? washed(1, 'Washed up on the beach') : 0;
+      if (game.date !== today()) newDay();
+      todo();
+      morning(n, g);
+    }
+  } else {
+    const [x, z] = spotNear(-4, 62);
+    drops.push({
+      x,
+      z,
+      sx: x,
+      sz: z,
+      y: height(x, z),
+      v: O.CITIES[0],
+      c: 14,
+      a: 0.6,
+      land: 0,
+      txt: 'Welcome',
+    });
+  }
+  if (game.date !== today()) newDay();
+  {
+    placePeople();
+  }
+  now.view = 'foot';
+  hud();
+  level();
+  game.pre = 0;
+}
+const step = (s) => {
+    $('ld').firstElementChild.style.width = s + '%';
+  },
+  idle = () => new Promise((r) => setTimeout(r, 30));
+
+async function load() {
+  const small =
+    Math.min(screen.width, screen.height) < 380 ||
+    (navigator.hardwareConcurrency || 4) < 5 ||
+    (navigator.deviceMemory || 4) < 4;
+  size();
+  await Promise.all([X.materials(), NA.load(renderer)]);
+  step(30);
+  await idle();
+  begin();
+  envSoon(10, false);
+  drawThumbnails();
+  step(45);
+  await idle();
+  quality(small ? 0 : 1);
+  step(70);
+  await idle();
+  renderer.compile(scene, camera);
+  step(85);
+  Object.assign(hero, await person('hero'));
+  company();
+  play(hero, 'Idle');
+}
+async function invite() {
+  for (const p of people) islanders.push(Object.assign(await person(p.f), { t: 0 }));
+}
+/** Builds the island, once. false: something is missing (no network, no 3D). */
+export async function start() {
+  $('boot').hidden = false;
+  $('boot').querySelector('p').textContent = '';
+  try {
+    await load();
+  } catch (e) {
+    $('boot').querySelector('p').textContent = navigator.onLine
+      ? '3D does not start on this phone.'
+      : 'The island is downloaded the first time: connect to the network, then come back.';
+    console.warn('island', e);
+    return false;
+  }
+  invite().catch(() => {});
+  $('boot').classList.add('off');
+  setTimeout(() => ($('boot').hidden = true), 900);
+  setTimeout(brief, 1500);
+  return true;
+}

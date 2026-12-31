@@ -1,6 +1,68 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.50',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'New Island tab: an island in 3D that is yours, with a character, a runway and a hangar',
+        'My fleet: bring in aircraft from your own cards, paint them in the colours of your airline, fly them or send them on a route',
+        'Five timed circuits, with the times of your friends on the same aircraft, and challenges between you',
+        'Aircraft that really passed above you fly over the island and drop parcels',
+        'The games (missions, silhouettes, fleets, logbook) now open from the island',
+        'Friends: a cheer you have seen leaves the page',
+      ],
+      fr: [
+        'Nouvel onglet Île : une île en 3D rien qu’à toi, avec un personnage, une piste et un hangar',
+        'Ma flotte : installe les avions de tes propres cartes, peins-les aux couleurs de ta compagnie, pilote-les ou envoie-les en ligne',
+        'Cinq circuits chronométrés, avec les temps de tes amis sur le même appareil, et des défis entre vous',
+        'Les avions vraiment passés au-dessus de toi survolent l’île et lâchent des colis',
+        'Les jeux (missions, silhouettes, flottes, carnet de bord) s’ouvrent maintenant depuis l’île',
+        'Amis : un bravo déjà vu quitte la page',
+      ],
+      es: [
+        'Nueva pestaña Isla: una isla en 3D solo tuya, con un personaje, una pista y un hangar',
+        'Mi flota: instala los aviones de tus propias cartas, píntalos con los colores de tu compañía, pilótalos o envíalos en ruta',
+        'Cinco circuitos cronometrados, con los tiempos de tus amigos en el mismo aparato, y desafíos entre vosotros',
+        'Los aviones que han pasado de verdad sobre ti sobrevuelan la isla y sueltan paquetes',
+        'Los juegos (misiones, siluetas, flotas, cuaderno) se abren ahora desde la isla',
+        'Amigos: un aplauso ya visto deja la página',
+      ],
+      de: [
+        'Neuer Tab Insel: eine 3D-Insel nur für dich, mit Figur, Landebahn und Hangar',
+        'Meine Flotte: Stelle Flugzeuge aus deinen eigenen Karten auf, bemale sie in den Farben deiner Airline, fliege sie oder schicke sie auf Strecke',
+        'Fünf Rennstrecken auf Zeit, mit den Zeiten deiner Freunde im selben Flugzeug und Herausforderungen untereinander',
+        'Flugzeuge, die wirklich über dich geflogen sind, überfliegen die Insel und werfen Pakete ab',
+        'Die Spiele (Missionen, Umrisse, Flotten, Logbuch) öffnen sich jetzt von der Insel aus',
+        'Freunde: Ein gesehener Glückwunsch verschwindet von der Seite',
+      ],
+      it: [
+        'Nuova scheda Isola: un’isola in 3D tutta tua, con un personaggio, una pista e un hangar',
+        'La mia flotta: installa gli aerei delle tue carte, dipingili con i colori della tua compagnia, pilotali o inviali in rotta',
+        'Cinque circuiti a tempo, con i tempi dei tuoi amici sullo stesso velivolo e sfide tra voi',
+        'Gli aerei passati davvero sopra di te sorvolano l’isola e lanciano pacchi',
+        'I giochi (missioni, sagome, flotte, diario) ora si aprono dall’isola',
+        'Amici: un complimento già visto lascia la pagina',
+      ],
+      pt: [
+        'Novo separador Ilha: uma ilha em 3D só tua, com uma personagem, uma pista e um hangar',
+        'A minha frota: instala os aviões das tuas próprias cartas, pinta-os com as cores da tua companhia, pilota-os ou envia-os em rota',
+        'Cinco circuitos cronometrados, com os tempos dos teus amigos no mesmo aparelho, e desafios entre vocês',
+        'Os aviões que passaram mesmo por cima de ti sobrevoam a ilha e largam encomendas',
+        'Os jogos (missões, silhuetas, frotas, diário) abrem agora a partir da ilha',
+        'Amigos: um parabéns já visto sai da página',
+      ],
+      nl: [
+        'Nieuw tabblad Eiland: een 3D-eiland helemaal van jou, met een personage, een landingsbaan en een hangar',
+        'Mijn vloot: zet vliegtuigen uit je eigen kaarten neer, verf ze in de kleuren van je maatschappij, vlieg ze of stuur ze op pad',
+        'Vijf circuits op tijd, met de tijden van je vrienden in hetzelfde toestel, en uitdagingen onderling',
+        'Vliegtuigen die echt over je heen vlogen, vliegen over het eiland en laten pakketten vallen',
+        'De spellen (missies, silhouetten, vloten, logboek) open je nu vanaf het eiland',
+        'Vrienden: een bravo die je hebt gezien verdwijnt van de pagina',
+      ],
+    },
+  },
+  {
     version: '1.49',
     date: '2026-12-31',
     notes: {

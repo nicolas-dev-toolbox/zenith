@@ -1,0 +1,71 @@
+/* Coming to the island, leaving it, and going to the pages of the app that belong to the game. */
+import { $ } from './base.js';
+import { levelOfApp, readCards } from './cards.js';
+import { land } from './flight.js';
+import { level } from './level.js';
+import { tick } from './loop.js';
+import { now } from './now.js';
+import { host } from './page.js';
+import { closeSheet, draw } from './panels.js';
+import { game, save, write } from './saved.js';
+import { start } from './start.js';
+
+let ready = null,
+  onLeave = () => {},
+  writing = 0;
+
+/* A level won in the sky is one more extension here: real experience is what makes the island grow. */
+function growWithLevel() {
+  const n = levelOfApp();
+  if (!(n > (game.app || 0))) return;
+  game.pts += game.app === undefined ? Math.min(6, n) : n - game.app;
+  game.app = n;
+  save();
+}
+function run() {
+  if (now.running) return;
+  now.running = true;
+  now.tPrev = performance.now();
+  requestAnimationFrame(tick);
+  clearInterval(writing);
+  writing = setInterval(write, 4000);
+  now.audio?.resume();
+}
+function pause() {
+  now.running = false;
+  clearInterval(writing);
+  write();
+  now.audio?.suspend();
+}
+/** Shows the island. left: called when the player goes back to the app. */
+export async function open(left) {
+  onLeave = left;
+  host.hidden = false;
+  readCards(game.fleet || []);
+  ready ||= start();
+  if (!(await ready)) {
+    ready = null;
+    return;
+  }
+  growWithLevel();
+  level();
+  if (now.sheet) draw();
+  if (!host.hidden) run();
+}
+/** request: page of the app to open instead of the sky. */
+export function leave(request) {
+  pause();
+  host.hidden = true;
+  onLeave(request);
+}
+/** Back key: closes what is open, then the island. */
+export function back() {
+  if (host.hidden) return false;
+  if (!$('gift').hidden) $('gift').hidden = true;
+  else if (now.sheet) closeSheet();
+  else if (now.flight) land(0);
+  else if (now.view === 'hall' || now.view === 'above') $('out').click();
+  else leave();
+  return true;
+}
+$('quit').onclick = () => leave();

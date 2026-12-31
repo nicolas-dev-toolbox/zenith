@@ -31,7 +31,14 @@ function frame() {
 }
 
 function drawFrame() {
-  if (state.active && homePosition() && byId('set').hidden && byId('hg').hidden && byId('po').hidden) {
+  if (
+    state.active &&
+    !state.onIsland &&
+    homePosition() &&
+    byId('set').hidden &&
+    byId('hg').hidden &&
+    byId('po').hidden
+  ) {
     resizeCanvas();
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     if (state.view === 'aim') drawAim();

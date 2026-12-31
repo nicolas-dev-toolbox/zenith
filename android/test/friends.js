@@ -227,6 +227,20 @@ const ok = (n, v) => {
   await handleClick(a, '[data-yes]');
   await a.waitForTimeout(1200);
   ok('followed back', /A400|Hubble/.test(await txt(a)));
+  /* Circuits of the Island: my time travels in my profile, a challenge in the encrypted word. */
+  {
+    await a.evaluate(() => {
+      Col.game().rc = { 'C172|1': 47.2 };
+      Friends.challenge(Friends.all()[0].p, 'C172', 1, 47.2);
+      return Friends.publishProfile(true);
+    });
+    await a.waitForTimeout(1500);
+    await z.evaluate(() => Friends.readAgain());
+    await z.waitForTimeout(1500);
+    const seen = await z.evaluate(() => [Friends.timesOf('C172', 1), Friends.challenges()]);
+    ok('time of a friend on a circuit ' + JSON.stringify(seen[0]), seen[0].length === 1 && seen[0][0].t === 47.2);
+    ok('challenge of a friend ' + JSON.stringify(seen[1]), seen[1].length === 1 && seen[1][0].c[2] === 47.2);
+  }
   /* Relays: the same aircraft above both the same day; another one above a single phone. */
   {
     const flew = (p, L) =>

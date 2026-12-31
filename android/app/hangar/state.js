@@ -2,6 +2,8 @@
 export const state = {
   pageStack: [],
   tab: 'col',
+  /* Tab the challenges were opened from, to go back there. */
+  fromTab: '',
   category: '',
   query: '',
   chosenLight: 'now',

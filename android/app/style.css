@@ -1,4 +1,15 @@
 @font-face {
+  font-family: Gabarito;
+  src: url(gabarito.woff2) format('woff2');
+  font-weight: 400 900;
+}
+@font-face {
+  font-family: Gabarito;
+  src: url(gabarito-x.woff2) format('woff2');
+  font-weight: 400 900;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
   font-family: Anybody;
   src: url(anybody.woff2) format('woff2');
   font-weight: 100 900;
@@ -527,7 +538,7 @@ svg {
 #view {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   height: 62px;
   border-top: 1px solid var(--ln);
   background: var(--b);
@@ -6906,4 +6917,12 @@ h4 small {
   font-size: 14px;
   line-height: 18px;
   font-weight: 700;
+}
+
+/* The Island is a whole world: the tabs come back when it is left, or on the pages opened from it. */
+[data-from='island'] #view {
+  display: none;
+}
+[data-from='island'] :is(#hg, #set, #po).page {
+  bottom: 0;
 }

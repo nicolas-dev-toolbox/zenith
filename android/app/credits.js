@@ -117,6 +117,23 @@ var Credits = (function () {
       ],
     ],
     [
+      'The Island',
+      [
+        ['FlightGear', 'Sounds of the engines', 'GPL v2 or later', 'https://www.flightgear.org'],
+        ['Quaternius', 'Plants and rocks', 'CC0, public domain', 'https://quaternius.com'],
+        ['Kayque Rotondo', 'Characters', 'CC0, public domain', 'https://quaternius.com'],
+        ['ambientCG', 'Ground and walls', 'CC0, public domain', 'https://ambientcg.com'],
+        ['Sketchbook', 'Idea of the controls', 'MIT', 'https://github.com/swift502/Sketchbook'],
+        [
+          'Gabarito',
+          'Lettering',
+          'SIL Open Font License',
+          'https://github.com/naipefoundry/gabarito',
+          'LICENSE-gabarito.txt',
+        ],
+      ],
+    ],
+    [
       'Software',
       [
         ['three.js', '3D rendering', 'MIT', 'https://threejs.org', 'LICENSE-three.txt'],

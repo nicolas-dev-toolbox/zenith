@@ -2,6 +2,15 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.50 (2026-12-31)
+
+- New Island tab: an island in 3D that is yours, with a character, a runway and a hangar
+- My fleet: bring in aircraft from your own cards, paint them in the colours of your airline, fly them or send them on a route
+- Five timed circuits, with the times of your friends on the same aircraft, and challenges between you
+- Aircraft that really passed above you fly over the island and drop parcels
+- The games (missions, silhouettes, fleets, logbook) now open from the island
+- Friends: a cheer you have seen leaves the page
+
 ## 1.49 (2026-12-31)
 
 - Friends: a cheer you have seen leaves the page; it stays written on its card

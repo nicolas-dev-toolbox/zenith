@@ -159,7 +159,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { Walkthrough.note("page", "stopped by iOS, restarted"); w.load(URLRequest(url: Screen.HOME)) }
     func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType, decisionHandler d: @escaping (WKPermissionDecision) -> Void) { d(o.host == "zenith.local" && type == .camera ? .grant : .deny) }
 
-    static let TYPES = ["html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8", "json": "application/json; charset=utf-8", "txt": "text/plain; charset=utf-8", "webp": "image/webp", "png": "image/png", "woff2": "font/woff2", "glb": "model/gltf-binary"]
+    static let TYPES = ["html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8", "json": "application/json; charset=utf-8", "txt": "text/plain; charset=utf-8", "webp": "image/webp", "png": "image/png", "woff2": "font/woff2", "glb": "model/gltf-binary", "mp3": "audio/mpeg"]
     func webView(_ w: WKWebView, start t: WKURLSchemeTask) {
         let id = ObjectIdentifier(t); jobs.insert(id); let u = t.request.url!; var p = u.path; if p == "/" || p.isEmpty { p = "/index.html"; Lang.initiated(); Notices.prepare() }; let q = String(p.dropFirst())
         Task.detached(priority: .userInitiated) {

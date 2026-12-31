@@ -101,7 +101,11 @@ export function goBack() {
   if (byId('hg').hidden) return false;
   if (closeDialog() || leave()) return true;
   if (!state.pageStack.length) {
-    closeHangar();
+    if (state.tab === 'defi' && state.fromTab) {
+      state.tab = state.fromTab;
+      state.fromTab = '';
+      showList();
+    } else closeHangar();
     return true;
   }
   var s = state.pageStack.pop();
@@ -128,7 +132,10 @@ export function closeHangar() {
 }
 
 export function openHangar(request) {
+  state.fromTab = '';
+  /* Opened by its tab: the collection. The challenges are asked for by name. */
   if (request.tab) state.tab = request.tab;
+  else if (state.tab === 'defi') state.tab = 'col';
   byId('toast').classList.remove('show');
   byId('hg').hidden = false;
   ZENITH.paint();

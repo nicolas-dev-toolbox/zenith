@@ -40,6 +40,7 @@ import './settings-rows.js';
 import './services-page.js';
 import './life.js';
 import './demo.js';
+import './island.js';
 
 window.ZENITH = {
   present: present,

@@ -175,7 +175,7 @@ module.exports = {
     await q.click('#sky');
     ok('back to the sky', await q.locator('#hg').isHidden());
     await q.click('#hangar');
-    await q.click('#hs [data-t=defi]');
+    await q.click('#hn');
     ok('missions', /Missions du jour/.test(await q.locator('#hg').innerText()));
     {
       await q.click('[data-span=long]');

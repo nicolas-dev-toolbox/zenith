@@ -128,7 +128,12 @@ export var skyModel = LiveView.create({
 function showSkyModel(target, wanted) {
   if (!window.Plane) return;
   var family = target && target.rec && window.Hangar && Hangar.cardFamily(Col.kind(target)),
-    inFront = byId('hg').hidden && byId('set').hidden && byId('po').hidden && !document.body.classList.contains('aim'),
+    inFront =
+      !state.onIsland &&
+      byId('hg').hidden &&
+      byId('set').hidden &&
+      byId('po').hidden &&
+      !document.body.classList.contains('aim'),
     model =
       wanted &&
       target &&

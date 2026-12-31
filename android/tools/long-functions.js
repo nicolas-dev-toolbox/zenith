@@ -7,7 +7,7 @@ const LONGEST = 80,
   APP = path.join(__dirname, '../app'),
   LIBRARIES = /\.min\.js$|gltf\.js|bgu\.js/;
 
-const files = ['', 'main/', 'hangar/'].flatMap((folder) =>
+const files = ['', 'main/', 'hangar/', 'island/'].flatMap((folder) =>
   fs
     .readdirSync(path.join(APP, folder))
     .filter((f) => f.endsWith('.js') && !LIBRARIES.test(f))

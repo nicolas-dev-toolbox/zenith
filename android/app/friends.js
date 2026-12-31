@@ -100,6 +100,9 @@ var Friends = (function () {
       var c = P[i];
       shared.s[i] = [c.n, day(c.f), c.name || '', c.kind || ''];
     });
+    /* Best times on the circuits of the Island, by aircraft. */
+    var times = Col.game().rc;
+    if (times && Object.keys(times).length) shared.c = times;
     /* What a browser needs to draw the showcase and the latest cards, without the app. */
     var L = list(shared),
       V = shared.vt.length ? shared.vt : L.slice().sort(rare).slice(0, 9).map(key);
@@ -177,6 +180,41 @@ var Friends = (function () {
     return me.L.map(function (a) {
       return { p: a.p, n: (received.p[a.p] || {}).n || a.n || 'Friend', d: received.p[a.p], K: a.K };
     });
+  }
+  /* ── circuits of the Island: times of my friends, challenges ── */
+  function validTime(t) {
+    return typeof t === 'number' && t > 5 && t < 900;
+  }
+  function timesOf(type, circuit) {
+    return friends()
+      .map(function (a) {
+        return { n: a.n, t: ((a.d && a.d.c) || {})[type + '|' + circuit] };
+      })
+      .filter(function (a) {
+        return validTime(a.t);
+      });
+  }
+  function validChallenge(c) {
+    return Array.isArray(c) && MODELS[c[0]] && c[1] >= 0 && c[1] < 5 && validTime(c[2]) ? c.slice(0, 4) : null;
+  }
+  function challenge(p, type, circuit, time) {
+    me.ch = me.ch || {};
+    me.ch[p] = [type, circuit, time, Date.now()];
+    keep();
+    var a = me.L.filter(function (a) {
+      return a.p === p;
+    })[0];
+    if (a) word(a);
+  }
+  /* Challenges of the last week. */
+  function challenges() {
+    return friends()
+      .map(function (a) {
+        return { n: a.n, c: validChallenge((received.r[a.p] || {}).ch) };
+      })
+      .filter(function (a) {
+        return a.c && Date.now() - a.c[3] < 7 * DAY;
+      });
   }
   /* Exchanges */
   function publishProfile(force) {
@@ -319,6 +357,7 @@ var Friends = (function () {
       b: B,
       r: me.rel ? relayPrints(a) : [],
       p: Forecasts.outgoing(a.p),
+      c: (me.ch || {})[a.p],
     })
       .then(function (c) {
         return Relays.publish(
@@ -349,6 +388,7 @@ var Friends = (function () {
             if (/^[ts]\|[\w:]{2,16}$/.test(k)) B[k] = +o.b[k] || 1;
           });
         received.r[cheer.pubkey] = {
+          ch: validChallenge(o.c),
           n: cleanName(o.n) || 'Friend',
           K: q.K,
           b: B,
@@ -1620,6 +1660,12 @@ var Friends = (function () {
     list: list,
     readAgain: readAgain,
     publishProfile: publishProfile,
+    timesOf: timesOf,
+    challenge: challenge,
+    challenges: challenges,
+    all: function () {
+      return me.n ? friends() : [];
+    },
     statusText: function () {
       return { S: me, D: received, err: err };
     },

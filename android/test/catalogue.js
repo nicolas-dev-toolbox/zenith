@@ -189,6 +189,7 @@ ok(
       Object.keys(C.files).filter(
         (f) =>
           /^x3d\/.*\.webp$/.test(f) &&
+          !/^x3d\/island_/.test(f) /* scenery of the Island, not a paint */ &&
           !Object.keys(ST).some((t) => ST[t].some((s) => f === 'x3d/' + t + '_' + s.k + '.webp')),
       ),
     ),

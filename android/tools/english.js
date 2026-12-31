@@ -56,7 +56,7 @@ const wordsOf = (name) => name.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za
 function pieces(file, text) {
   if (/\.m?js$/.test(file)) {
     const out = [],
-      module = /plane|scenery|app\/(main|hangar)\/|\.mjs$/.test(file);
+      module = /plane|scenery|app\/(main|hangar|island)\/|\.mjs$/.test(file);
     const options = {
       ecmaVersion: 2022,
       sourceType: module ? 'module' : 'script',

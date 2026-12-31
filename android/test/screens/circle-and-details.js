@@ -205,7 +205,7 @@ module.exports = {
     ok('type without 3D', /Gulfstream G650[\s\S]*2 réacteurs/.test(await T()));
     await q.click('#hb');
     await q.fill('#hq', '');
-    for (const k of ['defi', 'vus', 'todo', 'col']) {
+    for (const k of ['vus', 'todo', 'col']) {
       await q.locator('[data-t=' + k + ']').click();
       await q.waitForTimeout(350);
       await snap(q, 'h-' + k);

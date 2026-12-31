@@ -203,6 +203,7 @@ export function finish(pack) {
   byId('rn').onclick = goBack;
   byId('hnb').onclick = function () {
     state.pageStack = [];
+    state.fromTab = state.tab === 'defi' ? '' : state.tab;
     state.tab = 'defi';
     showList.y = 0;
     showList();

@@ -145,6 +145,19 @@ async function useIt(page) {
     picture(tab);
   }
   await clear();
+  await tap(page, '#play');
+  let island = '';
+  /* Its scenery is downloaded the first time, and an emulator draws it slowly. */
+  for (let left = 60; left && !/fleet/i.test(island); left--) {
+    await sleep(2);
+    island =
+      (await page.read(
+        "(() => { const h = document.getElementById('island'), r = h && !h.hidden && h.shadowRoot; return r && r.querySelector('#boot').hidden ? r.querySelector('#bar').innerText : r ? r.querySelector('#boot').innerText : ''; })()",
+      )) || '';
+  }
+  ok('the Island opens under the finger ' + island.replace(/\s+/g, ' ').slice(0, 80), /fleet/i.test(island));
+  picture('island');
+  await clear();
 }
 
 /* Models are not in the APK: the phone has to fetch one, then have it without network. */

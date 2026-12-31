@@ -26185,6 +26185,34 @@
    "sha": "20999eae4456af1216edafa6918770dd8b7356b7a17e4e982ada13e07f61b614",
    "n": 186844
   },
+  "x3d/island_hero.glb": {
+   "sha": "b9eacd7f639131bb931a83d9751c7ac5564cac319354612aaff3333eecdc2f44",
+   "n": 154884
+  },
+  "x3d/island_ines.glb": {
+   "sha": "8c5d83800b367122dd124530536a25a86a70f46d38fd51f6dad176e8b087591f",
+   "n": 73620
+  },
+  "x3d/island_mado.glb": {
+   "sha": "e0f7dffaadcfb18fc0acc16293eab2608bd1da04be2e86336b28fafc744bd480",
+   "n": 77000
+  },
+  "x3d/island_materials.webp": {
+   "sha": "d52492a19b8c127aab87e715c17c2543ff3516b234cc1f3f3b83c121c52908a0",
+   "n": 668614
+  },
+  "x3d/island_nature.glb": {
+   "sha": "f207452a0940da5093b96bdc326470ed25c87d8f9bf134c4ecf28c7657be1dd3",
+   "n": 2276728
+  },
+  "x3d/island_noe.glb": {
+   "sha": "4c747e70cf4c83a5b1b7f885a97905eca4af69767c226aeb0313a8f206035e50",
+   "n": 144956
+  },
+  "x3d/island_sami.glb": {
+   "sha": "6f2dd7b6e6e260ba54487ab6ae65b243508b15e4bc98ccb2d72556d40657a359",
+   "n": 158364
+  },
   "x3d/iss.glb": {
    "sha": "f324fb2c1bfb480267be7c2d98c5fce21ae6477249b5f89f6a7024b8a92f1e39",
    "n": 12070740
@@ -32486,6 +32514,37 @@
    "url": "https://github.com/robwor/fgdata/tree/next/AI/Aircraft/DH7",
    "files": [
     "x3d/dhc7.glb"
+   ]
+  },
+  {
+   "name": "Island: plants and rocks",
+   "author": "Quaternius",
+   "license": "CC0-1.0",
+   "url": "https://quaternius.com",
+   "files": [
+    "x3d/island_nature.glb"
+   ]
+  },
+  {
+   "name": "Island: characters",
+   "author": "Kayque Rotondo",
+   "license": "CC0-1.0",
+   "url": "https://quaternius.com",
+   "files": [
+    "x3d/island_hero.glb",
+    "x3d/island_ines.glb",
+    "x3d/island_mado.glb",
+    "x3d/island_noe.glb",
+    "x3d/island_sami.glb"
+   ]
+  },
+  {
+   "name": "Island: ground and walls",
+   "author": "ambientCG",
+   "license": "CC0-1.0",
+   "url": "https://ambientcg.com",
+   "files": [
+    "x3d/island_materials.webp"
    ]
   }
  ],

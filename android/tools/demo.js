@@ -5,7 +5,8 @@ const fs = require('fs'),
   path = require('path'),
   { execFileSync } = require('child_process'),
   { launch, session } = require('../test/app/harness'),
-  { relief, neutralRoute, aimFinder } = require('./invented-place');
+  { relief, neutralRoute, aimFinder } = require('./invented-place'),
+  { openIsland } = require('./captures-island');
 const OUT = path.join(__dirname, '../../docs/img'),
   WORK = '/tmp/demo',
   SHOTS = '/tmp/shots/en',
@@ -125,6 +126,15 @@ async function album(q) {
   await q.waitForTimeout(3000);
 }
 
+/* A circuit above the sea, in the colours of the airline: the countdown is over, the first ring is ahead. */
+async function islandFlight(q) {
+  const inside = await openIsland(q);
+  await inside(
+    "$('.x').click(); $('#gm').click(); $('[data-p=circuits]').click(); $('[data-cx=C172]').click(); $('[data-ra=\"0\"]').click()",
+  );
+  await q.waitForTimeout(4200);
+}
+
 /* The album slides under the finger, on the clock of the page. */
 const slide = (q) =>
   q.evaluate(() => {
@@ -175,6 +185,7 @@ const SCENES = {
     prepare: objectPage('sat:25544', 'iss', 'ISS'),
   },
   balloon: { seconds: 2, slow: 40, text: 'And weather balloons', prepare: aircraftPage('RS41', '', 18000) },
+  island: { seconds: 4, slow: 30, text: 'An island to fly your own cards', prepare: islandFlight },
   friends: {
     text: 'Friends, forecasts and relays, without a server',
     stills: ['ui-p-accueil', 'ui-p-ami', 'ui-p-cmp', 'ui-p-forecast-ready'],

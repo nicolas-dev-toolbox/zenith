@@ -1,7 +1,7 @@
 /* The main page: search, tabs, list. */
 import { fillStamps } from './logbook.js';
 import { brandNews } from './away.js';
-import { byId, escapeHtml } from './base.js';
+import { BACK_ICON, byId, escapeHtml } from './base.js';
 import { matchesQuery, normalized, shownName } from './catalog.js';
 import { challenges, levelName } from './challenges.js';
 import { clearItem, sheet } from './dialogs.js';
@@ -17,7 +17,7 @@ import {
   seenOnes,
   tabFilters,
 } from './filters.js';
-import { openPage } from './navigation.js';
+import { goBack, openPage } from './navigation.js';
 import { shortName } from './pictures.js';
 import { objectRow, seenRow, spaceCatalogue, typeRow } from './rows.js';
 import { share } from './share.js';
@@ -138,17 +138,26 @@ export function showList() {
   state.drawToken++;
   view.page = byId('hg');
   view.page.className = 'page';
+  /* The challenges are the games of the Island: a page of their own, not a tab of the collection. */
+  const games = state.tab === 'defi';
   view.page.innerHTML =
-    '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
-    Game.level(Game.points()).n +
-    '</button></div><div id="hnv"></div><input id="hq" type="search" placeholder="Model, registration, airline" aria-label="Search the hangar" value="' +
+    (games
+      ? '<div class="hd" style="padding-left:8px;justify-content:flex-start"><button class="ic" id="hb" aria-label="Back¦go back">' +
+        BACK_ICON +
+        '</button></div><h2><span class="big" id="hh"></span></h2>'
+      : '<div class="hd"><h2><span class="big" id="hh"></span></h2><button id="hn">Level ' +
+        Game.level(Game.points()).n +
+        '</button></div>') +
+    '<div id="hnv"></div><input id="hq" type="search" placeholder="Model, registration, airline" aria-label="Search the hangar"' +
+    (games ? ' hidden' : '') +
+    ' value="' +
     escapeHtml(state.query) +
     '"><div class="opt" id="hs">' +
-    TABS.map(function (t) {
-      return '<button data-t="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') +
+    TABS.filter((t) => t[0] !== 'defi')
+      .map((t) => '<button data-t="' + t[0] + '">' + t[1] + '</button>')
+      .join('') +
     '</div><div id="hl"></div>';
-  title('hh', 'Hangar');
+  title('hh', games ? 'Challenges' : 'Hangar');
   view.groups = [];
   view.position = 0;
   view.section = 0;
@@ -168,9 +177,14 @@ export function showList() {
   )
     moreRows(view, 120);
   listClicks(view);
-  byId('hn').onclick = function () {
-    showTab(view, 'defi');
-  };
+  if (games) byId('hb').onclick = goBack;
+  else
+    byId('hn').onclick = function () {
+      state.tab = 'defi';
+      state.fromTab = 'col';
+      showList.y = 0;
+      showList();
+    };
   view.page.scrollTop = showList.y || 0;
 }
 
@@ -188,7 +202,7 @@ function refreshList(view) {
   var k0 = byId('hk');
   if (k0) view.section = k0.scrollLeft;
   var searching = !!state.query.trim();
-  byId('hs').hidden = searching;
+  byId('hs').hidden = searching || state.tab === 'defi';
   byId('hs')
     .querySelectorAll('button')
     .forEach(function (b) {

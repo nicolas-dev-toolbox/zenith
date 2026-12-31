@@ -63,7 +63,7 @@
         })
         .join('') +
       '</div></section>' +
-      '<section class="se"><video class="film" src="img/demo.mp4" poster="img/demo.jpg" width="880" height="640" autoplay muted loop playsinline controls aria-label="The app in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is opened, then two airlines, a helicopter, the Space Station, a weather balloon, the friends, the world map and the five themes"></video></section>' +
+      '<section class="se"><video class="film" src="img/demo.mp4" poster="img/demo.jpg" width="880" height="640" autoplay muted loop playsinline controls aria-label="The app in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is opened, then two airlines, a helicopter, the Space Station, a weather balloon, a flight over the island, the friends, the world map and the five themes"></video></section>' +
       '<section class="se du">' +
       te('s2', 'The sky screen: a plane and its route') +
       '<div><h2>You live your day, Zénith looks up</h2><p>The app watches a 25 km circle around you, even when it is closed. It tells you which plane is passing, where it comes from, where it goes, and which way to look.</p><p>No random draws, nothing to buy: to get a card, the aircraft has to come by.</p></div></section>' +
@@ -93,6 +93,12 @@
       te('finder', 'An Airbus held in the ring of the finder, confirmed') +
       te('guess', 'Which model is this shape?') +
       te('fleets', 'The fleets, airline by airline') +
+      '</div></section>' +
+      '<section class="se"><h2>An island to fly your own cards</h2><p>A 3D game around the collection: bring in the aircraft of your cards, paint them in the colours of your airline, fly them, race your friends on five timed circuits, send them to real cities, build your island. What really passes above you drops parcels there.</p><div class="ra" tabindex="0">' +
+      te('island-fleet', 'My fleet, with the aircraft of the cards') +
+      te('island-race', 'A timed circuit in a Cessna, above the sea') +
+      te('island-hangar', 'The hangar of the airline') +
+      te('island-build', 'Building the island') +
       '</div></section>' +
       '<section class="se"><h2>A world map that fills up as you travel</h2><p>The first aircraft that passes above you in a new region lights it up on the map and leaves a stamp: the region itself, seen by satellite, cut along its borders. There are more than four thousand of them.</p><div class="ra" tabindex="0">' +
       te('logbook-world', 'The map of the world with eight regions found') +

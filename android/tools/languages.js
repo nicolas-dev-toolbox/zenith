@@ -13,7 +13,7 @@ const fs = require('fs'),
   ROOT = path.join(__dirname, '..'),
   LANGUAGES = path.join(ROOT, 'languages'),
   acorn = require(path.join(ROOT, '.cache/esbuild/node_modules/acorn')),
-  { BUNDLES, bundled } = require('./bundle');
+  { BUNDLES, MODULES, bundled } = require('./bundle');
 
 const SOURCE = 'en',
   CODES = [SOURCE + '.json', ...fs.readdirSync(LANGUAGES)]
@@ -91,7 +91,7 @@ function translateScript(source, file, dict, onMissing) {
     at = 0;
   for (const token of acorn.tokenizer(source, {
     ecmaVersion: 2022,
-    sourceType: /plane/.test(file) ? 'module' : 'script',
+    sourceType: /plane/.test(file) || MODULES.includes(file) ? 'module' : 'script',
   })) {
     let next = null;
     if (token.type.label === 'string') {
@@ -193,6 +193,9 @@ function looksLikeText(s) {
   if (/^\/.+\/$/.test(t)) return false; /* a regular expression */
   if (!/[A-Za-zÀ-ÿœŒ]{2}/.test(t) || /url\(|^,?\.[a-z]+( |$)/.test(t)) return false;
   if (ignored.has(normal(t)) || ignored.has(normal(s))) return false;
+  /* Code of the graphics chip, and a font setting. */
+  if (/\b(varying|uniform|vec[234]|outgoingLight|gl_\w+|discard|float)\b|#(ifdef|include)|px Gabarito|^linear-gradient/.test(t))
+    return false;
   if (/^[a-z0-9_$.#:-]+$/.test(t)) return false;
   if (/^[\w-]+([ .#>[\]=:*()"'-]+[\w-]*)*$/.test(t) && /[=>#[\]{}"]|^\.|\bpx\b|\d(px|deg|em)/.test(t)) return false;
   return (

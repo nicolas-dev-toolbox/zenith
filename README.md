@@ -7,7 +7,7 @@ Planes, helicopters, satellites, rocket stages, weather balloons, shooting stars
 
 <p align="center">Android 8+ &nbsp;|&nbsp; iPhone (trial) &nbsp;|&nbsp; English, French, Spanish, German, Italian, Portuguese, Dutch &nbsp;|&nbsp; Free, no ads, no account &nbsp;|&nbsp; <a href="LICENSE">GPL-2.0-or-later</a></p>
 
-<p align="center"><img src="docs/img/demo.webp" alt="Zénith in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is torn open, then two airlines, a helicopter, the Space Station, a weather balloon, the friends, the world map, the five themes and the album" width="88%"></p>
+<p align="center"><img src="docs/img/demo.webp" alt="Zénith in forty seconds: an Airbus passes, the phone finds it in the sky, its pack is torn open, then two airlines, a helicopter, the Space Station, a weather balloon, a flight over the island, the friends, the world map, the five themes and the album" width="88%"></p>
 
 ---
 
@@ -52,7 +52,20 @@ Rarity comes from worldwide figures (aircraft in service multiplied by how much 
 - **Fleets**: every aircraft of an airline, by registration.
 - **Forecasts** and **relays** with a friend: guess how many times the same model will pass above each of you, or share an aircraft that flew over both of you the same day.
 
-Nothing is drawn at random, nothing is staked, nothing can be lost. The first time you open a part of the app, a short guide explains it; they all stay in the settings.
+For the cards, nothing is drawn at random, nothing is staked, nothing can be lost. The first time you open a part of the app, a short guide explains it; they all stay in the settings.
+
+## An island for your cards
+
+<img src="docs/img/island.jpg" alt="The Island: my fleet, a timed circuit in a Cessna, the hangar of the airline, building" width="100%">
+
+A game around the cards, in 3D: an island with a runway, a character to walk with, and your own airline.
+
+- **My fleet**: bring in the aircraft of your cards, paint them in the colours of your airline, fly them, or send them to a real city: they are away for the time the trip really takes.
+- **Fly**: throttle, flaps, brakes, hover for helicopters. A small plane turns tight, a big one needs room. Water and buildings break the aircraft, and a landing only counts when it is gentle.
+- **Five timed circuits**, the same for everyone: medals, the ghost of your best run, the times of your friends on the same aircraft, and challenges.
+- **Build** and enlarge the island, restore historic machines in the museum.
+
+Whatever really passes above you flies over the island too and drops a parcel, and every level won in the sky gives one more extension. Chance and materials stay there: nothing on the island ever changes a card.
 
 ## A world map that fills up
 
