@@ -816,6 +816,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/A400_sand.webp` | GPL v2+ | Zénith |
 | `x3d/A6_desert.webp` | GPL v2+ | Zénith |
 | `x3d/A6_grey.webp` | GPL v2+ | Zénith |
+| `x3d/A748_marine.webp` | GPL v2+ | Zénith |
+| `x3d/A748_orange.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_blue.webp` | GPL v2+ | Zénith |
 | `x3d/AA1_orange.webp` | GPL v2+ | Zénith |
 | `x3d/AA5_blue.webp` | GPL v2+ | Zénith |
@@ -874,6 +876,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/ASTR_indigo.webp` | GPL v2+ | Zénith |
 | `x3d/AT45_green.webp` | GPL v2+ | Zénith |
 | `x3d/AT45_red.webp` | GPL v2+ | Zénith |
+| `x3d/ATP_ink.webp` | GPL v2+ | Zénith |
+| `x3d/ATP_sunset.webp` | GPL v2+ | Zénith |
 | `x3d/B06_blue.webp` | GPL v2+ | Zénith |
 | `x3d/B06_brown.webp` | GPL v2+ | Zénith |
 | `x3d/B06_red.webp` | GPL v2+ | Zénith |
@@ -1026,6 +1030,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C210_amber.webp` | GPL v2+ | Zénith |
 | `x3d/C210_moss.webp` | GPL v2+ | Zénith |
 | `x3d/C210_navy.webp` | GPL v2+ | Zénith |
+| `x3d/C212_blue.webp` | GPL v2+ | Zénith |
+| `x3d/C212_sand.webp` | GPL v2+ | Zénith |
 | `x3d/C25A_amber.webp` | GPL v2+ | Zénith |
 | `x3d/C25A_grey.webp` | GPL v2+ | Zénith |
 | `x3d/C25A_navy.webp` | GPL v2+ | Zénith |
@@ -1236,6 +1242,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/E300_checker.webp` | GPL v2+ | Zénith |
 | `x3d/E300_purple.webp` | GPL v2+ | Zénith |
 | `x3d/E300_sun.webp` | GPL v2+ | Zénith |
+| `x3d/E314_jungle.webp` | GPL v2+ | Zénith |
+| `x3d/E314_white.webp` | GPL v2+ | Zénith |
 | `x3d/E35L_diplomat.webp` | GPL v2+ | Zénith |
 | `x3d/E35L_steel.webp` | GPL v2+ | Zénith |
 | `x3d/E35L_violet.webp` | GPL v2+ | Zénith |
@@ -1466,6 +1474,10 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/IL76_grey.webp` | GPL v2+ | Zénith |
 | `x3d/IL76_orange.webp` | GPL v2+ | Zénith |
 | `x3d/IL76_sand.webp` | GPL v2+ | Zénith |
+| `x3d/IL86_blue.webp` | GPL v2+ | Zénith |
+| `x3d/IL86_teal.webp` | GPL v2+ | Zénith |
+| `x3d/IL96_gold.webp` | GPL v2+ | Zénith |
+| `x3d/IL96_navy.webp` | GPL v2+ | Zénith |
 | `x3d/J328_mint.webp` | GPL v2+ | Zénith |
 | `x3d/J328_ruby.webp` | GPL v2+ | Zénith |
 | `x3d/J3_blue.webp` | GPL v2+ | Zénith |
@@ -1487,6 +1499,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/K35R_slate.webp` | GPL v2+ | Zénith |
 | `x3d/KA50_black.webp` | GPL v2+ | Zénith |
 | `x3d/KA50_grey.webp` | GPL v2+ | Zénith |
+| `x3d/KC2_camouflage.webp` | GPL v2+ | Zénith |
+| `x3d/KC2_grey.webp` | GPL v2+ | Zénith |
 | `x3d/L101_purple.webp` | GPL v2+ | Zénith |
 | `x3d/L101_turquoise.webp` | GPL v2+ | Zénith |
 | `x3d/L159_camo.webp` | GPL v2+ | Zénith |
@@ -1808,6 +1822,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/TBM9_white.webp` | GPL v2+ | Zénith |
 | `x3d/TBM_fire.webp` | GPL v2+ | Zénith |
 | `x3d/TBM_plain.webp` | GPL v2+ | Zénith |
+| `x3d/TEX2_navy.webp` | GPL v2+ | Zénith |
+| `x3d/TEX2_orange.webp` | GPL v2+ | Zénith |
 | `x3d/TIGR_grey.webp` | GPL v2+ | Zénith |
 | `x3d/TIGR_sand.webp` | GPL v2+ | Zénith |
 | `x3d/TOBA_azure.webp` | GPL v2+ | Zénith |
@@ -1960,6 +1976,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/da40.glb` | GPL-2.0 | Emmanuel Baranger |
 | `x3d/da400.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/da42.glb` | GPL-2.0 | Emmanuel Baranger |
+| `x3d/da748.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/daa5.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dac11.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/daj27.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
@@ -1970,6 +1987,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dar15.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/das50.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dastr.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/datp.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/db429.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/db762.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/db764.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
@@ -1997,6 +2015,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dc188.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dc206.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dc210.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/dc212.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dc25a.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dc25b.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dc25c.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
@@ -2043,6 +2062,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/de290.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/de295.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/de300.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/de314.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/de50p.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/de545.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/de550.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
@@ -2092,8 +2112,11 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dhusk.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dil18.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dil62.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/dil86.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/dil96.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dimo.glb` | GPL-2.0 | Emmanuel Baranger, D-ECHO |
 | `x3d/djs32.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/dkc2.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dl188.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dla25.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dlj24.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
@@ -2148,6 +2171,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/dtb30.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dtbm7.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dtbm9.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
+| `x3d/dtex2.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dtoba.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dtuca.glb` | CC0-1.0 (original work) | Zénith (tools/aircraft.py, tools/light_aircraft.py, tools/light_aircraft2.py, tools/helicopters.py, tools/giants.py, tools/series3.py, tools/series4.py, tools/series5.py, tools/series6.py, tools/series7.py) |
 | `x3d/dv20.glb` | GPL-2.0 | Emmanuel Baranger |

@@ -2256,7 +2256,15 @@
   "BA11": "tools/series7.py BA11; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
   "DC95": "tools/series7.py DC95; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
   "MD83": "tools/series7.py MD83; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
-  "G222": "tools/series7.py G222; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)"
+  "G222": "tools/series7.py G222; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "IL86": "tools/series7.py IL86; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "IL96": "tools/series7.py IL96; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "A748": "tools/series7.py A748; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "ATP": "tools/series7.py ATP; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "C212": "tools/series7.py C212; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "KC2": "tools/series7.py KC2; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "E314": "tools/series7.py E314; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "TEX2": "tools/series7.py TEX2; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -4214,6 +4222,38 @@
   "G222": {
    "photo": "github.com/aviatlas/t-air assets/photos/aeritalia-g-222.webp",
    "checked": "round fuselage with a black nose, tall flight deck glazing, straight shoulder wing, two engines with three blades, sponsons, tall fin with a low stabiliser: compared, all match"
+  },
+  "IL86": {
+   "photo": "github.com/aviatlas/t-air assets/photos/ilyushin-il-86.webp",
+   "checked": "wide body, four engines far ahead of the swept wing, no winglets, swept fin and low stabiliser: compared, all match"
+  },
+  "IL96": {
+   "photo": "github.com/aviatlas/t-air assets/photos/ilyushin-il-96-300.webp",
+   "checked": "wide body shorter than the Il-86, long wing with winglets, four big engines, very tall fin: compared, all match"
+  },
+  "A748": {
+   "photo": "github.com/aviatlas/t-air assets/photos/hs-748.webp; github.com/aeroguesser/Aircraft-Library Hawker_Siddeley HS_748 None VA2.jpg",
+   "checked": "low wing with dihedral, engines above it, four blades, large oval windows, fin with a straight edge and a long fillet: compared, all match"
+  },
+  "ATP": {
+   "photo": "github.com/aeroguesser/Aircraft-Library British_Aerospace ATP None A4.jpg, BAe None ATP NVA1.jpg",
+   "checked": "long narrow fuselage with small windows, low wing with dihedral, six blades, engines above the wing, swept fin: compared, all match"
+  },
+  "C212": {
+   "photo": "github.com/aeroguesser/Aircraft-Library CASA C-41A None NC2_2017.jpg (C-212-200)",
+   "checked": "high straight wing tapering outboard, engines against its leading edge with four blades, square fuselage rising at the rear, long dorsal fin, low straight stabiliser; the fixed gear is hidden by grass on the photo: compared, all match"
+  },
+  "KC2": {
+   "photo": "github.com/aviatlas/t-air assets/photos/kawasaki-c-2.webp; github.com/aeroguesser/Aircraft-Library Kawasaki C-2 None C1.jpg",
+   "checked": "high swept wing with anhedral, two big engines, T-tail, sponsons, rounded nose, fuselage rising at the rear: compared, all match"
+  },
+  "E314": {
+   "photo": "github.com/aviatlas/t-air assets/photos/embraer-emb-314.webp",
+   "checked": "long deep nose with a chin intake, five blades, two seats under one framed bubble, straight tapered wing, swept fin with a long fillet; no weapons on the model: compared, all match"
+  },
+  "TEX2": {
+   "photo": "github.com/aviatlas/t-air assets/photos/beechcraft-t-6-texan-ii.webp",
+   "checked": "four blades, exhausts beside the nose, canopy with a thick frame between the seats, tall fin with little sweep, fin under the tail: compared, all match"
   }
  },
  "liveries_compared": {
