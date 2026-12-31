@@ -90,7 +90,12 @@ ok(
 ok(
   'characteristics',
   Object.keys(T).filter(
-    (t) => !SO.test(t) && !SPEC[t] && !/^(CRUZ|BW60|CP10|M700)$/.test(t) /* incomplete sources: nothing invented */,
+    (t) =>
+      !SO.test(t) &&
+      !SPEC[t] &&
+      !/^(CRUZ|BW60|CP10|M700|SVNH|C42|NG5|BR23|SHRK|PAY1|FA6X|GLID|ULAC)$/.test(
+        t,
+      ) /* incomplete sources: nothing invented */,
   ),
 );
 {

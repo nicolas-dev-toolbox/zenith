@@ -184,8 +184,9 @@
   },
   "FGMEMBERS/Breguet-Atlantic": {
    "key": "ATLA",
-   "state": "rejected",
-   "reason": "only livery: German Navy, retired"
+   "state": "done",
+   "options": "br1150-set.xml length=31.71 span=37.42, texture repainted in one grey: crosses, MARINE and red lines filled; sphere added under the nose",
+   "license": "GPL-2.0"
   },
   "FGMEMBERS/C-17": {
    "key": "C17",
@@ -3950,6 +3951,66 @@
   "YK42": {
    "photo": "aviatlas/t-air assets/photos : yakovlev-yak-42d.webp",
    "checked": "three rear engines with a large dorsal intake, swept low wing, long row of windows, swept fin with the tailplane on top, rounded drooping nose: compared, all match"
+  },
+  "SVNH": {
+   "photo": "SavannahS.jpg; ICP Savannah white.jpg; ICP Savannah DSCF2222.jpg",
+   "checked": "slab sides, tall cabin glazed to the roof, constant-chord wing on V struts, tall fin, low stabiliser, nose wheel, three blades: compared, all match"
+  },
+  "C42": {
+   "photo": "Ikarus C42.jpg; Comco ikarus c42 g-hbbh kemble arp.jpg",
+   "checked": "composite cabin with full-height door, thin tail boom, swept rounded fin, rounded wing and stabiliser tips, V struts, faired nose-wheel gear: compared, all match"
+  },
+  "NG5": {
+   "photo": "Bristell RA-0146A (14078295128).jpg; G-XGAB Bristell NG5 Speed Wing",
+   "checked": "low wing with a straight centre and tapered outer panels, one-piece canopy with a rear frame, swept fin with a fillet, faired gear, three blades: compared, all match"
+  },
+  "BR23": {
+   "photo": "Bristell B23 Teknofest2021 (1).jpg, (2).jpg, (4).jpg",
+   "checked": "as the NG5 with a longer wing and nose: 9.27 m and 6.58 m (EASA.A.642): compared, all match"
+  },
+  "SHRK": {
+   "photo": "Shark ULL.jpg; Shark over the sea..jpeg; SHARK UL.jpg",
+   "checked": "tandem canopy, pointed spinner, fin and stabiliser swept like a shark, wing curved to the tip, retracted gear: compared, all match"
+  },
+  "F406": {
+   "photo": "Cessna F406 HM Coastguard.jpg; Reims F406 Caravan II, France - Army AN0632367.jpg",
+   "checked": "long nose, row of square windows, straight low wing, turbines ahead of the wing, dihedral stabiliser, swept fin: compared, all match"
+  },
+  "PAY1": {
+   "photo": "Piper PA-31T1 Cheyenne I Ursella, LUX",
+   "checked": "wing-tip tanks, low stabiliser, large swept fin, turbines ahead of the wing, square windows: compared, all match"
+  },
+  "C55B": {
+   "photo": "Cessna 550B Citation Bravo (N418RR, cn 550-1048)",
+   "checked": "straight wing, six windows, two rear engines, stabiliser at the base of the fin: compared, all match"
+  },
+  "FA6X": {
+   "photo": "F-WSIX - Dassault Falcon 6X.jpg; Dassault Falcon 6X at Paris Air Show 2025 (1) to (3)",
+   "checked": "two large rear engines, long row of windows, swept wing with winglets, cruciform tail with a drooping stabiliser: compared, all match"
+  },
+  "B764": {
+   "photo": "Boeing 767-400 Delta Airlines at GRU 22-5-16",
+   "checked": "long fuselage, two engines under the wing, raked wing tips without a winglet, low stabiliser: compared, all match"
+  },
+  "EC75": {
+   "photo": "Paris Air Show 2019, Le Bourget (SIAE1189).jpg; EC175 Panorama (8969545423).jpg",
+   "checked": "five blades, three-blade tail rotor on the right at the top of a swept fin, large cabin windows, stabiliser at the foot of the fin: compared, all match"
+  },
+  "H160": {
+   "photo": "Airbus Helicopters H160 (cropped).jpg; Airbus H160 Gend1; H160 Tail.JPG",
+   "checked": "five blades with bent tips, canted fenestron in a tall fin, biplane stabiliser, pointed glazed nose, slanted cabin windows: compared, all match"
+  },
+  "ATLA": {
+   "photo": "Breguet Atlantic 2 Bourget 2017 n2.jpg, n3.jpg",
+   "checked": "two-lobe fuselage, tail boom, pods on the fin and the wing tips, four blades, turret under the nose added for the Atlantique 2, all grey, German crosses erased: compared, all match"
+  },
+  "GLID": {
+   "photo": "same model and same photo as AS21",
+   "checked": "generic code for any glider: long thin wing, slim fuselage, one-piece canopy, T tail, as the ASK 21"
+  },
+  "ULAC": {
+   "photo": "same model and same photos as C42",
+   "checked": "generic code for any microlight: high wing on struts, two seats side by side, fixed gear, as the Ikarus C42"
   }
  },
  "liveries_compared": {
@@ -4210,5 +4271,17 @@
    "aviatlas/t-air aircraft.json",
    "LauYeeYu/Touchdown type_wikidata.json"
   ]
+ },
+ "drawn_series5": {
+  "note": "drawn with tools/series5.py; sources of the dimensions",
+  "BR23": "EASA.A.642",
+  "NG5": "all-aero.com BRM Aero Bristell",
+  "SHRK": "shark.aero",
+  "SVNH": "aeroexpo I.C.P. Savannah S",
+  "F406": "flugzeuginfo.net, Wikipedia",
+  "H160": "EASA.R.516",
+  "FA6X": "dassault-aviation.com",
+  "ATLA": "dassault-aviation.com, migflug.com, fas.org",
+  "generic": "GLID shows the ASK 21 and ULAC the Ikarus C42: these codes name a kind of aircraft, not a model"
  }
 }
