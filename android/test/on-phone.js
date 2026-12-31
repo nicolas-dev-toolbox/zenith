@@ -170,9 +170,15 @@ async function rescue(page) {
   start();
   const broken = await connect();
   await broken.read(`Object.defineProperty(window, 'Hangar', { get() {}, set() {}, configurable: true }) && 1`);
-  await sleep(15);
-  /* The window in front is not the app's page any more but a dialog of its own; its text is read when Android lets it be read. */
-  const read = shell('uiautomator dump /sdcard/screen.xml 2>&1; cat /sdcard/screen.xml 2>/dev/null; true');
+  await sleep(13);
+  let read = '';
+  /* Android sometimes answers that there is nothing on the screen: ask again. */
+  for (let left = 10; left && !/Look for a repair/i.test(read); left--) {
+    await sleep(3);
+    read = shell(
+      'rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml 2>&1; cat /sdcard/screen.xml 2>/dev/null; true',
+    );
+  }
   ok('a page that does not start offers a repair', /Look for a repair/i.test(read));
   if (!/Look for a repair/i.test(read)) console.log(read.slice(0, 1500), await broken.read('typeof window.Hangar'));
   picture('rescue');
