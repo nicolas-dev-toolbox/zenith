@@ -12,7 +12,8 @@ const fs = require('fs'),
   path = require('path');
 
 const FOLDER = path.join(__dirname, 'screens'),
-  GENERAL = 'general-pass',
+  /* Always run: every screen, and the update over a phone that already has a collection. */
+  ALWAYS = ['general-pass', 'existing-collection'],
   LONGEST = 420e3;
 
 const words = process.argv.slice(2).map((w) => w.toLowerCase()),
@@ -63,7 +64,7 @@ const affected = changedTests(),
   chosen = tests.filter(
     (t) =>
       all ||
-      t.name === GENERAL ||
+      ALWAYS.includes(t.name) ||
       affected.includes(t.name) ||
       words.some((w) => (t.name + ' ' + t.title).toLowerCase().includes(w)),
   ),

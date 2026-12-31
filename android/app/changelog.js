@@ -1,6 +1,40 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.47',
+    date: '2026-12-31',
+    notes: {
+      en: [
+        'The app opens again: 1.46 stayed blank on phones that already had a collection. Nothing was lost',
+        'A pack put off no longer comes back at once when a card has just joined it',
+      ],
+      fr: [
+        'L’appli s’ouvre à nouveau : la 1.46 restait vide sur les téléphones qui avaient déjà une collection. Rien n’a été perdu',
+        'Un paquet remis à plus tard ne revient plus aussitôt quand une carte vient de s’y ajouter',
+      ],
+      es: [
+        'La aplicación vuelve a abrirse: la 1.46 se quedaba en blanco en los teléfonos que ya tenían una colección. No se ha perdido nada',
+        'Un sobre dejado para más tarde ya no vuelve enseguida cuando se le acaba de añadir una carta',
+      ],
+      de: [
+        'Die App öffnet sich wieder: 1.46 blieb auf Telefonen mit vorhandener Sammlung leer. Nichts ging verloren',
+        'Ein aufgeschobenes Päckchen kommt nicht mehr sofort zurück, wenn gerade eine Karte dazugekommen ist',
+      ],
+      it: [
+        'L’app si apre di nuovo: la 1.46 restava vuota sui telefoni che avevano già una collezione. Non si è perso nulla',
+        'Un pacchetto rimandato non torna più subito quando si è appena aggiunta una carta',
+      ],
+      pt: [
+        'A aplicação volta a abrir: a 1.46 ficava em branco nos telemóveis que já tinham uma coleção. Nada se perdeu',
+        'Um pacote deixado para depois já não volta logo quando se lhe junta uma carta',
+      ],
+      nl: [
+        'De app opent weer: 1.46 bleef leeg op telefoons die al een verzameling hadden. Er is niets verloren gegaan',
+        'Een uitgesteld pakje komt niet meer meteen terug als er net een kaart bij is gekomen',
+      ],
+    },
+  },
+  {
     version: '1.46',
     date: '2026-12-30',
     notes: {

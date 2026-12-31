@@ -58,6 +58,8 @@ public class Widget extends AppWidgetProvider {
       public void run() {
         try {
           draw(c);
+        } catch (RuntimeException e) {
+          android.util.Log.w("Zenith", "widget", e); // A widget never takes the app down.
         } finally {
           if (result != null) result.finish();
         }

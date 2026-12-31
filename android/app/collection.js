@@ -139,11 +139,13 @@ var Col = (function () {
     ['t', 'a', 's'].forEach(function (k) {
       Object.keys(data[k]).forEach(function (id) {
         var e = data[k][id];
+        if (!e.l) return;
         month(e.l)[k][id] = monthOf(e.f) === monthOf(e.l) ? e.n : 1;
         if (k === 's') countPass(e.l, month(e.l).s[id]);
       });
     });
     Object.keys(data.v).forEach(function (i) {
+      if (!data.v[i].l) return;
       countPass(data.v[i].l, data.v[i].n);
       closestOf(data.v[i], data.v[i].l);
     });
@@ -495,7 +497,14 @@ var Col = (function () {
       localStorage.removeItem('col-ancienne');
     } catch (e) {}
   }
-  firstMonths();
+  /* A summary is never worth losing the app: whatever an old entry looks like, the collection opens. */
+  try {
+    firstMonths();
+  } catch (e) {
+    setTimeout(function () {
+      throw e;
+    });
+  }
   return {
     dayOf: dayOf,
     monthOf: monthOf,

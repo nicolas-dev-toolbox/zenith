@@ -2,6 +2,11 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.47 (2026-12-31)
+
+- The app opens again: 1.46 stayed blank on phones that already had a collection. Nothing was lost
+- A pack put off no longer comes back at once when a card has just joined it
+
 ## 1.46 (2026-12-30)
 
 - Your summary: every month, then every year, what flew above you, ready to share as a picture. It opens by itself when a month ends
