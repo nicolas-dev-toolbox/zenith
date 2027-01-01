@@ -145,8 +145,9 @@ def high(
     por=True,
     ech=True,
     roof=False,
+    nose=None,
 ):
-    """high wing; plane_ = stations of the wing (y from the roof), strut (x, chord, double)"""
+    """high wing; nose = (height of the propeller axis, depth of the front of the cowling); plane_ = stations of the wing (y from the roof), strut (x, chord, double)"""
 
     def f(g):
         Q = D / 2
@@ -174,6 +175,7 @@ def high(
             car=False,
             dos=dos,
             **({"round_shape": round_shape} if round_shape else {}),
+            **({"yn": nose[0], "nose_r": nose[1]} if nose else {}),
             plane_=plane_(yw)
         )
         if fillet:
@@ -343,7 +345,7 @@ high(
     1.98,
     1.86,
     lambda y: cessna(10.97, 1.86, y, 1.63, 2.55, 1.12),
-    (1.28, 0.66, 1.20, 20),
+    (1.48, 0.84, 1.32, 17),
     (1.12, 1.02, 0.66, 3.25, 8, 0, 0.14),
     (0.97, 2, 0.12, 0.26, 0.13, 90),
     (1.52, 1.16, -1.12, 0.20, (6.95, -0.62, 0.09)),
@@ -352,6 +354,7 @@ high(
     strut=(2.50, 0.14, False),
     fillet=(5.25, 1.5, 0.24, 0.30),
     di=1.7,
+    nose=(0.05, 0.98),
 )
 
 
@@ -1130,6 +1133,7 @@ high(
     strut=(2.55, 0.14, False),
     di=1.7,
     sab=True,
+    nose=(0.13, 1.16),
 )
 # Piper Seminole: Cherokee cabin, tapered wing tips, stabiliser on top of the fin
 bi(

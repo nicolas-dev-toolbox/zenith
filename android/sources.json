@@ -4446,6 +4446,86 @@
   "SBD": {
    "photo": "aviatlas/t-air assets/photos/douglas-sbd.webp",
    "checked": "round cowling, long framed greenhouse for two, low wing with rounded tips and dihedral outboard, rounded fin with a long fillet, three blades, tailwheel: compared, all match; no gun or bomb"
+  },
+  "M20P": {
+   "photo": "aeroguesser/Aircraft-Library Mooney M20F Executive_21 G10.jpg",
+   "checked": "fin with its upright leading edge, low tapered wing, two side windows, short nose, retractable gear: compared, all match"
+  },
+  "BE18": {
+   "photo": "aeroguesser/Aircraft-Library Beechcraft Model_18 Twin_Beech VA7.jpg",
+   "checked": "two radial engines, oval twin fins at the ends of the stabiliser, cabin windows in a row, pointed nose, tailwheel: compared, all match"
+  },
+  "C560": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 560 Citation_V NP4.jpg",
+   "checked": "seven round windows, straight wing, two engines on the rear fuselage, low stabiliser with dihedral, pointed nose: compared, all match"
+  },
+  "C500": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 500 Citation_I NP4.jpeg",
+   "checked": "four round windows, short fuselage, straight wing, two small engines at the rear, low stabiliser with dihedral: compared, all match"
+  },
+  "C441": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 441 Conquest_II NG1_2017.jpg",
+   "checked": "long pointed nose, round windows, two turboprops ahead of a long low wing, swept fin, stabiliser with dihedral: compared, all match"
+  },
+  "FA10": {
+   "photo": "aeroguesser/Aircraft-Library Dassault 10 Falcon P5_R18.jpeg",
+   "checked": "short fuselage with oval windows, two engines high at the rear, swept wing, stabiliser halfway up the fin: compared, all match"
+  },
+  "E50P": {
+   "photo": "aeroguesser/Aircraft-Library Embraer EMB-500 Phenom_100 P3.jfif",
+   "checked": "four large windows, T tail with a long fillet, two engines at the rear, drooping nose, wing without winglets: compared, all match"
+  },
+  "GALX": {
+   "photo": "aeroguesser/Aircraft-Library Gulfstream G200 None P2.jpg",
+   "checked": "wide cabin with round windows, two engines at the rear, stabiliser low on the swept fin, short winglets, tall windshield: compared, all match"
+  },
+  "DHC6": {
+   "photo": "aviatlas/t-air assets/photos/dhc-6-twin-otter.webp",
+   "checked": "braced high straight wing, two turboprops with three blades, long nose, tall fin, fixed gear: compared, all match"
+  },
+  "DC3": {
+   "photo": "gaetanslrt/alphazuluspotting photos, Douglas DC-3",
+   "checked": "two radial engines, swept leading edge, rounded fin with a fillet, tailwheel, windows in a row: compared, all match"
+  },
+  "P3": {
+   "photo": "aviatlas/t-air assets/photos/lockheed-p-3.webp",
+   "checked": "four turboprops with wide blades on a short low wing, magnetic boom at the tail, few windows, tall fin with a fillet: compared, all match"
+  },
+  "C5M": {
+   "photo": "aeroguesser/Aircraft-Library Lockheed C-5 Galaxy C3.jpg",
+   "checked": "high swept wing, four large engines, T tail, flight deck above a huge rounded nose, gear fairings: compared, all match"
+  },
+  "DA50": {
+   "photo": "aeroguesser/Aircraft-Library Diamond DA50 None G9.webp",
+   "checked": "wide cabin under a curved canopy, T tail, three blades, turned-up wing tips, slender tail (gear up on the model): compared, all match"
+  },
+  "DH82": {
+   "photo": "nugggy/plane-spotter tigermoth.jpg",
+   "checked": "two swept wings with two pairs of struts, two open cockpits, in-line engine, tank in the upper wing, tail skid: compared, all match"
+  },
+  "SPIT": {
+   "photo": "aviatlas/t-air assets/photos/supermarine-spitfire-mk-ix.webp",
+   "checked": "four blades, elliptical wing with two cannons, bubble over the cockpit with a high spine, rounded fin, two radiators: compared, all match"
+  },
+  "B25": {
+   "photo": "aviatlas/t-air assets/photos/north-american-b-25j.webp",
+   "checked": "glazed nose, two radial engines, twin fins, gull wing, turret on the back: compared, all match"
+  },
+  "AN2": {
+   "photo": "aviatlas/t-air assets/photos/antonov-an-2.webp",
+   "checked": "two braced wings, the upper one longer, radial engine with four blades, round windows, large rounded fin, tailwheel; propeller, purple before, now dark: compared, all match"
+  },
+  "PC7": {
+   "photo": "aviatlas/t-air assets/photos/pilatus-pc-7.webp",
+   "checked": "two seats under one bubble, long slender nose with three blades, low tapered wing, fin with a fillet: compared, all match"
+  },
+  "C175": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 175 Skylark G11.jpg, NG16.jpg",
+   "checked": "blunt front of the cowling with a high spinner (redrawn), three side windows, braced high wing, almost straight fin with a fillet: compared, all match"
+  },
+  "C170": {
+   "photo": "aeroguesser/Aircraft-Library Cessna 170 None NGT1.jpg",
+   "checked": "blunt front of the cowling (redrawn), broad rounded fin (redrawn), braced high wing, conventional gear: compared, all match"
   }
  },
  "liveries_compared": {
@@ -5184,8 +5264,6 @@
   }
  },
  "to_redo": {
-  "C170": "nose and fin to refine from a photo",
-  "C175": "nose too heavy, to refine from a photo",
   "EH10": "drawn then rejected on 29/12/2026: nose and sides too round compared with \"AgustaWestland AW101 Merlin\"",
   "A169": "number of tail rotor blades unreadable on the photos seen",
   "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none",
