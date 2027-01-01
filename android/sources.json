@@ -2498,6 +2498,87 @@
      "history.uscg.mil, 50th anniversary of the Coast Guard racing stripe (orange and blue stripe)",
      "gcaptain.com, coast-guard-earned-iconic-orange-blue-stripe"
     ]
+   },
+   "C919_cca": {
+    "state": "done",
+    "photos": [
+     "aeroguesser/Aircraft-Library Comac C919 None A8.jpg (B-919Y)"
+    ],
+    "confirmed": [
+     "flightglobal.com 159760, Air China, China Southern receive first C919s",
+     "caixinglobal.com 2024-08-29"
+    ],
+    "settings": "tools/real_paint.py",
+    "note": "name and emblem from b738/CCA-1"
+   },
+   "C919_ces": {
+    "state": "done",
+    "photos": [
+     "aviatlas/t-air assets/photos/comac-c919.webp (B-919A)"
+    ],
+    "confirmed": [
+     "cnbc.com 2022/12/09, China Eastern takes delivery of the C919",
+     "airlinegeeks.com 2024/05/30"
+    ],
+    "settings": "tools/real_paint.py",
+    "note": "name and emblem from b738/CES-1"
+   },
+   "AJ27_cca": {
+    "state": "done",
+    "photos": [
+     "aviatlas/t-air assets/photos/comac-arj21-700.webp (B-605U)"
+    ],
+    "confirmed": [
+     "ch-aviation.com 92450, China's big 3 take delivery of first ARJ21s",
+     "airlinegeeks.com 2020/06/28"
+    ],
+    "settings": "tools/real_paint.py",
+    "note": "name and emblem from b738/CCA-1"
+   },
+   "AJ27_csn": {
+    "state": "done",
+    "photos": [
+     "aeroguesser/Aircraft-Library Comac C909 None A15.jpg (B-651Y)"
+    ],
+    "confirmed": [
+     "ch-aviation.com 92450",
+     "centreforaviation.com, China Southern receives one C909"
+    ],
+    "settings": "tools/real_paint.py",
+    "note": "name and emblem from b738/CSN-1"
+   },
+   "B712_dal": {
+    "state": "done",
+    "photos": [
+     "aviatlas/t-air assets/photos/boeing-717-200.webp (N991AT)"
+    ],
+    "confirmed": [
+     "news.delta.com media kit, Boeing 717",
+     "Wikipedia, Delta Air Lines fleet"
+    ],
+    "settings": "tools/real_paint.py"
+   },
+   "B764_dal": {
+    "state": "done",
+    "photos": [
+     "aviatlas/t-air assets/photos/boeing-767-400er.webp"
+    ],
+    "confirmed": [
+     "news.delta.com media kit, Boeing 767",
+     "Wikipedia, Delta Air Lines fleet"
+    ],
+    "settings": "tools/real_paint.py"
+   },
+   "E290_wif": {
+    "state": "done",
+    "photos": [
+     "aviatlas/t-air assets/photos/embraer-e190-e2.webp (LN-WEA)"
+    ],
+    "confirmed": [
+     "aviationweek.com, Embraer rolls out first production E2 in Wideroe livery",
+     "ainonline.com 2018-04-04"
+    ],
+    "settings": "tools/real_paint.py"
    }
   },
   "rejected": {
@@ -5028,6 +5109,78 @@
    "licence": "GPL v2",
    "author": "FlightGear contributors, Zénith",
    "settings": "tools/draw_livery.py CJT"
+  },
+  "b738/AKJ": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "photos": [
+    "balancedmedia2025-del/flyingturbo-images akasa-air-boeing-737-8-sunset.jpg, akasa-air-boeing-737-8-takeoff-roll.jpg"
+   ],
+   "confirmed": [
+    "aviationweek.com, Akasa Air reveals orange and purple livery",
+    "flightglobal.com, Akasa unveils first painted 737 Max"
+   ],
+   "settings": "tools/draw_livery.py AKJ",
+   "note": "winglets white: they are not in the livery image"
+  },
+  "dh8d/WIF": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "photos": [
+    "aviatlas/t-air dehavilland-dash8-q400.webp (LN-WDR)"
+   ],
+   "confirmed": [
+    "community.infiniteflight.com, Widerøe Dash 8-400 (New livery)",
+    "worldairlinenews.com, category Widerøe"
+   ],
+   "settings": "tools/draw_livery.py WIF"
+  },
+  "e190/JAL": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "photos": [
+    "flightsenses/flight-senses e190-e2.jpg (an E190 of J-Air, JA245J)"
+   ],
+   "confirmed": [
+    "press.jal.co.jp release 201601/003815, Embraer 190 of J-Air",
+    "ch-aviation.com, J-Air to start commercial EMB-190 ops"
+   ],
+   "settings": "tools/transfer_paint.py from b738/JAL-1 erase=3.5,24,-1.9,2.2 erase=24,33,-1.9,1.9, then tools/patch_livery.py word=J-AIR,7.0,-0.02,6.3,1.75,#25282c,Liberation Sans,700,i",
+   "note": "J-Air flies with the JAL callsign"
+  },
+  "a35k/FWI": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines air_caraibes 2, 4, 10 (six-wheel bogies: A350-1000)"
+   ],
+   "confirmed": [
+    "airbus.com press release 2019-12, First Airbus A350-1000 joins Air Caraïbes fleet",
+    "samchui.com 2019/12/20"
+   ],
+   "settings": "tools/transfer_paint.py from a359/FWI-1 middle=0.60 engines=42,142,206 enginelow=0.25 tips=30,74,160,3.2, then tools/patch_livery.py 65.6,71.5,-1.1,-0.34,45,150,214 65.6,71.5,-0.34,-0.06,245,246,248 65.2,71.5,-0.06,0.5,26,70,150"
+  },
+  "a35k/FBU": {
+   "state": "done",
+   "repository": "https://github.com/Angel-Informatico/atlaspop-models",
+   "licence": "GPL v2",
+   "author": "FlightGear contributors, Zénith",
+   "photos": [
+    "gaetanslrt/alphazuluspotting photos/civil/airlines french_bee 2 (six-wheel bogies: A350-1000)"
+   ],
+   "confirmed": [
+    "airbus.com press release 2021-12, French bee takes delivery of its first A350-1000",
+    "flightglobal.com, French Bee receives first Airbus A350-1000"
+   ],
+   "settings": "tools/transfer_paint.py from a359/FBU-1 middle=0.60 engines=58,176,226 enginelow=0.25 tips=58,176,226,3.2, then tools/patch_livery.py 66.5,71.5,-0.9,0.35,62,178,232"
   }
  },
  "to_redo": {
@@ -5445,5 +5598,6 @@
    "photo": "aviatlas/t-air assets/photos/douglas-a-4.webp",
    "checked": "small cropped delta wing, intakes behind the cockpit, stabiliser on a large swept fin, refuelling probe on the right: compared, all match"
   }
- }
+ },
+ "how_to_liveries_2027": "photos of airliners still to use (aeroguesser, t-air, flight-senses): HAL B712 (portrait on the fin, hard to draw), MXY E190 (fleet leaving), NKS A320 family (future of the airline uncertain), MSC A20N and ROU A319 (cowlings missing from the a20n and a320 livery image), CPA B748 (coordinates of the b748 model shared with the fin)"
 }

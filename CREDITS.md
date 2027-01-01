@@ -579,6 +579,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/a35k/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/a35k/liv/CPA-1.webp` | GPL v2+ | vezza, Sbyx, Jormappapa and contributors FlightGear |
 | `airliners/a35k/liv/ETH-1.webp` | GPL v2+ | vezza, Sbyx, Jormappapa and contributors FlightGear |
+| `airliners/a35k/liv/FBU-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
+| `airliners/a35k/liv/FWI-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/a35k/liv/VIR-1.webp` | GPL v2 | contributors FlightGear (787) |
 | `airliners/a35k/model.glb` | GPL v2+ | vezza, Sbyx, Jormappapa and contributors FlightGear |
 | `airliners/a388/liv/BAW-1.webp` | GPL v2 | Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton and contributors FlightGear |
@@ -611,6 +613,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/b738/liv/ABR-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/ACA-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/b738/liv/AEA-1.webp` | GPL-2.0 | Brett Harrison |
+| `airliners/b738/liv/AKJ-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/b738/liv/ANA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/ASA-1.webp` | GPL-2.0 | Brett Harrison |
 | `airliners/b738/liv/AXB-1.webp` | GPL v2+ | FlightGear contributors (A320 family), moved by Zénith |
@@ -759,6 +762,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/dh8d/liv/QLK-1.webp` | GPL v2+ | contributors FlightGear (DHC-8) |
 | `airliners/dh8d/liv/RWD-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
 | `airliners/dh8d/liv/SAT-1.webp` | GPL-2.0 | Ian (Yves) Tolosa |
+| `airliners/dh8d/liv/WIF-1.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `airliners/e145/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
 | `airliners/e145/liv/PDT-1.webp` | GPL v2 | Emmanuel Baranger, Gary Brown, Jonathan Redpath |
 | `airliners/e145/model.glb` | GPL v2 | Emmanuel Baranger, Gary Brown, Jonathan Redpath |
@@ -772,6 +776,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `airliners/e175/model.glb` | GPL v2+ | Narendran Muraleedharan (YV3399) and contributors, via atlaspop-models |
 | `airliners/e190/liv/AHY-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/e190/liv/BLC-1.webp` | GPL-2.0 | FlightGear and contributors, adapted by Zénith (tools/white_model.py) |
+| `airliners/e190/liv/JAL-1.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `airliners/e190/liv/KQA-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/e190/liv/RAM-1.webp` | GPL-2.0 | Yves (Ian) Tolosa |
 | `airliners/e190/liv/TAP-1.webp` | GPL-2.0 | Yves (Ian) Tolosa, Innis Cunningham |
@@ -834,6 +839,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/AC50_green.webp` | GPL v2+ | Zénith |
 | `x3d/AEST_black.webp` | GPL v2+ | Zénith |
 | `x3d/AEST_blue.webp` | GPL v2+ | Zénith |
+| `x3d/AJ27_cca.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
+| `x3d/AJ27_csn.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `x3d/AJ27_dawn.webp` | GPL v2+ | Zénith |
 | `x3d/AJ27_ocean.webp` | GPL v2+ | Zénith |
 | `x3d/AJET_aerobatic.webp` | GPL v2+ | Zénith |
@@ -923,6 +930,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/B52_jungle.webp` | GPL v2+ | Zénith |
 | `x3d/B703_green.webp` | GPL v2+ | Zénith |
 | `x3d/B703_red.webp` | GPL v2+ | Zénith |
+| `x3d/B712_dal.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `x3d/B712_garnet.webp` | GPL v2+ | Zénith |
 | `x3d/B712_jade.webp` | GPL v2+ | Zénith |
 | `x3d/B722_night.webp` | GPL v2+ | Zénith |
@@ -939,6 +947,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/B74S_ocean.webp` | GPL v2+ | Zénith |
 | `x3d/B762_copper.webp` | GPL v2+ | Zénith |
 | `x3d/B762_indigo.webp` | GPL v2+ | Zénith |
+| `x3d/B764_dal.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `x3d/B764_garnet.webp` | GPL v2+ | Zénith |
 | `x3d/B764_ocean.webp` | GPL v2+ | Zénith |
 | `x3d/BA11_blue.webp` | GPL v2+ | Zénith |
@@ -1128,6 +1137,8 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/C77R_petrol.webp` | GPL v2+ | Zénith |
 | `x3d/C82R_blue.webp` | GPL v2+ | Zénith |
 | `x3d/C82R_green.webp` | GPL v2+ | Zénith |
+| `x3d/C919_cca.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
+| `x3d/C919_ces.webp` | GPL v2 | FlightGear contributors, moved by Zénith |
 | `x3d/C919_garnet.webp` | GPL v2+ | Zénith |
 | `x3d/C919_night.webp` | GPL v2+ | Zénith |
 | `x3d/CAML_checker.webp` | GPL v2+ | Zénith |
@@ -1249,6 +1260,7 @@ Each model or livery keeps the licence of its source. Thumbnails, shadows and re
 | `x3d/E135_steel.webp` | GPL v2+ | Zénith |
 | `x3d/E290_lemon.webp` | GPL v2+ | Zénith |
 | `x3d/E290_plum.webp` | GPL v2+ | Zénith |
+| `x3d/E290_wif.webp` | GPL v2+ | Zénith, on the white hulls of the FlightGear airliners |
 | `x3d/E295_mauve.webp` | GPL v2+ | Zénith |
 | `x3d/E295_petrol.webp` | GPL v2+ | Zénith |
 | `x3d/E2_blue.webp` | GPL v2+ | Zénith |

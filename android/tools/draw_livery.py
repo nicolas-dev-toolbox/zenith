@@ -32,6 +32,7 @@ SIZE = {
     "a359": (66.8, 3.04, 3.04, 11.66, 55.5, 62.9, 63.7, 66.9),
     "a388": (72.9, 3.30, 3.20, 16.62, 55.4, 66.8, 68.25, 72.85),
     "b772": (64.4, 3.10, 3.10, 12.36, 51.3, 59.6, 60.1, 63.1),
+    "dh8d": (32.6, 1.31, 1.39, 6.29, 26.56, 30.42, 29.66, 32.39),
 }
 
 
@@ -701,6 +702,11 @@ def main():
     S = {**LIVERIES, **MORE}[airline]()
     on = S["on"]
     T, U = on_hull(*load_file(glb, ["livery"]))
+    size = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)
+    a, b = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    spread = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])
+    real = (spread < 1e-3) | (size > 0.03 * spread * np.median(size[spread > 1e-7] / spread[spread > 1e-7]))
+    T, U = T[real], U[real]  # a tiny triangle spread over the whole image (nose of the dh8d) would hide the rest
     M = measures(T)
     N = normals(T)
     Y, lead, trail = edges(T, M)
@@ -734,7 +740,7 @@ def main():
         edge = (np.abs(c[:, 2]) < 0.75) & (c[:, 1] > M["yt"] + 0.1) & (c[:, 0] < n - 0.75 * M["L"])
         edge |= (c[:, 0] < n - 0.965 * M["L"]) & (c[:, 1] < M["yt"])
         dots = U[edge & (np.ptp(U, axis=1).max(1) < 0.002)].mean(1) % 1
-    last = np.argsort(part > 0, kind="stable")  # where two parts share a piece of the image, hull and fin win
+    last = np.argsort(np.where(part == 2, -1, part > 0), kind="stable")  # where two parts share a piece of the image, the first one wins: the fin
     T, U, N, part = where[last], U[last], N[last], part[last]
     F = (U - np.floor(U.mean(1, keepdims=True))) * [W, H]
     R = weave(F, np.concatenate([T, np.repeat(N[:, None], 3, 1), np.repeat(part[:, None, None], 3, 1)], -1), W, H)
@@ -781,6 +787,11 @@ def main():
         o[m] = lay(under, fin, d, h) * (1 if S.get("keep") else shade[m])
     m = R[..., 6] == 3
     o[m] = (rgb(S["engine"]) if "engine" in S else white) * shade[m]
+    if "pods" in S:  # turboprop nacelles: colour, then from and to, in metres: from the nose, from the centre line, above the axis
+        colour, x0, x1, z0, z1, y0, y1 = S["pods"]
+        d, z, h = n - R[..., 0], np.abs(R[..., 2]), R[..., 1] - M["yc"]
+        m = (R[..., 6] == 0) & (d > x0) & (d < x1) & (z > z0) & (z < z1) & (h > y0) & (h < y1)
+        o[m] = rgb(colour) * shade[m]
     if "tips" in S:
         m = (R[..., 6] == 4) & (R[..., 1] > np.nanpercentile(R[..., 1][R[..., 6] == 4], 25))
         o[m] = np.array(S["tips"], float) * shade[m]

@@ -3362,7 +3362,8 @@
    "TAP": "1",
    "RAM": "1",
    "AHY": "1",
-   "KQA": "1"
+   "KQA": "1",
+   "JAL": "1"
   },
   "b737": {
    "ROT": "1",
@@ -3393,7 +3394,8 @@
    "GAP": "1",
    "RWD": "1",
    "SAT": "1",
-   "JMA": "1"
+   "JMA": "1",
+   "WIF": "1"
   },
   "e170": {
    "ANO": "1",
@@ -3487,7 +3489,8 @@
    "DHL": "1",
    "ACA": "1",
    "SWA": "1",
-   "ICE": "1"
+   "ICE": "1",
+   "AKJ": "1"
   },
   "a332": {
    "GIA": "1",
@@ -3586,7 +3589,9 @@
    "CPA": "1",
    "ETH": "1",
    "BAW": "1",
-   "VIR": "1"
+   "VIR": "1",
+   "FWI": "1",
+   "FBU": "1"
   },
   "md11": {
    "FDX": "1"
@@ -3903,7 +3908,8 @@
   "FWI": [
    "AT76",
    "A359",
-   "A333"
+   "A333",
+   "A35K"
   ],
   "RAM": [
    "AT76",
@@ -3920,7 +3926,8 @@
    "A339"
   ],
   "FBU": [
-   "A359"
+   "A359",
+   "A35K"
   ],
   "QTR": [
    "A359",
@@ -3988,7 +3995,8 @@
   "JAL": [
    "B738",
    "B788",
-   "B789"
+   "B789",
+   "E190"
   ],
   "ANA": [
    "B738",
@@ -4361,6 +4369,12 @@
   ],
   "CJT": [
    "B763"
+  ],
+  "AKJ": [
+   "B38M"
+  ],
+  "WIF": [
+   "DH8D"
   ]
  },
  "spec": {
@@ -7621,6 +7635,16 @@
    "Cargojet",
    "Canada",
    "cargojet.com"
+  ],
+  "AKJ": [
+   "Akasa Air",
+   "India",
+   "akasaair.com"
+  ],
+  "WIF": [
+   "Widerøe",
+   "Norway",
+   "wideroe.no"
   ]
  },
  "space": [
@@ -9611,6 +9635,14 @@
    "sha": "be9bf15b082706d8cfe392d32c975a552f6efdd0d22a1efadd78cadd2be3af0a",
    "n": 86916
   },
+  "airliners/a35k/liv/FBU-1.webp": {
+   "sha": "626a48cf9f20ab94ff56a98f880340f0c236c160f6b570572493a540e8da2816",
+   "n": 116904
+  },
+  "airliners/a35k/liv/FWI-1.webp": {
+   "sha": "d8a2088a6f03850a95fbb816594540cc2253e0d2fe8931d3924c3dac826e9bbf",
+   "n": 136076
+  },
   "airliners/a35k/liv/VIR-1.webp": {
    "sha": "27ad5cf2b2801d307b1332caa87c99906028bd1a7f1ce0523cd0f5de46ff0751",
    "n": 100536
@@ -9746,6 +9778,10 @@
   "airliners/b738/liv/AEA-1.webp": {
    "sha": "f9e82eeb597bef9c99989bfdc71880a6c4747b5e358c88dd08798b8cff6a8a09",
    "n": 108682
+  },
+  "airliners/b738/liv/AKJ-1.webp": {
+   "sha": "ace4edc83f9afc6c3a8967440b6f1bf0dcee4b59e2ed59cf18446580290cf5ef",
+   "n": 83644
   },
   "airliners/b738/liv/ANA-1.webp": {
    "sha": "e73cfc2e9c7911e96103a36749aba8cfddc76acba015445a5919221aef8a5e12",
@@ -10339,6 +10375,10 @@
    "sha": "5e77df8949341d1b168c83f80ee63620866301f0be4fa8d4bc399a31555d45a4",
    "n": 120288
   },
+  "airliners/dh8d/liv/WIF-1.webp": {
+   "sha": "d743576109c185ef6d46f380faab7cc90ce858ef041301a3f7c2e6498e379a84",
+   "n": 74632
+  },
   "airliners/e145/liv/BLC-1.webp": {
    "sha": "93d11e8b209b53e4285cc184bf0ae600053bbab94f88ae4a6de90b39709c2969",
    "n": 16170
@@ -10390,6 +10430,10 @@
   "airliners/e190/liv/BLC-1.webp": {
    "sha": "261f554199e332824453cb2cce9295d99bdd5f916d915837dbf0506ba09a55c0",
    "n": 6302
+  },
+  "airliners/e190/liv/JAL-1.webp": {
+   "sha": "d5b8c3a249fbd42c607c4e4540fc145d86c512d193a72a459b4771bf93b752b8",
+   "n": 55690
   },
   "airliners/e190/liv/KQA-1.webp": {
    "sha": "d50c9560f3ba39e9013c197d3a8ad47d9b7bc70e6d36809c16a397c705baf433",
@@ -11319,6 +11363,14 @@
    "sha": "c7abb5e5c25b3777c4f4079d12d979e97838143f36b7043db2e5da4bb607720d",
    "n": 4948
   },
+  "thumbnails/AJ27_cca.webp": {
+   "sha": "01daf6efbfe8a83e5291a8d6c98a6b3cd6bf2411c45c2c8137c4619cf0e538ba",
+   "n": 6314
+  },
+  "thumbnails/AJ27_csn.webp": {
+   "sha": "b89f8a81653686ac4b6b14f7ba0db6ce413ea6bf624a526c77adc51e54ad6866",
+   "n": 6374
+  },
   "thumbnails/AJ27_dawn.webp": {
    "sha": "fa5e717a46bf96968f4dc49694a6614bb41cc627c53bdcfd0af7ca3f14a68a53",
    "n": 5458
@@ -11346,6 +11398,14 @@
   "thumbnails/AJT-B763.webp": {
    "sha": "72be8cf80e783612906edf3f03465d7e70e16e328b8b463a027da11161a4f2b6",
    "n": 7162
+  },
+  "thumbnails/AKJ-B38M.webp": {
+   "sha": "fb415dd95a6c19ae0317564e6e3206357554b8f6c2909c8cbd05d767b72d5cf7",
+   "n": 6934
+  },
+  "thumbnails/AKJ-B738.webp": {
+   "sha": "030c0d371632822fdc2c6dbc2042c943bfecf74a96ec0d87bec974cb722e28ff",
+   "n": 6844
   },
   "thumbnails/ALK-A19N.webp": {
    "sha": "163b15c5cdbc15e5442276ba7306d86f4e4808b8edbd89f1e6d5db87657b05ae",
@@ -12155,6 +12215,10 @@
    "sha": "9407dae83aebc3880c9ae623c33686e0dd00ec9c23b6efa782333044ea50adc5",
    "n": 5332
   },
+  "thumbnails/B712_dal.webp": {
+   "sha": "2659d27c8d39686130349b8fd922a3f2d5a37d55e2e9baa2020521caf279201c",
+   "n": 6064
+  },
   "thumbnails/B712_garnet.webp": {
    "sha": "9f96be7314465e8ae895a9c6085a075761777364fd0c681ce17aed290cf1b733",
    "n": 5582
@@ -12250,6 +12314,10 @@
   "thumbnails/B764.webp": {
    "sha": "828d498d784d14dfb39c3a52f96f8a4c88130ff841cf44a88e87e6eeb28db269",
    "n": 4908
+  },
+  "thumbnails/B764_dal.webp": {
+   "sha": "e846aab256e9039f3cffbd08f388c5b199f453048517340e750f5a390b28a08e",
+   "n": 6036
   },
   "thumbnails/B764_garnet.webp": {
    "sha": "064bced413593143c4310ed928569ed157f8b3bb5fd447301ce26d07fb68c8a5",
@@ -13599,6 +13667,14 @@
    "sha": "0891386b20b0df23856077dc43939e17a1767121d2df93c90f6bc948b33c4bf3",
    "n": 5392
   },
+  "thumbnails/C919_cca.webp": {
+   "sha": "9dc03497947f4fa003d999f9d2d4612f3150bcdb43826c0a5eaca4cac2a47c8d",
+   "n": 6864
+  },
+  "thumbnails/C919_ces.webp": {
+   "sha": "26a56207e97e59d2c1f5f0b4fabb21f268bfb2e87624b3dee0df7986b858caa8",
+   "n": 6008
+  },
   "thumbnails/C919_garnet.webp": {
    "sha": "529e5c0102293e165709cab1cf01e147e330124e7d7f559e43f29e2b492a6da8",
    "n": 6556
@@ -14771,6 +14847,10 @@
    "sha": "558899bf6fe2ca563cc3a04581910493c01a8d92970aee1a6c26af3b31852682",
    "n": 5770
   },
+  "thumbnails/E290_wif.webp": {
+   "sha": "0af878ca9e31758923408a750ac49bd4fe20f810eeb6a654c3a4e253cae8709d",
+   "n": 5746
+  },
   "thumbnails/E295.webp": {
    "sha": "b92647b2e4e73a9a62fef83c6841d73a7e233423359040c51a4b8bf0f2c2f2f2",
    "n": 7810
@@ -15699,6 +15779,10 @@
    "sha": "87845cbec77a1b06b1b05df4b2c7f16b50dffeb988656f3c7a9b73d78c75cacb",
    "n": 6596
   },
+  "thumbnails/FBU-A35K.webp": {
+   "sha": "1468352aad46e5e6547762971fbedc870d88051714574a4a5f2eaf0ab08dca79",
+   "n": 6526
+  },
   "thumbnails/FDB-B38M.webp": {
    "sha": "c527f3cd6787c69333036b4deeb9cc83a6cfec08ee82d1d8a6746cf72cdead76",
    "n": 7230
@@ -15862,6 +15946,10 @@
   "thumbnails/FWI-A359.webp": {
    "sha": "f229afa2b1e5c8ae248323b6f67087c111dfe62a946e8a9e123bbfe6b316c19f",
    "n": 6788
+  },
+  "thumbnails/FWI-A35K.webp": {
+   "sha": "60519698e141e17f4d9e5a63874306e2384de92e0094d56e4b601ca5dbb11e13",
+   "n": 6602
   },
   "thumbnails/FWI-AT72.webp": {
    "sha": "556d25d343066e863a241ec9491fe007891d4d7e0e669f689db0b5f469ae0309",
@@ -16878,6 +16966,10 @@
   "thumbnails/JAL-B789.webp": {
    "sha": "db4feea5de617f1b1e83548dc8178217bafc0708a40430667154df1fad249772",
    "n": 5976
+  },
+  "thumbnails/JAL-E190.webp": {
+   "sha": "ee5663df5646f1060e71da5ac1b1a9809d896e03a0d65b1b7039b1f40e0d70d2",
+   "n": 6450
   },
   "thumbnails/JIA-CRJ9.webp": {
    "sha": "00a3bf0b377d379b6258786bc74c78ed4898fd5e66997b4af9818ce4b904b9d0",
@@ -20767,6 +20859,10 @@
    "sha": "f47dd0af3adbfef229117602f467042b08e99a0b98a9a46618e6c161215b3e56",
    "n": 5682
   },
+  "thumbnails/WIF-DH8D.webp": {
+   "sha": "7159530eec65c53d2fdd39d9cd76dede498c7ebf3bd40a3a7fa48f6733d590ac",
+   "n": 7746
+  },
   "thumbnails/WJA-B789.webp": {
    "sha": "9e97648bbc0739cdbfd2f6e9a46eee5d046f8cfbb5f6165f66e418770faf18d8",
    "n": 6526
@@ -21078,6 +21174,14 @@
   "x3d/AEST_blue.webp": {
    "sha": "340ee1ef0c9f336d12ee8eed3843b5684071622a54adf149f30b60742af45b9d",
    "n": 20842
+  },
+  "x3d/AJ27_cca.webp": {
+   "sha": "3aeba5b8c4e5c04f960ef4ecc4340664aefb866bf6f8204f5034a13d4d462ffc",
+   "n": 15120
+  },
+  "x3d/AJ27_csn.webp": {
+   "sha": "2d450628f3a47e1287a4a12efb1741b2b649468a001792538baf9dcce522d09b",
+   "n": 22898
   },
   "x3d/AJ27_dawn.webp": {
    "sha": "5775dafc5811ac1f96e36def2830591da3fd9378dec0f99ad44b5323f7617a41",
@@ -21435,6 +21539,10 @@
    "sha": "87f327b4239882c4bf79afbe67ce9f66964483601a23c12a153b17046ceb11bf",
    "n": 22580
   },
+  "x3d/B712_dal.webp": {
+   "sha": "fe5fbc7dbda682a150fd2732b019188e734ab76516d2308b57317ec0db17bb20",
+   "n": 18020
+  },
   "x3d/B712_garnet.webp": {
    "sha": "1e3f467db256acbc357fba13a07b6876b38fca6a66f70046997c6a6b8ad02cde",
    "n": 17314
@@ -21498,6 +21606,10 @@
   "x3d/B762_indigo.webp": {
    "sha": "2b737f2726ef17ce93c2538777c1693aa8cf5176a4e060b45fa22c10ce918d49",
    "n": 21226
+  },
+  "x3d/B764_dal.webp": {
+   "sha": "81980b48614c1c740354d04e29e8ad11b18a131a2c30ed9598e66f2a6b567786",
+   "n": 16754
   },
   "x3d/B764_garnet.webp": {
    "sha": "25811fa8bdaa42bd3b0236723948ab8a5aec7a46c86690d43e3c732e2300da0d",
@@ -22255,6 +22367,14 @@
    "sha": "80a63c6f4a1e44326c614fc2890de1540996dbb166762cf70033ae4a366c868c",
    "n": 22652
   },
+  "x3d/C919_cca.webp": {
+   "sha": "e9240abcbf5076cc48acf4690fbead8c4128ec9e051d2ea78a4cfd7afa6a1eda",
+   "n": 15000
+  },
+  "x3d/C919_ces.webp": {
+   "sha": "249545d0cf535374065352c38fae2e376d9bbe912fd65b687e45ccbcd7794ef0",
+   "n": 14366
+  },
   "x3d/C919_garnet.webp": {
    "sha": "57626f68e31c8ed0f7f10e492f78384652b436092b6b5decd6d55e3284978f0c",
    "n": 16586
@@ -22738,6 +22858,10 @@
   "x3d/E290_plum.webp": {
    "sha": "8c05e56431b0fbab00cfa6f9d7c64d1eae6363606e74c071d591b3447425db7d",
    "n": 14010
+  },
+  "x3d/E290_wif.webp": {
+   "sha": "9355d9a0cf903b1e9675de4c2fe67502ac5e35e9d415fcc9f0b5cce16f28658d",
+   "n": 14802
   },
   "x3d/E295_mauve.webp": {
    "sha": "16bc671f751939be962eb292e0ff3fe174c9c8a9818a1f57e22df4ca5b45a7ec",
@@ -33299,34 +33423,39 @@
    "license": "GPL v2+",
    "url": "https://github.com/Angel-Informatico/atlaspop-models",
    "files": [
-    "airliners/a20n/liv/LBT-1.webp",
-    "airliners/a20n/liv/MAC-1.webp",
-    "airliners/a20n/liv/OCN-1.webp",
     "airliners/a20n/liv/BEL-1.webp",
     "airliners/a20n/liv/KNE-1.webp",
+    "airliners/a20n/liv/LBT-1.webp",
     "airliners/a20n/liv/LZB-1.webp",
-    "airliners/a20n/liv/VKG-1.webp",
-    "airliners/a20n/liv/TSC-1.webp",
+    "airliners/a20n/liv/MAC-1.webp",
+    "airliners/a20n/liv/OCN-1.webp",
     "airliners/a20n/liv/PVG-1.webp",
     "airliners/a20n/liv/TRA-1.webp",
+    "airliners/a20n/liv/TSC-1.webp",
+    "airliners/a20n/liv/VKG-1.webp",
     "airliners/a333/liv/BEL-1.webp",
-    "airliners/a333/liv/WFL-1.webp",
     "airliners/a333/liv/ITY-1.webp",
+    "airliners/a333/liv/WFL-1.webp",
+    "airliners/b737/liv/SWA-1.webp",
+    "airliners/b738/liv/ABR-1.webp",
+    "airliners/b738/liv/AKJ-1.webp",
+    "airliners/b738/liv/DHL-1.webp",
+    "airliners/b738/liv/ENT-1.webp",
+    "airliners/b738/liv/ICE-1.webp",
+    "airliners/b738/liv/SWA-1.webp",
+    "airliners/b738/liv/SWT-1.webp",
+    "airliners/b738/liv/TKJ-1.webp",
+    "airliners/b763/liv/CJT-1.webp",
+    "airliners/b772/liv/AZG-1.webp",
+    "airliners/b788/liv/REU-1.webp",
+    "airliners/b789/liv/CSH-1.webp",
+    "airliners/bcs1/liv/CTN-1.webp",
     "airliners/bcs3/liv/CTN-1.webp",
     "airliners/bcs3/liv/LZB-1.webp",
-    "airliners/bcs1/liv/CTN-1.webp",
-    "airliners/b789/liv/CSH-1.webp",
-    "airliners/b788/liv/REU-1.webp",
-    "airliners/b772/liv/AZG-1.webp",
-    "airliners/b738/liv/ENT-1.webp",
-    "airliners/b738/liv/SWT-1.webp",
-    "airliners/b738/liv/DHL-1.webp",
-    "airliners/b738/liv/ABR-1.webp",
-    "airliners/b738/liv/TKJ-1.webp",
-    "airliners/b738/liv/SWA-1.webp",
-    "airliners/b737/liv/SWA-1.webp",
-    "airliners/b738/liv/ICE-1.webp",
-    "airliners/b763/liv/CJT-1.webp"
+    "airliners/dh8d/liv/WIF-1.webp",
+    "x3d/B712_dal.webp",
+    "x3d/B764_dal.webp",
+    "x3d/E290_wif.webp"
    ]
   },
   {
@@ -33335,24 +33464,31 @@
    "license": "GPL v2",
    "url": "https://github.com/Angel-Informatico/atlaspop-models",
    "files": [
+    "airliners/a332/liv/EIN-1.webp",
+    "airliners/a333/liv/EIN-1.webp",
     "airliners/a333/liv/VIR-1.webp",
-    "airliners/bcs3/liv/AFR-1.webp",
-    "airliners/a359/liv/THY-1.webp",
     "airliners/a359/liv/KAL-1.webp",
+    "airliners/a359/liv/THY-1.webp",
+    "airliners/a35k/liv/FBU-1.webp",
+    "airliners/a35k/liv/FWI-1.webp",
+    "airliners/b737/liv/DAH-1.webp",
+    "airliners/b737/liv/RYR-1.webp",
+    "airliners/b738/liv/ACA-1.webp",
+    "airliners/b739/liv/TVS-1.webp",
+    "airliners/b772/liv/FDX-1.webp",
+    "airliners/b773/liv/KQA-1.webp",
+    "airliners/b788/liv/RAM-1.webp",
     "airliners/b789/liv/AFR-1.webp",
     "airliners/b789/liv/QTR-1.webp",
-    "airliners/b788/liv/RAM-1.webp",
-    "airliners/b737/liv/RYR-1.webp",
-    "airliners/b737/liv/DAH-1.webp",
-    "airliners/b739/liv/TVS-1.webp",
-    "airliners/b773/liv/KQA-1.webp",
-    "airliners/b772/liv/FDX-1.webp",
-    "airliners/a333/liv/EIN-1.webp",
-    "airliners/a332/liv/EIN-1.webp",
-    "airliners/b738/liv/ACA-1.webp",
+    "airliners/bcs1/liv/ITY-1.webp",
     "airliners/bcs3/liv/ACA-1.webp",
+    "airliners/bcs3/liv/AFR-1.webp",
     "airliners/bcs3/liv/ITY-1.webp",
-    "airliners/bcs1/liv/ITY-1.webp"
+    "airliners/e190/liv/JAL-1.webp",
+    "x3d/AJ27_cca.webp",
+    "x3d/AJ27_csn.webp",
+    "x3d/C919_cca.webp",
+    "x3d/C919_ces.webp"
    ]
   },
   {
@@ -38652,6 +38788,13 @@
     "n": "Lemon and green tail",
     "fr": "Arrière citron et vert",
     "l": 1.62
+   },
+   {
+    "k": "wif",
+    "n": "Widerøe",
+    "fr": "Widerøe",
+    "c": "WIF",
+    "l": 1.62
    }
   ],
   "E295": [
@@ -38763,6 +38906,13 @@
     "k": "garnet",
     "n": "Garnet wave",
     "fr": "Vague grenat",
+    "l": 1.8
+   },
+   {
+    "k": "dal",
+    "n": "Delta Air Lines",
+    "fr": "Delta Air Lines",
+    "c": "DAL",
     "l": 1.8
    }
   ],
@@ -40305,6 +40455,18 @@
     "k": "garnet",
     "n": "White, garnet and gold",
     "fr": "Blanc, grenat et or"
+   },
+   {
+    "k": "cca",
+    "n": "Air China",
+    "fr": "Air China",
+    "c": "CCA"
+   },
+   {
+    "k": "ces",
+    "n": "China Eastern",
+    "fr": "China Eastern",
+    "c": "CES"
    }
   ],
   "T204": [
@@ -40341,6 +40503,18 @@
     "k": "ocean",
     "n": "White, ocean blue and grey",
     "fr": "Blanc, bleu océan et gris"
+   },
+   {
+    "k": "cca",
+    "n": "Air China",
+    "fr": "Air China",
+    "c": "CCA"
+   },
+   {
+    "k": "csn",
+    "n": "China Southern",
+    "fr": "China Southern",
+    "c": "CSN"
    }
   ],
   "L188": [
@@ -41238,6 +41412,13 @@
     "k": "garnet",
     "n": "Garnet ribbon",
     "fr": "Ruban grenat",
+    "l": 2.62
+   },
+   {
+    "k": "dal",
+    "n": "Delta Air Lines",
+    "fr": "Delta Air Lines",
+    "c": "DAL",
     "l": 2.62
    }
   ],
@@ -42262,6 +42443,7 @@
   "99 to 105": "99 à 105",
   "163 to 211": "163 à 211",
   "Reconnaissance": "Reconnaissance",
-  "2 to 3": "2 à 3"
+  "2 to 3": "2 à 3",
+  "Norway": "Norvège"
  }
 }

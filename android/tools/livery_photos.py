@@ -333,10 +333,64 @@ def jetblue():
     )  # fmt: skip
 
 
+def akasa():
+    orange, purple = "#f0531f", "#4a2f9e"
+    body, fin = photo("b738", (768, 343), (85, 343), 0, 34.5, [(213, 305), (103, 183), (108, 312), (75, 183)])
+    stripe = [(163, 236), (182, 268), (205, 300), (243, 335), (292, 361), (360, 376), (360, 400), (296, 378), (250, 362), (213, 335), (190, 300), (172, 268), (160, 242)]  # fmt: skip
+    rear = [(160, 242), (172, 268), (190, 300), (213, 335), (250, 362), (296, 378), (296, 420), (20, 420), (20, 150), (100, 150)]
+    stroke = [(113, 234), (124, 231), (134, 238), (142, 254), (153, 274), (168, 288), (166, 295), (150, 295), (138, 288), (130, 272), (122, 252)]  # fmt: skip
+    leaf_ = [(122, 254), (126, 262), (122, 280), (112, 294), (102, 298), (99, 290), (104, 272), (112, 260)]
+    leaf_ = [(x - 4, y + 2) for x, y in leaf_]
+    mid = fin([(130, 268)])[0][0]  # the sign points the same way on both sides; the photo shows the right one
+    return dict(
+        on="b738",
+        fin=[
+            poly(ALL, orange),
+            poly(fin([(160, 244), (188, 278), (207, 312), (340, 330), (340, 200)]), "#f1f2f6"),
+            poly(fin([(104, 182), (140, 222), (168, 251), (190, 278), (209, 312), (196, 312), (178, 283), (154, 250), (132, 222), (97, 182)]), purple),
+        ],
+        body=[poly(body(rear), orange), poly(body(stripe), purple, True)],
+        sign=(mid, [poly([(2 * mid - x, y) for x, y in fin(p)], purple, True) for p in (stroke, leaf_)]),
+        titles=[title("Akasa Air", 5.95, -0.10, 9.8, 2.05, purple, "Poppins", 600)],
+        engine=orange,
+        tips=(240, 83, 31),
+    )  # fmt: skip
+
+
+def wideroe():
+    """traced on the Dash 8-400; zoom: pixels of the tail enlarged four times"""
+    green, dark, deep, bright, pale, lime = "#1f8a45", "#0c6a5c", "#0b4034", "#1f8a45", "#b4d3f2", "#7fae12"
+    zoom = lambda p: [(640 + x / 4, 120 + (y - 760) / 4) for x, y in p]
+    body, fin = photo("dh8d", (15, 236), (788, 279), 0.0556, 33, zoom([(200, 1295), (440, 935), (550, 1360), (712, 950)]))
+    q = lambda p: fin(zoom(p))
+    return dict(
+        on="dh8d",
+        fin=[
+            poly(ALL, bright),
+            poly(q([(196, 1330), (270, 1170), (100, 1060), (-900, 1200), (-900, 1420)]), "#eef0f2"),
+            poly(q([(500, 930), (545, 1080), (585, 1245), (760, 900), (760, 800), (480, 800)]), deep),
+            poly(q([(690, 940), (600, 1130), (585, 1245), (760, 1000), (760, 900)]), dark),
+            poly(q([(100, 1400), (270, 1165), (360, 1095), (470, 1270), (415, 1340), (400, 1420)]), dark),
+            poly(q([(465, 1130), (502, 1215), (460, 1272), (420, 1188)]), pale),
+            poly(q([(530, 1175), (582, 1275), (552, 1375), (490, 1355), (460, 1285)]), lime),
+        ],
+        sign=(
+            fin(zoom([(545, 1040)]))[0][0],
+            [
+                poly(q([(435, 998), (510, 1005), (548, 1035), (572, 1075), (545, 1072), (520, 1030)]), "#e9efe9"),
+                poly(q([(570, 1030), (655, 1030), (610, 1048), (585, 1070), (572, 1045)]), "#e9efe9"),
+            ],
+        ),
+        titles=[title("widerøe", 8.35, -0.98, 3.75, 1.28, "#17604f", "Fira Sans", 500)],
+        pods=("#1f8a45", 10.2, 21.5, 2.6, 5.6, -1.2, 1.35),
+        paint="#eef0f2",
+    )  # fmt: skip
+
+
 # ROU, AEH, MSC: waiting for coloured cowlings on the A320 models; JBU: the airline is repainting its A220
 MORE = {
     "EIN a333": lambda: aer_lingus("a333"), "EIN a332": lambda: aer_lingus("a332"),
     "ACA b738": lambda: air_canada("b738"), "ACA bcs3": lambda: air_canada("bcs3"), "JBU": jetblue,
-    "SWA": southwest, "ICE": icelandair, "MSC": air_cairo, "ROU": rouge, "AEH": amelia, "CJT": cargojet,
+    "SWA": southwest, "ICE": icelandair, "MSC": air_cairo, "ROU": rouge, "AEH": amelia, "CJT": cargojet, "AKJ": akasa, "WIF": wideroe,
     "UAE a359": lambda: emirates("a359"), "UAE a388": lambda: emirates("a388"),
 }  # fmt: skip
