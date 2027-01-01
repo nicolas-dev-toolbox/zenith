@@ -1,4 +1,4 @@
-import { H, M, N } from './gfx.js';
+import { H, M, MS, N, resize } from './gfx.js';
 import { now } from './now.js';
 
 /* State */
@@ -71,11 +71,12 @@ export const toBase64 = (a) => {
 export const unbase64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 export function pack() {
   const h = new Int16Array(N * N),
-    m = new Uint8Array(128 * 128 * 4);
+    side = MS / 4,
+    m = new Uint8Array(side * side * 4);
   for (let i = 0; i < h.length; i++) h[i] = H[i] * 100;
-  for (let j = 0; j < 128; j++)
-    for (let i = 0; i < 128; i++)
-      for (let c = 0; c < 4; c++) m[(i + j * 128) * 4 + c] = M[(i * 4 + j * 4 * 512) * 4 + c];
+  for (let j = 0; j < side; j++)
+    for (let i = 0; i < side; i++)
+      for (let c = 0; c < 4; c++) m[(i + j * side) * 4 + c] = M[(i * 4 + j * 4 * MS) * 4 + c];
   return {
     ...game,
     t: Date.now(),
@@ -101,11 +102,12 @@ export function unpack(d) {
   game.guide = 4;
   const a = new Int16Array(unbase64(h).buffer),
     b = unbase64(q);
+  resize(game.wide);
+  const side = MS / 4;
   for (let i = 0; i < a.length; i++) H[i] = a[i] / 100;
-  for (let j = 0; j < 512; j++)
-    for (let i = 0; i < 512; i++)
-      for (let c = 0; c < 4; c++)
-        M[(i + j * 512) * 4 + c] = b[(Math.min(127, i >> 2) + Math.min(127, j >> 2) * 128) * 4 + c];
+  for (let j = 0; j < MS; j++)
+    for (let i = 0; i < MS; i++)
+      for (let c = 0; c < 4; c++) M[(i + j * MS) * 4 + c] = b[((i >> 2) + (j >> 2) * side) * 4 + c];
 }
 now.dirty = 0;
 export const save = () => {

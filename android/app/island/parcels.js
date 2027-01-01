@@ -24,15 +24,15 @@ export const ALT = 125;
 /* Traffic and parcels */
 export const drops = [];
 now.visitor = null;
-now.visitorIn = 5;
+now.visitorIn = 90;
 /* A real event, not a chore: one aircraft every few minutes, a little more often with a better tower. In seconds. */
-const PAUSE = [300, 480];
+const PAUSE = [780, 1200];
 now.count = 0;
 /* The real passes since the last visit, three at most each time: each one flies over, and leaves a parcel if it is greeted. */
 const queue = [];
 function nextPass() {
   if (!queue.length) {
-    const found = passesSince(game.pass ?? Date.now() - 864e5).slice(0, 2 + best('tower'));
+    const found = passesSince(game.pass ?? Date.now() - 864e5).slice(0, best('tower') > 1 ? 2 : 1);
     game.pass = Date.now();
     queue.push(...found);
   }
@@ -97,7 +97,7 @@ export function traffic(t, dt) {
         0.5,
         0.35,
       );
-  if (now.visitor.drop === 1 && now.visitor.u > -0.3 && drops.length < 6) {
+  if (now.visitor.drop === 1 && now.visitor.u > -0.3 && drops.length < 3) {
     now.visitor.drop = 2;
     let px = x,
       pz = z;
@@ -276,13 +276,9 @@ export function loot(t, dt) {
 }
 export function roll(luck = 1, near = []) {
   const night = U.uNight.value > 0.5 && game.things.some((t) => t.k === 'lighthouse') ? 1.5 : 1,
-    w = [60, 26, 9 * luck * night, 3 * luck * night],
-    L = Object.entries(O.T_)
-      .filter(([, d]) => !d.s)
-      .map(([k, d]) => [
-        k,
-        (w[d.r] * (near.includes(k) ? 6 : 1)) / Object.values(O.T_).filter((e) => e.r === d.r && !e.s).length,
-      ]);
+    w = O.ODDS.map((v, r) => (r > 1 ? v * Math.min(3, luck * night) : v)),
+    from = Object.entries(O.T_).filter(([, d]) => !d.s && !d.city),
+    L = from.map(([k, d]) => [k, (w[d.r] * (near.includes(k) ? 6 : 1)) / from.filter(([, e]) => e.r === d.r).length]);
   let r = rand() * L.reduce((s, e) => s + e[1], 0);
   for (const [k, v] of L) if ((r -= v) < 0) return k;
   return 'lamp';
@@ -326,9 +322,11 @@ export function gift(t, g) {
   play(hero, g.item || g.part || g.sty ? 'show' : 'Cheer', 1);
   player.busy = 1.5;
   const it = g.item && O.T_[g.item];
-  if (it && it.r > 1) chime(it.r);
+  if (it && it.r > 1) chime(Math.min(3, it.r));
+  /* A find to remember. */
+  if (it && it.r > 3) for (let i = 0; i < 3; i++) setTimeout(() => chime(3), 350 * (i + 1));
   $('gift').innerHTML =
-    `<div class="gc" ${it ? `style="--r:${O.RC[it.r]}"` : ''}><small>${t}</small>${it ? `<img src="${thumbnail(g.item)}" alt=""><b>${it.n}</b><em>${O.RAR[it.r]}</em>` : ''}${g.part ? partRow(g) : ''}${g.sty ? styRow(g.sty) : ''}${g.marks || ''}${g.hint ? `<p>${g.hint}</p>` : ''}<div class="ms">${Object.entries(
+    `<div class="gc" ${it ? `style="--r:${O.RC[it.r]}"` : ''}><small>${t}</small>${it ? `<img src="${thumbnail(g.item)}" alt=""><b>${it.n}</b><em>${O.RAR[it.r]}</em>${it.r > 3 ? `<p>${PHR('One parcel in {0} holds something this rare.', Math.round(100 / O.ODDS[it.r]))}</p>` : ''}` : ''}${g.part ? partRow(g) : ''}${g.sty ? styRow(g.sty) : ''}${g.marks || ''}${g.hint ? `<p>${g.hint}</p>` : ''}<div class="ms">${Object.entries(
       g.mats || {},
     )
       .filter((e) => e[1])

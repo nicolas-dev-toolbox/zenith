@@ -6,7 +6,7 @@ import { fade, floorAt, hud, player, spotNear, stick, switchView } from './chara
 import { big, finish, raceTick, secs } from './circuits.js';
 import { course, perf, press, ringMeshes } from './courses.js';
 import { fingers, select } from './gestures.js';
-import { height } from './gfx.js';
+import { height, limit } from './gfx.js';
 import { happened, todo } from './goals.js';
 import { endHelp, flightHelp, threshold } from './hints.js';
 import { level } from './level.js';
@@ -19,9 +19,9 @@ import { closeSheet } from './panels.js';
 import { gift, roll, someMaterials } from './parcels.js';
 import { burst, puff } from './particles.js';
 import { cushion, enough, fine, guideHeli, helped, lean } from './pilot.js';
-import { inside, wall, walls } from './placed.js';
 import { game, save } from './saved.js';
 import { ring } from './shaping.js';
+import { inWall, wall } from './solids.js';
 import { chime, playSound, sound, tone } from './sounds.js';
 import { clearStacks, offRock, rockNear } from './stacks.js';
 import { alt, camera, chasePoint, dummy, eye, fovs, pointA, renderer, scene, slope, tint } from './stage.js';
@@ -206,8 +206,8 @@ function showGauge(f, o) {
   $('gauge').classList.toggle('low', !!f.stall && f.air);
   $('gauge').firstChild.textContent = f.stall && f.air ? 'Too slow: add power' : '';
 }
-/* 1,200 m on the dial. */
-const CEILING = 400;
+/* 2,700 m on the dial. */
+const CEILING = 900;
 /* A helicopter only goes where it leans: tilting speeds up, the air brakes, and the momentum stays when the stick is released. */
 function leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up) {
   const hov = f.hover && !(Math.abs(sx) + Math.abs(sy) > 0.35),
@@ -229,8 +229,8 @@ function leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up) {
   f.vz += (fz * push + fx * side - f.vz * 0.62) * dt;
   const lift = !ready
     ? 0
-    : (press.up ? pf.lift * (up > 25 ? 2.1 : 1.3) : 0) -
-      (press.down ? (up > 40 ? 14 : 7) * Math.min(1, 0.3 + up * 0.14) : 0) +
+    : (press.up ? pf.lift * (1.3 + Math.min(3.2, up / 30)) : 0) -
+      (press.down ? (up > 40 ? 14 + Math.min(20, up / 12) : 7) * Math.min(1, 0.3 + up * 0.14) : 0) +
       (f.t > 1.9 && f.t < 3.3 && !press.down ? 4.5 : 0) -
       (hov ? 0 : (Math.abs(f.pitch) + Math.abs(f.roll)) * 1.6);
   f.vy = smooth1(f.vy, lift, 0.9 + pf.tilt * 0.35, dt);
@@ -484,7 +484,7 @@ function fillTank(o, f, dt) {
 /* Too far out at sea: the aircraft comes round by itself. */
 function turnBack(o, f, dt) {
   const far = Math.hypot(o.x, o.z);
-  if (far > Math.max(900, now.courseInfo?.far || 0)) {
+  if (far > Math.max(900, limit(0) * 2.4, now.courseInfo?.far || 0)) {
     const want = Math.atan2(-o.x, -o.z),
       df = Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw));
     f.yaw += Math.sign(df) * Math.min(Math.abs(df), 0.9 * dt);
@@ -679,7 +679,9 @@ export function fly(dt) {
   balloons(f, o);
   flightHelp(f, o);
   /* Stopped on the ground: the player gets out when he wants, or leaves again. */
-  $('off').hidden = !f.rest;
+  /* On the ground and stopped: leaving is always offered. */
+  const down = f.heli ? f.t > 6 && !press.up && !f.air && Math.hypot(f.vx, f.vz) < 1.5 : 0;
+  $('off').hidden = !(f.rest || (down && f.td));
   if (f.rest && f.td?.ok && (!f.best || f.td.v < f.best.v)) f.best = f.td;
 }
 /* The camera follows behind, a little late; sliding a finger looks around. */
@@ -729,9 +731,13 @@ export function touch(f, g) {
 /* Accident: the aircraft is never lost, but it has to be repaired before leaving again. */
 /* Hitting a building in flight is an accident. */
 export function bump(f, o) {
-  for (const w of walls()) {
-    if (Math.abs(o.x - w.x) > w.R + 2 || Math.abs(o.z - w.z) > w.R + 2 || !inside(w, o.x, o.y + 0.8, o.z, 0.2))
-      continue;
+  const wide = f.e * 0.2;
+  for (const [a, b] of [
+    [0, 0],
+    [wide, 0],
+    [-wide, 0],
+  ]) {
+    if (!inWall(o.x + Math.cos(f.yaw) * a, o.y + 0.8 + b, o.z - Math.sin(f.yaw) * a)) continue;
     if (f.air) crash('You hit a building');
     else {
       f.v = 0;

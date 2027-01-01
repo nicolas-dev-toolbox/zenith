@@ -1,5 +1,6 @@
 import * as O from './things.js';
 import { $, escapeText, rand } from './base.js';
+import { COMMA } from './circuits.js';
 import { cap } from './fleet.js';
 import { CLIMATES } from './gfx.js';
 import { svg } from './icons.js';
@@ -11,6 +12,7 @@ import { can, cost, matbar, segments, thumbnail, workshopTabs } from './panels.j
 import { gift, roll } from './parcels.js';
 import { clock, durationText } from './routes.js';
 import { game, save } from './saved.js';
+import { plots } from './shaping.js';
 import { PANELS } from './sheets.js';
 import { nextCost } from './works.js';
 
@@ -101,21 +103,21 @@ export function choose(small, title, luck = 1) {
   };
 }
 /* Every day */
-export const MILESTONES = [18, 22, 27, 32, 37];
+export const MILESTONES = [18, 22, 27, 32, 37, 45, 55, 65, 75, 85, 95, 105];
 export const known = () => Object.keys(O.T_).filter((k) => game.seen[k]).length;
 PANELS.catalogue = () =>
   `<h2>${svg('book')}Catalogue</h2><p>${PHR('{0} objects of {1}', known(), Object.keys(O.T_).length)}. Each milestone gives a reward of your choice.</p>${[
-    3, 2, 1, 0,
+    5, 4, 3, 2, 1, 0,
   ]
     .map((r) => {
       const L = Object.entries(O.T_).filter((e) => e[1].r === r);
-      return `<h3 style="color:${O.RT[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
+      return `<h3 style="color:${O.RT[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}${r > 1 ? '. ' + PHR('{0} in 100 parcels', String(O.ODDS[r]).replace('.', COMMA)) : ''}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.city ? PHR('In {0}', d.city) : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
     })
     .join('')}`;
 /* One line per thing that can be enlarged: how many now, and one more for a point. */
 const extension = (k) => {
   const c = CAPS[k],
-    full = k === 'land' && cap(k) > 7;
+    full = k === 'land' && !plots('beach').length;
   return `<div class="ex"><span><b>${c[0]}</b><small>${full ? 'Full' : PHR('{0} now, {1} after', cap(k), cap(k) + c[2])}</small></span><button class="plus" data-up="${k}" ${game.pts && !full ? '' : 'disabled'} aria-label="${PHR('Enlarge: {0}', c[0])}">${svg('add')}</button></div>`;
 };
 PANELS.island = () => {

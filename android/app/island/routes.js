@@ -99,11 +99,23 @@ export function unload(k) {
     g = {
       mats: someMaterials(cargo(k, v)),
     };
-  if (first || rand() < 0.45) g.item = v[3 + ((rand() * 2) | 0)];
+  /* The more one goes there, the better the chance of what only this city has. */
+  const own = O.onlyFrom(v);
+  game.trips = game.trips || {};
+  game.trips[l.to] = (game.trips[l.to] || 0) + 1;
+  if (own && rand() * 100 < ownChance(v)) {
+    g.item = own;
+    game.trips[l.to] = 0;
+  } else if (first || rand() < 0.45) g.item = v[3 + ((rand() * 2) | 0)];
   else if (rand() < 0.5) g.part = nextPart();
   else g.sty = nextSty();
   gift(first ? PHR('{0}: linked to your island!', l.to) : PHR('Back from {0}', l.to), g);
 }
+/** Chances out of 100 to bring back what only this city has: less for the rarest, more each time one comes back without it. */
+export const ownChance = (v) => {
+  const k = O.onlyFrom(v);
+  return k ? Math.min(90, [60, 40, 25, 14, 7, 3][O.T_[k].r] * (1 + (game.trips?.[v[0]] || 0) * 0.5)) : 0;
+};
 /** Materials brought back: the longer the trip, the more there are. */
 export const cargo = (k, v) => Math.min(24, 3 + Math.round((tripTime(k, v) / 36e5) * 0.8));
 /* What a route brings, told before leaving. */
@@ -111,7 +123,8 @@ export const pays = (v) => {
   const n = Math.min(5, (distanceTo(v) / 500) | 0),
     lk = game.link.includes(v[0]),
     it = [v[3], v[4]].filter((k) => O.T_[k]);
-  return `<div class="win"><b>What it brings back</b><div class="ms">${icon('wood')}${icon('stone')}${icon('metal')}<span>${PHR('{0} materials', cargo(now.current, v))}</span><span>${icon('xp')}+${lk ? 5 + n : 20}</span></div><p>${lk ? 'And one chance in two of a souvenir:' : 'First time: a souvenir for sure:'}</p><div class="so">${it.map((k) => `<span><img src="${thumbnail(k)}" alt="">${O.T_[k].n}<em style="color:${O.RT[O.T_[k].r]}">${O.RAR[O.T_[k].r]}</em></span>`).join('<i>or</i>')}</div>${lk ? '<p class="nt">Otherwise, a museum part or a paint.</p>' : ''}</div>`;
+  const own = O.onlyFrom(v);
+  return `<div class="win"><b>What it brings back</b><div class="ms">${icon('wood')}${icon('stone')}${icon('metal')}<span>${PHR('{0} materials', cargo(now.current, v))}</span><span>${icon('xp')}+${lk ? 5 + n : 20}</span></div><p>${lk ? 'And one chance in two of a souvenir:' : 'First time: a souvenir for sure:'}</p><div class="so">${it.map((k) => `<span><img src="${thumbnail(k)}" alt="">${O.T_[k].n}<em style="color:${O.RT[O.T_[k].r]}">${O.RAR[O.T_[k].r]}</em></span>`).join('<i>or</i>')}</div>${own ? `<p>${PHR('Only there, {0} chances in 100:', Math.round(ownChance(v)))}</p><div class="so"><span class="${game.seen[own] ? '' : 'nk'}"><img src="${thumbnail(own)}" alt="">${O.T_[own].n}<em style="color:${O.RT[O.T_[own].r]}">${O.RAR[O.T_[own].r]}</em></span></div>` : ''}${lk ? '<p class="nt">Otherwise, a museum part or a paint.</p>' : ''}</div>`;
 };
 PANELS.routes = () => {
   const W = O.CITIES.map((v, i) => ({

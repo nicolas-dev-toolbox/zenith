@@ -69,9 +69,21 @@ export function guideHeli(f, o, up, dt) {
   if (r && f.air && d < 140 && Math.hypot(f.vx, f.vz) > 4) {
     const off = turn(Math.atan2(r.x - o.x, r.z - o.z) - f.yaw);
     if (Math.abs(off) < 0.8) f.yaw += limit(off, 0.5) * 0.9 * dt;
-    if (!press.up && !press.down) f.vy += (limit((r.y - o.y) * 0.5, 6) - f.vy) * Math.min(1, 1.6 * dt);
+    /* Once the player has chosen a height, it is kept. */
+    if (r.y > o.y && f.t - (f.own ?? -99) > 12) f.vy += (limit((r.y - o.y) * 0.5, 6) - f.vy) * Math.min(1, 1.6 * dt);
   }
+  if (press.up || press.down) f.own = f.t;
   const soft = -1.6 - Math.max(0, up) * 0.75;
   if (f.vy < soft) f.vy += (soft - f.vy) * Math.min(1, 9 * dt);
+  /* Nearly down, and nothing pressed: it finishes landing by itself. */
+  if (
+    alt(o.x, o.z) > 0.4 &&
+    up < 2 &&
+    !press.up &&
+    f.t > 6 &&
+    f.t - (f.own ?? -99) > 0.15 &&
+    Math.hypot(f.vx, f.vz) < 3
+  )
+    f.vy = Math.min(f.vy, -1.1);
   if (alt(o.x, o.z) < 0.4 && up < 2.2 && f.air && f.kind !== 'fire') f.vy = Math.max(f.vy, (2.2 - up) * 2);
 }

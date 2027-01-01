@@ -7,11 +7,12 @@ import { U, height, smooth } from './gfx.js';
 import { done } from './goals.js';
 import { now } from './now.js';
 import { game } from './saved.js';
+import { underSlab } from './solids.js';
 import { dummy, eye, inst, renderer, scene, slope, tint } from './stage.js';
 
 now.fields = [];
 now.grass = null;
-export const free = (x, z) => X.mask(x, z, 0) < 40 && X.mask(x, z, 1) < 60 && X.mask(x, z, 2) < 50;
+export const free = (x, z) => X.mask(x, z, 0) < 40 && X.mask(x, z, 1) < 60 && X.mask(x, z, 2) < 50 && !underSlab(x, z);
 now.trees = [];
 now.rocks = [];
 now.tufts = null;
@@ -41,6 +42,10 @@ function showPlants(by) {
 /* A rock rests on the lowest ground under it: on a slope it must not hang in the air. r: half its width. */
 const lowest = (x, z, r) =>
   Math.min(...[0, 1, 2, 3, 4, 5].map((i) => height(x + Math.cos(i * 1.047) * r, z + Math.sin(i * 1.047) * r)));
+const lowPlant = (u) => {
+  const own = X.CLIMATES[game.cl].u;
+  return own ? own[(u * own.length) | 0] : u < 0.4 ? 'bush' : u < 0.7 ? 'fern' : 'plant';
+};
 export function plantAll() {
   for (const v of now.fields) v.dispose();
   now.fields = [];
@@ -54,21 +59,26 @@ export function plantAll() {
   let a = 0,
     b = 0,
     c = 0;
-  for (let i = 0; i < 7000; i++) {
-    const x = (r() - 0.5) * 420,
-      z = (r() - 0.5) * 420,
+  /* The first 7000 tries never change: the trees of the first land stay where they are when the world grows. */
+  const wide = X.SIZE / 440,
+    most = 1 + (wide - 1) * 1.5;
+  for (let i = 0; i < 7000 * wide * wide; i++) {
+    const over = i < 7000 ? 420 : X.SIZE - 20,
+      x = (r() - 0.5) * over,
+      z = (r() - 0.5) * over,
       q = r(),
       t = r(),
       u = r(),
       h = height(x, z);
     if (h < 0.3 && q < 0.94) continue;
+    if (i >= 7000 && Math.abs(x) < 210 && Math.abs(z) < 210) continue;
     const sl = slope(x, z),
       d = X.mask(x, z, 3) / 255,
       g = X.nz(x / 105, z / 105 + 0.6),
       id = Math.round(x) + '_' + Math.round(z);
     if (
       q < 0.4 &&
-      a < 330 &&
+      a < 330 * most &&
       h > 2.4 &&
       sl < 0.6 &&
       free(x, z) &&
@@ -86,14 +96,8 @@ export function plantAll() {
       put(k, v);
       now.trees.push(v);
       a++;
-    } else if (q < 0.62 && b < 420 && h > 1.9 && sl < 0.8 && free(x, z) && t < d * 0.9) {
-      const k = X.CLIMATES[game.cl].u
-        ? X.CLIMATES[game.cl].u[(u * X.CLIMATES[game.cl].u.length) | 0]
-        : u < 0.4
-          ? 'bush'
-          : u < 0.7
-            ? 'fern'
-            : 'plant';
+    } else if (q < 0.62 && b < 420 * most && h > 1.9 && sl < 0.8 && free(x, z) && t < d * 0.9) {
+      const k = lowPlant(u);
       put(k, {
         x,
         z,
@@ -102,7 +106,7 @@ export function plantAll() {
         s: ((0.7 + u * 0.5) * (k === 'bush' ? 1.5 : k === 'banana' ? 2.6 : 0.9)) / NA.info(k).h,
       });
       b++;
-    } else if (q > 0.84 && c < 110 && h > -2 && (h < 1.7 || sl > 0.42 || u < 0.07) && sl < 0.75 && free(x, z)) {
+    } else if (q > 0.84 && c < 110 * most && h > -2 && (h < 1.7 || sl > 0.42 || u < 0.07) && sl < 0.75 && free(x, z)) {
       const v = {
         x,
         z,

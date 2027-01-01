@@ -1,7 +1,7 @@
 /* Nothing under, inside or over something else: what may stand where, and putting right the islands arranged before these rules. */
 import * as O from './things.js';
 import * as X from './gfx.js';
-import { height } from './gfx.js';
+import { height, limit } from './gfx.js';
 import { now } from './now.js';
 import { drops } from './parcels.js';
 import { heavy, radiusOf, seat, settle } from './placed.js';
@@ -24,7 +24,7 @@ export function rightGround(t, x = t.x, z = t.z) {
   const d = O.T_[t.k],
     r = radiusOf(t) * 0.8,
     h = height(x, z);
-  if (Math.max(Math.abs(x), Math.abs(z)) > 212) return false;
+  if (Math.max(Math.abs(x), Math.abs(z)) > limit(8)) return false;
   if (d.shore) return h > -1.5 && h < 2.6;
   for (let i = 0; i < 8; i++) {
     const a = x + Math.cos(i * 0.785) * r,
@@ -48,8 +48,8 @@ export function whyNot(t) {
 }
 /** Free of everything, for someone to stand or a parcel to land. */
 export const openAt = (x, z, r = 0.6) =>
-  Math.abs(x) < 214 &&
-  Math.abs(z) < 214 &&
+  Math.abs(x) < limit(6) &&
+  Math.abs(z) < limit(6) &&
   height(x, z) > 1 &&
   slope(x, z) < 0.7 &&
   !game.things.some((t) => Math.hypot(t.x - x, t.z - z) < radiusOf(t) + r) &&

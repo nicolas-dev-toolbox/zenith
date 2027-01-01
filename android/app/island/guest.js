@@ -36,7 +36,7 @@ export async function visitFriend(p) {
   home = pack();
   fade();
   try {
-    await layLand(o.land);
+    await layLand(o.land, o.wide);
     const { things, land, v, ...seen } = o;
     refill({ ...fresh(), ...seen, ob: 99, gift: 0, line: {}, dmg: {} });
     readCards(game.fleet);

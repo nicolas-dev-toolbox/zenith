@@ -63,10 +63,19 @@ export const onPress = (id, f) => {
   };
 };
 export const smooth1 = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-/** Right above the page that is open: seen with it, and never over what it says. */
+/* What is written at the top of the screen: a message comes just under it, in the same column, and covers nothing. */
+const ABOVE = ['lvl', 'todo', 'gauge', 'style', 'hint', 'guest'];
 export function placeMessage() {
-  const page = $('sheet').hidden ? 0 : $('sheet').getBoundingClientRect().top;
-  $('toast').style.bottom = page > 90 ? innerHeight - page + 10 + 'px' : '';
+  const e = $('toast'),
+    page = $('sheet').hidden ? 0 : $('sheet').getBoundingClientRect().top;
+  e.style.bottom = page > 90 ? innerHeight - page + 10 + 'px' : '';
+  const low = Math.max(
+    50,
+    ...ABOVE.map((id) => $(id))
+      .filter((q) => q && !q.hidden && q.offsetHeight && getComputedStyle(q).visibility !== 'hidden')
+      .map((q) => q.getBoundingClientRect().bottom),
+  );
+  e.style.top = $('sheet').hidden ? low - $('hud').getBoundingClientRect().top + 9 + 'px' : '';
 }
 /* One message at a time, each long enough to be read: those that follow wait for their turn, three at most. */
 const messages = [];

@@ -23,6 +23,7 @@ import { quality, size } from './quality.js';
 import { game } from './saved.js';
 import { edge } from './shaping.js';
 import { tone } from './sounds.js';
+import { showSpot } from './spots.js';
 import { TIER, alt, ambient, camera, eye, lim, renderer, scene, sun } from './stage.js';
 import { showStopover } from './stopover.js';
 import { unforeseen } from './surprises.js';
@@ -435,6 +436,7 @@ export function tick(ms) {
   }
   for (const h of [hero]) if (h.g && now.flight) h.g.visible = false;
   refreshGround();
+  showSpot(dt);
   compass(t);
   moveSigns();
   ambience(dt);

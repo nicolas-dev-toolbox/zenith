@@ -1,6 +1,7 @@
 // Objects of the island: shapes made here, no image to download.
 import * as T from 'three';
 import { ARCH } from './buildings.js';
+import { FROM, MORE, SHAPES } from './souvenirs.js';
 const C = new T.Color(),
   V = new T.Vector3();
 /* Material from the colour, when the shape does not say. */
@@ -224,7 +225,7 @@ export function geometry(k, l = 1) {
   const b = new Build(),
     f = ARCH[ALIAS[k] || k];
   if (f) f(b, l);
-  else MAKE[k](b, l);
+  else (MAKE[k] || SHAPES[k])(b, l);
   if (l > 1 && T_[k].gr) {
     const s = 1 + (l - 1) * 0.16;
     for (let i = 0; i < b.p.length; i++) b.p[i] *= s;
@@ -302,11 +303,13 @@ export function tuft() {
   return g;
 }
 
-/* n name, r rarity 0 to 3, f recipe, rad room taken, h height, sea: placed on water, lum: height of the lamp, max level */
-export const RAR = ['Common', 'Uncommon', 'Rare', 'Epic'],
-  RC = ['#7b8b92', '#2f8f63', '#2f6fd0', '#8b45c9'],
+/* n name, r rarity 0 to 5, f recipe, rad room taken, h height, sea: placed on water, lum: height of the lamp, max level */
+export const RAR = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'],
+  RC = ['#7b8b92', '#2f8f63', '#2f6fd0', '#8b45c9', '#d98a00', '#d6305f'],
   /* The same, darker: for words on the light page. */
-  RT = ['#5c6a71', '#1f7350', '#2a62bd', '#7d3bb8'];
+  RT = ['#5c6a71', '#1f7350', '#2a62bd', '#7d3bb8', '#8a5500', '#b01f4a'];
+/** Chances out of 100 in a parcel, by rarity. */
+export const ODDS = [62, 25, 9, 3.2, 0.7, 0.1];
 export const T_ = {
   pad: { n: 'Stand', r: 0, f: { stone: 6 }, rad: 5, h: 2.5, lum: 3, g: 'Aircraft¦category' },
   helipad: { n: 'Helipad', r: 1, f: { stone: 20, metal: 10 }, rad: 6.2, h: 1, g: 'Aircraft¦category' },
@@ -379,6 +382,7 @@ export const T_ = {
   torii: { n: 'Torii', r: 3, rad: 3, h: 5.2, g: 'Souvenirs' },
   kite: { n: 'Kite', r: 2, rad: 1, h: 15, s: 1, g: 'Souvenirs' },
   balloon: { n: 'Hot-air balloon', r: 3, rad: 3, h: 19, air: 1, g: 'Souvenirs' },
+  ...MORE,
 };
 export const SECRETS = [
   ['lamp', 'rowboat', 'floating'],
@@ -433,4 +437,6 @@ export const CITIES = [
   ['Auckland', -37.01, 174.79, 'rowboat', 'turbine'],
   ['Papeete', -17.56, -149.61, 'rowboat', 'pergola'],
 ];
+/** The souvenir that only this city has. */
+export const onlyFrom = (v) => FROM[v[0]]?.[0];
 export const MATS = { wood: ['Wood', '#a8733f'], stone: ['Stone', '#9a9184'], metal: ['Metal', '#5f7f92'] };

@@ -1,12 +1,16 @@
 // Rendering of the island: land, water, sky, plants. All share the same uniforms, so the same time and weather.
 import * as T from 'three';
 
-export const SIZE = 440,
+/* The world: 440 m wide at first, 220 m more each time the island needs it (resize). A point every 2.5 m. */
+export const STEP = 2.5,
+  WIDEST = 2;
+export let SIZE = 440,
   N = 177,
-  STEP = SIZE / (N - 1),
   MS = 512;
-export const H = new Float32Array(N * N); // height of the land
-export const M = new Uint8Array(MS * MS * 4); // R runway, G path, B shadow at the foot of objects, A plants
+export let H = new Float32Array(N * N); // height of the land
+export let M = new Uint8Array(MS * MS * 4); // R runway, G path, B shadow at the foot of objects, A plants
+/** How far one can go or build from the middle. */
+export const limit = (margin = 4) => SIZE / 2 - margin;
 export const U = {
   uT: { value: 0 },
   uNear: { value: 0 },
@@ -21,6 +25,7 @@ export const U = {
   uHor: { value: new T.Color() },
   uLamps: { value: Array.from({ length: 12 }, () => new T.Vector4(0, -99, 0, 0)) },
   uNoise: { value: null },
+  uSize: { value: 440 },
   uH: { value: null },
   uM: { value: null },
   uGrass: { value: new T.Color() },
@@ -286,13 +291,43 @@ const solid = (o, v, f, h, fh) => {
   return lit(m, v, f, h, fh);
 };
 /* land */
-export const landGeo = new T.PlaneGeometry(SIZE, SIZE, N - 1, N - 1).rotateX(-Math.PI / 2);
-const hB = new Uint8Array(N * N * 4),
-  texHB = new T.DataTexture(hB, N, N);
-texHB.magFilter = texHB.minFilter = T.LinearFilter;
-U.uH.value = texHB;
-const texM = (U.uM.value = new T.DataTexture(M, MS, MS));
-texM.magFilter = texM.minFilter = T.LinearFilter;
+let landGeo, hB, texHB, texM;
+function surfaces() {
+  for (const q of [landGeo, texHB, texM]) q?.dispose();
+  landGeo = new T.PlaneGeometry(SIZE, SIZE, N - 1, N - 1).rotateX(-Math.PI / 2);
+  hB = new Uint8Array(N * N * 4);
+  U.uH.value = texHB = new T.DataTexture(hB, N, N);
+  U.uM.value = texM = new T.DataTexture(M, MS, MS);
+  for (const q of [texHB, texM]) q.magFilter = q.minFilter = T.LinearFilter;
+  U.uSize.value = SIZE;
+}
+surfaces();
+/** More sea around the same land, which stays where it is. wide: 0, 1 or 2. */
+export function resize(wide) {
+  const size = 440 + 220 * Math.max(0, Math.min(WIDEST, wide || 0));
+  if (size === SIZE) return;
+  const was = { H, M, N, MS };
+  SIZE = size;
+  N = SIZE / STEP + 1;
+  MS = (SIZE * 512) / 440;
+  H = new Float32Array(N * N).fill(-11);
+  M = new Uint8Array(MS * MS * 4);
+  for (let i = 3; i < M.length; i += 4) M[i] = 150;
+  const copy = (from, to, a, b, k) => {
+    const c = (b - a) / 2,
+      n = Math.min(a, b);
+    for (let j = 0; j < n; j++) {
+      const row = (Math.max(0, -c) + j) * a + Math.max(0, -c);
+      to.set(from.subarray(row * k, (row + n) * k), ((Math.max(0, c) + j) * b + Math.max(0, c)) * k);
+    }
+  };
+  copy(was.H, H, was.N, N, 1);
+  copy(was.M, M, was.MS, MS, 4);
+  surfaces();
+  land.geometry = landGeo;
+  touchLand();
+  touchMask();
+}
 export function touchLand(normals = true) {
   const p = landGeo.attributes.position,
     n = landGeo.attributes.normal;
@@ -322,7 +357,7 @@ export const land = new T.Mesh(
     'vN=normal;',
     `
   vec2 q=vW.xz;vec4 n1=texture2D(uNoise,q*.031),n2=texture2D(uNoise,q*.15),n3=texture2D(uNoise,q*.61);
-  float h=vW.y,sl=1.-normalize(vN).y;vec4 mk=texture2D(uM,q/${SIZE}.+.5);
+  float h=vW.y,sl=1.-normalize(vN).y;vec4 mk=texture2D(uM,q/uSize+.5);
   float nr=1.-smoothstep(25.,190.,distance(cameraPosition,vW));vec3 dg=mix(mt(7.,q*.052),mt(7.,q*.31),.55*nr),dh=mt(8.,q*.047);vec3 gr=mix(uGrass,uGrass2,smoothstep(.3,.7,n1.r*.6+n2.g*.4));gr*=mix(vec3(.92),mix(dg,dh,smoothstep(.45,.7,n1.g)*.6),.45);
   float st=texture2D(uNoise,vec2(h*.055+n1.g*.25,q.x*.011+q.y*.007)).r;
   vec3 an=pow(abs(normalize(vN)),vec3(3.));an/=an.x+an.y+an.z;vec3 rt=mt(9.,vW.zy*.085)*an.x+mt(9.,q*.085)*an.y+mt(9.,vW.xy*.085)*an.z,rf=mt(9.,vW.zy*.33)*an.x+mt(9.,q*.33)*an.y+mt(9.,vW.xy*.33)*an.z;rt=mix(rt,rt*rf,nr*.6);vec3 ro=mix(uRock2,uRock,smoothstep(.32,.66,st*.72+n3.g*.3))*rt;
@@ -341,7 +376,7 @@ export const land = new T.Mesh(
   if(h<0.)c*=mix(1.,.62,min(1.,-h*.16));
   diffuseColor.rgb=c;vLv=lv;gH=dot(mix(mix(mix(dg,ds,sd),rt,rk*(1.-sd*.6)),da,as),vec3(.33));gK=nr*mix(.03,.11,rk);`,
     'varying vec3 vN;',
-    `varying vec3 vN;uniform sampler2D uM;uniform vec3 uGrass,uGrass2,uRock,uRock2,uSand;uniform vec3 uRun;uniform float uLava,uStar;float vLv=0.,vStar=0.;`,
+    `varying vec3 vN;uniform float uSize;uniform sampler2D uM;uniform vec3 uGrass,uGrass2,uRock,uRock2,uSand;uniform vec3 uRun;uniform float uLava,uStar;float vLv=0.,vStar=0.;`,
   ),
 );
 {
@@ -367,8 +402,8 @@ export const water = new T.Mesh(
     depthWrite: false,
     vertexShader:
       'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
-    fragmentShader: `uniform float uT,uWind,uNight,uRain,uCloud,uPlk;uniform vec3 uSun,uSunCol,uTop,uHor,uShal,uDeep;uniform sampler2D uNoise,uH;uniform vec4 uLamps[12];varying vec3 w;
-  void main(){vec2 uv=w.xz/${SIZE}.+.5;float e=max(abs(uv.x-.5),abs(uv.y-.5));float g=texture2D(uH,uv).r*255./16.-12.;g=mix(g,-12.,smoothstep(.46,.5,e));float d=-g;
+    fragmentShader: `uniform float uSize,uT,uWind,uNight,uRain,uCloud,uPlk;uniform vec3 uSun,uSunCol,uTop,uHor,uShal,uDeep;uniform sampler2D uNoise,uH;uniform vec4 uLamps[12];varying vec3 w;
+  void main(){vec2 uv=w.xz/uSize+.5;float e=max(abs(uv.x-.5),abs(uv.y-.5));float g=texture2D(uH,uv).r*255./16.-12.;g=mix(g,-12.,smoothstep(.46,.5,e));float d=-g;
   vec3 V=normalize(cameraPosition-w);float far=smoothstep(150.,1200.,distance(cameraPosition,w));
   vec2 a=texture2D(uNoise,w.xz*.028+vec2(uT*.014,uT*.009)).rg,b=texture2D(uNoise,w.xz*.09-vec2(uT*.021,-uT*.017)).rg,c2=texture2D(uNoise,w.xz*.31+vec2(uT*.05,-uT*.04)).rg;
   vec2 s=((a-.5)*.7+(b-.5)*.55+(c2-.5)*.3*(1.+uRain*2.))*(.35+uWind*.5)*(1.-far*.8);vec3 n=normalize(vec3(s.x,1.,s.y));

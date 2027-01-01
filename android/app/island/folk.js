@@ -35,8 +35,7 @@ const WISHES = [
   ['planter', 'museum'],
 ];
 const WHO = ['Noah', 'Ines', 'Sami'];
-const reach = (b) => O.T_[b].rad + 13;
-const granted = ([a, b]) => near(a, b, reach(b));
+const granted = ([a, b]) => near(a, b);
 /** A wish that can be granted today, and is not already. */
 export function newWish() {
   if (game.ob < GOALS.length) return;

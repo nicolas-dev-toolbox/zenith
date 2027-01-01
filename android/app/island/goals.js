@@ -6,7 +6,7 @@ import { player } from './character.js';
 import { CIRCUITS } from './circuits.js';
 import { findsHtml } from './finds.js';
 import { checkWish, friendsHtml, newWish, tellWish, wish, wishTitle } from './folk.js';
-import { height } from './gfx.js';
+import { height, limit } from './gfx.js';
 import { svg } from './icons.js';
 import { level } from './level.js';
 import { washed } from './looks.js';
@@ -15,6 +15,7 @@ import { canFit } from './museum-work.js';
 import { EXPO, PIECES } from './museum.js';
 import { showCollection, view } from './my-aircraft.js';
 import { now } from './now.js';
+import { openAt } from './order.js';
 import { can, closeSheet, panel } from './panels.js';
 import { drops, gift, grounded, roll, someMaterials } from './parcels.js';
 import { anyNews } from './places.js';
@@ -24,13 +25,16 @@ import { away, back } from './routes.js';
 import { game, save } from './saved.js';
 import { PANELS } from './sheets.js';
 import { chime, sound, tone } from './sounds.js';
-import { alt } from './stage.js';
+import { reach } from './spots.js';
+import { alt, slope } from './stage.js';
 import { SURPRISES } from './surprises.js';
 import { PRODUCES, nextCost } from './works.js';
 
 /* Notebook: one goal at a time, always with an arrow, and what it brings */
-export const near = (a, b, d) =>
-  game.things.some((x) => x.k === a && game.things.some((y) => y.k === b && Math.hypot(x.x - y.x, x.z - y.z) < d));
+export const near = (a, b) =>
+  game.things.some(
+    (x) => x.k === a && game.things.some((y) => y.k === b && Math.hypot(x.x - y.x, x.z - y.z) < reach(y)),
+  );
 export const countOf = (k) => game.things.filter((t) => t.k === k).length;
 export const nearest = (L) => {
   let b = null,
@@ -63,6 +67,26 @@ export const whereIs = (f) => () => {
 export const ride = () => nearest(game.things.filter((t) => t.e && EXPO[t.e].mine && !away(t.e)));
 export const seaView = (t) =>
   [0, 1, 2, 3, 4, 5, 6, 7].some((i) => alt(t.x + Math.cos(i * 0.785) * 20, t.z + Math.sin(i * 0.785) * 20) < 0);
+const inSpot = (t, p) => p && Math.hypot(t.x - p.x, t.z - p.z) < 9;
+/* The highest place where something can stand. */
+function highest() {
+  let best = null;
+  for (let x = -limit(); x < limit(); x += 6)
+    for (let z = -limit(); z < limit(); z += 6) {
+      const h = height(x, z);
+      if (h > (best?.h ?? 4) && slope(x, z) < 0.45) best = { x, z, h };
+    }
+  return best;
+}
+/* The nearest place from where the sea is seen. */
+function shore() {
+  for (let i = 1; i < 900; i++) {
+    const x = player.x + Math.cos(i * 2.4) * Math.sqrt(i) * 5,
+      z = player.z + Math.sin(i * 2.4) * Math.sqrt(i) * 5;
+    if (height(x, z) > 1.8 && seaView({ x, z }) && openAt(x, z, 4)) return { x, z };
+  }
+  return null;
+}
 export const GOALS = [
   {
     t: 'Create your airline',
@@ -207,7 +231,8 @@ export const GOALS = [
   {
     t: 'Put a lamp near the pier',
     who: 'Mado',
-    ok: () => near('lamp', 'pier', 20),
+    by: ['lamp', 'pier'],
+    ok: () => near('lamp', 'pier'),
     go: () => panel('build'),
     r: 'mill',
     say: ['A lamp near the pier would be reassuring in the evening.'],
@@ -215,7 +240,9 @@ export const GOALS = [
   {
     t: 'Plant a flag up high',
     who: 'Noah',
-    ok: () => game.things.some((t) => t.k === 'flag' && height(t.x, t.z) > 18),
+    what: 'flag',
+    place: highest,
+    ok: () => game.things.some((t) => t.k === 'flag' && (height(t.x, t.z) > 18 || inSpot(t, highest()))),
     go: () => panel('build'),
     r: 'fountain',
     say: ['A flag at the very top would be seen from afar!'],
@@ -230,6 +257,8 @@ export const GOALS = [
   {
     t: 'Put a bench facing the sea',
     who: 'Ines',
+    what: 'bench',
+    place: shore,
     ok: () => game.things.some((t) => t.k === 'bench' && seaView(t)),
     go: () => panel('build'),
     r: 'lighthouse',

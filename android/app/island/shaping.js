@@ -3,7 +3,7 @@ import * as X from './gfx.js';
 import { $, TAU, rand, toast } from './base.js';
 import { switchView } from './character.js';
 import { ground, select } from './gestures.js';
-import { H, M, N, SIZE, STEP, height, smooth } from './gfx.js';
+import { H, M, N, SIZE, STEP, WIDEST, height, limit, resize, smooth } from './gfx.js';
 import { quest } from './goals.js';
 import { now } from './now.js';
 import { closeSheet } from './panels.js';
@@ -157,7 +157,7 @@ export function stroke(p, first) {
       if (d > 1) continue;
       const w = (1 - d * d) ** 2,
         k = i + j * N,
-        e = smooth(220, 200, Math.max(Math.abs(i * STEP - SIZE / 2), Math.abs(j * STEP - SIZE / 2)));
+        e = smooth(limit(0), limit(20), Math.max(Math.abs(i * STEP - SIZE / 2), Math.abs(j * STEP - SIZE / 2)));
       if (now.tool === 'up') H[k] = Math.min(46, H[k] + w * 0.85 * e * (H[k] < -1 ? 2.2 : 1));
       else if (now.tool === 'down') H[k] = Math.max(-11, H[k] - w * 0.85);
       else H[k] += (av - H[k]) * w * 0.35;
@@ -275,47 +275,42 @@ export function marks() {
 }
 /* Aircraft */
 /* The island gains land: always new ground in the sea around it, on the side and with the landscape chosen. */
-const D = Math.SQRT1_2;
-export const SIDES = [
-  ['North', 0, -1],
-  ['North-east', D, -D],
-  ['East', 1, 0],
-  ['South-east', D, D],
-  ['South', 0, 1],
-  ['South-west', -D, D],
-  ['West', -1, 0],
-  ['North-west', -D, -D],
-];
 export const SHAPES = {
   beach: ['Beach', 'Sand, just above the water'],
   hill: ['Hill', 'One more height'],
   forest: ['Forest', 'Flat and thickly wooded'],
   islet: ['Islet', 'Separate, reached by a ford'],
 };
-now.extension = [2, 'beach'];
-/** Where the new land goes: its centre beyond the present coast, its size, and the share of it that is sea today. */
-export function plot(s, k) {
-  const [, dx, dz] = SIDES[s],
-    edge = 168 / Math.max(Math.abs(dx), Math.abs(dz)),
-    rr = k === 'islet' ? 34 : 46;
-  let coast = 30;
-  while (coast < edge + 30 && height(dx * coast, dz * coast) > 0.6) coast += 3;
-  const away = Math.min(edge, coast + (k === 'islet' ? 46 : 32)),
-    drift = 26 * Math.sin((game.cap.land || 0) * 2);
-  const p = { dx, dz, rr, coast, cx: dx * away - dz * drift, cz: dz * away + dx * drift };
-  const lim = (v) => Math.max(-172, Math.min(172, v));
-  p.cx = lim(p.cx);
-  p.cz = lim(p.cz);
-  let sea = 0,
-    all = 0;
-  for (let x = -60; x <= 60; x += 8)
-    for (let z = -60; z <= 60; z += 8)
-      if (away01(p, p.cx + x, p.cz + z) < 1) {
-        all++;
-        if (height(p.cx + x, p.cz + z) < 0.6) sea++;
+now.extension = [0, 'beach'];
+/** Every place where land can be added: in the sea, against any coast, those of the pieces already added included. */
+export function plots(k) {
+  const rr = k === 'islet' ? 34 : 46,
+    gap = k === 'islet' ? 24 : 4,
+    edge = 220 + 110 * WIDEST - rr - 22,
+    coast = [],
+    L = [];
+  for (let x = -limit(); x < limit(); x += 8)
+    for (let z = -limit(); z < limit(); z += 8) if (height(x, z) > 0.6) coast.push([x, z]);
+  for (let x = -edge; x <= edge; x += 12)
+    for (let z = -edge; z <= edge; z += 12) {
+      let d = 1e9,
+        at = null;
+      for (const c of coast) {
+        const q = (c[0] - x) ** 2 + (c[1] - z) ** 2;
+        if (q < d) [d, at] = [q, c];
+        if (d < (rr * 0.72 + gap) ** 2) break;
       }
-  p.sea = sea / all;
-  return p;
+      d = Math.sqrt(d);
+      if (d < rr * 0.72 + gap || d > rr * 1.1 + gap) continue;
+      L.push({ cx: x, cz: z, rr, dx: (x - at[0]) / d, dz: (z - at[1]) / d, from: at, far: Math.hypot(x, z) });
+    }
+  /* The nearest to the middle first, and far enough from each other to be touched on the map. */
+  L.sort((p, q) => p.far - q.far);
+  const wide = Math.max(190, ...L.map((p) => p.far)),
+    kept = [];
+  for (const p of L)
+    if (!kept.some((q) => Math.hypot(p.cx - q.cx, p.cz - q.cz) < Math.max(70, wide * 0.3))) kept.push(p);
+  return kept.sort((p, q) => Math.atan2(p.cx, p.cz) - Math.atan2(q.cx, q.cz));
 }
 /** 0 at the centre of the new land, 1 on its edge: wider along the coast than towards the sea. */
 export const away01 = (p, x, z) => {
@@ -323,16 +318,21 @@ export const away01 = (p, x, z) => {
     b = -(x - p.cx) * p.dz + (z - p.cz) * p.dx;
   return Math.hypot(a, b / 1.35) / p.rr;
 };
-export const hasRoom = (p) => p.sea > 0.3;
 export function extend([s, k]) {
-  const p = plot(s, k),
-    { dx, dz, rr, cx, cz, coast } = p;
+  const p = plots(k)[s];
+  if (!p) return;
+  const { dx, dz, rr, cx, cz, from } = p;
+  /* More sea first, when it goes near the edge of the world. */
+  while (Math.max(Math.abs(cx), Math.abs(cz)) + rr + 22 > limit(0) && (game.wide || 0) < WIDEST) {
+    game.wide = (game.wide || 0) + 1;
+    resize(game.wide);
+  }
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
       const x = i * STEP - SIZE / 2,
         z = j * STEP - SIZE / 2,
-        e = smooth(218, 200, Math.max(Math.abs(x), Math.abs(z))),
-        n = (X.nz(x / 50 + s, z / 50) - 0.5) * 0.5,
+        e = smooth(limit(2), limit(20), Math.max(Math.abs(x), Math.abs(z))),
+        n = (X.nz(x / 50 + cx / 9, z / 50) - 0.5) * 0.5,
         d = away01(p, x, z) + n,
         q = i + j * N;
       if (d > 1.5) continue;
@@ -352,8 +352,8 @@ export function extend([s, k]) {
     }
   /* A way on foot, whatever the gap: a ford to the islet, a strip of sand to the rest. */
   for (let t = 0; t <= 1; t += 0.02) {
-    const x = dx * (coast - 6) * (1 - t) + cx * t,
-      z = dz * (coast - 6) * (1 - t) + cz * t,
+    const x = (from[0] - dx * 6) * (1 - t) + cx * t,
+      z = (from[1] - dz * 6) * (1 - t) + cz * t,
       top = k === 'islet' ? 0.35 : 1.5;
     for (let j = -3; j < 4; j++)
       for (let i = -3; i < 4; i++) {
@@ -371,8 +371,8 @@ export function extend([s, k]) {
   closeSheet();
   switchView('above');
   Object.assign(eye, {
-    tx: cx * 0.8,
-    tz: cz * 0.8,
+    tx: cx * 0.9,
+    tz: cz * 0.9,
     td: 260,
     tp: 0.75,
   });

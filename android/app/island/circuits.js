@@ -14,7 +14,7 @@ import { closeSheet, panel } from './panels.js';
 import { burst } from './particles.js';
 import { challengesHtml, publish, rivals } from './rivals.js';
 import { game, save } from './saved.js';
-import { SHAPES, SIDES, hasRoom, plot } from './shaping.js';
+import { SHAPES, plots } from './shaping.js';
 import { PANELS } from './sheets.js';
 import { chime, tone } from './sounds.js';
 import { scene } from './stage.js';
@@ -333,17 +333,19 @@ export function extensionClick(d) {
   return true;
 }
 PANELS.extend = () => {
-  showSea();
-  const [side, shape] = now.extension,
-    spots = SIDES.map((_, i) => plot(i, shape)),
+  const shape = now.extension[1],
+    spots = plots(shape),
+    side = Math.min(now.extension[0], spots.length - 1),
     p = spots[side],
-    room = hasRoom(p);
+    room = !!p;
+  now.extension[0] = Math.max(0, side);
+  showSea(spots);
   return `<h2>${svg('island')}New land</h2><p>It rises from the sea, next to your island. Nothing you have built moves. Choose where:</p>${landMap(
     p,
     spots
       .map(
         (q, i) =>
-          `<button class="spot ${i === side ? 'on' : ''} ${hasRoom(q) ? '' : 'full'}" data-side="${i}" style="${onMap({ x: q.cx, z: q.cz })}" aria-label="${SIDES[i][0]}">${svg(i === side ? 'check' : 'add')}</button>`,
+          `<button class="spot ${i === side ? 'on' : ''} " data-side="${i}" style="${onMap({ x: q.cx, z: q.cz })}" aria-label="${PHR('Place {0}', i + 1)}">${svg(i === side ? 'check' : 'add')}</button>`,
       )
       .join(''),
   )}<h3>With what?</h3><div class="mt">${Object.entries(SHAPES)
@@ -353,5 +355,5 @@ PANELS.extend = () => {
     )
     .join(
       '',
-    )}</div>${room ? '' : '<p class="nt">There is no sea left on this side: choose another one.</p>'}<div class="gb"><button class="btn" id="exg" ${room ? '' : 'disabled'}>${SIDES[side][0]}: add this land</button></div>`;
+    )}</div>${room ? '' : '<p class="nt">Your island now fills the whole sea.</p>'}<div class="gb"><button class="btn" id="exg" ${room ? '' : 'disabled'}>Add this land</button></div>`;
 };

@@ -3,7 +3,7 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { footstep } from './ambience.js';
 import { $, TAU, pick, rand, smooth1 } from './base.js';
-import { floorAt, hero, islanders, obstacles, outside, play, player, push } from './character.js';
+import { floorAt, hero, islanders, obstacles, play, player, push } from './character.js';
 import { styleOf } from './fleet.js';
 import { U, height, mask } from './gfx.js';
 import { shown } from './models.js';
@@ -14,6 +14,7 @@ import { puff } from './particles.js';
 import { groups, radiusOf, solidT } from './placed.js';
 import { clock } from './routes.js';
 import { game } from './saved.js';
+import { outside } from './solids.js';
 import { playSound, tone } from './sounds.js';
 import { alt, dummy, eye, inst, lim, scene, slope, tint } from './stage.js';
 import { ready } from './works.js';
@@ -265,7 +266,7 @@ export function air(t, dt) {
   if (a === 2 && rand() < dt * 30)
     puff(x, y + 5 + rand() * 9, z, w * 3, -1.8, rand() * 2 - 1, pick(['#f7b7cf', '#ffd9e6', '#f090b4']), 0.62, 9);
   if (a === 3 && rand() < dt * 18 * (0.15 + U.uNight.value)) {
-    const h = height(Math.max(-218, Math.min(218, x)), Math.max(-218, Math.min(218, z)));
+    const h = height(x, z);
     if (h > 0) puff(x, h + 1 + rand() * 4, z, rand() - 0.5, 0.3, rand() - 0.5, '#e6ff8a', 0.75, 3.5);
   }
   if (a === 4 && rand() < dt * 16) puff(x, y + rand() * 8, z, w, 1.6, 0, '#d6f6ff', 1.3, 8, 0, 0.5);

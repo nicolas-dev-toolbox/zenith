@@ -9,8 +9,8 @@ import { aroundFinds } from './finds.js';
 import { leaveFlight, lever, takeoff } from './flight.js';
 import { smallTalk, tellWish, wish } from './folk.js';
 import { select, tap } from './gestures.js';
-import { U, height } from './gfx.js';
-import { done, goalNow, happened, nearest, talk, todo, whereIs } from './goals.js';
+import { U, height, limit } from './gfx.js';
+import { done, goalNow, happened, nearest, talk, todo } from './goals.js';
 import { homeward, threshold } from './hints.js';
 import { level } from './level.js';
 import { people } from './life.js';
@@ -23,14 +23,16 @@ import { now } from './now.js';
 import { openAt } from './order.js';
 import { closeSheet, flyClick, panel } from './panels.js';
 import { drops, endShot, grounded, openCrate } from './parcels.js';
-import { radiusOf, solidT, wall, walls } from './placed.js';
+import { radiusOf, solidT } from './placed.js';
 import { PLACES, enter, placeOf } from './places.js';
 import { ROOMS, room } from './rooms.js';
 import { away, clock } from './routes.js';
 import { game } from './saved.js';
 import { history, undoUi } from './shaping.js';
 import { isInside } from './shelter.js';
+import { outside, slabAt, wall } from './solids.js';
 import { sound } from './sounds.js';
+import { spotArrow } from './spots.js';
 import { alt, camera, eye, fovs, pointA, pointB, scene } from './stage.js';
 import { aroundStopover, stopover } from './stopover.js';
 import { job } from './surprises.js';
@@ -435,7 +437,9 @@ export function enterHall(page = 'cards') {
   fade();
   if (page === 'cards') happened('hall');
 }
-export function leaveHall() {
+/** stay: the page that is being opened remains. */
+export function leaveHall(stay) {
+  if (now.sheet && stay !== 1) closeSheet();
   const q = player.out || [0, 0],
     s = spotNear(q[0], q[1]);
   Object.assign(player, {
@@ -461,26 +465,6 @@ export const fade = () => {
     }),
   );
 };
-/* A building stops at its walls, not at a circle: out by the nearest side. */
-export function outside(x, z, m = 0.5) {
-  for (const w of walls()) {
-    const dx = x - w.x,
-      dz = z - w.z;
-    if (Math.abs(dx) > w.R + 2 || Math.abs(dz) > w.R + 2 || w.b[1] < 0.5) continue;
-    let u = dx * w.c - dz * w.s,
-      v = dx * w.s + dz * w.c;
-    const s = [u - w.a[0] + m, w.b[0] + m - u, v - w.a[2] + m, w.b[2] + m - v],
-      least = Math.min(...s);
-    if (least <= 0) continue;
-    if (least === s[0]) u = w.a[0] - m;
-    else if (least === s[1]) u = w.b[0] + m;
-    else if (least === s[2]) v = w.a[2] - m;
-    else v = w.b[2] + m;
-    x = w.x + u * w.c + v * w.s;
-    z = w.z - u * w.s + v * w.c;
-  }
-  return [x, z];
-}
 /* Slides along obstacles instead of sticking to them. */
 export function push(x, z, L) {
   for (const [ox, oz, r] of L) {
@@ -542,8 +526,10 @@ export const floorAt = (x, z) => {
       if (Math.abs(u) < 1.5 && v > -0.6 && v < 17.3) h = Math.max(h, 1.15);
     }
     if (t.k === 'pad' && !t.in && r < radiusOf(t)) h = Math.max(h, t.y + 0.3);
-    if (t.k === 'helipad' && r < 6) h = Math.max(h, t.y + 0.2);
   }
+  /* The slab of a building, a terrace, a step. */
+  const slab = slabAt(x, z);
+  if (slab !== null && slab - h < 2.5) h = Math.max(h, slab);
   return h;
 };
 function cameraBehind(dt) {
@@ -574,6 +560,16 @@ function seated(dt) {
   if (hero.g) hero.g.rotation.y = player.a;
   hero.mx?.update(dt);
   return true;
+}
+/* In small steps: a slow phone does not jump over a wall. */
+function aroundWalls(x, z) {
+  if (now.view === 'hall') return [x, z];
+  const n = Math.ceil(Math.hypot(x - player.x, z - player.z) / 0.2) || 1,
+    dx = (x - player.x) / n,
+    dz = (z - player.z) / n;
+  let at = [player.x, player.z];
+  for (let i = 0; i < n; i++) at = outside(at[0] + dx, at[1] + dz);
+  return at;
 }
 export function walk(dt) {
   if (player.seat && seated(dt)) return;
@@ -612,15 +608,15 @@ export function walk(dt) {
   if (player.v > 0.15) {
     let x = player.x + Math.sin(player.a) * player.v * dt,
       z = player.z + Math.cos(player.a) * player.v * dt;
-    [x, z] = push(x, z, obstacles());
-    if (now.view !== 'hall') [x, z] = outside(x, z);
+    [x, z] = aroundWalls(...push(x, z, obstacles()));
     const ok = (x, z) =>
       now.view === 'hall'
         ? Math.abs(x) < HL.W / 2 - 0.9 && z < HL.L0 - 0.8 && z > HL.L1 + 0.9
-        : Math.abs(x) < 216 &&
-          Math.abs(z) < 216 &&
+        : Math.abs(x) < limit() &&
+          Math.abs(z) < limit() &&
           floorAt(x, z) > -0.75 &&
-          floorAt(x, z) - player.y < 0.35 + player.v * dt * 2.4;
+          floorAt(x, z) - player.y < 0.75 + player.v * dt * 2.4 &&
+          height(x, z) - height(player.x, player.z) < 0.35 + player.v * dt * 2.4;
     if (ok(x, z)) {
       player.x = x;
       player.z = z;
@@ -742,8 +738,8 @@ export function guideTo() {
   if (to && !to.open && !to.dead && Math.hypot(to.x - player.x, to.z - player.z) > 7) return to;
   now.sought = null;
   const g = goalNow();
-  if (g) return g.m ? g.m() : null;
-  return wish() ? whereIs((t) => t.k === wish().w[1])() : null;
+  if (g?.m) return g.m();
+  return spotArrow();
 }
 export const runEnd = () => {
   const e = now.flight?.gate || threshold(now.flight ? now.flight.p.m.position : player);

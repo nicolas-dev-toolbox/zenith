@@ -3057,3 +3057,33 @@ small[style] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A message: a line under what is already written at the top, as wide as the column. */
+#hud #toast {
+  left: 12px;
+  right: auto;
+  max-width: calc(100% - 112px);
+  text-align: left;
+  border-radius: 18px;
+  padding: 10px 15px;
+  transform: translate(-16px, 0);
+}
+#hud #toast.on {
+  transform: none;
+}
+#hud.fly #toast {
+  left: 50%;
+  max-width: min(78%, 420px);
+  text-align: center;
+  transform: translate(-50%, -8px);
+}
+#hud.fly #toast.on {
+  transform: translate(-50%, 0);
+}
+#hud:has(#sheet:not([hidden])) #toast {
+  left: 50%;
+  transform: translate(-50%, 8px);
+  text-align: center;
+}
+#hud:has(#sheet:not([hidden])) #toast.on {
+  transform: translate(-50%, 0);
+}

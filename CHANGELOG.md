@@ -2,6 +2,15 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.59 (2027-01-01)
+
+- The Island: over sixty new things to collect, one that only its own city has for each destination, and two new rarities: Legendary and Mythic
+- The Island: new land can now be added against any coast, pieces already added included, in a sea four times larger
+- The Island: no more walking through walls, slabs or barrels; trees no longer grow through concrete
+- The Island: when something is asked near a place, a circle shows where; it is counted as soon as it is there
+- The Island: messages no longer cover anything, parcels are rarer, leaving a building closes its menu, land is never shaped from inside
+- The Island: helicopters climb much higher, keep the height you chose, and the way out shows as soon as they are down
+
 ## 1.58 (2027-01-01)
 
 - The Island: flying is easier and more fun. The aircraft no longer stalls, leans towards the next ring, pulls up above the water; helicopters climb higher and hold their place. Can be turned off in the settings

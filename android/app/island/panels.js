@@ -10,7 +10,7 @@ import { takeoff } from './flight.js';
 import { flightsClick } from './flights.js';
 import { APP_PAGES } from './games.js';
 import { allowed, half, select, withNeighbours } from './gestures.js';
-import { height } from './gfx.js';
+import { height, limit } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
 import { button, svg } from './icons.js';
@@ -35,10 +35,11 @@ import { MILESTONES, choose, ownsStyle } from './rewards.js';
 import { rivalsClick } from './rivals.js';
 import { clock, durationText, remindMe, send, unload } from './routes.js';
 import { KEY, game, save } from './saved.js';
-import { TOOLS, extend, hasRoom, keep, plot, snapshot, undo, undoUi } from './shaping.js';
+import { TOOLS, extend, keep, plots, snapshot, undo, undoUi } from './shaping.js';
 import { PANELS } from './sheets.js';
 import { bringIn, isInside, takeOut } from './shelter.js';
 import { chime, playSound, sound } from './sounds.js';
+import { spotFor } from './spots.js';
 import { eye, slope } from './stage.js';
 import { begin } from './start.js';
 import { leave } from './visit.js';
@@ -46,37 +47,51 @@ import { PRODUCES, nextCost, works } from './works.js';
 
 now.sheet = null;
 export const thumbnails = {};
-export const thumbnail = (k) => thumbnails[k] || '';
-export function drawThumbnails() {
-  const r = new T.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      preserveDrawingBuffer: true,
-    }),
+export const thumbnail = (k) => thumbnails[k] || (pen ? drawOne(k) : '');
+/* One renderer for all the pictures, a few at a time so that the island opens at once; the one that is needed now is drawn now. */
+let pen = null;
+function openPen() {
+  const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }),
     s = new T.Scene(),
-    c = new T.PerspectiveCamera(24, 1, 0.1, 200),
-    l = new T.DirectionalLight('#fff2dc', 3),
-    n = new T.MeshLambertMaterial({
-      vertexColors: true,
-      side: T.DoubleSide,
-    });
+    l = new T.DirectionalLight('#fff2dc', 3);
   r.setSize(144, 144, false);
   l.position.set(3, 6, 5);
   s.add(l, new T.HemisphereLight('#fff', '#9fb4bd', 1.9));
-  for (const k in O.T_) {
-    const g = geo(k, k === 'sapling' ? 1 : 1),
-      m = new T.Mesh(g, n);
-    const b = g.boundingSphere;
-    s.add(m);
-    c.position.set(b.center.x + b.radius * 2.5, b.center.y + b.radius * 1.7, b.center.z + b.radius * 3.9);
-    c.lookAt(b.center);
-    r.render(s, c);
-    thumbnails[k] = r.domElement.toDataURL('image/webp', 0.85);
-    s.remove(m);
-  }
-  n.dispose();
-  r.dispose();
-  r.forceContextLoss();
+  pen = {
+    r,
+    s,
+    c: new T.PerspectiveCamera(24, 1, 0.1, 200),
+    n: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  };
+}
+function drawOne(k) {
+  const { r, s, c, n } = pen,
+    g = geo(k, 1),
+    m = new T.Mesh(g, n),
+    b = g.boundingSphere;
+  s.add(m);
+  c.position.set(b.center.x + b.radius * 2.5, b.center.y + b.radius * 1.7, b.center.z + b.radius * 3.9);
+  c.lookAt(b.center);
+  r.render(s, c);
+  thumbnails[k] = r.domElement.toDataURL('image/webp', 0.85);
+  s.remove(m);
+  return thumbnails[k];
+}
+export function drawThumbnails() {
+  openPen();
+  const left = Object.keys(O.T_),
+    some = () => {
+      for (const end = performance.now() + 8; left.length && performance.now() < end;) {
+        const k = left.shift();
+        if (!thumbnails[k]) drawOne(k);
+      }
+      if (left.length) return setTimeout(some, 30);
+      pen.n.dispose();
+      pen.r.dispose();
+      pen.r.forceContextLoss();
+      pen = null;
+    };
+  some();
 }
 export const cost = (f) =>
   Object.entries(f)
@@ -258,6 +273,8 @@ export function panel(k) {
   now.sheet = k;
   stick.x = stick.y = 0;
   player.goal = null;
+  /* What is done on the island is done while seeing it, never from a room. */
+  if (['terrain', 'extend'].includes(k) && now.view === 'hall') leaveHall(1);
   if (SIDE_BY_SIDE.includes(k) && now.view === 'foot') switchView('above');
   if (k === 'brand') {
     expose();
@@ -276,7 +293,7 @@ export function panel(k) {
       eye.ty = eye.yaw = (t.r || 0) + 1.25;
     }
   }
-  const show = showcase(k) && (now.view === 'hall' && leaveHall(), showcase(k));
+  const show = showcase(k) && (now.view === 'hall' && leaveHall(1), showcase(k));
   if (show) {
     now.view = 'foot';
     hud();
@@ -326,6 +343,7 @@ export function closeSheet() {
   if (cr) expose();
   now.tool = null;
   $('sheet').hidden = true;
+  placeMessage();
   undoUi();
   if (game.mat) todo();
 }
@@ -468,6 +486,7 @@ $('sheet').onclick = (e) => {
   }
   if (b.id === 'mv') {
     closeSheet();
+    if (now.view === 'hall') leaveHall();
     switchView('above');
     return toast('Tap an object, then drag it');
   }
@@ -587,7 +606,10 @@ export function put(k, near) {
     happened('craft');
   }
   closeSheet();
+  if (now.view === 'hall') leaveHall();
   if (now.view === 'foot') switchView('above');
+  /* What is asked for goes where it is asked: nothing to guess. */
+  near ||= spotFor(k);
   const d = O.T_[k];
   let x = eye.tx,
     z = eye.tz;
@@ -596,7 +618,7 @@ export function put(k, near) {
       r = Math.sqrt(i) * 4.5,
       X1 = eye.tx + Math.cos(a) * r,
       Z1 = eye.tz + Math.sin(a) * r;
-    if (Math.abs(X1) > 205 || Math.abs(Z1) > 205) continue;
+    if (Math.abs(X1) > limit(15) || Math.abs(Z1) > limit(15)) continue;
     const h = height(X1, Z1),
       clear = !game.things.some((t) => Math.hypot(t.x - X1, t.z - Z1) < radiusOf(t) + d.rad);
     if (
@@ -871,7 +893,7 @@ function islandClick(d, b) {
     return true;
   }
   if (b.id === 'exg') {
-    if (!game.pts || !hasRoom(plot(...now.extension))) return true;
+    if (!game.pts || !plots(now.extension[1])[now.extension[0]]) return true;
     game.pts--;
     game.cap.land = (game.cap.land || 0) + 1;
     happened('up');

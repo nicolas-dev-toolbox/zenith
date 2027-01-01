@@ -1,6 +1,68 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.59',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'The Island: over sixty new things to collect, one that only its own city has for each destination, and two new rarities: Legendary and Mythic',
+        'The Island: new land can now be added against any coast, pieces already added included, in a sea four times larger',
+        'The Island: no more walking through walls, slabs or barrels; trees no longer grow through concrete',
+        'The Island: when something is asked near a place, a circle shows where; it is counted as soon as it is there',
+        'The Island: messages no longer cover anything, parcels are rarer, leaving a building closes its menu, land is never shaped from inside',
+        'The Island: helicopters climb much higher, keep the height you chose, and the way out shows as soon as they are down',
+      ],
+      fr: [
+        'L’Île : plus de soixante nouveaux objets à collectionner, dont un souvenir unique par ville, et deux nouvelles raretés : Légendaire et Mythique',
+        'L’Île : les nouvelles terres s’ajoutent contre n’importe quelle côte, y compris celles déjà ajoutées, dans une mer quatre fois plus grande',
+        'L’Île : on ne traverse plus les murs, les dalles ni les barils ; les arbres ne poussent plus à travers le béton',
+        'L’Île : quand on te demande un objet près d’un lieu, un cercle montre où ; c’est validé dès qu’il y est',
+        'L’Île : les messages ne cachent plus rien, les colis sont plus rares, sortir d’un bâtiment ferme son menu, et le terrain ne se modifie plus depuis l’intérieur',
+        'L’Île : les hélicos montent bien plus haut, gardent la hauteur choisie, et « Sortir » s’affiche dès qu’ils sont posés',
+      ],
+      es: [
+        'La Isla: más de sesenta objetos nuevos, un recuerdo único por ciudad y dos rarezas nuevas: Legendario y Mítico',
+        'La Isla: las nuevas tierras se añaden junto a cualquier costa, incluidas las ya añadidas, en un mar cuatro veces mayor',
+        'La Isla: ya no se atraviesan muros, losas ni barriles; los árboles no crecen a través del hormigón',
+        'La Isla: cuando te piden un objeto cerca de un lugar, un círculo muestra dónde; cuenta en cuanto está ahí',
+        'La Isla: los mensajes ya no tapan nada, los paquetes son más raros y salir de un edificio cierra su menú',
+        'La Isla: los helicópteros suben mucho más, mantienen la altura elegida y la salida aparece al posarse',
+      ],
+      de: [
+        'Die Insel: über sechzig neue Dinge zum Sammeln, ein einzigartiges Andenken pro Stadt und zwei neue Seltenheiten: Legendär und Mythisch',
+        'Die Insel: Neues Land lässt sich an jede Küste anfügen, auch an schon ergänztes, in einem viermal größeren Meer',
+        'Die Insel: kein Gehen mehr durch Mauern, Platten oder Fässer; Bäume wachsen nicht mehr durch Beton',
+        'Die Insel: Soll etwas in die Nähe eines Ortes, zeigt ein Kreis, wohin; es zählt, sobald es dort steht',
+        'Die Insel: Meldungen verdecken nichts mehr, Pakete sind seltener, und beim Verlassen eines Gebäudes schließt sich das Menü',
+        'Die Insel: Hubschrauber steigen viel höher, halten die gewählte Höhe, und der Ausstieg erscheint sofort nach dem Aufsetzen',
+      ],
+      it: [
+        'L’Isola: oltre sessanta nuovi oggetti, un ricordo unico per ogni città e due nuove rarità: Leggendario e Mitico',
+        'L’Isola: le nuove terre si aggiungono a qualsiasi costa, anche a quelle già aggiunte, in un mare quattro volte più grande',
+        'L’Isola: non si attraversano più muri, lastre o barili; gli alberi non crescono più nel cemento',
+        'L’Isola: quando serve un oggetto vicino a un luogo, un cerchio mostra dove; conta appena è lì',
+        'L’Isola: i messaggi non coprono più nulla, i pacchi sono più rari e uscire da un edificio chiude il suo menu',
+        'L’Isola: gli elicotteri salgono molto di più, tengono la quota scelta e l’uscita appare appena a terra',
+      ],
+      pt: [
+        'A Ilha: mais de sessenta objetos novos, uma lembrança única por cidade e duas raridades novas: Lendário e Mítico',
+        'A Ilha: as novas terras juntam-se a qualquer costa, incluindo as já acrescentadas, num mar quatro vezes maior',
+        'A Ilha: já não se atravessam paredes, lajes nem barris; as árvores não crescem através do betão',
+        'A Ilha: quando pedem um objeto perto de um lugar, um círculo mostra onde; conta assim que lá estiver',
+        'A Ilha: as mensagens já não tapam nada, as encomendas são mais raras e sair de um edifício fecha o menu',
+        'A Ilha: os helicópteros sobem muito mais, mantêm a altura escolhida e a saída aparece ao pousar',
+      ],
+      nl: [
+        'Het Eiland: meer dan zestig nieuwe voorwerpen, een uniek souvenir per stad en twee nieuwe zeldzaamheden: Legendarisch en Mythisch',
+        'Het Eiland: nieuw land past nu tegen elke kust, ook tegen eerder toegevoegd land, in een vier keer grotere zee',
+        'Het Eiland: niet meer door muren, platen of vaten lopen; bomen groeien niet meer door beton',
+        'Het Eiland: wordt iets bij een plek gevraagd, dan toont een cirkel waar; het telt zodra het er staat',
+        'Het Eiland: berichten bedekken niets meer, pakketten zijn zeldzamer en een gebouw verlaten sluit het menu',
+        'Het Eiland: helikopters stijgen veel hoger, houden de gekozen hoogte vast, en de uitgang verschijnt zodra ze staan',
+      ],
+    },
+  },
+  {
     version: '1.58',
     date: '2027-01-01',
     notes: {

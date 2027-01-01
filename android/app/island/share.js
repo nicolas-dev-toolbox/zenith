@@ -1,10 +1,9 @@
 /* My island for my friends: what they need to walk on it, small enough for a relay. The land travels as what differs from the first one. */
-import { H, M, N, defaultLand } from './gfx.js';
+import { H, M, MS, N, defaultLand, resize } from './gfx.js';
 import { game, toBase64, unbase64 } from './saved.js';
 
-const SIDE = 128,
-  /* What a visitor sees; goals, materials and times stay at home. */
-  SEEN = ['name', 'cn', 'co', 'cl', 'w', 'on', 'lv', 'run', 'fleet', 'mus'],
+/* What a visitor sees; goals, materials and times stay at home. */
+const SEEN = ['name', 'cn', 'co', 'cl', 'w', 'wide', 'on', 'lv', 'run', 'fleet', 'mus'],
   MOST_THINGS = 400;
 
 async function through(stream, bytes) {
@@ -19,6 +18,7 @@ function landDifference() {
   const h = H.slice(),
     m = M.slice(),
     half = (N + 1) >> 1,
+    SIDE = MS / 4,
     out = new Int8Array(half * half + SIDE * SIDE * 4);
   defaultLand();
   for (let j = 0; j < half; j++)
@@ -29,7 +29,7 @@ function landDifference() {
   for (let j = 0; j < SIDE; j++)
     for (let i = 0; i < SIDE; i++)
       for (let c = 0; c < 4; c++) {
-        const k = (i * 4 + j * 4 * 512) * 4 + c;
+        const k = (i * 4 + j * 4 * MS) * 4 + c;
         out[half * half + (i + j * SIDE) * 4 + c] = (m[k] - M[k]) >> 3;
       }
   H.set(h);
@@ -56,9 +56,11 @@ export async function sharedIsland() {
   return o;
 }
 /** Puts the land of a friend under the feet. */
-export async function layLand(land) {
+export async function layLand(land, wide) {
+  resize(wide);
   const d = new Int8Array((await expand(land)).buffer),
     half = (N + 1) >> 1,
+    SIDE = MS / 4,
     at = (i, j) => d[Math.min(half - 1, i) + Math.min(half - 1, j) * half] / 4;
   if (d.length !== half * half + SIDE * SIDE * 4) throw new Error('land');
   defaultLand();
@@ -71,10 +73,10 @@ export async function layLand(land) {
       H[i + j * N] +=
         (at(u, v) * (1 - a) + at(u + 1, v) * a) * (1 - b) + (at(u, v + 1) * (1 - a) + at(u + 1, v + 1) * a) * b;
     }
-  for (let j = 0; j < 512; j++)
-    for (let i = 0; i < 512; i++)
+  for (let j = 0; j < MS; j++)
+    for (let i = 0; i < MS; i++)
       for (let c = 0; c < 4; c++) {
-        const k = (i + j * 512) * 4 + c;
+        const k = (i + j * MS) * 4 + c;
         M[k] = Math.max(0, Math.min(255, M[k] + d[half * half + ((i >> 2) + (j >> 2) * SIDE) * 4 + c] * 8));
       }
 }

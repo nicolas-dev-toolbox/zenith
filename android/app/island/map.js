@@ -2,7 +2,7 @@
 import * as X from './gfx.js';
 import { $, escapeText } from './base.js';
 import { player, switchView } from './character.js';
-import { SIZE, height } from './gfx.js';
+import { SIZE, height, limit } from './gfx.js';
 import { svg } from './icons.js';
 import { seek } from './mado.js';
 import { EXPO } from './museum.js';
@@ -42,8 +42,9 @@ function paint(c, soon) {
     }
   x.putImageData(im, 0, 0);
 }
-/** The island with the sea around it: for the land that is going to rise there. */
-export const showSea = () => (span = SIZE);
+/** The island with the sea around it, as far as the given places. */
+export const showSea = (L) =>
+  (span = 2 * Math.max(190, ...L.map((p) => Math.max(Math.abs(p.cx), Math.abs(p.cz)) + 40)));
 export const onMap = (t) => `--x:${(t.x / span + 0.5).toFixed(3)};--y:${(t.z / span + 0.5).toFixed(3)}`;
 /** The land alone, with what is put over it. */
 export function landMap(soon, over) {
@@ -54,8 +55,9 @@ let marks = [];
 /* Parcels last: they are drawn over the rest. */
 function reach() {
   let far = 120;
-  for (let x = -216; x <= 216; x += 12)
-    for (let z = -216; z <= 216; z += 12) if (height(x, z) > 0.5) far = Math.max(far, Math.abs(x), Math.abs(z));
+  const edge = limit();
+  for (let x = -edge; x <= edge; x += 12)
+    for (let z = -edge; z <= edge; z += 12) if (height(x, z) > 0.5) far = Math.max(far, Math.abs(x), Math.abs(z));
   return Math.min(SIZE, (far + 14) * 2);
 }
 export function islandMap() {

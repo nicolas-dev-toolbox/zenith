@@ -3,7 +3,7 @@ import * as O from './things.js';
 import * as T from 'three';
 import { $, toast } from './base.js';
 import { around, doIt, floorAt, player, switchView } from './character.js';
-import { SIZE, height } from './gfx.js';
+import { SIZE, height, limit } from './gfx.js';
 import { quest } from './goals.js';
 import { now } from './now.js';
 import { whyNot } from './order.js';
@@ -17,6 +17,8 @@ import { shelterAll } from './shelter.js';
 import { sound } from './sounds.js';
 import { alt, camera, canvas, eye, scene } from './stage.js';
 
+/* Within the world, and not on its edge. */
+const within = (v, margin) => Math.max(-limit(margin), Math.min(limit(margin), v));
 now.sel = null;
 now.tool = null;
 now.bsize = 15;
@@ -47,7 +49,8 @@ export function ground(e, water = true) {
         const m = (a + b) / 2,
           X1 = r.o.x + r.v.x * m,
           Z1 = r.o.z + r.v.z * m;
-        r.o.y + r.v.y * m < Math.max(Math.abs(X1) < 219 && Math.abs(Z1) < 219 ? height(X1, Z1) : 0, water ? 0 : -99)
+        r.o.y + r.v.y * m <
+        Math.max(Math.abs(X1) < limit(1) && Math.abs(Z1) < limit(1) ? height(X1, Z1) : 0, water ? 0 : -99)
           ? (b = m)
           : (a = m);
       }
@@ -267,8 +270,8 @@ export const tilt = (dy) => {
 export function carry(o) {
   const g = ground(o);
   if (g) {
-    now.sel.x = half(Math.max(-210, Math.min(210, g.x + now.pinch.dx)));
-    now.sel.z = half(Math.max(-210, Math.min(210, g.z + now.pinch.dz)));
+    now.sel.x = half(within(g.x + now.pinch.dx, 10));
+    now.sel.z = half(within(g.z + now.pinch.dz, 10));
     for (const [t, x, z] of now.group || []) {
       t.x = now.sel.x + x;
       t.z = now.sel.z + z;
@@ -337,8 +340,8 @@ export function pan(dx, dy) {
     v = k / Math.max(0.4, Math.sin(eye.pit)),
     c = Math.cos(eye.yaw),
     s = Math.sin(eye.yaw);
-  eye.tx = Math.max(-200, Math.min(200, eye.tx - dx * c * k - dy * s * v));
-  eye.tz = Math.max(-200, Math.min(200, eye.tz + dx * s * k - dy * c * v));
+  eye.tx = within(eye.tx - dx * c * k - dy * s * v, 20);
+  eye.tz = within(eye.tz + dx * s * k - dy * c * v, 20);
 }
 /* Every frame: the slide after a gesture, and the view that follows when an object is carried to the edge. */
 export function drift(dt) {
