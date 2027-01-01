@@ -558,3 +558,14 @@ def tyres(*R, c=None):
             )
 
     return f
+
+
+def radome(a, c0, c1, c2, **k):
+    """light top, c1 below and on the wings, black radar nose c2"""
+    p = Paint(a, c0, wing=c1)
+    p.below([(0, 0.70), (0.3, 0.74), (0.7, 0.70), (1, 0.5)], c1)
+    t = k.get("t", 0.082)
+    p.poly([(-0.05, -1), (t, -1), (t, 2), (-0.05, 2)], c2)
+    p.nacelles(c1, 0.012)
+    p.blend(c1)
+    return p

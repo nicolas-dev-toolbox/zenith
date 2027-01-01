@@ -2274,7 +2274,19 @@
   "DC4": "tools/series8.py DC4; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
   "DC7": "tools/series8.py DC7; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json (DC-7C)",
   "MA60": "tools/series8.py MA60; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
-  "Y12": "tools/series8.py Y12; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json"
+  "Y12": "tools/series8.py Y12; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "MC23": "tools/series8.py MC23; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json; seats: LauYeeYu/Touchdown",
+  "Q1": "tools/series8.py Q1; planesdb/database general-atomics-mq1-predator.json",
+  "R135": "tools/series8.py R135; dimensions, range and first flight: LauYeeYu/Touchdown; cruise speed 480 kt: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "E737": "tools/series8.py E737; planesdb/database boeing-e7-wedgetail.json",
+  "T33": "tools/series8.py T33; cruise speed and range: Wikipedia copy in akshayakondapalle-png/rag (Lockheed T-33); dimensions and first flight: aviatlas/t-air",
+  "BDOG": "tools/series8.py BDOG; cruise speed 110 kt and range 540 NM: Eurocontrol (alphakilo133/refdata-aircrafts); dimensions and first flight: aviatlas/t-air",
+  "NH90": "tools/series8.py NH90; dimensions, range and first flight: aviatlas/t-air; cruise speed 150 kt: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "PUMA": "tools/series8.py PUMA; dimensions, cruise speed, range and first flight: aviatlas/t-air",
+  "MI2": "tools/series8.py MI2; length of the fuselage, rotor, range and first flight: aviatlas/t-air; cruise speed 100 kt: Eurocontrol (alphakilo133/refdata-aircrafts); length with turning rotors 17.42 m: Russian Wikipedia copy (vinhqdang/wikipedia_analysis ruwiki/text/2891)",
+  "S61": "tools/series8.py S61; dimensions, range and first flight: aviatlas/t-air; cruise speed 120 kt: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "F5": "tools/series8.py F5; dimensions and first flight: aviatlas/t-air; cruise speed 480 kt and range 1,300 NM: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "SBD": "tools/series8.py SBD; planesdb/database douglas-sbd-dauntless.json"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -2416,7 +2428,8 @@
   "tried": "FGMEMBERS (770), fgdata next (100), FlightAirMap, FR24, 194 flightgear repositories, GitHub search by type name, WebSearch. PA34: FGMEMBERS/SenecaII without a licence. PC24: model by helijah on Sketchfab, site blocked. Do not search again before 31/12/2026.",
   "RV6": "drawn in tools/light_aircraft.py and ready (paints: tools/paint_patterns.py), range not found in a readable source: to publish as soon as it is",
   "RV14": "same: drawn, date of the first flight not found",
-  "AA5": "same: drawn, range and first flight not found"
+  "AA5": "same: drawn, range and first flight not found",
+  "E6 RJ85 RJ70 BE99 MD88 MD81 CVLT": "01/01/2027. E6: only photo seen from the front; RJ85, RJ70, BE99: no usable photo seen; MD88, MD81: same shape as the MD-83; CVLT: figures found are those of the piston CV-440"
  },
  "liveries_not_found": {
   "date": "2026-12-31",
@@ -4304,6 +4317,54 @@
   "Y12": {
    "photo": "aviatlas/t-air assets/photos/harbin-y-12.webp; aeroguesser/Aircraft-Library Harbin Y-12 None A11.jpg",
    "checked": "long drooping nose, braced high straight wing, two engines with three blades under it, rectangular windows, fixed gear on stubs, tall fin with a long fillet and a small fin under the tail: compared, all match"
+  },
+  "MC23": {
+   "photo": "aviatlas/t-air assets/photos/irkut-mc-21-300.webp",
+   "checked": "wide round fuselage, rounded nose, two very large engines under a long slim wing with plain raised tips and no winglets, swept fin, low stabiliser: compared, all match"
+  },
+  "Q1": {
+   "photo": "aviatlas/t-air assets/photos/ga-mq-1.webp",
+   "checked": "bulging nose with the camera ball under it, slender tube behind, thin tapered wing in the middle, inverted V tail, two-blade propeller at the very back: compared, all match; no weapons on the model"
+  },
+  "R135": {
+   "photo": "aviatlas/t-air assets/photos/boeing-rc-135.webp",
+   "checked": "long radar nose, fairings on both cheeks, no cabin windows, four large engines under a swept wing, antennas above and below the fuselage, tall fin with a probe at the top: compared, all match"
+  },
+  "E737": {
+   "photo": "nugggy/plane-spotter assets/photos/e7.jpg; aeroguesser/Aircraft-Library Boeing E-7 Wedgetail NC1.jpeg",
+   "checked": "short 737 fuselage without cabin windows, long flat radar on a broad pylon ahead of the fin, two strakes under the tail, two engines, wing without winglets: compared, all match"
+  },
+  "T33": {
+   "photo": "aviatlas/t-air assets/photos/lockheed-t-33a.webp; aeroguesser/Aircraft-Library Canadair CT-133 Silver_Star VT1.jpg",
+   "checked": "straight tapered wing with large tanks at the tips, air intakes on the sides ahead of the wing, long two-seat bubble, rounded fin with a fillet, single round nozzle: compared, all match"
+  },
+  "BDOG": {
+   "photo": "aviatlas/t-air assets/photos/scottish-aviation-bulldog.webp",
+   "checked": "wide bubble over the seats with a rear window, low slightly tapered wing, bare fixed gear with a nose wheel, swept fin with a fillet, two blades: compared, all match"
+  },
+  "NH90": {
+   "photo": "gaetanslrt/alphazuluspotting photos/military/france/french_navy/marine-h (28) (48) (130) (136).jpeg; aviatlas/t-air assets/photos/nhindustries-nh90.webp",
+   "checked": "hull with flat faces widest at mid-height, short nose with the camera ball, steep two-piece windshield, two square windows a side, tall turbine fairing, four blades, tail rotor on the left of a leaning fin, single stabiliser low on the right, sponsons: compared, all match"
+  },
+  "PUMA": {
+   "photo": "aviatlas/t-air assets/photos/airbus-sa330-puma.webp; gaetanslrt/alphazuluspotting photos/military/france/french_army/french_army (1) (4).jpeg",
+   "checked": "blunt nose with chin windows, two round intakes above the windshield, tall gearbox fairing with side exhausts, slim boom, five-blade tail rotor on the right, stabiliser on the left, twin wheels: compared, all match"
+  },
+  "MI2": {
+   "photo": "aviatlas/t-air assets/photos/mil-mi-2.webp",
+   "checked": "egg-shaped cabin, two turbine intakes side by side with a third opening above, three blades, two-blade tail rotor, side tanks, wheels on long open struts: compared, all match"
+  },
+  "S61": {
+   "photo": "aviatlas/t-air assets/photos/sikorsky-sh-3.webp; aeroguesser/Aircraft-Library Sikorsky CH-124 Sea King H9_R18.jpg",
+   "checked": "boat hull, sponsons on short stubs, two intakes above the flight deck, five blades in front and back, tailwheel on a leg, stabiliser high on the right of a leaning fin: compared, all match"
+  },
+  "F5": {
+   "photo": "aviatlas/t-air assets/photos/northrop-f-5e.webp",
+   "checked": "long flat nose with a probe, one seat, small side intakes, leading-edge extensions, short straight-edged wing with rails at the tips, low swept stabiliser, two nozzles: compared, all match; no missiles"
+  },
+  "SBD": {
+   "photo": "aviatlas/t-air assets/photos/douglas-sbd.webp",
+   "checked": "round cowling, long framed greenhouse for two, low wing with rounded tips and dihedral outboard, rounded fin with a long fillet, three blades, tailwheel: compared, all match; no gun or bomb"
   }
  },
  "liveries_compared": {
@@ -4973,7 +5034,6 @@
   "C170": "nose and fin to refine from a photo",
   "C175": "nose too heavy, to refine from a photo",
   "EH10": "drawn then rejected on 29/12/2026: nose and sides too round compared with \"AgustaWestland AW101 Merlin\"",
-  "NH90": "drawing of tools/helicopters.py still too round compared with the photos (hull with edges)",
   "A169": "number of tail rotor blades unreadable on the photos seen",
   "C421": "wing-tip tanks are right for the first series only; the photos seen (421C) have none",
   "BL8 BE23 C320 PA38 LA4 COL3 EN28": "BL8, BE23 and C320 are drawn in tools/series4.py and compared, not published: range (BL8) or year of the first flight (BE23, C320) not found; the others: photos seen in aeroguesser/Aircraft-Library, year of the first flight missing",
@@ -5374,6 +5434,16 @@
      "l": 0.62
     }
    ]
+  },
+  "A4": {
+   "missing": "cruise speed (580 kt at Eurocontrol is the maximum speed; planesdb: not published)",
+   "made": "tools/series8.py A4",
+   "dimensions": [
+    12.22,
+    8.38
+   ],
+   "photo": "aviatlas/t-air assets/photos/douglas-a-4.webp",
+   "checked": "small cropped delta wing, intakes behind the cockpit, stabiliser on a large swept fin, refuelling probe on the right: compared, all match"
   }
  }
 }
