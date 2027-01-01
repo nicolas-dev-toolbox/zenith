@@ -2191,7 +2191,7 @@
   "FGMEMBERS/Albatross": {
    "key": "U16",
    "licence": "GPL-2.0 (COPYING)",
-   "state": "todo",
+   "state": "done",
    "options": "Albatross-set.xml gear=0 length=19.16 span=29.46"
   },
   "FGMEMBERS/MQ-9": {
@@ -2264,7 +2264,17 @@
   "C212": "tools/series7.py C212; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
   "KC2": "tools/series7.py KC2; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
   "E314": "tools/series7.py E314; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
-  "TEX2": "tools/series7.py TEX2; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)"
+  "TEX2": "tools/series7.py TEX2; dimensions, range and first flight: aviatlas/t-air data/aircraft.json, LauYeeYu/Touchdown type_wikidata.json; cruise speed: Eurocontrol (alphakilo133/refdata-aircrafts)",
+  "U16": "FGMEMBERS/Albatross, Albatross-set.xml gear=0 length=19.16 span=29.46; cruise 124 kt, range 2,850 NM, first flight 1947: CHA0S-CORP/SkySpy airframesData.js",
+  "LJ75": "tools/series6.py LJ75; 861 km/h and 3,780 km: Aeropedia, Touchdown; first flight 2012: CHA0S-CORP/SkySpy airframesData.js",
+  "M28": "tools/series3.py M28; LauYeeYu/Touchdown type_wikidata.json",
+  "MD87": "tools/series8.py MD87; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "DOVE": "tools/series8.py DOVE; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "HRON": "tools/series8.py HRON; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "DC4": "tools/series8.py DC4; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "DC7": "tools/series8.py DC7; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json (DC-7C)",
+  "MA60": "tools/series8.py MA60; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json",
+  "Y12": "tools/series8.py Y12; dimensions, cruise speed, range and first flight: aviatlas/t-air data/aircraft.json"
  },
  "derived": {
   "DH8A": "lengthen.py dh8c.glb -2.0 -1.95 6.3 10 -7.5 -1.5 1.5 z; wing_tips.py narrow=6.7,0.93",
@@ -4254,6 +4264,46 @@
   "TEX2": {
    "photo": "github.com/aviatlas/t-air assets/photos/beechcraft-t-6-texan-ii.webp",
    "checked": "four blades, exhausts beside the nose, canopy with a thick frame between the seats, tall fin with little sweep, fin under the tail: compared, all match"
+  },
+  "U16": {
+   "photo": "aeroguesser/Aircraft-Library Grumman HU-16 Albatross B3.jpg; Grumman G-111 Albatross B4.jpg",
+   "checked": "boat hull, two radial engines on a high straight wing, fixed floats, tall fin with a cruciform stabiliser, square windows: compared, all match (wheels folded against the hull)"
+  },
+  "LJ75": {
+   "photo": "efimovnikita/luaw-aircraft-photos LJ75.jpg",
+   "checked": "eight square windows a side, tall canted winglets, T tail, engines on the rear fuselage, long pointed nose: compared, all match"
+  },
+  "M28": {
+   "photo": "aeroguesser/Aircraft-Library PZL-Mielec C-145A Skytruck NC2_2017.jfif",
+   "checked": "braced high straight wing, two engines under it with five blades, two canted fins with cut corners at the ends of a straight stabiliser, fixed gear on stubs, flat belly: compared, all match"
+  },
+  "MD87": {
+   "photo": "aviatlas/t-air assets/photos/mcdonnell-douglas-md-87.webp",
+   "checked": "MD-80 fuselage clearly shorter, two engines on the rear fuselage close to the wing, tall T tail, blade-shaped tail cone, moderately swept low wing, two overwing exits: compared, all match"
+  },
+  "DOVE": {
+   "photo": "aviatlas/t-air assets/photos/dh-dove.webp",
+   "checked": "domed flight deck above the roof line, drooping rounded nose, five large windows a side, two slim in-line engines with three blades, curved fin with a long fillet, low tapered wing: compared, all match; gear up"
+  },
+  "HRON": {
+   "photo": "aviatlas/t-air assets/photos/dh-heron.webp; aeroguesser/Aircraft-Library de_Havilland DH.114 Heron VA8.jpg",
+   "checked": "Dove flight deck and nose on a longer cabin, eight windows, four slim engines with two blades, stabiliser with strong dihedral, rounded fin with a fillet: compared, all match; gear up"
+  },
+  "DC4": {
+   "photo": "aviatlas/t-air assets/photos/douglas-dc-4.webp; aeroguesser/Aircraft-Library Douglas DC-4 None NVA4.jpg",
+   "checked": "blunt rounded nose, round spaced windows, four radial engines with three blades, low wing with dihedral and a straight leading edge, rounded fin with a curved fillet: compared, all match"
+  },
+  "DC7": {
+   "photo": "aviatlas/t-air assets/photos/douglas-dc-7c.webp; aeroguesser/Aircraft-Library Douglas DC-7 None NVA4.png",
+   "checked": "DC-7C: long fuselage with a pointed radar nose, rectangular windows, four radial engines with four blades set far from the fuselage, tall fin with a squared top: compared, all match"
+  },
+  "MA60": {
+   "photo": "aviatlas/t-air assets/photos/xian-ma60.webp; aeroguesser/Aircraft-Library Xi'an MA60 None NA4.JPG",
+   "checked": "long rounded nose, high wing bent outboard of the engines, two long nacelles with four wide blades, small oval windows, tall fin, strake under the tail: compared, all match"
+  },
+  "Y12": {
+   "photo": "aviatlas/t-air assets/photos/harbin-y-12.webp; aeroguesser/Aircraft-Library Harbin Y-12 None A11.jpg",
+   "checked": "long drooping nose, braced high straight wing, two engines with three blades under it, rectangular windows, fixed gear on stubs, tall fin with a long fillet and a small fin under the tail: compared, all match"
   }
  },
  "liveries_compared": {
@@ -4931,8 +4981,7 @@
   "FA7X F900": "engine cowlings drawn inside out (tools/aircraft.py, red in test/gaps.js --images): nothing to see on the render, to be turned over as in tools/series3.py centre()",
   "B721": "photo of aviatlas/t-air (boeing-727-100) shows a 727-200: find another one",
   "B742 B743": "photos of aviatlas/t-air are the same aircraft for both",
-  "R135 B720 E737": "photos seen (aviatlas/t-air, aeroguesser/Aircraft-Library), figures known; to derive from K35R (long nose, cheeks), B703 (shorter, 39.88 m wing) and B737 (antenna)",
-  "M28": "drawn (tools/series3.py, or DH7 of fgdata), but the photos seen only show part of the aircraft: to compare with a full photo"
+  "R135 B720 E737": "photos seen (aviatlas/t-air, aeroguesser/Aircraft-Library), figures known; to derive from K35R (long nose, cheeks), B703 (shorter, 39.88 m wing) and B737 (antenna)"
  },
  "drawn_series4": {
   "note": "drawn with tools/series4.py (YK40, YK42: series3.py); sources of the dimensions and of the figures",
@@ -5176,31 +5225,6 @@
     }
    ]
   },
-  "U16": {
-   "missing": "cruise speed and range (first flight 1949)",
-   "made": "Albatross-set.xml gear=0 length=19.16 span=29.46",
-   "dimensions": [
-    19.16,
-    29.46
-   ],
-   "photo": "aeroguesser/Aircraft-Library Grumman HU-16 Albatross B3.jpg; Grumman G-111 Albatross B4.jpg",
-   "checked": "boat hull, two radial engines on a high straight wing, fixed floats, tall fin with a cruciform stabiliser, square windows: compared, all match (wheels folded against the hull)",
-   "paints": [
-    {
-     "k": "rescue",
-     "n": "White, orange and black",
-     "fr": "Blanc, orange et noir",
-     "d": 1,
-     "l": 1.15
-    },
-    {
-     "k": "navy",
-     "n": "Navy blue and white",
-     "fr": "Bleu marine et blanc",
-     "l": 1.15
-    }
-   ]
-  },
   "BE23": {
    "missing": "first flight (1963 in Wikidata copies, to be confirmed); 206 km/h and 1,482 km: Aircraft-Performance-Database",
    "made": "tools/series4.py BE23",
@@ -5348,31 +5372,6 @@
      "n": "White and lagoon",
      "fr": "Blanc et lagon",
      "l": 0.62
-    }
-   ]
-  },
-  "LJ75": {
-   "missing": "first flight; 861 km/h and 3,780 km: Aeropedia, Touchdown",
-   "made": "tools/series6.py LJ75",
-   "dimensions": [
-    17.56,
-    15.51
-   ],
-   "photo": "efimovnikita/luaw-aircraft-photos LJ75.jpg",
-   "checked": "eight square windows a side, tall canted winglets, T tail, engines on the rear fuselage, long pointed nose: compared, all match",
-   "paints": [
-    {
-     "k": "silver",
-     "n": "Silver and burgundy",
-     "fr": "Argent et bordeaux",
-     "d": 1,
-     "l": 0.98
-    },
-    {
-     "k": "blue",
-     "n": "White and deep blue",
-     "fr": "Blanc et bleu profond",
-     "l": 0.98
     }
    ]
   }
