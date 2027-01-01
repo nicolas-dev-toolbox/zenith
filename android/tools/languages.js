@@ -107,6 +107,8 @@ function translateScript(source, file, dict, onMissing) {
             return cell.join('|');
           })
           .join(';');
+      /* In the Island a single small word is a name used by the code ("up", "in"), unless it is written with a context. */
+      else if (file === 'island.js' && /^[a-z]+$/.test(value)) text = value;
       else text = visible(value, tr);
       if (text !== value) next = quoted(text);
     } else if (token.type.label === 'regexp') {
@@ -194,7 +196,11 @@ function looksLikeText(s) {
   if (!/[A-Za-zÀ-ÿœŒ]{2}/.test(t) || /url\(|^,?\.[a-z]+( |$)/.test(t)) return false;
   if (ignored.has(normal(t)) || ignored.has(normal(s))) return false;
   /* Code of the graphics chip, and a font setting. */
-  if (/\b(varying|uniform|vec[234]|outgoingLight|gl_\w+|discard|float)\b|#(ifdef|include)|px Gabarito|^linear-gradient/.test(t))
+  if (
+    /\b(varying|uniform|vec[234]|outgoingLight|gl_\w+|discard|float)\b|#(ifdef|include)|px Gabarito|^linear-gradient/.test(
+      t,
+    )
+  )
     return false;
   if (/^[a-z0-9_$.#:-]+$/.test(t)) return false;
   if (/^[\w-]+([ .#>[\]=:*()"'-]+[\w-]*)*$/.test(t) && /[=>#[\]{}"]|^\.|\bpx\b|\d(px|deg|em)/.test(t)) return false;

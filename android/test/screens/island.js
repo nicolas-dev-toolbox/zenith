@@ -101,7 +101,10 @@ module.exports = {
     ok('a tap and it is on the runway', await until("$('#throttle') && !$('#throttle').hidden"));
     const lever = JSON.parse(await inside("return JSON.stringify($('#throttle').getBoundingClientRect())"));
     await q.mouse.click(lever.x + 30, lever.y + 8);
-    ok('each name is used once in the page', await inside("const L = $$('[id]').map((e) => e.id); return new Set(L).size === L.length"));
+    ok(
+      'each name is used once in the page',
+      await inside("const L = $$('[id]').map((e) => e.id); return new Set(L).size === L.length"),
+    );
     ok('a line says what to do', await until("!$('#hint').hidden && $('#hint').textContent.length > 5"));
     ok('the throttle moves it', await until("!/^0 km/.test($('#gauge span').textContent.trim())"));
     await snap(q, 'island-flight');
@@ -136,7 +139,12 @@ module.exports = {
     );
     await inside("$('g[data-ci]:not(.no)').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     await inside("$('#gol').click()");
-    ok('sent to a city: its flight on a map', await until("/km/.test($('[data-km]')?.textContent) && $('[data-av]')"));
+    ok(
+      'sent to a city: back to the hangar, where it no longer is',
+      await until("$('[data-mt=mine]') && !$('[data-li=C172]') && !!$('[data-det=R44]')"),
+    );
+    await inside("$('.fr[data-p=flights]').click()");
+    ok('its flight on a map', await until("/km/.test($('[data-km]')?.textContent) && $('[data-av]')"));
     await snap(q, 'island-flights');
     const at = () => inside("return $('[data-av]').getAttribute('transform')");
     const first = await at();
@@ -145,8 +153,8 @@ module.exports = {
     ok('it moves with the time', (await at()) !== first);
     await q.evaluate(() => (Date.now = window.__now));
     await inside("$('.x:not(.up)').click(); $('#ca').click(); $('[data-p=cards]').click()");
-    ok('the fleet opens while it is away', await inside("return !$('#sheet').hidden && !!$('[data-fo=C172]')"));
-    await inside("$('[data-fo=C172]').click(); $('.x:not(.up)').click()");
+    ok('the hangar tells who is flying', await inside("return !$('#sheet').hidden && !!$('.fr[data-p=flights]')"));
+    await inside("$('.x:not(.up)').click()");
     await inside("$('#ca').click(); $('[data-p=museum]').click()");
     await q.waitForTimeout(400);
     const fitted = await inside("return $$('.pg .on').length");
@@ -228,6 +236,12 @@ module.exports = {
     await inside("$('#ca').click(); $('[data-p=build]').click(); $('[data-v=terrain]').click()");
     ok('a way out of the land tools', await inside("return $('#out').offsetHeight > 0"));
     await inside("$('#out').click()");
+    const things = () => inside("return $$('#obj:not([hidden]) [data-o]').length");
+    await inside("$('#ca').click(); $('[data-p=build]').click(); $('[data-put]').click()");
+    ok('an object is placed', await until("!$('#obj').hidden && !!$('#obj [data-o=in]')"));
+    await inside("$('#obj [data-o=in]').click()");
+    ok('and put away, in every language', (await things()) === 0);
+    await inside("$('.x')?.click()");
     await inside("$('#ca').click(); $('[data-p=build]').click()");
     ok('every picture of an object is drawn', await inside("return $$('#sheet img').every((i) => i.src.length > 100)"));
     await inside("$('.x').click()");

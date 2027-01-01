@@ -175,7 +175,7 @@ window.__dbg = {
   },
 };
 
-if (cfg.theme === 'altitude') cfg.theme = 'affiche';
+if (/^altitude$/.test(cfg.theme)) cfg.theme = 'affiche';
 
 if (
   !THEMES.some(function (t) {

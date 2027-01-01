@@ -894,7 +894,7 @@ export function land(good) {
 /* The throttle: pushed, it stays where it is left. */
 export const flapsUi = () => {
   const n = now.flight?.flaps || 0;
-  $('fl').lastChild.textContent = ['in', '1', '2'][n];
+  $('fl').lastChild.textContent = ['in¦flaps', '1', '2'][n];
   $('fl').classList.toggle('on', n > 0);
 };
 onPress('off', () => land(1));

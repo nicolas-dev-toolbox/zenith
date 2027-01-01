@@ -9,6 +9,7 @@ import { keepY } from './panels.js';
 import { away, back, lineRow } from './routes.js';
 import { game } from './saved.js';
 import { PANELS } from './sheets.js';
+import { isInside } from './shelter.js';
 
 export const CATEGORIES = ['liner', 'light', 'heli', 'special'],
   SORTS = [
@@ -33,15 +34,31 @@ function actions(k) {
   if (away(k)) return button('send', 'Follow', `data-fo="${k}"`);
   const first = game.dmg?.[k] ? button('repair', 'Repair', `data-fx="${k}"`) : button('fly', 'Fly', `data-go="${k}"`),
     route = game.dmg?.[k] ? '' : button('send', 'Send¦on a route', `data-li="${k}"`, 'alt');
-  return first + route + button('remove', 'Put away', `data-in="${k}"`, 'alt');
+  /* Outside, it can be put away in the hangar; inside, it can only leave the island. */
+  return (
+    first +
+    route +
+    (isInside(k)
+      ? button('remove', 'Remove', `data-in="${k}"`, 'alt')
+      : button('hangar', 'Put away', `data-sh="${k}"`, 'alt'))
+  );
+}
+/** Those that are here: the others are on the world map until they come back. */
+const here = () => game.fleet.filter((k) => !away(k) || back(k));
+function gone() {
+  const n = game.fleet.length - here().length;
+  return n
+    ? `<button class="fr" data-p="flights">${svg('send')}${PHR('In flight: {0}', n)}<b>World map</b></button>`
+    : '';
 }
 function mine() {
-  return CATEGORIES.map((c) => {
-    const L = game.fleet.filter((k) => EXPO[k]?.cat === c);
+  const list = CATEGORIES.map((c) => {
+    const L = here().filter((k) => EXPO[k]?.cat === c);
     return `${heading(c)}${L.map((k) => row(k, stateOf(k), actions(k))).join('')}${
       roomIn(c) > 0 ? `<button class="fr" data-ct="${c}">${svg('add')}Free place<b>Choose</b></button>` : ''
     }`;
   }).join('');
+  return gone() + list;
 }
 const plain = (s) =>
   s
@@ -86,7 +103,7 @@ PANELS.cards = () => {
   const tab = view.tab || (game.fleet.length ? 'mine' : 'all'),
     count = cards().length,
     tabs = [
-      ['mine', 'On my island', game.fleet.length],
+      ['mine', 'In the hangar', here().length],
       ['all', 'My cards', count],
     ];
   return `<h2>${svg('hangar')}Hangar</h2><div class="tw">${tabs
@@ -134,6 +151,10 @@ export function search(input) {
   next.focus();
   next.setSelectionRange(at, at);
 }
+/** Opens on the aircraft that are here. */
+export const toSend = () => {
+  view.tab = 'mine';
+};
 /** Opens on the collection: nothing on the island yet, or a goal that asks for an aircraft. */
 export const showCollection = () => {
   view.tab = 'all';

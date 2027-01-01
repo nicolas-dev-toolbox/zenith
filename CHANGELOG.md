@@ -2,6 +2,14 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.61 (2027-01-01)
+
+- The Island: buttons that did nothing in other languages than English work again: climb with a helicopter, put an object away, improve a building
+- The Island: the hangar only shows the aircraft that are there; once one is sent, you are back where you choose the next
+- The Island: an aircraft parked outside goes back into the hangar with Put away; Remove sends it back to your cards
+- The Island: after arranging something, you are walking again without asking
+- The Island: the souvenir that only one city has can now be won in every city
+
 ## 1.60 (2027-01-01)
 
 - A new installation starts with an empty collection: satellites that passed before it no longer give cards

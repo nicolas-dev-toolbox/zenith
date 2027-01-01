@@ -2532,7 +2532,7 @@
   "island.js¦Fire": "Feu",
   "island.js¦Record beaten": "Record battu",
   "island.js¦Bring in": "Installer",
-  "island.js¦in": "rentrés",
+  "in¦flaps": "rentrés",
   "Fleet: bring in aircraft from your cards, fly them, send them on a route.": "Flotte : installe des avions de tes cartes, pilote-les, envoie-les en ligne.",
   "Build: buildings, gardens, land. Each level won in the sky gives one more extension.": "Construire : bâtiments, jardins, terrain. Chaque niveau gagné dans le ciel donne un agrandissement de plus.",
   "Games: timed circuits, missions, silhouettes. What passes above you drops parcels here.": "Jeux : circuits chronométrés, missions, silhouettes. Ce qui passe au-dessus de toi lâche des colis ici.",
@@ -3059,7 +3059,9 @@
   "The island of {0}": "L’île de {0}",
   "Visit it. You look at everything and change nothing": "Visite-la. Tu regardes tout, tu ne changes rien",
   "Your friend has no island to visit yet": "Ton ami n’a pas encore d’île à visiter",
-  "Balloons: {0} of {1}": "Ballons : {0} sur {1}"
+  "Balloons: {0} of {1}": "Ballons : {0} sur {1}",
+  "In flight: {0}": "En vol : {0}",
+  "In the hangar": "Au hangar"
  },
  "catalogue": {},
  "patterns": [

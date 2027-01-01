@@ -149,9 +149,7 @@ setInterval(() => {
 export function flightsClick(d) {
   if (d.fo) follow(d.fo);
   else if (d.to) {
-    const v = O.CITIES[now.city];
-    now.city = null;
-    send(d.to, v);
+    send(d.to, O.CITIES[now.city]);
   } else return false;
   return true;
 }

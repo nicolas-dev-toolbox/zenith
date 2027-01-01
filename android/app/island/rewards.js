@@ -112,7 +112,7 @@ PANELS.catalogue = () =>
   ]
     .map((r) => {
       const L = Object.entries(O.T_).filter((e) => e[1].r === r);
-      return `<h3 style="color:${O.RT[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}${r > 1 ? '. ' + PHR('{0} in 100 parcels', String(O.ODDS[r]).replace('.', COMMA)) : ''}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.city ? PHR('In {0}', d.city) : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
+      return `<h3 style="color:${O.RT[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}${r > 1 ? '. ' + PHR('{0} in 100 parcels', String(O.ODDS[r]).replace('.', COMMA)) : ''}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.city ? PHR('In {0}', O.CITIES[d.city - 1][0]) : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
     })
     .join('')}`;
 /* One line per thing that can be enlarged: how many now, and one more for a point. */

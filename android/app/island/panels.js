@@ -441,12 +441,17 @@ $('sheet').onclick = (e) => {
     closeSheet();
     if (now.view === 'hall') leaveHall();
     switchView('above');
+    now.why = 'move';
     return toast('Tap an object, then drag it');
   }
   if (d.app) return leave(APP_PAGES[d.app]);
   if (d.ask) return ask(d.ask);
   if (d.p) return panel(d.p);
-  if (d.put) return put(d.put);
+  if (d.put) {
+    put(d.put);
+    now.why = 'build';
+    return;
+  }
   if (d.tool) {
     now.tool = d.tool;
     draw();
@@ -635,6 +640,29 @@ export function place() {
   $('obj').innerHTML =
     `<div class="oh"><b>${d.n}${d.max ? ` <small>${PHR('Level {0}', t.l || 1)}</small>` : ''}</b><span class="ac">${!t.pk && !t.e && (can(d.f || { wood: 1e9 }) || game.inv[t.k] > 0) ? '<button class="btn alt" data-o="more">Another</button>' : ''}<button class="btn" data-o="ok">Done</button></span></div>${now.colouring ? swatches('c', COL, t.c || 0) : ''}<div class="oa"><button data-o="col" class="${now.colouring ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12v.1M9.500 8v.1M14.500 8v.1"/></svg>Colour</button><button data-o="l"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/></svg>Turn</button>${t.pk ? '<button data-o="av"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>Aircraft</button>' : ''}${!t.pk && !t.e ? `<button data-o="gr" class="${now.group ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z"/></svg>Move the group</button>` : ''}<button data-o="in"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/></svg>Put away</button>${t.k === 'sapling' && !t.w && (t.l || 1) < 3 ? '<button data-o="water"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Water it</button>' : ''}${t.up ? `<button class="no"><b>${clock() >= t.up ? 'Go and open it' : PHR('{0} left', durationText(t.up - clock()))}</b></button>` : up ? `<button data-o="up" ${can(nextCost(t)) ? '' : 'class="no"'}><svg viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 3h14"/></svg><span>Improve</span><span class="co">${cost(nextCost(t))}</span></button>` : ''}${t.k === 'pad' && !t.pk ? `<button data-o="ex"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>${t.e ? 'Change' : 'Display'}</button>` : ''}</div><small>${t.k === 'pad' ? (t.e ? EXPO[t.e].n : 'Choose what you want to show there.') : t.k === 'sapling' ? ((t.l || 1) > 2 ? 'Full-grown: it bears fruit.' : t.w ? 'Watered. It will have grown tomorrow.' : 'Water it so that it grows tomorrow.') : t.k === 'lamp' ? 'Two lamps close together are joined by a string of lights.' : t.k === 'lighthouse' ? 'At night, it draws rarer parcels.' : 'Drag the object to move it.'}</small>`;
 }
+/* The view from above was opened for something: once it is done, on to the next one, or back to walking. */
+function onceDone() {
+  if (now.view !== 'above' || !$('talk').hidden) return;
+  if (now.why === 'build') panel('build');
+  else if (now.why !== 'move') switchView('foot');
+}
+/* An object goes to the chest; an aircraft back into the hangar, not out of the island. */
+function putAway(t) {
+  const k = t.pk && t.e;
+  if (!k) keep(snapshot());
+  select(null);
+  if (k) bringIn(k);
+  else {
+    t.e = null;
+    game.things.splice(game.things.indexOf(t), 1);
+    game.inv[t.k] = (game.inv[t.k] || 0) + 1;
+    sync();
+    plantAll();
+    save();
+  }
+  toast(k ? PHR('{0} is in your hangar', EXPO[k].n) : 'Put away in your chest');
+  onceDone();
+}
 $('obj').onclick = (e) => {
   const b = e.target.closest('button'),
     t = now.sel;
@@ -650,7 +678,7 @@ $('obj').onclick = (e) => {
   if (o === 'ok') {
     select(null);
     quest();
-    if (now.view === 'above' && $('talk').hidden) panel('build');
+    onceDone();
   } else if (o === 'water') {
     t.w = today();
     for (let i = 0; i < 40; i++)
@@ -693,19 +721,8 @@ $('obj').onclick = (e) => {
     now.current = t.e;
     select(null);
     panel('aircraft');
-  } else if (o === 'in' && t.pk) {
-    select(null);
-    deploy(t.e);
   } else if (o === 'in') {
-    keep(snapshot());
-    t.e = null;
-    game.things.splice(game.things.indexOf(t), 1);
-    game.inv[t.k] = (game.inv[t.k] || 0) + 1;
-    select(null);
-    sync();
-    plantAll();
-    save();
-    toast('Put away in your chest');
+    putAway(t);
   } else if (o === 'up') {
     works(t);
     place();

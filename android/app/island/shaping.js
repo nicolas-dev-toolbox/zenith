@@ -376,7 +376,6 @@ export function extend([s, k]) {
     td: 260,
     tp: 0.75,
   });
-  setTimeout(() => now.view === 'above' && !now.sheet && !now.sel && switchView('foot'), 5500);
   chime(3);
   for (let i = 0; i < 90; i++) {
     const a = rand() * TAU,

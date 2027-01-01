@@ -26,7 +26,7 @@ import { drops, endShot, grounded, openCrate } from './parcels.js';
 import { radiusOf, solidT } from './placed.js';
 import { PLACES, enter, placeOf } from './places.js';
 import { ROOMS, room } from './rooms.js';
-import { away, clock } from './routes.js';
+import { away, back, clock } from './routes.js';
 import { game } from './saved.js';
 import { history, undoUi } from './shaping.js';
 import { isInside } from './shelter.js';
@@ -90,10 +90,28 @@ export function switchView(m) {
     eye.d = 30;
   }
   now.view = m;
+  now.why = '';
+  now.calm = 0;
   /* What was arranged is settled once back on foot. */
   if (m !== 'above') history.length = 0;
   hud();
   undoUi();
+}
+/** From above with nothing open, nothing held and nothing touched: what one came for is over, back to walking. */
+export function settleView(dt) {
+  const busy =
+    now.view !== 'above' ||
+    now.guest ||
+    now.flight ||
+    now.sheet ||
+    now.sel ||
+    now.tool ||
+    now.mode ||
+    now.cutLeft > 0 ||
+    !$('gift').hidden ||
+    !$('talk').hidden;
+  now.calm = busy ? 0 : (now.calm || 0) + dt;
+  if (now.calm > (now.why === 'move' ? 20 : 3)) switchView('foot');
 }
 export function hud() {
   const c = $('hud').classList;
@@ -381,7 +399,16 @@ onPress('do', () => {
 /* The museum shows every machine; the hangar, the aircraft that are in it. */
 function parkedIn(museum) {
   if (museum) return PIECES;
-  return game.fleet.filter((k) => !away(k) && (now.guest || isInside(k)));
+  return game.fleet.filter((k) => (!away(k) || back(k)) && (now.guest || isInside(k)));
+}
+/** An aircraft came in, left, or went back to the cards while one is standing in the hangar: the room is made again around the player. */
+export function refreshHall() {
+  if (now.view !== 'hall' || now.museum || !now.hangarRoom || now.hangarRoom.at) return;
+  HL.free(now.hangarRoom);
+  scene.remove(now.hangarRoom);
+  openHall(false);
+  scene.add(now.hangarRoom);
+  player.z = Math.max(player.z, HL.L1 + 3);
 }
 function openHall(museum) {
   HL.size(-158);

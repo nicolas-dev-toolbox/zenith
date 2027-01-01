@@ -438,5 +438,5 @@ export const CITIES = [
   ['Papeete', -17.56, -149.61, 'rowboat', 'pergola'],
 ];
 /** The souvenir that only this city has. */
-export const onlyFrom = (v) => FROM[v[0]]?.[0];
+export const onlyFrom = (v) => FROM[CITIES.indexOf(v)]?.[0];
 export const MATS = { wood: ['Wood', '#a8733f'], stone: ['Stone', '#9a9184'], metal: ['Metal', '#5f7f92'] };

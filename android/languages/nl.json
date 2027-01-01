@@ -2525,7 +2525,7 @@
   "island.js¦Fire": "Vuur",
   "island.js¦Record beaten": "Record verbroken",
   "island.js¦Bring in": "Neerzetten",
-  "island.js¦in": "in",
+  "in¦flaps": "in",
   "Fleet: bring in aircraft from your cards, fly them, send them on a route.": "Vloot: zet vliegtuigen uit je kaarten neer, vlieg ze, stuur ze op pad.",
   "Build: buildings, gardens, land. Each level won in the sky gives one more extension.": "Bouwen: gebouwen, tuinen, land. Elk niveau dat je in de lucht haalt geeft een extra uitbreiding.",
   "Games: timed circuits, missions, silhouettes. What passes above you drops parcels here.": "Spellen: circuits op tijd, missies, silhouetten. Wat over je heen vliegt laat hier pakketten vallen.",
@@ -3040,7 +3040,9 @@
   "The island of {0}": "Het eiland van {0}",
   "Visit it. You look at everything and change nothing": "Bezoek het. Je bekijkt alles en verandert niets",
   "Your friend has no island to visit yet": "Je vriend heeft nog geen eiland om te bezoeken",
-  "Balloons: {0} of {1}": "Ballonnen: {0} van {1}"
+  "Balloons: {0} of {1}": "Ballonnen: {0} van {1}",
+  "In flight: {0}": "In de lucht: {0}",
+  "In the hangar": "In de hangar"
  },
  "catalogue": {
   "speed": "snelheid",

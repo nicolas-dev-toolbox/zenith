@@ -1,4 +1,5 @@
 /* Aircraft sleep in the hangar and machines in the museum; each one can be taken outside, and brought back. */
+import { refreshHall } from './character.js';
 import { deployAt } from './fleet.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
@@ -26,6 +27,7 @@ export function bringIn(k) {
   sync();
   plantAll();
   save();
+  refreshHall();
 }
 export function takeOut(k) {
   const t = standOf(k);
@@ -41,5 +43,6 @@ export function takeOut(k) {
   plantAll();
   save();
   now.spot = null;
+  refreshHall();
   return t;
 }

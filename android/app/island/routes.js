@@ -1,13 +1,14 @@
 import * as O from './things.js';
 import { atlas, bend, mapPoint } from './atlas.js';
 import { icon, pop, rand, toast } from './base.js';
-import { follow } from './flights.js';
+import { refreshHall } from './character.js';
 import { happened, todo } from './goals.js';
 import { expose } from './models.js';
 import { drive } from './motor.js';
 import { EXPO } from './museum.js';
+import { toSend } from './my-aircraft.js';
 import { now } from './now.js';
-import { closeSheet } from './panels.js';
+import { closeSheet, panel } from './panels.js';
 import { gift, someMaterials } from './parcels.js';
 import { nextPart, nextSty } from './rewards.js';
 import { game, save } from './saved.js';
@@ -39,6 +40,7 @@ export const clock = () => Date.now();
 now.destination = null;
 export function send(k, v) {
   if (away(k) || now.flight) return;
+  const fromMap = now.sheet === 'flights';
   game.line[k] = {
     to: v[0],
     t: clock(),
@@ -54,7 +56,11 @@ export function send(k, v) {
   setTimeout(() => now.flight || playSound('engine', 0), 2600);
   toast(PHR('{0} leaves for {1}. Back in {2}', EXPO[k].n, v[0], durationText(game.line[k].d)));
   todo();
-  follow(k);
+  refreshHall();
+  /* Back to where the next one is chosen: the city on the map, or the list of the hangar. */
+  if (fromMap) return panel('flights');
+  toSend();
+  panel('cards');
 }
 /** A message when the next aircraft is back, if the player asked for it. Nothing at night. */
 export function remindMe() {

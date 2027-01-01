@@ -3,7 +3,19 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { ambience } from './ambience.js';
 import { $, pick, rand, smooth1 } from './base.js';
-import { compass, cutFrom, cutTurn, findAction, follow, hallTick, hero, player, walk, walkIdle } from './character.js';
+import {
+  compass,
+  cutFrom,
+  cutTurn,
+  findAction,
+  follow,
+  hallTick,
+  hero,
+  player,
+  settleView,
+  walk,
+  walkIdle,
+} from './character.js';
 import { glint } from './finds.js';
 import { styleOf } from './fleet.js';
 import { chase, fly } from './flight.js';
@@ -439,6 +451,7 @@ export function tick(ms) {
   lighten(dt);
   refreshGround();
   showSpot(dt);
+  settleView(dt);
   compass(t);
   moveSigns();
   ambience(dt);

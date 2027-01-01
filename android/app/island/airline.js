@@ -25,14 +25,9 @@ function commands(k, d) {
     fly +
       (here && !broken && d.trip ? button('send', 'Send on a route', `data-li="${k}"`, 'alt') : '') +
       (here && !broken && now.view !== 'hall'
-        ? button(
-            isInside(k) ? 'exit' : 'hangar',
-            isInside(k) ? 'Park it outside' : 'Put it in the hangar',
-            `data-sh="${k}"`,
-            'alt',
-          )
+        ? button(isInside(k) ? 'exit' : 'hangar', isInside(k) ? 'Park it outside' : 'Put away', `data-sh="${k}"`, 'alt')
         : '') +
-      button(here ? 'remove' : 'add', here ? 'Put away' : 'Just bring in', `data-sw="${k}"`, 'alt'),
+      button(here ? 'remove' : 'add', here ? 'Remove' : 'Just bring in', `data-sw="${k}"`, 'alt'),
   );
 }
 const repairCost = (d) =>

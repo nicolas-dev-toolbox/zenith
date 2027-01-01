@@ -1,6 +1,61 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.61',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'The Island: buttons that did nothing in other languages than English work again: climb with a helicopter, put an object away, improve a building',
+        'The Island: the hangar only shows the aircraft that are there; once one is sent, you are back where you choose the next',
+        'The Island: an aircraft parked outside goes back into the hangar with Put away; Remove sends it back to your cards',
+        'The Island: after arranging something, you are walking again without asking',
+        'The Island: the souvenir that only one city has can now be won in every city',
+      ],
+      fr: [
+        'L’Île : des boutons qui ne faisaient rien en français remarchent : monter avec un hélico, ranger un objet, améliorer un bâtiment',
+        'L’Île : le hangar ne montre que les avions présents ; après un envoi, tu reviens là où tu choisis le suivant',
+        'L’Île : « Ranger » remet au hangar un avion garé dehors, « Retirer » le renvoie dans tes cartes',
+        'L’Île : quand tu as fini d’aménager, tu te remets à marcher sans rien demander',
+        'L’Île : le souvenir propre à une ville peut maintenant être gagné dans toutes les villes',
+      ],
+      es: [
+        'La Isla: vuelven a funcionar botones que no hacían nada en español: subir con un helicóptero, guardar un objeto, mejorar un edificio',
+        'La Isla: el hangar solo muestra los aviones presentes; tras enviar uno, vuelves a elegir el siguiente',
+        'La Isla: un avión aparcado fuera vuelve al hangar al guardarlo; al quitarlo vuelve a tus cartas',
+        'La Isla: al terminar de ordenar, vuelves a caminar sin pedirlo',
+        'La Isla: el recuerdo único de cada ciudad ya se puede ganar en todas',
+      ],
+      de: [
+        'Die Insel: Knöpfe, die auf Deutsch nichts taten, gehen wieder: mit dem Hubschrauber steigen, ein Objekt wegräumen, ein Gebäude verbessern',
+        'Die Insel: Der Hangar zeigt nur die Flugzeuge, die da sind; nach dem Losschicken wählst du gleich das nächste',
+        'Die Insel: Ein draußen geparktes Flugzeug kommt beim Wegräumen in den Hangar; Entfernen schickt es zu deinen Karten',
+        'Die Insel: Nach dem Einrichten gehst du von selbst wieder zu Fuß',
+        'Die Insel: Das einzigartige Andenken gibt es jetzt in jeder Stadt',
+      ],
+      it: [
+        'L’Isola: funzionano di nuovo pulsanti che in italiano non facevano nulla: salire con l’elicottero, riporre un oggetto, migliorare un edificio',
+        'L’Isola: l’hangar mostra solo gli aerei presenti; dopo un invio torni a scegliere il successivo',
+        'L’Isola: un aereo parcheggiato fuori torna nell’hangar quando lo riponi; rimuovendolo torna tra le carte',
+        'L’Isola: finito di sistemare, torni a camminare da solo',
+        'L’Isola: il ricordo unico di una città ora si può vincere in tutte',
+      ],
+      pt: [
+        'A Ilha: voltam a funcionar botões que não faziam nada em português: subir com um helicóptero, guardar um objeto, melhorar um edifício',
+        'A Ilha: o hangar só mostra os aviões presentes; depois de enviar um, voltas a escolher o seguinte',
+        'A Ilha: um avião estacionado fora volta ao hangar ao guardá-lo; ao remover, volta às tuas cartas',
+        'A Ilha: quando acabas de arrumar, voltas a andar sem pedir',
+        'A Ilha: a lembrança única de uma cidade já pode ser ganha em todas',
+      ],
+      nl: [
+        'Het Eiland: knoppen die in het Nederlands niets deden werken weer: stijgen met een helikopter, een voorwerp opbergen, een gebouw verbeteren',
+        'Het Eiland: de hangar toont alleen de vliegtuigen die er zijn; na het versturen kies je meteen het volgende',
+        'Het Eiland: een buiten geparkeerd vliegtuig gaat met opbergen terug naar de hangar; verwijderen stuurt het naar je kaarten',
+        'Het Eiland: na het inrichten loop je vanzelf weer',
+        'Het Eiland: het unieke souvenir van een stad is nu in elke stad te winnen',
+      ],
+    },
+  },
+  {
     version: '1.60',
     date: '2027-01-01',
     notes: {

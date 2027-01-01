@@ -35,9 +35,9 @@ const beast = (b, c, { h = 1, l = 1.5, w = 0.32, neck = 0.5, lean = 0.5, head = 
   return b.ball(head, 0, h + w + neck, l * 0.46 + lean * neck * 0.95, c, { flat: 0, sc: [0.8, 0.85, 1.3] }, 2);
 };
 
-/* City: key, name, rarity, room taken, height, shape. In the order of the cities. */
-export const FROM = {
-  Ajaccio: [
+/* One per city: key, name, rarity, room taken, height, shape. In the order of the cities. */
+export const FROM = [
+  /* Ajaccio */ [
     'genoese',
     'Watchtower',
     1,
@@ -49,7 +49,7 @@ export const FROM = {
       b.box(0.5, 0.9, 0.2, 0, 1.3, 1.1, DARK);
     },
   ],
-  Geneva: [
+  /* Geneva */ [
     'flowerclock',
     'Flower clock',
     1,
@@ -63,7 +63,7 @@ export const FROM = {
       b.box(0.1, 0.06, 1.1, 0, 0.5, -0.35, W, { rot: [0.3, 0, 0] }).box(0.7, 0.06, 0.1, 0.3, 0.46, 0, W);
     },
   ],
-  Venice: [
+  /* Venice */ [
     'gondola',
     'Gondola',
     2,
@@ -76,7 +76,7 @@ export const FROM = {
       b.box(0.8, 0.5, 0.2, 0, 0.7, -0.9, RED);
     },
   ],
-  Barcelona: [
+  /* Barcelona */ [
     'mosaic',
     'Mosaic bench',
     1,
@@ -93,7 +93,7 @@ export const FROM = {
       }
     },
   ],
-  Rome: [
+  /* Rome */ [
     'columns',
     'Ancient columns',
     1,
@@ -105,7 +105,7 @@ export const FROM = {
       b.box(2.1, 0.35, 0.8, -0.5, 2.8, 0, W, m(3)).box(0.6, 0.35, 0.6, 1.5, 0.3, 0.7, W, m(3, { rot: [0, 0.5, 0] }));
     },
   ],
-  Tunis: [
+  /* Tunis */ [
     'bluedoor',
     'Blue door',
     1,
@@ -120,7 +120,7 @@ export const FROM = {
       for (let i = 0; i < 9; i++) b.ball(0.045, -0.35 + (i % 3) * 0.35, 0.4 + ((i / 3) | 0) * 0.45, 0.35, DARK, {}, 1);
     },
   ],
-  Lisbon: [
+  /* Lisbon */ [
     'tram',
     'Yellow tram',
     2,
@@ -136,7 +136,7 @@ export const FROM = {
           b.add(new T.CylinderGeometry(0.3, 0.3, 0.14, 14), DARK, { at: [x, 0.3, z], rot: [0, 0, Math.PI / 2] });
     },
   ],
-  London: [
+  /* London */ [
     'clocktower',
     'Clock tower',
     2,
@@ -153,7 +153,7 @@ export const FROM = {
       cone(b, 1.05, 1.5, 0, 5, 0, '#4c5d5a', { rot: [0, 0.785, 0] }, 4);
     },
   ],
-  Athens: [
+  /* Athens */ [
     'temple',
     'Small temple',
     2,
@@ -165,7 +165,7 @@ export const FROM = {
       b.box(3.6, 0.28, 2.2, 0, 2.2, 0, W, m(3)).roof(3.7, 0.75, 2.2, 0, 2.48, 0, W, m(3));
     },
   ],
-  Marrakesh: [
+  /* Marrakesh */ [
     'arch',
     'Mosaic arch',
     1,
@@ -186,7 +186,7 @@ export const FROM = {
         );
     },
   ],
-  Edinburgh: [
+  /* Edinburgh */ [
     'stones',
     'Standing stones',
     2,
@@ -207,7 +207,7 @@ export const FROM = {
       );
     },
   ],
-  Reykjavik: [
+  /* Reykjavik */ [
     'geyser',
     'Geyser',
     3,
@@ -227,7 +227,7 @@ export const FROM = {
         );
     },
   ],
-  Istanbul: [
+  /* Istanbul */ [
     'domes',
     'Domed pavilion',
     2,
@@ -240,7 +240,7 @@ export const FROM = {
       b.cyl(0.03, 0.03, 0.6, 0, 2.7, 0, GOLD, {}, 6).box(0.6, 0.95, 0.1, 0, 0, 1.28, DARK);
     },
   ],
-  Cairo: [
+  /* Cairo */ [
     'pyramid',
     'Pyramid',
     3,
@@ -252,7 +252,7 @@ export const FROM = {
       cone(b, 0.32, 0.4, 0, 2.86, 0, GOLD, { ...glow(0.4), rot: [0, 0.785, 0] }, 4);
     },
   ],
-  Tromsø: [
+  /* Tromsø */ [
     'aurora',
     'Captured aurora',
     4,
@@ -276,7 +276,7 @@ export const FROM = {
       }
     },
   ],
-  Dakar: [
+  /* Dakar */ [
     'baobab',
     'Baobab',
     2,
@@ -302,7 +302,7 @@ export const FROM = {
       );
     },
   ],
-  Tokyo: [
+  /* Tokyo */ [
     'pagoda',
     'Pagoda',
     3,
@@ -322,7 +322,7 @@ export const FROM = {
       b.cyl(0.05, 0.07, 1.2, 0, 4.8, 0, GOLD, {}, 8);
     },
   ],
-  'New York': [
+  /* New York */ [
     'deco',
     'Art deco tower',
     2,
@@ -352,7 +352,7 @@ export const FROM = {
       cone(b, 0.2, 1.2, 0, 5, 0, '#dfe6e8');
     },
   ],
-  Montreal: [
+  /* Montreal */ [
     'maple',
     'Red maple',
     2,
@@ -372,7 +372,7 @@ export const FROM = {
         );
     },
   ],
-  'Los Angeles': [
+  /* Los Angeles */ [
     'boards',
     'Surfboards',
     1,
@@ -391,7 +391,7 @@ export const FROM = {
       b.box(2, 0.12, 0.12, 0, 0.9, -0.22, WOOD, m(2));
     },
   ],
-  Anchorage: [
+  /* Anchorage */ [
     'igloo',
     'Igloo',
     3,
@@ -416,7 +416,7 @@ export const FROM = {
         .box(0.6, 0.65, 0.2, 0, 0, 2.2, '#ffca7a', glow(1));
     },
   ],
-  Honolulu: [
+  /* Honolulu */ [
     'volcano',
     'Little volcano',
     3,
@@ -434,7 +434,7 @@ export const FROM = {
       for (let i = 0; i < 4; i++) b.ball(0.25 + i * 0.09, i * 0.13, 2.6 + i * 0.3, 0, '#cfcac6', {}, 1);
     },
   ],
-  'Mexico City': [
+  /* Mexico City */ [
     'steps',
     'Step pyramid',
     3,
@@ -447,7 +447,7 @@ export const FROM = {
       b.box(0.9, 0.7, 0.9, 0, 2.5, 0, '#a4553c').box(0.4, 0.5, 0.1, 0, 2.5, 0.44, DARK);
     },
   ],
-  Havana: [
+  /* Havana */ [
     'cabriolet',
     'Pink convertible',
     3,
@@ -479,7 +479,7 @@ export const FROM = {
         b.ball(0.13, x, 0.68, 1.95, '#fff2c0', glow(1), 2).box(0.1, 0.34, 0.6, x * 1.4, 0.86, -1.75, '#f08fb0');
     },
   ],
-  'Fort-de-France': [
+  /* Fort-de-France */ [
     'beachhut',
     'Beach hut',
     1,
@@ -491,7 +491,7 @@ export const FROM = {
       b.ball(0.16, -0.5, 1.15, 1, '#ff8a4c', {}, 1).ball(0.16, 0.1, 1.15, 1, '#9fc44d', {}, 1);
     },
   ],
-  Bogota: [
+  /* Bogota */ [
     'golddisc',
     'Golden disc',
     4,
@@ -518,7 +518,7 @@ export const FROM = {
       b.box(0.6, 0.1, 0.1, 0, 1.45, 0.06, '#a8741d');
     },
   ],
-  Lima: [
+  /* Lima */ [
     'llama',
     'Llama',
     2,
@@ -530,7 +530,7 @@ export const FROM = {
       for (const x of [-0.1, 0.1]) cone(b, 0.06, 0.24, x, 1.98, 0.7, W);
     },
   ],
-  'Rio de Janeiro': [
+  /* Rio de Janeiro */ [
     'cablecar',
     'Cable car',
     3,
@@ -558,7 +558,7 @@ export const FROM = {
       );
     },
   ],
-  'Buenos Aires': [
+  /* Buenos Aires */ [
     'bandstand',
     'Bandstand',
     2,
@@ -571,7 +571,7 @@ export const FROM = {
       b.ball(0.12, 0, 3.5, 0, GOLD, {}, 1);
     },
   ],
-  'Cape Town': [
+  /* Cape Town */ [
     'penguins',
     'Penguins',
     2,
@@ -595,7 +595,7 @@ export const FROM = {
       });
     },
   ],
-  Nairobi: [
+  /* Nairobi */ [
     'giraffe',
     'Giraffe',
     3,
@@ -618,7 +618,7 @@ export const FROM = {
       for (const x of [-0.09, 0.09]) b.cyl(0.03, 0.03, 0.26, x, 4.42, 1.1, '#9a5f2c', {}, 6);
     },
   ],
-  'Saint-Denis': [
+  /* Saint-Denis */ [
     'waterfall',
     'Waterfall',
     2,
@@ -640,7 +640,7 @@ export const FROM = {
         b.box(0.2, 2.9, 0.08, -0.4 + i * 0.2, 0.3, 0.1 + (i % 2) * 0.05, i % 2 ? '#d6f2f7' : '#9fdcea', glow(0.4));
     },
   ],
-  Dubai: [
+  /* Dubai */ [
     'needle',
     'Glass needle',
     3,
@@ -665,7 +665,7 @@ export const FROM = {
       b.cyl(0.03, 0.1, 2, 0, 4.6, 0, '#dfe6e8', m(5), 8);
     },
   ],
-  Mumbai: [
+  /* Mumbai */ [
     'elephant',
     'Festival elephant',
     3,
@@ -687,7 +687,7 @@ export const FROM = {
         .box(0.6, 0.5, 0.6, 0, 2.15, -0.2, GOLD);
     },
   ],
-  Kathmandu: [
+  /* Kathmandu */ [
     'prayers',
     'Prayer flags',
     2,
@@ -710,7 +710,7 @@ export const FROM = {
       }
     },
   ],
-  Bangkok: [
+  /* Bangkok */ [
     'stupa',
     'Golden stupa',
     3,
@@ -724,7 +724,7 @@ export const FROM = {
         b.cyl(0.3 - i * 0.035, 0.33 - i * 0.035, 0.28, 0, 2.3 + i * 0.27, 0, GOLD, m(5, { flat: 0 }), 14);
     },
   ],
-  Singapore: [
+  /* Singapore */ [
     'lighttree',
     'Tree of light',
     4,
@@ -743,7 +743,7 @@ export const FROM = {
       });
     },
   ],
-  'Hong Kong': [
+  /* Hong Kong */ [
     'junk',
     'Junk',
     3,
@@ -771,7 +771,7 @@ export const FROM = {
       }
     },
   ],
-  Seoul: [
+  /* Seoul */ [
     'palace',
     'Palace gate',
     3,
@@ -789,7 +789,7 @@ export const FROM = {
         .box(2.2, 0.18, 0.2, 0, 3.1, 0, '#46525c');
     },
   ],
-  Sydney: [
+  /* Sydney */ [
     'kangaroo',
     'Kangaroo',
     2,
@@ -812,7 +812,7 @@ export const FROM = {
       );
     },
   ],
-  Auckland: [
+  /* Auckland */ [
     'kiwi',
     'Kiwi',
     3,
@@ -833,7 +833,7 @@ export const FROM = {
         b.cyl(0.035, 0.035, 0.3, x, 0, 0.05, '#c99a5f', {}, 6).box(0.1, 0.03, 0.26, x, 0, 0.12, '#c99a5f');
     },
   ],
-  Papeete: [
+  /* Papeete */ [
     'outrigger',
     'Outrigger canoe',
     2,
@@ -863,7 +863,7 @@ export const FROM = {
       b.add(g, '#fff1d6');
     },
   ],
-};
+];
 /* Found in parcels, gifts and trips. The common ones can also be built. key: name, rarity, room, height, recipe, shape. */
 export const FINDS = {
   birdhouse: [
@@ -1367,10 +1367,11 @@ export const MORE = {};
 export const SHAPES = {};
 const LIT = ['aurora', 'lighttree', 'campfire', 'jukebox', 'igloo', 'carousel', 'greatwheel', 'heart', 'phoenix'],
   AFLOAT = ['gondola', 'junk', 'outrigger'];
-for (const [city, [k, n, r, rad, h, f]] of Object.entries(FROM)) {
-  MORE[k] = { n, r, rad, h, g: 'Cities', city };
+/* city: its place in the list of the cities, from 1. Never its name, which is translated. */
+FROM.forEach(([k, n, r, rad, h, f], i) => {
+  MORE[k] = { n, r, rad, h, g: 'Cities', city: i + 1 };
   SHAPES[k] = f;
-}
+});
 for (const [k, [n, r, rad, h, f, make]] of Object.entries(FINDS)) {
   MORE[k] = { n, r, rad, h, g: r > 2 ? 'Treasures' : 'Garden' };
   if (f) MORE[k].f = f;

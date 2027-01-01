@@ -1,4 +1,5 @@
 import { TAU, rand, toast } from './base.js';
+import { refreshHall } from './character.js';
 import { happened } from './goals.js';
 import { CAPS, EXPO } from './museum.js';
 import { settle, sync } from './placed.js';
@@ -23,6 +24,7 @@ export function deploy(k) {
     sync();
     plantAll();
     save();
+    refreshHall();
     toast(PHR('{0} went back to your cards', EXPO[k].n));
     return true;
   }
@@ -38,6 +40,7 @@ export function deploy(k) {
   save();
   happened('expo');
   game.pts0 = 1;
+  refreshHall();
   toast(PHR('{0} is in your hangar', EXPO[k].n));
   return true;
 }
