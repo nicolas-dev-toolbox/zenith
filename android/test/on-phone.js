@@ -53,15 +53,34 @@ async function talk(address) {
       console.log('error in the page: ' + JSON.stringify(m.params.exceptionDetails).slice(0, 400));
       errors.push(`${(exception && exception.description) || text} ${url || ''}:${lineNumber}`);
     }
-    if (waiting[m.id]) waiting[m.id](m.result || {});
+    if (m.method === 'Debugger.paused') {
+      const at = m.params.callFrames
+        .slice(0, 12)
+        .map((f) => `${f.functionName || '?'} ${f.location.lineNumber}:${f.location.columnNumber}`);
+      console.log('the page was busy in: ' + at.join(' < '));
+      send('Debugger.resume');
+    }
+    if (waiting[m.id]) {
+      waiting[m.id](m.result || {});
+      delete waiting[m.id];
+    }
   };
   const send = (method, params = {}) =>
     new Promise((done) => {
-      waiting[++last] = done;
-      socket.send(JSON.stringify({ id: last, method, params }));
+      const id = ++last;
+      waiting[id] = done;
+      socket.send(JSON.stringify({ id, method, params }));
+      /* No answer: what the page is doing is written in the log. */
+      if (method === 'Runtime.evaluate')
+        setTimeout(
+          () => waiting[id] === done && socket.send(JSON.stringify({ id: ++last, method: 'Debugger.pause' })),
+          20e3,
+        );
       setTimeout(() => done({}), 60e3);
     });
   await send('Runtime.enable');
+  await send('Debugger.enable');
+  await send('Debugger.setAsyncCallStackDepth', { maxDepth: 0 });
   return {
     errors,
     close: () => socket.close(),

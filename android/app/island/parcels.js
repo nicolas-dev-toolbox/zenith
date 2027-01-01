@@ -12,13 +12,14 @@ import { firstPlane } from './mado.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
 import { openAt } from './order.js';
-import { panel, put, thumbnail } from './panels.js';
+import { panel, put } from './panels.js';
 import { burst, puff } from './particles.js';
 import { readModel } from './read-model.js';
 import { nextPart, nextSty, partRow, styRow } from './rewards.js';
 import { game, save } from './saved.js';
 import { chime, playSound } from './sounds.js';
 import { alt, camera, dummy, inst, pointA, pointB, scene, tint } from './stage.js';
+import { thumbnail } from './thumbs.js';
 
 export const ALT = 125;
 /* Traffic and parcels */

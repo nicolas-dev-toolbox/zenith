@@ -6,12 +6,13 @@ import { fade, spotNear } from './character.js';
 import { height } from './gfx.js';
 import { button, svg } from './icons.js';
 import { now } from './now.js';
-import { closeSheet, panel, thumbnail } from './panels.js';
+import { closeSheet, panel } from './panels.js';
 import { drops } from './parcels.js';
 import { fresh, game, pack, refill, save, unpack, write } from './saved.js';
 import { layLand, sharedIsland } from './share.js';
 import { PANELS } from './sheets.js';
 import { arrive } from './start.js';
+import { thumbnail } from './thumbs.js';
 
 now.guest = null;
 let home = null;

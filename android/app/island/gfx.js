@@ -291,6 +291,77 @@ const solid = (o, v, f, h, fh) => {
   return lit(m, v, f, h, fh);
 };
 /* land */
+/* The land is cut in tiles of 110 m. Far away a tile keeps one point out of two, then out of four; its rim keeps them all,
+   so that two neighbours always meet. Out of sight, or deep under the sea, it is not drawn. */
+const SPAN = 44,
+  tiles = [];
+function corners(i0, j0, step) {
+  const L = [],
+    at = (i, j) => i0 + i + (j0 + j) * N;
+  for (let j = 0; j < SPAN; j += step)
+    for (let i = 0; i < SPAN; i += step) {
+      const e = i + step,
+        f = j + step,
+        rim = [j === 0, e === SPAN, f === SPAN, i === 0];
+      if (step === 1 || !rim.some(Boolean)) {
+        L.push(at(i, j), at(i, f), at(e, j), at(i, f), at(e, f), at(e, j));
+        continue;
+      }
+      /* Around the cell, every point of the sides that are on the rim; all joined to its middle. */
+      const round = [];
+      for (let k = 0; k < step; k++) if (!k || rim[0]) round.push(at(i + k, j));
+      for (let k = 0; k < step; k++) if (!k || rim[1]) round.push(at(e, j + k));
+      for (let k = 0; k < step; k++) if (!k || rim[2]) round.push(at(e - k, f));
+      for (let k = 0; k < step; k++) if (!k || rim[3]) round.push(at(i, f - k));
+      const mid = at(i + step / 2, j + step / 2);
+      round.forEach((a, k) => L.push(mid, round[(k + 1) % round.length], a));
+    }
+  return new T.BufferAttribute(new Uint32Array(L), 1);
+}
+function layTiles() {
+  for (const t of tiles) for (const g of t.fine) g?.dispose();
+  tiles.length = 0;
+  land.clear();
+  for (let j = 0; j < N - 1; j += SPAN)
+    for (let i = 0; i < N - 1; i += SPAN) {
+      const t = new T.Mesh(new T.BufferGeometry(), landMaterial);
+      t.receiveShadow = t.castShadow = true;
+      Object.assign(t, { i0: i, j0: j, fine: [], ball: new T.Sphere() });
+      tiles.push(t);
+      land.add(t);
+    }
+}
+/* How detailed each tile is, from where the camera is. */
+export function detailLand(from) {
+  for (const t of tiles) {
+    if (!t.visible) continue;
+    const d = from.distanceTo(t.ball.center) - t.ball.radius,
+      n = d < 90 ? 0 : d < 260 ? 1 : 2;
+    if (!t.fine[n]) {
+      const g = (t.fine[n] = new T.BufferGeometry());
+      for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, landGeo.attributes[k]);
+      g.setIndex(corners(t.i0, t.j0, 1 << n));
+      g.boundingSphere = t.ball;
+    }
+    t.geometry = t.fine[n];
+  }
+}
+function measureTiles() {
+  for (const t of tiles) {
+    let lo = 99,
+      hi = -99;
+    for (let j = 0; j <= SPAN; j++)
+      for (let i = 0; i <= SPAN; i++) {
+        const h = H[t.i0 + i + (t.j0 + j) * N];
+        if (h < lo) lo = h;
+        if (h > hi) hi = h;
+      }
+    const half = (SPAN * STEP) / 2;
+    t.visible = hi > -7;
+    t.ball.center.set(t.i0 * STEP - SIZE / 2 + half, (lo + hi) / 2, t.j0 * STEP - SIZE / 2 + half);
+    t.ball.radius = Math.hypot(half, half, (hi - lo) / 2);
+  }
+}
 let landGeo, hB, texHB, texM;
 function surfaces() {
   for (const q of [landGeo, texHB, texM]) q?.dispose();
@@ -324,7 +395,7 @@ export function resize(wide) {
   copy(was.H, H, was.N, N, 1);
   copy(was.M, M, was.MS, MS, 4);
   surfaces();
-  land.geometry = landGeo;
+  layTiles();
   touchLand();
   touchMask();
 }
@@ -348,14 +419,14 @@ export function touchLand(normals = true) {
         n.array[k + 2] = b / l;
       }
   p.needsUpdate = n.needsUpdate = texHB.needsUpdate = true;
+  measureTiles();
 }
 export const touchMask = () => (texM.needsUpdate = true);
-export const land = new T.Mesh(
-  landGeo,
-  solid(
-    { color: '#fff' },
-    'vN=normal;',
-    `
+export const land = new T.Group();
+const landMaterial = solid(
+  { color: '#fff' },
+  'vN=normal;',
+  `
   vec2 q=vW.xz;vec4 n1=texture2D(uNoise,q*.031),n2=texture2D(uNoise,q*.15),n3=texture2D(uNoise,q*.61);
   float h=vW.y,sl=1.-normalize(vN).y;vec4 mk=texture2D(uM,q/uSize+.5);
   float nr=1.-smoothstep(25.,190.,distance(cameraPosition,vW));vec3 dg=mix(mt(7.,q*.052),mt(7.,q*.31),.55*nr),dh=mt(8.,q*.047);vec3 gr=mix(uGrass,uGrass2,smoothstep(.3,.7,n1.r*.6+n2.g*.4));gr*=mix(vec3(.92),mix(dg,dh,smoothstep(.45,.7,n1.g)*.6),.45);
@@ -375,12 +446,11 @@ export const land = new T.Mesh(
   float cs=texture2D(uNoise,q*.0042+vec2(uT*.0035,uT*.0016)).r;c*=1.-uCloud*.5*smoothstep(.48,.62,cs);
   if(h<0.)c*=mix(1.,.62,min(1.,-h*.16));
   diffuseColor.rgb=c;vLv=lv;gH=dot(mix(mix(mix(dg,ds,sd),rt,rk*(1.-sd*.6)),da,as),vec3(.33));gK=nr*mix(.03,.11,rk);`,
-    'varying vec3 vN;',
-    `varying vec3 vN;uniform float uSize;uniform sampler2D uM;uniform vec3 uGrass,uGrass2,uRock,uRock2,uSand;uniform vec3 uRun;uniform float uLava,uStar;float vLv=0.,vStar=0.;`,
-  ),
+  'varying vec3 vN;',
+  `varying vec3 vN;uniform float uSize;uniform sampler2D uM;uniform vec3 uGrass,uGrass2,uRock,uRock2,uSand;uniform vec3 uRun;uniform float uLava,uStar;float vLv=0.,vStar=0.;`,
 );
 {
-  const m = land.material,
+  const m = landMaterial,
     f = m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
     f(s);
@@ -390,8 +460,7 @@ export const land = new T.Mesh(
     );
   };
 }
-land.receiveShadow = land.castShadow = true;
-land.frustumCulled = false;
+layTiles();
 
 /* water: turquoise shallows, foam on the shore, glitter of the sun */
 export const water = new T.Mesh(

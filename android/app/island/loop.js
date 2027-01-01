@@ -16,7 +16,7 @@ import { aircraftLights } from './night.js';
 import { now } from './now.js';
 import { loot, traffic, watchParcel } from './parcels.js';
 import { particleMaterial, parts, puff } from './particles.js';
-import { beam } from './placed.js';
+import { beam, lighten } from './placed.js';
 import { moveSigns } from './places.js';
 import { refreshGround } from './plants.js';
 import { quality, size } from './quality.js';
@@ -435,6 +435,8 @@ export function tick(ms) {
     if (dot.t <= 0) dot.visible = false;
   }
   for (const h of [hero]) if (h.g && now.flight) h.g.visible = false;
+  X.detailLand(camera.position);
+  lighten(dt);
   refreshGround();
   showSpot(dt);
   compass(t);

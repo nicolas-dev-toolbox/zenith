@@ -7,12 +7,13 @@ import { expose } from './models.js';
 import { drive } from './motor.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { closeSheet, thumbnail } from './panels.js';
+import { closeSheet } from './panels.js';
 import { gift, someMaterials } from './parcels.js';
 import { nextPart, nextSty } from './rewards.js';
 import { game, save } from './saved.js';
 import { PANELS } from './sheets.js';
 import { playSound } from './sounds.js';
+import { thumbnail } from './thumbs.js';
 
 /* Routes: an aircraft really leaves, for the real duration, and comes back with something from the city */
 /* The island is near the player, to within a degree: the routes have real distances. */

@@ -8,12 +8,13 @@ import { LEVELS, UPGRADES, nextStep } from './level.js';
 import { pic } from './models.js';
 import { CAPS, EXPO, PIECES, STYLES, swatch } from './museum.js';
 import { now } from './now.js';
-import { can, cost, matbar, segments, thumbnail, workshopTabs } from './panels.js';
+import { can, cost, matbar, segments, workshopTabs } from './panels.js';
 import { gift, roll } from './parcels.js';
 import { clock, durationText } from './routes.js';
 import { game, save } from './saved.js';
 import { plots } from './shaping.js';
 import { PANELS } from './sheets.js';
+import { thumbnail } from './thumbs.js';
 import { nextCost } from './works.js';
 
 export const nextPart = () => {

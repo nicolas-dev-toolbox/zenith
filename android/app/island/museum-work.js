@@ -7,7 +7,7 @@ import { level } from './level.js';
 import { pic, shown } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { can, closeSheet, cost, howTo, keepY, panel, pay, thumbnail } from './panels.js';
+import { can, closeSheet, cost, howTo, keepY, panel, pay } from './panels.js';
 import { settle, sync } from './placed.js';
 import { openGround } from './places.js';
 import { plantAll } from './plants.js';
@@ -16,6 +16,7 @@ import { PANELS } from './sheets.js';
 import { isInside, takeOut } from './shelter.js';
 import { chime, playSound } from './sounds.js';
 import { eye } from './stage.js';
+import { thumbnail } from './thumbs.js';
 
 /** A part is there, the machine still needs it, and there is enough metal. */
 export const canFit = (k) => game.part[k] > 0 && (game.mus[k] || 0) < 5 && (game.mat.metal || 0) >= 2;

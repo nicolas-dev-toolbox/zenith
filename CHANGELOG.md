@@ -11,6 +11,7 @@ Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 - The Island: messages no longer cover anything, parcels are rarer, leaving a building closes its menu, land is never shaped from inside
 - The Island: helicopters climb much higher, keep the height you chose, and the way out shows as soon as they are down
 - Friends: the page of a friend opens the way to their island, to walk on it as a visitor
+- The Island: faster to open and smoother in flight: what is far is drawn more simply, what is out of sight is not drawn
 
 ## 1.58 (2027-01-01)
 

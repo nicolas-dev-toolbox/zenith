@@ -198,11 +198,13 @@ export function refreshGround(force) {
   const x0 = eye.x,
     z0 = eye.z;
   if (force) jobs.length = 0;
-  if (Math.hypot(x0 - now.fieldAt[0], z0 - now.fieldAt[1]) > 6 || force) {
+  if (Math.hypot(x0 - now.fieldAt[0], z0 - now.fieldAt[1]) > (now.flight ? 30 : 6) || force) {
     now.fieldAt = [x0, z0];
-    const Rn = [24, 34, 60][now.tier];
+    /* From the air a tree is a picture of itself: its thousands of leaves would not be seen. */
+    const Rn = [24, 34, 60][now.tier],
+      high = now.flight && now.flight.air;
     for (const f of now.fields)
-      jobs.push(() => f.update(eye.x, eye.z, f.far ? Rn : now.flight || now.view === 'above' ? 150 : 95));
+      jobs.push(() => f.update(eye.x, eye.z, f.far ? (high ? 0 : Rn) : now.flight || now.view === 'above' ? 150 : 95));
   }
   if (Math.hypot(x0 - now.gAt[0], z0 - now.gAt[1]) > 7 || force) {
     now.gAt = [x0, z0];

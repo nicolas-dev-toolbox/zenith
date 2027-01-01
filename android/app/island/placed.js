@@ -35,6 +35,16 @@ export const groundOf = (t) => {
   return d.water ? 0.02 : d.shore ? Math.max(1.05, height(t.x, t.z)) : height(t.x, t.z);
 };
 now.lampsAt = [];
+function settleGroups() {
+  for (const g of Object.values(groups)) {
+    /* Drawn only when one of them is in the picture. */
+    g.all = null;
+    g.frustumCulled = true;
+    g.computeBoundingSphere();
+    g.instanceMatrix.needsUpdate = true;
+    if (g.instanceColor) g.instanceColor.needsUpdate = true;
+  }
+}
 /* The size of stand that suits an aircraft. */
 const sizeOf = (t) => (t.e ? Math.max(1, 1 + Math.round(Math.log(radiusOf(t) / 5) / Math.log(1.35))) : t.l || 1);
 export function sync(ao = true) {
@@ -85,10 +95,7 @@ export function sync(ao = true) {
         g.setColorAt(g.count++, tint.set('#d9a441'));
       }
   }
-  for (const g of Object.values(groups)) {
-    g.instanceMatrix.needsUpdate = true;
-    if (g.instanceColor) g.instanceColor.needsUpdate = true;
-  }
+  settleGroups();
   if (ao) {
     for (let i = 2; i < M.length; i += 4) M[i] = 0;
     for (const t of game.things) {
@@ -293,3 +300,33 @@ export const solidT = (t) =>
   !['pad', 'flowers', 'helipad', 'pier', 'balloon', 'kite', 'rowboat', 'floating', 'barriere'].includes(t.k);
 /* Worked out again when something moved: solids.js. */
 now.wallList = null;
+/* In flight, the small things only appear when one comes near. */
+const SEEN = 170,
+  MOVING = ['rowboat@1', 'floating@1', 'balloon@1'];
+let again = 0;
+export function lighten(dt) {
+  const fly = now.flight?.air;
+  if (!fly && !now.lightened) return;
+  if (!fly) {
+    now.lightened = false;
+    return sync(false);
+  }
+  if ((again -= dt) > 0) return;
+  again = 0.4;
+  now.lightened = true;
+  const o = now.flight.p.m.position;
+  for (const [k, g] of Object.entries(groups)) {
+    if (MOVING.includes(k) || !g.list || (O.T_[k.split('@')[0]]?.rad ?? 9) >= 3) continue;
+    g.all ||= { n: g.count, m: g.instanceMatrix.array.slice(), c: g.instanceColor.array.slice(), L: g.list.slice() };
+    let n = 0;
+    for (let i = 0; i < g.all.n; i++) {
+      const t = g.all.L[i];
+      if (Math.hypot(t.x - o.x, t.z - o.z) > SEEN) continue;
+      g.instanceMatrix.array.set(g.all.m.subarray(i * 16, i * 16 + 16), n * 16);
+      g.instanceColor.array.set(g.all.c.subarray(i * 3, i * 3 + 3), n * 3);
+      g.list[n++] = t;
+    }
+    g.count = n;
+    g.instanceMatrix.needsUpdate = g.instanceColor.needsUpdate = true;
+  }
+}

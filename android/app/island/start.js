@@ -15,7 +15,6 @@ import { envSoon } from './loop.js';
 import { learnMoves } from './moves.js';
 import { now } from './now.js';
 import { tidy } from './order.js';
-import { drawThumbnails } from './panels.js';
 import { drops } from './parcels.js';
 import { radiusOf, seat, settle, sync } from './placed.js';
 import { raisePlaces } from './places.js';
@@ -27,6 +26,7 @@ import { history, marks, runway } from './shaping.js';
 import { shelterAll } from './shelter.js';
 import { camera, eye, renderer, scene, slope } from './stage.js';
 import { welcomeStopover } from './stopover.js';
+import { drawAhead } from './thumbs.js';
 import { HARVEST_MS, PRODUCES } from './works.js';
 
 function firstVillage() {
@@ -269,8 +269,8 @@ async function load() {
   step(30);
   await idle();
   begin();
+  drawAhead(Object.keys(O.T_));
   envSoon(10, false);
-  drawThumbnails();
   step(45);
   await idle();
   quality(small ? 0 : 1);
