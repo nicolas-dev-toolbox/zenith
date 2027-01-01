@@ -34,7 +34,10 @@ export async function openIsland(friend) {
     island ||= await import(new URL('island.js', location.href).href);
     await island.open((request) => {
       state.onIsland = false;
-      if (request) visitPage(request);
+      if (request?.friend) {
+        Friends.openFriend(request.friend);
+        if (request.why) toast('Your friend has no island to visit yet');
+      } else if (request) visitPage(request);
       else ZENITH.paint();
     }, friend);
   } catch (e) {

@@ -10,6 +10,7 @@ Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 - The Island: when something is asked near a place, a circle shows where; it is counted as soon as it is there
 - The Island: messages no longer cover anything, parcels are rarer, leaving a building closes its menu, land is never shaped from inside
 - The Island: helicopters climb much higher, keep the height you chose, and the way out shows as soon as they are down
+- Friends: the page of a friend opens the way to their island, to walk on it as a visitor
 
 ## 1.58 (2027-01-01)
 

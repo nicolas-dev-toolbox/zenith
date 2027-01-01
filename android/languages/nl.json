@@ -3036,7 +3036,11 @@
   "Place {0}": "Plek {0}",
   "Your island now fills the whole sea.": "Je eiland vult nu de hele zee.",
   "Add this land": "Dit land toevoegen",
-  "In {0}": "In {0}"
+  "In {0}": "In {0}",
+  "The island of {0}": "Het eiland van {0}",
+  "Visit it. You look at everything and change nothing": "Bezoek het. Je bekijkt alles en verandert niets",
+  "Your friend has no island to visit yet": "Je vriend heeft nog geen eiland om te bezoeken",
+  "Balloons: {0} of {1}": "Ballonnen: {0} van {1}"
  },
  "catalogue": {
   "speed": "snelheid",

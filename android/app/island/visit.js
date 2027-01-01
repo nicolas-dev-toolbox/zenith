@@ -55,6 +55,7 @@ document.addEventListener('visibilitychange', () => {
 });
 /** Shows the island. left: called when the player goes back to the app; friend: whose island to visit at once. */
 export async function open(left, friend) {
+  now.sentBy = friend || null;
   onLeave = left;
   host.hidden = false;
   readCards(game.fleet || []);
@@ -74,6 +75,13 @@ export async function open(left, friend) {
   if (!host.hidden) run();
   if (friend) visitFriend(friend);
 }
+/* The visit asked for from the page of a friend ends there. */
+now.visitOver = (why) => {
+  const friend = now.sentBy;
+  now.sentBy = null;
+  if (friend) leave({ friend, why });
+  return !!friend;
+};
 /** request: page of the app to open instead of the sky. */
 export function leave(request) {
   if (now.sheet) closeSheet();

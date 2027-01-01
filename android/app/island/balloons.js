@@ -48,7 +48,7 @@ function take(i, p) {
   burst(p.x, p.y, p.z, 30, [COLOURS[i % 6], '#ffffff'], 11, 0.9);
   tone(520 + n * 45, 0, 0.35, 0.09, 'triangle');
   pop(m, '+1');
-  toast(PHR('{0} balloons of {1}', n, MANY));
+  toast(PHR('Balloons: {0} of {1}', n, MANY));
   happened('balloon');
   feat('balloon');
   if (n === MANY) game.bal.due = 1;

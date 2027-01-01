@@ -15,7 +15,7 @@ phone() { # folder of the screenshots, installed version, new version
   adb devices | grep -q emulator && { adb emu kill || true; sleep 8; }
   emulator -avd phone -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 3072 >/tmp/emulator.log 2>&1 &
   timeout 240 adb wait-for-device; timeout 300 adb shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'; sleep 10
-  node android/test/on-phone.js "$2" "$3" "/tmp/on-phone/$1"
+  timeout 900 node android/test/on-phone.js "$2" "$3" "/tmp/on-phone/$1"
 }
 apk() { gh release download "$1" -p zenith.apk -O "/tmp/$1.apk" --clobber; }
 last=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name); apk "$last"

@@ -3036,7 +3036,11 @@
   "Place {0}": "Platz {0}",
   "Your island now fills the whole sea.": "Deine Insel füllt jetzt das ganze Meer.",
   "Add this land": "Dieses Land hinzufügen",
-  "In {0}": "In {0}"
+  "In {0}": "In {0}",
+  "The island of {0}": "Die Insel von {0}",
+  "Visit it. You look at everything and change nothing": "Besuch sie. Du siehst alles und änderst nichts",
+  "Your friend has no island to visit yet": "Dein Freund hat noch keine Insel zum Besuchen",
+  "Balloons: {0} of {1}": "Ballons: {0} von {1}"
  },
  "catalogue": {
   "speed": "Tempo",

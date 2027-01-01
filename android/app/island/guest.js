@@ -27,11 +27,18 @@ export async function shareMine() {
 }
 export async function visitFriend(p) {
   const friend = Friends.all().find((a) => a.p === p);
-  if (now.guest) comeHome();
+  if (now.guest) {
+    now.sentBy = null;
+    comeHome();
+  }
   closeSheet();
   toast(PHR('On the way to {0}', friend.n));
   const o = await Friends.islandOf(p);
-  if (!o) return toast(PHR('{0} has no island to visit yet', friend.n));
+  if (!o) {
+    /* Asked from the page of the friend: said there. */
+    if (now.visitOver('none')) return;
+    return toast(PHR('{0} has no island to visit yet', friend.n));
+  }
   write();
   home = pack();
   fade();
@@ -57,6 +64,7 @@ export async function visitFriend(p) {
     arrive();
   } catch (e) {
     console.warn('visit', e);
+    now.sentBy = null;
     comeHome();
     toast('This island cannot be shown for now');
   }
@@ -69,6 +77,7 @@ export function comeHome() {
   home = null;
   now.guest = null;
   arrive();
+  now.visitOver?.();
 }
 /* Presents of my friends: each one waits near the player like a parcel. */
 export function dropPresents() {

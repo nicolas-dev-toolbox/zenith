@@ -11,6 +11,7 @@ var CHANGELOG = [
         'The Island: when something is asked near a place, a circle shows where; it is counted as soon as it is there',
         'The Island: messages no longer cover anything, parcels are rarer, leaving a building closes its menu, land is never shaped from inside',
         'The Island: helicopters climb much higher, keep the height you chose, and the way out shows as soon as they are down',
+        'Friends: the page of a friend opens the way to their island, to walk on it as a visitor',
       ],
       fr: [
         'L’Île : plus de soixante nouveaux objets à collectionner, dont un souvenir unique par ville, et deux nouvelles raretés : Légendaire et Mythique',
@@ -19,6 +20,7 @@ var CHANGELOG = [
         'L’Île : quand on te demande un objet près d’un lieu, un cercle montre où ; c’est validé dès qu’il y est',
         'L’Île : les messages ne cachent plus rien, les colis sont plus rares, sortir d’un bâtiment ferme son menu, et le terrain ne se modifie plus depuis l’intérieur',
         'L’Île : les hélicos montent bien plus haut, gardent la hauteur choisie, et « Sortir » s’affiche dès qu’ils sont posés',
+        'Amis : la fiche d’un ami mène à son île, pour t’y promener en visiteur',
       ],
       es: [
         'La Isla: más de sesenta objetos nuevos, un recuerdo único por ciudad y dos rarezas nuevas: Legendario y Mítico',
@@ -27,6 +29,7 @@ var CHANGELOG = [
         'La Isla: cuando te piden un objeto cerca de un lugar, un círculo muestra dónde; cuenta en cuanto está ahí',
         'La Isla: los mensajes ya no tapan nada, los paquetes son más raros y salir de un edificio cierra su menú',
         'La Isla: los helicópteros suben mucho más, mantienen la altura elegida y la salida aparece al posarse',
+        'Amigos: la página de un amigo lleva a su isla, para pasear como visitante',
       ],
       de: [
         'Die Insel: über sechzig neue Dinge zum Sammeln, ein einzigartiges Andenken pro Stadt und zwei neue Seltenheiten: Legendär und Mythisch',
@@ -35,6 +38,7 @@ var CHANGELOG = [
         'Die Insel: Soll etwas in die Nähe eines Ortes, zeigt ein Kreis, wohin; es zählt, sobald es dort steht',
         'Die Insel: Meldungen verdecken nichts mehr, Pakete sind seltener, und beim Verlassen eines Gebäudes schließt sich das Menü',
         'Die Insel: Hubschrauber steigen viel höher, halten die gewählte Höhe, und der Ausstieg erscheint sofort nach dem Aufsetzen',
+        'Freunde: Von der Seite eines Freundes geht es auf seine Insel, als Besucher',
       ],
       it: [
         'L’Isola: oltre sessanta nuovi oggetti, un ricordo unico per ogni città e due nuove rarità: Leggendario e Mitico',
@@ -43,6 +47,7 @@ var CHANGELOG = [
         'L’Isola: quando serve un oggetto vicino a un luogo, un cerchio mostra dove; conta appena è lì',
         'L’Isola: i messaggi non coprono più nulla, i pacchi sono più rari e uscire da un edificio chiude il suo menu',
         'L’Isola: gli elicotteri salgono molto di più, tengono la quota scelta e l’uscita appare appena a terra',
+        'Amici: dalla pagina di un amico si va sulla sua isola, come visitatore',
       ],
       pt: [
         'A Ilha: mais de sessenta objetos novos, uma lembrança única por cidade e duas raridades novas: Lendário e Mítico',
@@ -51,6 +56,7 @@ var CHANGELOG = [
         'A Ilha: quando pedem um objeto perto de um lugar, um círculo mostra onde; conta assim que lá estiver',
         'A Ilha: as mensagens já não tapam nada, as encomendas são mais raras e sair de um edifício fecha o menu',
         'A Ilha: os helicópteros sobem muito mais, mantêm a altura escolhida e a saída aparece ao pousar',
+        'Amigos: a página de um amigo leva à sua ilha, como visitante',
       ],
       nl: [
         'Het Eiland: meer dan zestig nieuwe voorwerpen, een uniek souvenir per stad en twee nieuwe zeldzaamheden: Legendarisch en Mythisch',
@@ -59,6 +65,7 @@ var CHANGELOG = [
         'Het Eiland: wordt iets bij een plek gevraagd, dan toont een cirkel waar; het telt zodra het er staat',
         'Het Eiland: berichten bedekken niets meer, pakketten zijn zeldzamer en een gebouw verlaten sluit het menu',
         'Het Eiland: helikopters stijgen veel hoger, houden de gekozen hoogte vast, en de uitgang verschijnt zodra ze staan',
+        'Vrienden: via de pagina van een vriend bezoek je zijn eiland',
       ],
     },
   },

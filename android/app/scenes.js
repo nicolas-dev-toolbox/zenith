@@ -62,6 +62,14 @@ var Scenes = (function () {
       );
     },
     /* The same aircraft, from one home to the other. */
+    /* An island in the sea, and who lives there. */
+    island: function (owner) {
+      return (
+        '<svg class="isl" viewBox="0 0 320 120" preserveAspectRatio="xMidYMax slice"><path fill="#fff" opacity=".7" d="M40 34q8-12 20-6 10-12 22 0 14-2 14 8H36q0-2 4-2zM232 24q6-9 15-4 8-9 17 0 10-1 10 6h-46z"/><path fill="#efd9a4" d="M60 96q30-26 96-28 76-2 110 28z"/><path fill="#6fae58" d="M84 84q20-40 58-42 34 8 46 26 30-6 56 18-80 14-160-2z"/><path fill="#5a9149" d="M108 74q12-28 34-31 20 6 30 30z"/><path fill="#4b5860" d="M166 83l46-5 3 4-48 6z"/><path fill="#fbf6ea" d="M214 78V58h7v20z"/><path fill="#d9573f" d="M212 58l5-8 6 8z"/><path fill="#2f8fb0" d="M0 94q20-7 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v26H0z"/></svg><span class="home">' +
+        owner +
+        '</span>'
+      );
+    },
     relay: function (me, friend, on) {
       return (
         '<svg class="arc' +

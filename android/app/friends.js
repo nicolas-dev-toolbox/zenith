@@ -241,8 +241,8 @@ var Friends = (function () {
       Array.isArray(t) &&
       /^[a-z]{2,20}$/.test(t[0]) &&
       t.slice(1, 6).every(isFinite) &&
-      Math.abs(t[1]) < 220 &&
-      Math.abs(t[2]) < 220 &&
+      Math.abs(t[1]) < 440 &&
+      Math.abs(t[2]) < 440 &&
       (!t[6] || /^[a-zA-Z0-9]{2,8}$/.test(t[6]))
     );
   }
@@ -1097,6 +1097,19 @@ var Friends = (function () {
     word(a);
   }
   var VIEW = 'vit';
+  /* The way to the island of a friend, from their page. */
+  function islandTile(friend) {
+    return Scenes.tile(
+        {
+          name: 'isle',
+          wide: 1,
+          title: PHR('The island of {0}', escapeHtml(friend.n)),
+          line: 'Visit it. You look at everything and change nothing',
+          attributes: 'data-act="isle"',
+        },
+        Scenes.island(crest(beacon(friend.d), friend.n)),
+      );
+  }
   function friendPage(s) {
     var view = {};
 
@@ -1136,6 +1149,8 @@ var Friends = (function () {
 
     view.html = profileHeaderHtml(view);
     if (!view.isMine)
+      view.html += islandTile(view.friend);
+    if (!view.isMine)
       view.html +=
         '<div class="opt pog">' +
         [
@@ -1171,7 +1186,7 @@ var Friends = (function () {
       view.html,
       view.isMine
         ? iconButton('mont', 'mvit', 'Show off my showcase') + iconButton('reg', 'reg', 'Profile settings')
-        : iconButton('isle', 'isle', 'Visit the island'),
+        : '',
     );
   }
 
@@ -1752,6 +1767,13 @@ var Friends = (function () {
   }, 2e4);
   return {
     open: open,
+    /* The page of one friend, as after a visit to their island. */
+    openFriend: function (p) {
+      open();
+      if (!friendOf(p)) return;
+      pageStack.push({ k: 'friend', p: p });
+      show();
+    },
     close: close,
     back: back,
     linkTo: linkTo,

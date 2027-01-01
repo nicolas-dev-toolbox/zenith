@@ -276,6 +276,11 @@ module.exports = {
       for (let i = 0; i < 6 && window.__back(); i++);
     });
     ok('back again: the sky', await q.evaluate(() => document.getElementById('island').hidden));
+    await q.evaluate(() => Isle.visit('f'.repeat(64)));
+    ok('from the page of a friend: their island', await until("/Skerry/.test($('#lvl').textContent)"));
+    await inside("$('#gh').click()");
+    ok('and back to that page', await q.evaluate(() => document.getElementById('island').hidden && !po.hidden));
+    await q.evaluate(() => Friends.close());
     ok(
       'the fleet is kept',
       await q.evaluate(() => JSON.parse(localStorage['zenith.island']).fleet.join() === 'C172,R44'),

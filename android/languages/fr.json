@@ -3055,7 +3055,11 @@
   "Place {0}": "Emplacement {0}",
   "Your island now fills the whole sea.": "Ton île remplit maintenant toute la mer.",
   "Add this land": "Ajouter cette terre",
-  "In {0}": "À {0}"
+  "In {0}": "À {0}",
+  "The island of {0}": "L’île de {0}",
+  "Visit it. You look at everything and change nothing": "Visite-la. Tu regardes tout, tu ne changes rien",
+  "Your friend has no island to visit yet": "Ton ami n’a pas encore d’île à visiter",
+  "Balloons: {0} of {1}": "Ballons : {0} sur {1}"
  },
  "catalogue": {},
  "patterns": [

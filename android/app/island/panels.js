@@ -47,51 +47,54 @@ import { PRODUCES, nextCost, works } from './works.js';
 
 now.sheet = null;
 export const thumbnails = {};
-export const thumbnail = (k) => thumbnails[k] || (pen ? drawOne(k) : '');
-/* One renderer for all the pictures, a few at a time so that the island opens at once; the one that is needed now is drawn now. */
-let pen = null;
-function openPen() {
-  const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }),
-    s = new T.Scene(),
-    l = new T.DirectionalLight('#fff2dc', 3);
-  r.setSize(144, 144, false);
-  l.position.set(3, 6, 5);
-  s.add(l, new T.HemisphereLight('#fff', '#9fb4bd', 1.9));
-  pen = {
-    r,
-    s,
-    c: new T.PerspectiveCamera(24, 1, 0.1, 200),
-    n: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-  };
-}
-function drawOne(k) {
-  const { r, s, c, n } = pen,
-    g = geo(k, 1),
-    m = new T.Mesh(g, n),
-    b = g.boundingSphere;
-  s.add(m);
-  c.position.set(b.center.x + b.radius * 2.5, b.center.y + b.radius * 1.7, b.center.z + b.radius * 3.9);
-  c.lookAt(b.center);
-  r.render(s, c);
-  thumbnails[k] = r.domElement.toDataURL('image/webp', 0.85);
-  s.remove(m);
-  return thumbnails[k];
+export const thumbnail = (k) => thumbnails[k] || cutOut(k);
+/* All the objects are drawn at once on one large sheet, read back a single time: reading each one apart makes the phone wait for a whole frame of the island. */
+const TILE = 144,
+  ROW = 12;
+let sheetOf = null;
+/* Cut from the sheet the first time it is shown. */
+function cutOut(k) {
+  const i = sheetOf ? sheetOf.L.indexOf(k) : -1;
+  if (i < 0) return '';
+  const c = document.createElement('canvas');
+  c.width = c.height = TILE;
+  c.getContext('2d').drawImage(sheetOf.c, (i % ROW) * -TILE, ((i / ROW) | 0) * -TILE);
+  return (thumbnails[k] = c.toDataURL('image/webp', 0.85));
 }
 export function drawThumbnails() {
-  openPen();
-  const left = Object.keys(O.T_),
-    some = () => {
-      for (const end = performance.now() + 8; left.length && performance.now() < end;) {
-        const k = left.shift();
-        if (!thumbnails[k]) drawOne(k);
-      }
-      if (left.length) return setTimeout(some, 30);
-      pen.n.dispose();
-      pen.r.dispose();
-      pen.r.forceContextLoss();
-      pen = null;
-    };
-  some();
+  const L = Object.keys(O.T_),
+    w = ROW * TILE,
+    h = Math.ceil(L.length / ROW) * TILE,
+    r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }),
+    s = new T.Scene(),
+    c = new T.PerspectiveCamera(24, 1, 0.1, 200),
+    l = new T.DirectionalLight('#fff2dc', 3),
+    n = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  r.setSize(w, h, false);
+  r.setScissorTest(true);
+  l.position.set(3, 6, 5);
+  s.add(l, new T.HemisphereLight('#fff', '#9fb4bd', 1.9));
+  L.forEach((k, i) => {
+    const g = geo(k, 1),
+      m = new T.Mesh(g, n),
+      b = g.boundingSphere,
+      at = [(i % ROW) * TILE, h - (((i / ROW) | 0) + 1) * TILE, TILE, TILE];
+    s.add(m);
+    c.position.set(b.center.x + b.radius * 2.5, b.center.y + b.radius * 1.7, b.center.z + b.radius * 3.9);
+    c.lookAt(b.center);
+    r.setViewport(...at);
+    r.setScissor(...at);
+    r.render(s, c);
+    s.remove(m);
+  });
+  const copy = document.createElement('canvas');
+  copy.width = w;
+  copy.height = h;
+  copy.getContext('2d', { willReadFrequently: true }).drawImage(r.domElement, 0, 0);
+  sheetOf = { c: copy, L };
+  n.dispose();
+  r.dispose();
+  r.forceContextLoss();
 }
 export const cost = (f) =>
   Object.entries(f)

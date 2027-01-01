@@ -6926,3 +6926,17 @@ h4 small {
 [data-from='island'] :is(#hg, #set, #po).page {
   bottom: 0;
 }
+/* The island of a friend: its picture is the way in. */
+.tile.s-isle .scene {
+  background: linear-gradient(#a9d6ea, #dff0f2);
+}
+.scene .isl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tile.s-isle .home {
+  right: 12%;
+  bottom: 30px;
+}
