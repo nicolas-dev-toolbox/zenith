@@ -42,6 +42,8 @@ export function markPresence() {
   } catch (e) {}
 }
 
+const nothingCollected = () => !['t', 'a', 's', 'v'].some((k) => Col.count(k));
+
 export function showAwayPasses() {
   setTimeout(repair, 9000);
   var now = Date.now(),
@@ -78,9 +80,13 @@ export function showAwayPasses() {
       n: awayPeriod.n + 1,
     };
     if (awayPasses.length) Col.news();
-    state.scanFrom = +(cacheRaw('satVu') || 0) || now - 1728e5;
-    /* Version 1.35 moved this date on without having counted anything: once, start again from its release. What is already counted does not count twice. */
-    if (!cacheRaw('satAgain')) state.scanFrom = Math.min(state.scanFrom, Date.parse('2026-12-29T20:40:00Z'));
+    const counted = +(cacheRaw('satVu') || 0);
+    state.scanFrom = counted || now - 1728e5;
+    /* First opening: nothing passed before the app was there. */
+    if (!counted && nothingCollected()) state.scanFrom = now;
+    else if (!cacheRaw('satAgain'))
+      /* Version 1.35 moved this date on without having counted anything: once, start again from its release. What is already counted does not count twice. */
+      state.scanFrom = Math.min(state.scanFrom, Date.parse('2026-12-29T20:40:00Z'));
   }
   markPresence();
   tellNews();

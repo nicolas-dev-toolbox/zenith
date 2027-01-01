@@ -98,6 +98,13 @@ function overfly(from, to, onPass, finished) {
     .catch(slow);
 }
 
+function countedUntil(t) {
+  try {
+    localStorage.setItem('satVu', t);
+    localStorage.setItem('satAgain', 1);
+  } catch (e) {}
+}
+
 /* Space objects that passed while away: same rule as aircraft, the ground point under the object entered the circle, day or night, lit or not. "satVu" = how far they were really counted: it only moves once the computation ended with every orbit, so nothing is lost if the app closes or orbits are missing (3 days at most). */
 export function scanSats() {
   if (!state.scanFrom || !state.position || !satAll || state.demoMode) return;
@@ -107,7 +114,7 @@ export function scanSats() {
     got = 0,
     V = [];
   state.scanFrom = 0;
-  if (end - a < 3e4) return;
+  if (end - a < 3e4) return countedUntil(end);
   overfly(
     a,
     end,
@@ -136,10 +143,7 @@ export function scanSats() {
           got = 1;
         }
       });
-      try {
-        localStorage.setItem('satVu', end);
-        localStorage.setItem('satAgain', 1);
-      } catch (e) {}
+      countedUntil(end);
       unseen();
       if (got && awayPeriod.n === count) {
         Col.news();

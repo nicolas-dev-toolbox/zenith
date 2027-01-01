@@ -1,6 +1,21 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.60',
+    date: '2027-01-01',
+    notes: {
+      en: ['A new installation starts with an empty collection: satellites that passed before it no longer give cards'],
+      fr: [
+        'Une nouvelle installation commence avec une collection vide : les satellites passés avant ne donnent plus de cartes',
+      ],
+      es: ['Una instalación nueva empieza con la colección vacía: los satélites que pasaron antes ya no dan cartas'],
+      de: ['Eine neue Installation beginnt mit leerer Sammlung: Satelliten von vorher geben keine Karten mehr'],
+      it: ['Una nuova installazione parte con la collezione vuota: i satelliti passati prima non danno più carte'],
+      pt: ['Uma nova instalação começa com a coleção vazia: os satélites que passaram antes já não dão cartas'],
+      nl: ['Een nieuwe installatie begint met een lege verzameling: satellieten van daarvoor geven geen kaarten meer'],
+    },
+  },
+  {
     version: '1.59',
     date: '2027-01-01',
     notes: {

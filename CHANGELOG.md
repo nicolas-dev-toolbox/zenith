@@ -2,6 +2,10 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.60 (2027-01-01)
+
+- A new installation starts with an empty collection: satellites that passed before it no longer give cards
+
 ## 1.59 (2027-01-01)
 
 - The Island: over sixty new things to collect, one that only its own city has for each destination, and two new rarities: Legendary and Mythic
