@@ -241,17 +241,21 @@ export const smoke = () =>
 now.boom = 0;
 export function air(t, dt) {
   const a = styleOf('air'),
-    x = eye.x + (rand() - 0.5) * 90,
-    z = eye.z + (rand() - 0.5) * 90,
+    x = eye.x + (rand() - 0.5) * 44,
+    z = eye.z + (rand() - 0.5) * 44,
+    y = eye.y || 0,
     w = U.uWind.value;
-  if (a === 1 && rand() < dt * 14) puff(x, 3 + rand() * 18, z, w * 2, 0.3, rand() - 0.5, '#fff2a8', 0.4, 6, 0, 0.8);
-  if (a === 2 && rand() < dt * 16)
-    puff(x, 14 + rand() * 14, z, w * 3, -1.8, rand() * 2 - 1, pick(['#f7b7cf', '#ffd9e6', '#f090b4']), 0.62, 9);
+  /* Around the player, where it can be seen. */
+  for (let n = a === 1 ? dt * 34 : 0; n > 0; n--)
+    if (rand() < n)
+      puff(x, y + rand() * 9, z, w * 1.6 + 0.3, rand() * 0.5 - 0.1, rand() - 0.5, '#ffe98a', 0.34, 7, 0, 0.95);
+  if (a === 2 && rand() < dt * 30)
+    puff(x, y + 5 + rand() * 9, z, w * 3, -1.8, rand() * 2 - 1, pick(['#f7b7cf', '#ffd9e6', '#f090b4']), 0.62, 9);
   if (a === 3 && rand() < dt * 18 * (0.15 + U.uNight.value)) {
     const h = height(Math.max(-218, Math.min(218, x)), Math.max(-218, Math.min(218, z)));
     if (h > 0) puff(x, h + 1 + rand() * 4, z, rand() - 0.5, 0.3, rand() - 0.5, '#e6ff8a', 0.75, 3.5);
   }
-  if (a === 4 && rand() < dt * 9) puff(x, 2 + rand() * 8, z, w, 1.6, 0, '#d6f6ff', 1.3, 8, 0, 0.5);
+  if (a === 4 && rand() < dt * 16) puff(x, y + rand() * 8, z, w, 1.6, 0, '#d6f6ff', 1.3, 8, 0, 0.5);
   if (a === 6 && (now.boom -= dt) < 0) {
     now.boom = 0.7 + rand() * 1.4;
     const X1 = (rand() - 0.5) * 90,

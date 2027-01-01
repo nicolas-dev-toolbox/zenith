@@ -34,11 +34,11 @@ const HTML = `<link rel="stylesheet" href="island.css">
 <div id="zone" aria-label="Walk"></div>
 <div id="hud">
   <button id="lvl" aria-label="Your island"></button>
+  <div id="signs"></div>
   <div id="todo"></div>
   <nav id="bar">
-    <button id="ca">${svg('fleet')}Fleet¦aircraft of the player</button>
-    <button id="bu">${svg('build')}Build¦verb</button>
-    <button id="gm">${svg('games')}Games</button>
+    <button id="ca">${svg('home')}Places</button>
+    <button id="md">${svg('talk')}Mado</button>
     <button id="mn">${svg('menu')}Menu</button>
   </nav>
   <nav id="guest">

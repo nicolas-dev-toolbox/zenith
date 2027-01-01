@@ -90,13 +90,15 @@ PANELS.cards = () => {
       ['mine', 'On my island', game.fleet.length],
       ['all', 'My cards', count],
     ];
-  return `<h2>${svg('fleet')}My fleet</h2><div class="tw">${tabs
+  return `<h2>${svg('hangar')}Hangar</h2><div class="tw">${tabs
     .map(
       ([id, name, n]) =>
         `<button data-mt="${id}" class="${tab === id ? 'on' : ''}">${name}<small>${n}</small></button>`,
     )
     .join('')}</div>${tab === 'mine' ? mine() : collection()}${
-    tab === 'mine' ? '<button class="lk" data-p="island">Get more places</button>' : ''
+    tab === 'mine'
+      ? `<div class="ac">${button('hangar', 'Walk inside', 'id="hl"', 'alt')}${button('add', 'Get more places', 'data-p="island"', 'alt')}</div>`
+      : ''
   }`;
 };
 /** Taps of this panel. true: it was one of them. */

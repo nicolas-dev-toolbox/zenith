@@ -27,12 +27,12 @@ async function openIsland(q) {
     );
   await q.waitForFunction(() => !document.getElementById('island').shadowRoot.querySelector('#talk').hidden);
   await inside("$('#alone').click()");
-  await inside("$('#mn').click(); $('[data-p=airline]').click(); $('#lv').click()");
+  await inside("$('#ca').click(); $('[data-p=office]').click(); $('#lv').click()");
   await inside(`const write = (e, value) => { e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); };
     write($('#cn'), 'Horizon');
     ['#f6f1e7', '#a8233a', '#123440', '#123440'].forEach((c, i) => write($('[data-k="' + i + '"]'), c));
     $('#cok').click(); $('.x')?.click()`);
-  await inside(`$('#ca').click(); $('[data-mt=all]').click(); ${FLEET.map((t) => `$('[data-in=${t}]').click();`).join(' ')}
+  await inside(`$('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=all]').click(); ${FLEET.map((t) => `$('[data-in=${t}]').click();`).join(' ')}
     $('[data-mt=mine]').click()`);
   await q.waitForTimeout(12000);
   return inside;
@@ -51,16 +51,16 @@ async function main() {
   const inside = await openIsland(q);
   await shot('fleet');
   await inside(
-    "$('.x').click(); $('#gm').click(); $('[data-p=circuits]').click(); $('[data-cx=C172]').click(); $('[data-ra=\"0\"]').click()",
+    "$('.x').click(); $('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click(); $('[data-cx=C172]').click(); $('[data-ra=\"0\"]').click()",
   );
   await q.waitForTimeout(6500);
   await shot('race');
   await inside(
-    "$('#out').click(); $('#gift').hidden = true; $('#mn').click(); $('[data-p=airline]').click(); $('#hl').click()",
+    "$('#out').click(); $('#gift').hidden = true; $('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=mine]').click(); $('#hl').click()",
   );
   await q.waitForTimeout(6000);
   await shot('hangar');
-  await inside("$('#out').click(); $('#bu').click()");
+  await inside("$('#out').click(); $('#ca').click(); $('[data-p=build]').click()");
   await q.waitForTimeout(3000);
   await shot('build');
   await close();

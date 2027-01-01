@@ -2,6 +2,15 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.56 (2027-01-01)
+
+- The Island: six buildings with their name and their door: your airline, hangar, control tower, workshop, museum, café. Each thing has one place
+- The Island: Mado explains everything, question by question: flying, materials, cities, museum, circuits
+- The Island: what things cost, what you have, and how to get more
+- The Island: pilot uniforms to choose
+- The Island: at night, aircraft have their lights: wing tips, tail, beacon and landing light
+- The Island: cleaner menus, and pollen, petals and bubbles that can be seen
+
 ## 1.55 (2027-01-01)
 
 - The Island: follow your aircraft sent to a city, live on a map

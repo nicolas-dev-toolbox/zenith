@@ -88,7 +88,9 @@ export function livery(k) {
 export function company() {
   COL[12] = game.co[1];
   COL[13] = game.co[2];
-  dye(hero, game.co[1] === '#ffffff' ? game.co[2] : game.co[1]);
+  const own = game.co[1] === '#ffffff' ? game.co[2] : game.co[1];
+  STYLES.uniform[1][0][2] = own;
+  dye(hero, STYLES.uniform[1][styleOf('uniform')][2]);
   for (const k in EXPO)
     if (EXPO[k].mine && STYLES['p_' + k]) {
       STYLES['p_' + k][1][0][2] = game.co[0] + ' 45%,' + game.co[1] + ' 45%';

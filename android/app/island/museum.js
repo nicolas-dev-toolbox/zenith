@@ -134,6 +134,18 @@ export const STYLES = {
       ['Rainbow', 3, '#ff6f61,#f6c445,#5cbf7a,#3fa7d6'],
     ],
   ],
+  uniform: [
+    'Pilot uniform',
+    [
+      ['Airline colours', 0, '#dfe7ea'],
+      ['Captain', 0, '#24305e'],
+      ['Desert', 0, '#b98d55'],
+      ['Rescue', 1, '#f08a2e'],
+      ['Aerobatics', 1, '#c8322b'],
+      ['Night flight', 2, '#23272e'],
+      ['Gold', 3, '#e0a93a'],
+    ],
+  ],
   outfit: [
     'Islanders',
     [

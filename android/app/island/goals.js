@@ -12,6 +12,7 @@ import { showCollection } from './my-aircraft.js';
 import { now } from './now.js';
 import { closeSheet, panel } from './panels.js';
 import { drops, gift, roll, someMaterials } from './parcels.js';
+import { anyNews } from './places.js';
 import { MILESTONES, choose, known, nextPart, nextSty } from './rewards.js';
 import { away, back } from './routes.js';
 import { game, save } from './saved.js';
@@ -241,12 +242,12 @@ export function todo() {
   if (out.length && !now.flight)
     $('todo').innerHTML +=
       `<button data-t="flights">${svg('send')}${home ? PHR(home > 1 ? '{0} aircraft back' : '{0} plane back', home) : PHR('{0} in flight', out.length)}</button>`;
-  $('mn').classList.toggle('dot', !!game.gift || game.pts > 0);
+  $('mn').classList.toggle('dot', !!game.gift);
+  $('ca').classList.toggle('dot', anyNews());
 }
 for (const [id, name] of [
-  ['ca', 'cards'],
-  ['bu', 'build'],
-  ['gm', 'games'],
+  ['ca', 'places'],
+  ['md', 'mado'],
 ])
   $(id).onclick = () => {
     sound();

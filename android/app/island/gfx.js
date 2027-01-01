@@ -519,7 +519,7 @@ export function daylight(h, w, sun, amb, fog) {
   U.uHor.value.lerp(cA.copy(GREY).multiplyScalar(1.15 - U.uNight.value * 0.9), g * 0.6);
   sun.color.copy(U.uSunCol.value);
   sun.intensity = (1 + U.uNight.value * 0.9) * (a[4] + (b[4] - a[4]) * t) * (1 - g * 0.55);
-  amb.intensity = (1.35 + U.uNight.value * 1.5) * (a[6] + (b[6] - a[6]) * t) * (1 + g * 0.25);
+  amb.intensity = (1.35 + U.uNight.value * 2.3) * (a[6] + (b[6] - a[6]) * t) * (1 + g * 0.25);
   amb.groundColor
     .copy(U.uGrass.value)
     .lerp(U.uSand.value, 0.5)

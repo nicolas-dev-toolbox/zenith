@@ -162,9 +162,9 @@ var Guides = (function () {
         return Scenes.apron([picture('A320'), picture('EC35'), picture('UAE-B77W')]);
       },
       L: [
-        'Fleet: bring in aircraft from your cards, fly them, send them on a route.',
-        'Build: buildings, gardens, land. Each level won in the sky gives one more extension.',
-        'Games: timed circuits, missions, silhouettes, the islands of your friends. What passes above you drops parcels here.',
+        'Each building has its purpose: the hangar for your aircraft, the tower for flights and circuits, the workshop to build.',
+        'Your airline has its office: name, colours, uniforms. The café leads to your friends and to the games.',
+        'What really passes above you drops parcels here. Mado answers your questions at any time.',
       ],
     },
     forecasts: {

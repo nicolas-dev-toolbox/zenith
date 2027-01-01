@@ -18,6 +18,7 @@ import { now } from './now.js';
 import { closeSheet, panel } from './panels.js';
 import { drops, openCrate } from './parcels.js';
 import { radiusOf, solidT, wall } from './placed.js';
+import { enter, placeOf } from './places.js';
 import { away, clock } from './routes.js';
 import { game } from './saved.js';
 import { sound } from './sounds.js';
@@ -208,7 +209,7 @@ function aroundAircraft(t, add) {
       t.x,
       t.z,
       e.e * 0.5 + 3,
-      game.part[t.e] > 0 ? 'Fit the part' : 'Look',
+      game.part[t.e] > 0 ? 'Fit the part' : 'Look¦at a machine',
       () => {
         now.current = t.e;
         game.part[t.e] > 0 ? mount(t.e) : panel('aircraft');
@@ -223,8 +224,7 @@ function aroundThings(add) {
     const d = O.T_[t.k];
     if (t.e) {
       aroundAircraft(t, add);
-    } else if (t.k === 'hangar') add(t.x, t.z, radiusOf(t) + 2.5, 'Enter the hangar', () => enterHall(), '', 6, t.y);
-    else if (t.up && clock() >= t.up)
+    } else if (t.up && clock() >= t.up)
       add(t.x, t.z, radiusOf(t) + 2.5, 'Open it', () => inaugurate(t), 'Interact', 7, t.y);
     else if (ready(t) > 0)
       add(
@@ -237,7 +237,10 @@ function aroundThings(add) {
         5,
         t.y,
       );
-    else if (t.k === 'sapling' && (t.l || 1) < 3 && !t.w)
+    else if (placeOf(t)) {
+      const p = placeOf(t);
+      add(t.x, t.z, radiusOf(t) + 2.5, PHR('Enter: {0}', p.name()), () => enter(p), '', 5, t.y);
+    } else if (t.k === 'sapling' && (t.l || 1) < 3 && !t.w)
       add(t.x, t.z, 3, 'Water it', () => water(t), 'Use_Item', 2, t.y);
     else if (t.k === 'pad' && !t.e)
       add(
@@ -289,7 +292,7 @@ export function around(all) {
           h.position.x,
           h.position.z,
           h.r + 2.4,
-          d.mine ? 'Repaint' : game.part[k] > 0 ? 'Fit the part' : 'Look',
+          d.mine ? 'Repaint' : game.part[k] > 0 ? 'Fit the part' : 'Look¦at a machine',
           () => {
             now.current = k;
             !d.mine && game.part[k] > 0 ? mount(k) : panel('aircraft');

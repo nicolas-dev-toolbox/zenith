@@ -1,15 +1,17 @@
 /* Mado looks at what is going on before she answers: what to do now, and where. */
 import { $, toast } from './base.js';
-import { player } from './character.js';
+import { player, switchView } from './character.js';
 import { follow } from './flights.js';
-import { goalNow, nearest, ride, talk } from './goals.js';
+import { done, goalNow, nearest, ride, talk } from './goals.js';
+import { svg } from './icons.js';
 import { EXPO } from './museum.js';
 import { CATEGORIES, roomIn, showCollection } from './my-aircraft.js';
 import { now } from './now.js';
-import { panel } from './panels.js';
+import { closeSheet, panel } from './panels.js';
 import { drops } from './parcels.js';
 import { away, back, clock, durationText } from './routes.js';
 import { game, save } from './saved.js';
+import { PANELS } from './sheets.js';
 
 const choose = () => (showCollection(), panel('cards'));
 /** The goal is to fly, and every aircraft is away. */
@@ -35,7 +37,7 @@ function ideas() {
   if (parcel) return [['A parcel is waiting for you. Look over there!'], null, parcel];
   if (game.gift) return [['Your gift of the day is waiting in the notebook.'], () => panel('notebook')];
   if (game.pts) return [['You can enlarge your island. Choose what you would like.'], () => panel('island')];
-  if (ride()) return [['Your aircraft are ready. How about a circuit, or a flight to a city?'], () => panel('games')];
+  if (ride()) return [['Your aircraft are ready. How about a circuit, or a flight to a city?'], () => panel('tower')];
   return Object.keys(game.line).length ? whileAway() : [['Bring in an aircraft, the runway is empty!'], choose];
 }
 /** What she says, the page that then opens, or the place to look at. */
@@ -86,11 +88,109 @@ export function help(first) {
     },
   );
 }
+/* What she can explain, whenever the player wants: in words, then by showing the place. */
+const at = (k) => () => game.things.find((t) => t.k === k);
+const TOPICS = {
+  island: {
+    t: 'What is this island for?',
+    say: [
+      'It is yours: an airline, a runway, and room to build. It grows with what really passes above your home.',
+      'Six buildings hold everything there is to do. Their name floats above them: walk in, or press Places.',
+      'Start with one aircraft, fly it, and come back to see me. I always know what is next!',
+    ],
+  },
+  fly: {
+    t: 'How do I fly?',
+    say: [
+      'Walk up to one of your aircraft and press Fly.',
+      'Push the throttle up, on the right. Once you are fast enough, push the stick up to take off. Left and right, you turn.',
+      'To land, slow down, come down gently along the runway, then brake. A good landing earns metal.',
+      'With a helicopter, two buttons make you climb and come down. Hover keeps you still.',
+    ],
+    place: () => ride(),
+  },
+  mats: {
+    t: 'How do I get wood, stone and metal?',
+    say: [
+      'Wood: walk up to a tree and shake it. Stone: break the rocks. Each one gives again the next day.',
+      'Metal: good landings, rings in flight, and aircraft back from a city.',
+      'Parcels hold some too. And the workshop, the café or a mill make some while you are away.',
+    ],
+    place: () => nearest(now.trees.filter((v) => !done(v.id))),
+  },
+  points: {
+    t: 'How do I enlarge my island?',
+    say: [
+      'With extension points. Each level of your island gives two, and each level won in the sky gives one.',
+      'To go up a level: wave at the planes that pass, link cities, finish courses and circuits, enlarge your buildings.',
+      'One point is one more aircraft, a crew, twenty objects or more land. You choose.',
+    ],
+    go: () => panel('island'),
+  },
+  cities: {
+    t: 'What are flights to a city for?',
+    say: [
+      'In the hangar, press Send and choose a city. Your aircraft really leaves, for the time the trip takes.',
+      'Follow it on the map of the control tower. It comes back with materials, and often a souvenir of the city.',
+      'While it is away you cannot fly it: keep another one on the island!',
+    ],
+    go: () => panel('flights'),
+  },
+  parcels: {
+    t: 'Where do the parcels come from?',
+    say: [
+      'Every aircraft that really passes above your home drops one here.',
+      'Planes also cross the sky of the island: when the yellow button appears, wave at them.',
+      'Inside: materials, objects, paints, and parts for the museum.',
+    ],
+    place: () => nearest(drops.filter((d) => !d.open)),
+  },
+  museum: {
+    t: 'What is the museum?',
+    say: [
+      'Machines that nobody will see flying over again. Each one needs five parts.',
+      'Parts are in parcels, gifts and missions. Fitting one costs 2 metal.',
+      'Once restored, a machine can be painted, and it stands on your island for all to see.',
+    ],
+    place: at('museum'),
+  },
+  circuits: {
+    t: 'How do circuits work?',
+    say: [
+      'Five circuits, against the clock. Go through every ring, in order.',
+      'A light aircraft turns tight, a big one is faster in a straight line: each type has its own record.',
+      'Your best flight comes back as a ghost, and your friends see your times.',
+    ],
+    place: at('tower'),
+  },
+  friends: {
+    t: 'What can I do with my friends?',
+    say: [
+      'Visit their islands and walk around: nothing can be damaged there.',
+      'You can leave them a present, materials or objects. Never cards: those are earned in the real sky.',
+      'And challenge them on a circuit!',
+    ],
+    place: at('cafe'),
+  },
+};
+PANELS.mado = () =>
+  `<h2>${svg('talk')}Mado</h2><p>What would you like to know?</p><button class="go new1" data-ask="now">${svg('arrow')}<span><b>What should I do now?</b><small>She looks at where you are</small></span>${svg('next')}</button>${Object.entries(
+    TOPICS,
+  )
+    .map(([k, q]) => `<button class="go" data-ask="${k}"><span><b>${q.t}</b></span>${svg('next')}</button>`)
+    .join('')}`;
+export function ask(k) {
+  closeSheet();
+  if (now.view === 'above') switchView('foot');
+  if (k === 'now') return askMado();
+  const q = TOPICS[k];
+  talk('Mado', q.say, () => show(q.go, q.place?.()));
+}
 /** The explanation of a goal is over: shows where it happens. */
 export const lead = (g) => show(g.then && g.go, g.m && g.m());
 
 /* A minute on the same goal without getting anywhere: she offers a hand, once. */
-let at = '',
+let step = '',
   since = 0;
 const offered = new Set();
 setInterval(() => {
@@ -98,7 +198,7 @@ setInterval(() => {
     $('talk').hidden && $('gift').hidden && $('boot').hidden && !now.sheet && !now.flight && now.view === 'foot';
   if (!now.running || now.guest || game.quiet || !free || !goalNow() || game.told !== game.ob) return;
   const here = game.ob + ':' + game.obn;
-  if (here !== at) [at, since] = [here, 0];
+  if (here !== step) [step, since] = [here, 0];
   since += 5;
   if (since < 60 || offered.has(game.ob)) return;
   offered.add(game.ob);

@@ -233,6 +233,52 @@ export const ARCH = {
     pot(b, -5, 2.4);
     pot(b, 5, 2.4);
   },
+  /* Two floors, a glass hall in the middle, the name of the airline above the door. */
+  office(b) {
+    walls(b, 12, 3.6, 7, 0, 0, 0);
+    box(b, 12.5, 0.25, 7.5, 0, 3.6, 0, C.concrete, 4);
+    box(b, 11.4, 3.2, 6.4, 0, 3.85, 0, C.white, 0);
+    box(b, 12.2, 0.3, 7.2, 0, 7.05, 0, C.concrete, 4);
+    box(b, 12.24, 0.22, 7.24, 0, 7.1, 0, '#ffffff', 13, A);
+    box(b, 3.4, 6.2, 0.3, 0, 0.1, 3.5, C.pane, 13, G);
+    for (const x of [-1.7, -0.6, 0.6, 1.7]) box(b, 0.1, 6.3, 0.36, x, 0.1, 3.52, C.steel, 5);
+    box(b, 4.8, 0.18, 2, 0, 2.7, 4.5, '#ffffff', 13, A);
+    for (const x of [-2.2, 2.2]) cyl(b, 0.07, 0.07, 2.7, x, 0, 5.3, C.steel, 5, {}, 8);
+    door(b, 0, 0, 3.66, 0, 1.6, 2.3);
+    for (const x of [-4.4, -2.9, 2.9, 4.4]) {
+      win(b, x, 1.9, 3.5, 0, 1.05, 1.5, 0);
+      win(b, x, 5.4, 3.2, 0, 1.05, 1.5, 0);
+    }
+    for (const s of [-1, 1]) {
+      win(b, s * 6, 1.9, 0, (s * PI) / 2, 2, 1.4, 0);
+      win(b, s * 5.7, 5.4, 0, (s * PI) / 2, 2, 1.4, 0);
+      cyl(b, 0.05, 0.06, 6, s * 5, 0, 5.6, C.white, 5, {}, 8);
+      box(b, 1.7, 1, 0.05, s * 5 + 0.88, 4.8, 5.6, '#ffffff', 13, A);
+      pot(b, s * 2.9, 4.4, 0, 1.2);
+    }
+    box(b, 6.4, 0.1, 2.6, 0, -0.03, 4.9, C.stone, 3);
+  },
+  /* A small temple: steps, columns, pediment. */
+  museum(b) {
+    for (let i = 0; i < 3; i++) box(b, 13.4 - i * 0.6, 0.28, 10.4 - i * 0.6, 0, i * 0.28, 0.6, C.stone, 3);
+    box(b, 11, 4.6, 7, 0, 0.84, -0.6, C.plaster, 0);
+    for (let i = 0; i < 6; i++) {
+      const x = -5 + i * 2;
+      cyl(b, 0.3, 0.36, 4.1, x, 1, 4, C.white, 4, {}, 14);
+      box(b, 0.9, 0.2, 0.9, x, 0.84, 4, C.white, 4);
+      box(b, 0.9, 0.22, 0.9, x, 5.05, 4, C.white, 4);
+    }
+    box(b, 11.8, 0.8, 9, 0, 5.27, 0.2, C.plaster2, 4);
+    box(b, 11.9, 0.16, 9.1, 0, 5.95, 0.2, '#ffffff', 13, A);
+    gable(b, 9, 11.8, 0, 6.1, 0.2, 2.1, 0.25, C.plaster, PI / 2);
+    door(b, 0, 0.84, 2.9, 0, 2, 3);
+    for (const x of [-3.5, 3.5]) win(b, x, 3, 2.9, 0, 1.3, 2, 0);
+    for (const s of [-1, 1]) {
+      box(b, 1.3, 3, 0.06, s * 2.9, 1.9, 4.45, '#ffffff', 13, A);
+      win(b, s * 5.5, 3, -0.8, (s * PI) / 2, 1.3, 2, 0);
+      pot(b, s * 5.6, 6.4, 0, 1.3);
+    }
+  },
   workshop(b) {
     box(b, 10, 4.4, 8, 0, 0, 0, C.plaster2, 14);
     box(b, 10.2, 0.6, 8.2, 0, -0.35, 0, C.stone, 3);

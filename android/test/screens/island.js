@@ -52,10 +52,10 @@ module.exports = {
     );
     await inside("$('#alone').click()");
     ok('the player may go on alone', await inside("return $('#talk').hidden && $('#bar').offsetHeight > 0"));
-    await inside("$('#mn').click(); $('[data-p=mado]').click()");
+    await inside("$('#md').click(); $('[data-ask=now]').click()");
     ok('Mado explains again when asked', await until("!$('#talk').hidden && $('#talk p').textContent.length > 10"));
     await inside("$('#alone').click()");
-    await inside("$('#bu').click()");
+    await inside("$('#ca').click(); $('[data-p=build]').click()");
     await inside("$('#mv').click()");
     ok(
       'Build leads to moving the objects, seen from above',
@@ -64,6 +64,15 @@ module.exports = {
     await inside("$('#out').click()");
     ok('and back on foot', await inside("return !$('#hud').classList.contains('above') && $('#bar').offsetHeight > 0"));
     await inside("$('#ca').click()");
+    ok('the six buildings and the island', await inside("return $$('.mt [data-p]').length === 7"));
+    await snap(q, 'island-places');
+    for (const page of ['office', 'tower', 'museum', 'cafe', 'island', 'build']) {
+      await inside(`$('[data-p=${page}]').click()`);
+      ok('page: ' + page, await inside("return !$('#sheet').hidden && $('#sheet').textContent.length > 80"));
+      await snap(q, 'island-' + page);
+      await inside("$('.x.up').click()");
+    }
+    await inside("$('[data-p=cards]').click()");
     ok('every card with a 3D model can be chosen', await inside("return $$('[data-in]').length >= 6"));
     await inside("$('[data-in=C172]').click()");
     await inside("$('[data-in=R44]').click()");
@@ -91,13 +100,13 @@ module.exports = {
     await snap(q, 'island-flight');
     await inside("$('#out').click()");
 
-    await inside("$('#gm').click(); $('[data-p=circuits]').click()");
+    await inside("$('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click()");
     ok('five circuits', await inside("return $$('[data-ra]').length === 5"));
     await inside('$(\'[data-ra="0"]\').click()');
     ok('a race starts in the air', await until("/ s /.test($('#gauge span').textContent)"));
     await inside("$('#out').click()");
 
-    await inside("$('#mn').click(); $('[data-p=airline]').click(); $('#hl').click()");
+    await inside("$('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=mine]').click(); $('#hl').click()");
     ok('the hangar opens', await until("$('#hud').classList.contains('hall')"));
     await q.waitForTimeout(1500);
     await snap(q, 'island-hangar');
@@ -111,7 +120,9 @@ module.exports = {
         return top > 0 && all.every((b) => !b.offsetHeight || b.getBoundingClientRect().top >= top);
       }),
     );
-    await inside("$('#ca').click(); $('[data-mt=mine]').click(); $('[data-li=C172]').click()");
+    await inside(
+      "$('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=mine]').click(); $('[data-li=C172]').click()",
+    );
     await inside("$('g[data-ci]:not(.no)').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     await inside("$('#gol').click()");
     ok('sent to a city: its flight on a map', await until("/km/.test($('[data-km]')?.textContent) && $('[data-av]')"));
@@ -122,10 +133,10 @@ module.exports = {
     await q.waitForTimeout(1500);
     ok('it moves with the time', (await at()) !== first);
     await q.evaluate(() => (Date.now = window.__now));
-    await inside("$('.x:not(.up)').click(); $('#ca').click()");
+    await inside("$('.x:not(.up)').click(); $('#ca').click(); $('[data-p=cards]').click()");
     ok('the fleet opens while it is away', await inside("return !$('#sheet').hidden && !!$('[data-fo=C172]')"));
     await inside("$('[data-fo=C172]').click(); $('.x:not(.up)').click()");
-    await inside("$('#mn').click(); $('[data-p=museum]').click()");
+    await inside("$('#ca').click(); $('[data-p=museum]').click()");
     await q.waitForTimeout(400);
     const fitted = await inside("return $$('.pg .on').length");
     await inside("$('[data-fit]') && $('[data-fit]').click()");
@@ -135,15 +146,15 @@ module.exports = {
     );
     await inside("$('.x').click()");
 
-    await inside("$('#mn').click(); $('[data-p=airline]').click(); $('[data-p=cards]').click()");
+    await inside("$('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click()");
     await inside("$('.x.up').click()");
-    ok('the arrow goes back one level', await inside("return !!$('#hl') && !!$('.x.up')"));
+    ok('the arrow goes back one level', await inside("return !!$('#pr') && !!$('.x.up')"));
     await q.evaluate(() => window.__back());
-    ok('the back key too', await inside("return !!$('[data-p=quit]') && !$('.x.up')"));
+    ok('the back key too', await inside("return !!$('[data-p=museum]') && !$('.x.up')"));
     await q.evaluate(() => (window.__back(), window.__back()));
     ok('it asks before leaving', await inside("return !!$('#bye') && !!$('#stay')"));
     await inside("$('#stay').click()");
-    await inside("$('#gm').click(); $('[data-app=challenges]').click()");
+    await inside("$('#ca').click(); $('[data-p=cafe]').click(); $('[data-app=challenges]').click()");
     ok(
       'the challenges open, without the tabs',
       await q.evaluate(() => !hg.hidden && island.hidden && !document.querySelector('#view').offsetHeight),
@@ -165,7 +176,7 @@ module.exports = {
     const size = await q.evaluate(() => (window.__shared || '').length);
     ok('the island I share is light: ' + size, size > 500 && size < 40000);
     const mine = await inside("return $('#lvl').textContent");
-    await inside("$('#gm').click(); $('[data-p=visits]').click()");
+    await inside("$('#ca').click(); $('[data-p=cafe]').click(); $('[data-p=visits]').click()");
     await inside("$('[data-vi]').click()");
     ok('on the island of a friend', await until("/Skerry/.test($('#lvl').textContent)"));
     ok('nothing to change there', await inside("return !$('#bar').offsetHeight && $('#guest').offsetHeight > 0"));

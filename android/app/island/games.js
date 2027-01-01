@@ -23,9 +23,8 @@ const tile = (data, picture, name, detail) =>
   `<button ${data}>${picture}<b>${name}</b><small>${detail}</small></button>`;
 const drawn = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
-PANELS.games = () =>
-  `<h2>${svg('games')}Games</h2><h3>On the island</h3><div class="mt">${
-    tile('data-p="circuits"', svg('circuits'), 'Circuits', 'Times and medals') +
+PANELS.cafe = () =>
+  `<h2>${svg('friends')}Café</h2><div class="mt">${
     tile('data-p="visits"', svg('friends'), 'Islands of my friends', 'Visit, offer a present') +
     tile('data-p="notebook"', svg('check'), 'Ideas of the day', 'Three each day')
   }</div><h3>With the real sky</h3><div class="mt">${

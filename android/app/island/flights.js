@@ -105,7 +105,7 @@ PANELS.flights = () => {
     k = followed();
   setTimeout(move);
   if (!k)
-    return `<h2>${svg('send')}Flights</h2><p>No aircraft is away. Send one to a city from your fleet.</p><button class="btn alt" data-p="cards">My fleet</button>`;
+    return `<h2>${svg('send')}Flights</h2><p>No aircraft is away. Send one to a city from your fleet.</p><button class="btn alt" data-p="cards">Hangar</button>`;
   return `<h2>${svg('send')}Flights</h2>${map(all, k)}${all.map((q) => line(q, q === k)).join('')}`;
 };
 /* Only what changes is written again: the page does not jump under the finger. */

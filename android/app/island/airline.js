@@ -1,5 +1,4 @@
 /* The airline (name, colours, cities, runway) and the page of one aircraft. */
-import * as O from './things.js';
 import { REPAIR_COST } from './accidents.js';
 import { escapeText, icon } from './base.js';
 import { button } from './icons.js';
@@ -12,19 +11,6 @@ import { game } from './saved.js';
 import { PANELS } from './sheets.js';
 
 const line = (buttons) => `<div class="gb left">${buttons}</div>`;
-
-PANELS.airline = () =>
-  `<h2>${game.cn ? escapeText(game.cn) : 'My airline'}</h2>${line(
-    button('fleet', 'My fleet', 'data-p="cards"') +
-      button('paint', 'Name and colours', 'id="lv"', 'alt') +
-      button('hangar', 'Visit the hangar', 'id="hl"', 'alt'),
-  )}<h3>Cities</h3><p>${PHR(
-    game.link.length > 1 ? '{0} cities linked of {1}.' : '{0} city linked of {1}.',
-    game.link.length,
-    O.CITIES.length,
-  )} An aircraft sent on a route really leaves, and brings something back.</p><h3>My runway</h3>${line(
-    button('undo', 'Redraw the runway', 'id="pr"', 'alt'),
-  )}`;
 
 function commands(k, d) {
   const here = game.fleet.includes(k),

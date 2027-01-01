@@ -130,7 +130,7 @@ async function album(q) {
 async function islandFlight(q) {
   const inside = await openIsland(q);
   await inside(
-    "$('.x').click(); $('#gm').click(); $('[data-p=circuits]').click(); $('[data-cx=C172]').click(); $('[data-ra=\"0\"]').click()",
+    "$('.x').click(); $('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click(); $('[data-cx=C172]').click(); $('[data-ra=\"0\"]').click()",
   );
   await q.waitForTimeout(4200);
 }

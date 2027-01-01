@@ -344,6 +344,8 @@ export const T_ = {
   container: { n: 'Freight', r: 0, f: { metal: 3 }, rad: 4, h: 5, g: 'Aircraft¦category' },
   floodlight: { n: 'Floodlight', r: 0, f: { metal: 2 }, rad: 1.1, h: 7, lum: 6.6, g: 'Aircraft¦category' },
   flag: { n: 'Flag', r: 0, f: { wood: 1, metal: 1 }, rad: 0.8, h: 10, g: 'Aircraft¦category' },
+  office: { n: 'Airline office', r: 1, rad: 8, h: 8.5, lum: 3, g: 'Buildings' },
+  museum: { n: 'Museum', r: 1, rad: 8.5, h: 9, lum: 3.4, g: 'Buildings' },
   house: { n: 'House', r: 0, f: { wood: 5, stone: 5 }, rad: 5.4, h: 8, max: 3, lum: 2.6, g: 'Buildings' },
   cafe: { n: 'Café', r: 1, f: { wood: 6, stone: 5 }, rad: 7.5, h: 7, max: 2, lum: 3, g: 'Buildings' },
   chapel: { n: 'Chapel', r: 2, f: { stone: 14, wood: 5 }, rad: 7.5, h: 11, max: 2, gr: 1, lum: 3, g: 'Buildings' },

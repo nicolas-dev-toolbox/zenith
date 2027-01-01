@@ -39,6 +39,15 @@ const SHAPES = {
     '<circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.500 1 4 3 4 5.800"/>',
   present:
     '<path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6.500 7 5s3-2 5 2.500C14 3 17 3.500 17 5s-2 2.500-5 2.500z"/>',
+  talk: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>',
+  tower: '<path d="M7 4h10l2 5H5zM8 9l1 12h6l1-12M12 4V1.500M9.500 14h5"/>',
+  museum: '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
+  island: '<path d="M2 18c3-3 6-3 10-1s7 1 10-1M8 15c0-5 2-8 5-10M13 5c3-1 5 0 6 2M13 5c-3-1-5 0-6 2"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  book: '<path d="M5 4h14v16H5zM9 4v16M12 9h4M12 13h4"/>',
+  gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  exit: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 16.500v.1"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   sky: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/>',
 };

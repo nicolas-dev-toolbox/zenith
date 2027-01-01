@@ -23,9 +23,10 @@ android/app/          interface: classic scripts, one global per file, no framew
     page.js icons.js sheets.js       its own page (shadow DOM, island.css), pictures of the commands, panels
     visit.js cards.js read-model.js  opening and leaving, the collection seen from there, models of the app
     my-aircraft.js airline.js games.js circuits.js rivals.js   fleet, airline, games, timed circuits, friends
+    places.js mado.js flights.js     the six buildings (one page each, never two ways to the same thing), the guide, aircraft sent away
     guest.js share.js                visiting a friend, presents; what friends receive of an island
     flight.js courses.js accidents.js motor.js                 flying, landing, crashes, engines
-    stage.js gfx.js plants.js loop.js saved.js now.js          scene, shaders, plants, each frame, what is kept, what modules change
+    stage.js gfx.js plants.js night.js loop.js saved.js now.js          scene, shaders, plants, each frame, what is kept, what modules change
   hangar/             card album, detail page, card opening, showcase; built into hangar.js   global Hangar
     list.js filters.js rows.js cards.js                        lists
     details.js airline-page.js enter.js facts.js               pages

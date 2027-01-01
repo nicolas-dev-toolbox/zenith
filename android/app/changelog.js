@@ -1,6 +1,68 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.56',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'The Island: six buildings with their name and their door: your airline, hangar, control tower, workshop, museum, café. Each thing has one place',
+        'The Island: Mado explains everything, question by question: flying, materials, cities, museum, circuits',
+        'The Island: what things cost, what you have, and how to get more',
+        'The Island: pilot uniforms to choose',
+        'The Island: at night, aircraft have their lights: wing tips, tail, beacon and landing light',
+        'The Island: cleaner menus, and pollen, petals and bubbles that can be seen',
+      ],
+      fr: [
+        'L’Île : six bâtiments avec leur nom et leur entrée : ta compagnie, hangar, tour de contrôle, atelier, musée, café. Chaque chose a une seule place',
+        'L’Île : Mado explique tout, question par question : piloter, matériaux, villes, musée, circuits',
+        'L’Île : ce que ça coûte, ce que tu as et comment en gagner',
+        'L’Île : des tenues de pilote au choix',
+        'L’Île : la nuit, les avions ont leurs feux : bouts d’ailes, queue, gyrophare et phare d’atterrissage',
+        'L’Île : des menus plus nets, et du pollen, des pétales et des bulles qui se voient',
+      ],
+      es: [
+        'La Isla: seis edificios con su nombre y su puerta: tu compañía, hangar, torre de control, taller, museo, café. Cada cosa tiene un solo lugar',
+        'La Isla: Mado lo explica todo, pregunta a pregunta',
+        'La Isla: lo que cuesta, lo que tienes y cómo conseguir más',
+        'La Isla: uniformes de piloto para elegir',
+        'La Isla: de noche, los aviones llevan sus luces',
+        'La Isla: menús más claros, y polen, pétalos y burbujas que se ven',
+      ],
+      de: [
+        'Die Insel: sechs Gebäude mit Namen und Eingang: deine Fluglinie, Hangar, Kontrollturm, Werkstatt, Museum, Café. Alles hat genau einen Platz',
+        'Die Insel: Mado erklärt alles, Frage für Frage',
+        'Die Insel: was etwas kostet, was du hast und wie du mehr bekommst',
+        'Die Insel: Pilotenuniformen zur Auswahl',
+        'Die Insel: Nachts haben die Flugzeuge ihre Lichter',
+        'Die Insel: klarere Menüs, und Pollen, Blüten und Blasen, die man sieht',
+      ],
+      it: [
+        'L’Isola: sei edifici con nome e ingresso: la tua compagnia, hangar, torre di controllo, officina, museo, caffè. Ogni cosa ha un solo posto',
+        'L’Isola: Mado spiega tutto, domanda per domanda',
+        'L’Isola: quanto costa, cosa hai e come ottenerne altro',
+        'L’Isola: divise da pilota a scelta',
+        'L’Isola: di notte gli aerei hanno le loro luci',
+        'L’Isola: menu più puliti, e polline, petali e bolle che si vedono',
+      ],
+      pt: [
+        'A Ilha: seis edifícios com nome e entrada: a tua companhia, hangar, torre de controlo, oficina, museu, café. Cada coisa tem um só lugar',
+        'A Ilha: a Mado explica tudo, pergunta a pergunta',
+        'A Ilha: o que custa, o que tens e como arranjar mais',
+        'A Ilha: fardas de piloto à escolha',
+        'A Ilha: à noite, os aviões têm as suas luzes',
+        'A Ilha: menus mais limpos, e pólen, pétalas e bolhas que se veem',
+      ],
+      nl: [
+        'Het Eiland: zes gebouwen met naam en ingang: je maatschappij, hangar, verkeerstoren, werkplaats, museum, café. Alles heeft één plek',
+        'Het Eiland: Mado legt alles uit, vraag per vraag',
+        'Het Eiland: wat iets kost, wat je hebt en hoe je meer krijgt',
+        'Het Eiland: pilotenuniformen naar keuze',
+        'Het Eiland: ’s nachts hebben de vliegtuigen hun lichten',
+        'Het Eiland: overzichtelijkere menu’s, en stuifmeel, blaadjes en bellen die je ziet',
+      ],
+    },
+  },
+  {
     version: '1.55',
     date: '2027-01-01',
     notes: {

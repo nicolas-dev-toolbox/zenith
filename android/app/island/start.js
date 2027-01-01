@@ -15,6 +15,7 @@ import { now } from './now.js';
 import { drawThumbnails } from './panels.js';
 import { drops } from './parcels.js';
 import { radiusOf, seat, settle, sync } from './placed.js';
+import { raisePlaces } from './places.js';
 import { plantAll } from './plants.js';
 import { quality, size } from './quality.js';
 import { clock } from './routes.js';
@@ -185,6 +186,7 @@ export function begin(anew) {
     newIsland();
   }
   checkFleet();
+  raisePlaces();
   showIsland();
   if (d) {
     const min = (Date.now() - (d.t || Date.now())) / 6e4,
