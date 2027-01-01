@@ -7,15 +7,17 @@ import { level } from './level.js';
 import { pic, shown } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { closeSheet, draw, panel, put } from './panels.js';
+import { closeSheet, keepY, panel, put } from './panels.js';
 import { settle, sync } from './placed.js';
 import { plantAll } from './plants.js';
 import { game, save } from './saved.js';
 import { chime, playSound } from './sounds.js';
 import { eye } from './stage.js';
 
+/** A part is there, the machine still needs it, and there is enough metal. */
+export const canFit = (k) => game.part[k] > 0 && (game.mus[k] || 0) < 5 && (game.mat.metal || 0) >= 2;
 export function mount(k) {
-  if (!(game.part[k] > 0)) return;
+  if (!(game.part[k] > 0) || game.mus[k] > 4) return;
   if ((game.mat.metal || 0) < 2) return toast('You need 2 metal to fit the part');
   game.mat.metal -= 2;
   game.part[k]--;
@@ -61,7 +63,7 @@ export function mount(k) {
   } else {
     toast(PHR('Part fitted: {0}', EXPO[k].q[game.mus[k] - 1]));
     playSound('craft');
-    draw();
+    if (now.sheet) keepY();
     end();
   }
 }

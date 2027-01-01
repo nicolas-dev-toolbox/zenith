@@ -3,15 +3,17 @@ import { $, pop, rand, toast } from './base.js';
 import { player } from './character.js';
 import { CIRCUITS } from './circuits.js';
 import { height } from './gfx.js';
+import { svg } from './icons.js';
 import { level } from './level.js';
 import { washed } from './looks.js';
+import { allAway, askMado, help, lead } from './mado.js';
 import { EXPO } from './museum.js';
 import { showCollection } from './my-aircraft.js';
 import { now } from './now.js';
 import { closeSheet, panel } from './panels.js';
 import { drops, gift, roll, someMaterials } from './parcels.js';
 import { MILESTONES, choose, known, nextPart, nextSty } from './rewards.js';
-import { away } from './routes.js';
+import { away, back } from './routes.js';
 import { game, save } from './saved.js';
 import { PANELS } from './sheets.js';
 import { chime, sound, tone } from './sounds.js';
@@ -89,7 +91,7 @@ export const GOALS = [
     e: 'ring',
     n: 4,
     m: () => ride(),
-    go: () => (game.fleet.length ? talk('Mado', ['Walk up to your aircraft and press Fly.']) : panel('cards')),
+    alt: () => allAway() && 'Add another aircraft to fly',
     say: [
       'Magnificent, and in your colours! Walk up to it and press Fly.',
       'The lever on the right is the throttle: push it up. When you are fast enough, push the stick up to take off, then aim at the rings.',
@@ -117,7 +119,8 @@ export const GOALS = [
     t: 'Build something',
     e: 'put',
     go: () => panel('build'),
-    say: ['You have enough to build!', 'Open the menu, then Build. Place things anywhere, you can always move them.'],
+    then: 1,
+    say: ['You have enough to build!', 'Choose an object, then place it anywhere: you can always move it.'],
   },
   {
     t: 'Refit the engine of the old triplane',
@@ -211,7 +214,7 @@ export function todo() {
   let t = '',
     k = 'ob',
     hot = 0;
-  if (g) t = g.t + (g.n ? ` <b>${PHR('{0} of {1}', game.obn, g.n)}</b>` : '');
+  if (g) t = g.alt?.() || g.t + (g.n ? ` <b>${PHR('{0} of {1}', game.obn, g.n)}</b>` : '');
   if ((now.fire || now.surprise) && !now.flight) {
     t = now.fire ? 'A fire! Take a helicopter or a water bomber' : SURPRISES[now.surprise.k].call;
     hot = 1;
@@ -233,6 +236,11 @@ export function todo() {
       : now.flight
         ? `<button>${now.flight.kind === 'timed' ? `${CIRCUITS[now.flight.race.n]}, ${PHR('{0} of {1}', now.flight.got, now.courseInfo.n)}` : now.flight.kind === 'done' ? 'Mission done. Land or go back' : now.flight.kind === 'mission' ? (!now.surprise ? 'Land or go back' : now.surprise.ph ? 'Take him back to the runway' : SURPRISES[now.surprise.k].t) : now.flight.kind === 'fire' ? (!now.fire ? 'Fire out. Land or go back' : now.flight.tank < 1 && $('act').disabled ? 'Skim the sea to fill up' : 'Drop when the circle is green') : !now.courseInfo ? '' : now.flight.got === now.courseInfo.n ? 'Land on the runway' : now.flight.done ? 'Brake and stop' : now.courseInfo.name + ' : ' + PHR('{0} of {1}', now.flight.got, now.courseInfo.n)}</button>`
         : '';
+  const out = Object.keys(game.line),
+    home = out.filter(back).length;
+  if (out.length && !now.flight)
+    $('todo').innerHTML +=
+      `<button data-t="flights">${svg('send')}${home ? PHR(home > 1 ? '{0} aircraft back' : '{0} plane back', home) : PHR('{0} in flight', out.length)}</button>`;
   $('mn').classList.toggle('dot', !!game.gift || game.pts > 0);
 }
 for (const [id, name] of [
@@ -245,12 +253,14 @@ for (const [id, name] of [
     panel(name);
   };
 $('todo').onclick = (e) => {
-  if (!e.target.closest('button') || now.flight) return;
+  const b = e.target.closest('button');
+  if (!b || now.flight) return;
+  if (b.dataset.t === 'flights') return panel('flights');
   if (now.fire || now.surprise) return toast('Follow the arrow to your aircraft');
   const g = goalNow();
   if (!g) return panel('notebook');
-  if (g.go) g.go();
-  else if (g.say) talk(g.who || 'Mado', g.say);
+  if (g.go && !g.alt) g.go();
+  else help();
 };
 /* The next one is announced once everything is calm. */
 /* What has already been done counts: it is never asked again. */
@@ -280,20 +290,14 @@ function explain(g) {
     game.told = game.ob;
     game.met = 1;
     save();
-    if (g.then) g.go();
+    lead(g);
   };
+  /* What she planned to say does not fit what is going on. */
+  if (g.alt?.()) return askMado();
   talk(g.who || 'Mado', game.met || g === GOALS[0] ? g.say : [GOALS[0].say[0], ...g.say], heard, () => {
     game.quiet = 1;
     save();
   });
-}
-/** From the menu: Mado explains again what to do now, and goes on with the next steps. */
-export function askMado() {
-  const g = goalNow();
-  if (!g || !g.say) return false;
-  Object.assign(game, { quiet: 0, told: -1 });
-  explain(g);
-  return true;
 }
 let waiting = 0;
 function whenFree(f) {

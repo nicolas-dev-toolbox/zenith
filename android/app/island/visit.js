@@ -1,6 +1,6 @@
 /* Coming to the island, leaving it, and going to the pages of the app that belong to the game. */
 import { $ } from './base.js';
-import { levelOfApp, readCards } from './cards.js';
+import { checkFleet, levelOfApp, readCards } from './cards.js';
 import { land } from './flight.js';
 import { comeHome, dropPresents, shareMine, visitFriend } from './guest.js';
 import { level } from './level.js';
@@ -50,6 +50,7 @@ export async function open(left, friend) {
     return;
   }
   if (!now.guest) {
+    checkFleet();
     growWithLevel();
     dropPresents();
   }

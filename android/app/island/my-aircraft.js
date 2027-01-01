@@ -10,7 +10,7 @@ import { away, back, lineRow } from './routes.js';
 import { game } from './saved.js';
 import { PANELS } from './sheets.js';
 
-const CATEGORIES = ['liner', 'light', 'heli', 'special'],
+export const CATEGORIES = ['liner', 'light', 'heli', 'special'],
   SORTS = [
     ['rare', 'Rarest'],
     ['seen', 'Most seen'],
@@ -18,8 +18,8 @@ const CATEGORIES = ['liner', 'light', 'heli', 'special'],
   ],
   view = { tab: '', query: '', only: '', sort: 'rare' };
 const onIsland = (k) => game.fleet.includes(k);
-const room = (c) => cap(c) - used(c);
-const freeText = (c) => (room(c) > 0 ? PHR(room(c) > 1 ? '{0} free places' : '{0} free place', room(c)) : 'Full');
+export const roomIn = (c) => cap(c) - used(c);
+const freeText = (c) => (roomIn(c) > 0 ? PHR(roomIn(c) > 1 ? '{0} free places' : '{0} free place', roomIn(c)) : 'Full');
 const heading = (c) => `<h3>${svg(c)}${CAPS[c][0]} <small>${freeText(c)}</small></h3>`;
 
 const row = (k, detail, buttons, one = '') =>
@@ -30,16 +30,16 @@ function stateOf(k) {
 }
 function actions(k) {
   if (back(k)) return button('unload', 'Unload', `data-un="${k}"`);
-  if (away(k)) return '';
+  if (away(k)) return button('send', 'Follow', `data-fo="${k}"`);
   const first = game.dmg?.[k] ? button('repair', 'Repair', `data-fx="${k}"`) : button('fly', 'Fly', `data-go="${k}"`),
     route = game.dmg?.[k] ? '' : button('send', 'Send¦on a route', `data-li="${k}"`, 'alt');
   return first + route + button('remove', 'Put away', `data-in="${k}"`, 'alt');
 }
 function mine() {
   return CATEGORIES.map((c) => {
-    const L = game.fleet.filter((k) => EXPO[k].cat === c);
+    const L = game.fleet.filter((k) => EXPO[k]?.cat === c);
     return `${heading(c)}${L.map((k) => row(k, stateOf(k), actions(k))).join('')}${
-      room(c) > 0 ? `<button class="fr" data-ct="${c}">${svg('add')}Free place<b>Choose</b></button>` : ''
+      roomIn(c) > 0 ? `<button class="fr" data-ct="${c}">${svg('add')}Free place<b>Choose</b></button>` : ''
     }`;
   }).join('');
 }
@@ -50,7 +50,7 @@ const plain = (s) =>
     .replace(/[^a-z0-9]/g, '');
 function addButton(k) {
   if (onIsland(k)) return `<span class="ok">${svg('check')}On the island</span>`;
-  return room(EXPO[k].cat) > 0
+  return roomIn(EXPO[k].cat) > 0
     ? button('add', 'Add¦to the island', `data-in="${k}"`)
     : `<span class="no">${svg('lock')}No place left</span>`;
 }

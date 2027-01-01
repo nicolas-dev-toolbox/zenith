@@ -103,6 +103,38 @@ module.exports = {
     await snap(q, 'island-hangar');
     await inside("$('#out').click()");
 
+    ok(
+      'no button under the status bar',
+      await q.evaluate(() => {
+        const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'));
+        const all = [...document.getElementById('island').shadowRoot.querySelectorAll('#hud button')];
+        return top > 0 && all.every((b) => !b.offsetHeight || b.getBoundingClientRect().top >= top);
+      }),
+    );
+    await inside("$('#ca').click(); $('[data-mt=mine]').click(); $('[data-li=C172]').click()");
+    await inside("$('g[data-ci]:not(.no)').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    await inside("$('#gol').click()");
+    ok('sent to a city: its flight on a map', await until("/km/.test($('[data-km]')?.textContent) && $('[data-av]')"));
+    await snap(q, 'island-flights');
+    const at = () => inside("return $('[data-av]').getAttribute('transform')");
+    const first = await at();
+    await q.evaluate(() => ((window.__now = Date.now), (Date.now = () => window.__now() + 36e5)));
+    await q.waitForTimeout(1500);
+    ok('it moves with the time', (await at()) !== first);
+    await q.evaluate(() => (Date.now = window.__now));
+    await inside("$('.x:not(.up)').click(); $('#ca').click()");
+    ok('the fleet opens while it is away', await inside("return !$('#sheet').hidden && !!$('[data-fo=C172]')"));
+    await inside("$('[data-fo=C172]').click(); $('.x:not(.up)').click()");
+    await inside("$('#mn').click(); $('[data-p=museum]').click()");
+    await q.waitForTimeout(400);
+    const fitted = await inside("return $$('.pg .on').length");
+    await inside("$('[data-fit]') && $('[data-fit]').click()");
+    ok(
+      'a part can be fitted whenever its button is lit',
+      await inside(`return !$('[data-fit]:not([disabled])') || $$('.pg .on').length > ${fitted}`),
+    );
+    await inside("$('.x').click()");
+
     await inside("$('#mn').click(); $('[data-p=airline]').click(); $('[data-p=cards]').click()");
     await inside("$('.x.up').click()");
     ok('the arrow goes back one level', await inside("return !!$('#hl') && !!$('.x.up')"));

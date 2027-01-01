@@ -1,5 +1,6 @@
 /* The aircraft of the player: every card of the collection that has a 3D model can live on the island. */
 import { EXPO, STYLES } from './museum.js';
+import { game } from './saved.js';
 
 const CATEGORY = { L: 'liner', H: 'heli', G: 'light' },
   /* What is assumed when the figures of a type are unknown: speed in km/h, range in km. */
@@ -55,13 +56,24 @@ export function describe(type) {
   };
 }
 /** Reads the collection again: a card won since the last visit is there. */
+/** The aircraft placed are described even when their picture is not there yet; one that is not known at all waits aside. */
+export function checkFleet() {
+  readCards([]);
+  for (const k of [...game.fleet, ...(game.later || [])]) if (!EXPO[k] && MODELS[k]?.real && GLO[k]) know(k);
+  const all = [...new Set([...game.fleet, ...(game.later || [])])];
+  game.fleet = all.filter((k) => EXPO[k]);
+  game.later = all.filter((k) => !EXPO[k]);
+}
 export function readCards(fleet) {
   const types = new Set([...Object.keys(Col.all('t')), ...fleet].filter(canCome));
   for (const type of types) {
     if (EXPO[type]) continue;
-    EXPO[type] = describe(type);
-    STYLES['p_' + type] = [EXPO[type].n, [['My colours', 0, '#ffffff'], ['Original', 0, '#dfe7ea'], ...paintsOf(type)]];
+    know(type);
   }
+}
+function know(type) {
+  EXPO[type] = describe(type);
+  STYLES['p_' + type] = [EXPO[type].n, [['My colours', 0, '#ffffff'], ['Original', 0, '#dfe7ea'], ...paintsOf(type)]];
 }
 /** Real passes since the last visit, the rarest first: each one comes to greet the island. */
 export function passesSince(time) {

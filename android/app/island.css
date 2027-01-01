@@ -92,9 +92,10 @@ small {
 .btn:disabled {
   opacity: 0.32;
 }
+/* Nothing to press under the status bar of the phone: Android keeps the taps made there. */
 #hud {
   position: fixed;
-  inset: 0;
+  inset: var(--top, 0px) 0 0;
   pointer-events: none;
   max-width: 620px;
   margin: auto;
@@ -1829,7 +1830,7 @@ h3 small {
 }
 .gc.back {
   text-align: left;
-  max-height: 82vh;
+  max-height: calc(82vh - var(--top, 0px));
   overflow: auto;
 }
 .nl {
@@ -2077,7 +2078,7 @@ h3 > svg {
   margin-top: 26px;
 }
 #sheet.tall {
-  max-height: 86vh;
+  max-height: calc(86vh - var(--top, 0px));
 }
 #hud:has(#sheet:not([hidden])) #todo {
   display: none;
@@ -2152,4 +2153,90 @@ h3 > svg {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+#way {
+  margin-top: calc(var(--top, 0px) * -1);
+}
+#todo svg {
+  width: 20px;
+  height: 20px;
+  margin: -3px 7px -5px 0;
+}
+.map.fo {
+  height: 300px;
+}
+.map .av {
+  fill: #123440;
+  stroke: #fff;
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+.map .av.on {
+  fill: #e8513c;
+  opacity: 1;
+}
+.mr.fo {
+  display: block;
+}
+.mr.fo.on b {
+  color: #a8331f;
+}
+.trk {
+  position: relative;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: #12344022;
+}
+.trk i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #0e7c86;
+}
+.trk em {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 4px;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #123440;
+}
+.tn {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.map.fo text {
+  font-size: calc(13px * var(--s));
+  stroke-width: calc(3px * var(--s));
+}
+.map.fo .ln {
+  stroke-width: calc(2px * var(--s));
+  stroke-dasharray: calc(4px * var(--s));
+}
+.map.fo .me,
+.map.fo .pt {
+  stroke-width: calc(2px * var(--s));
+}
+.map.fo svg {
+  stroke-width: calc(0.8px * var(--s));
+}
+/* The title stays while the page scrolls, with the arrow and the cross over it. */
+#sheet > h2 {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  background: var(--pa);
+  margin: -18px -18px 4px;
+  padding: 18px 18px 10px;
+}
+#sheet > .x {
+  position: sticky;
+  top: -8px;
+  z-index: 2;
+  background: none;
 }

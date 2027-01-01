@@ -2,6 +2,7 @@ import * as NA from './nature.js';
 import * as O from './things.js';
 import * as X from './gfx.js';
 import { $, pick } from './base.js';
+import { checkFleet } from './cards.js';
 import { hero, hud, islanders, person, play, player, spotNear } from './character.js';
 import { height } from './gfx.js';
 import { brief, newDay, today, todo } from './goals.js';
@@ -183,6 +184,7 @@ export function begin(anew) {
   if (!d) {
     newIsland();
   }
+  checkFleet();
   showIsland();
   if (d) {
     const min = (Date.now() - (d.t || Date.now())) / 6e4,

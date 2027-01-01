@@ -2,6 +2,7 @@ import * as O from './things.js';
 import { $ } from './base.js';
 import { todo } from './goals.js';
 import { pic } from './models.js';
+import { canFit } from './museum-work.js';
 import { EXPO, PIECES, STYLES } from './museum.js';
 import { now } from './now.js';
 import { choose } from './rewards.js';
@@ -57,7 +58,7 @@ PANELS.museum = () =>
       if (n === undefined)
         return `<div class="mu lo">${pic(k)}<span><b>Wreck to discover</b><small style="color:${O.RC[d.r]}">${O.RAR[d.r]}</small></span></div>`;
       const on = game.things.some((t) => t.e === k);
-      return `<div class="mu">${pic(k)}<span><b>${d.n}</b><small>${d.a}. ${n > 4 ? 'Restored' : p ? PHR('To fit: {0}', d.q[n]) : PHR('Missing: {0}', d.q[n])}</small><i class="pg">${d.q.map((_, i) => `<i class="${i < n ? 'on' : i < n + p ? 'ha' : ''}"></i>`).join('')}</i></span><div>${p && n < 5 ? `<button class="btn" data-mo="${k}">Raise</button>` : ''}${on ? `<button class="btn alt" ${n > 4 && STYLES['p_' + k] ? 'data-det' : 'data-see'}="${k}">See</button>` : `<button class="btn alt" data-ex="${k}">Display</button>`}</div></div>`;
+      return `<div class="mu">${pic(k)}<span><b>${d.n}</b><small>${d.a}. ${n > 4 ? 'Restored' : p ? PHR('To fit: {0}', d.q[n]) : PHR('Missing: {0}', d.q[n])}</small>${p && n < 5 && !canFit(k) ? '<small>You need 2 metal</small>' : ''}<i class="pg">${d.q.map((_, i) => `<i class="${i < n ? 'on' : i < n + p ? 'ha' : ''}"></i>`).join('')}</i></span><div>${p && n < 5 ? `<button class="btn" data-fit="${k}" ${canFit(k) ? '' : 'disabled'}>Fit¦a part</button>` : ''}${on ? `<button class="btn alt" ${n > 4 && STYLES['p_' + k] ? 'data-det' : 'data-see'}="${k}">See</button>` : `<button class="btn alt" data-ex="${k}">Display</button>`}</div></div>`;
     },
   ).join('')}`;
 PANELS.display = () =>

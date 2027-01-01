@@ -2,6 +2,13 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.55 (2027-01-01)
+
+- The Island: follow your aircraft sent to a city, live on a map
+- The Island: the buttons no longer slip under the status bar of the phone, and the fleet always opens
+- The Island: Mado looks at your situation, opens the right page or shows you where to go
+- The Island: fitting a part at the museum works again
+
 ## 1.54 (2026-12-31)
 
 - The Island: Mado’s guide comes back if you leave before the end, and you can ask her for help from the menu

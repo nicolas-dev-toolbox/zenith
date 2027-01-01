@@ -7,18 +7,20 @@ import { cut, enterHall, player, stick, switchView } from './character.js';
 import { race } from './circuits.js';
 import { cap, deploy, styleOf } from './fleet.js';
 import { takeoff } from './flight.js';
+import { flightsClick } from './flights.js';
 import { APP_PAGES } from './games.js';
 import { select } from './gestures.js';
 import { height } from './gfx.js';
-import { askMado, brief, dayGift, happened, quest, today, todo } from './goals.js';
+import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
 import { button, svg } from './icons.js';
 import { LEVELS, level } from './level.js';
 import { hour } from './life.js';
 import { company, livery } from './livery.js';
 import { style } from './looks.js';
+import { askMado } from './mado.js';
 import { expose, look, place3, shown } from './models.js';
-import { hang, mount } from './museum-work.js';
+import { canFit, hang, mount } from './museum-work.js';
 import { EXPO, PIECES, STYLES, swatch } from './museum.js';
 import { myAircraftClick, search } from './my-aircraft.js';
 import { now } from './now.js';
@@ -131,6 +133,13 @@ Object.assign(PANELS, {
         n,
       ],
       [
+        'flights',
+        'Flights',
+        out ? PHR('{0} in flight', out - n) : 'Follow your aircraft on the map',
+        '<path d="M5 19a2 2 0 1 0 0-.1M19 5a2 2 0 1 0 0-.1M7 18c6 0 3-11 10-12"/>',
+        n,
+      ],
+      [
         'notebook',
         'Notebook',
         game.gift ? 'A gift to open' : 'Goals of the day',
@@ -142,7 +151,7 @@ Object.assign(PANELS, {
         'Museum',
         game.mus.dr1 > 4 ? 'Machines to restore' : PHR('Triplane: {0} of 5', game.mus.dr1 || 0),
         '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
-        PIECES.some((k) => game.part[k] > 0),
+        PIECES.some(canFit),
       ],
       [
         'island',
@@ -327,12 +336,20 @@ export function panel(k) {
   if (k === 'aircraft' && now.view === 'foot') look(now.current);
   if (k !== 'terrain') now.tool = null;
   else now.tool = now.tool || 'up';
-  draw();
+  try {
+    draw();
+  } catch (e) {
+    /* Never a button that does nothing: say it, and leave the way free for the next one. */
+    console.error('island: ' + k, e);
+    trail = [];
+    closeSheet();
+    return toast('This page cannot open for now');
+  }
   $('sheet').hidden = false;
   if (k === 'brand') $('cn').value = game.cn;
   if (k === 'island') $('nm').value = game.name;
   $('sheet').className =
-    k === 'terrain' ? 'low' : ['cards', 'games', 'menu', 'circuits', 'routes'].includes(k) ? 'tall' : '';
+    k === 'terrain' ? 'low' : ['cards', 'games', 'menu', 'circuits', 'routes', 'flights'].includes(k) ? 'tall' : '';
   $('sheet').scrollTop = 0;
   $('undo').hidden = k !== 'terrain';
   todo();
@@ -343,6 +360,7 @@ export function draw() {
     (trail.length ? `<button class="x up" aria-label="Back¦go back">${svg('back')}</button>` : '') +
     PANELS[now.sheet]();
 }
+now.redraw = draw;
 export function closeSheet() {
   const cr = now.sheet === 'brand';
   if (now.sheet && (now.sheet === 'brand' || now.sheet === 'aircraft')) cut();
@@ -474,7 +492,7 @@ $('sheet').onclick = (e) => {
   }
   if (d.app) return leave(APP_PAGES[d.app]);
   if (d.p === 'guide') return Guides.show('island');
-  if (d.p === 'mado') return (closeSheet(), askMado() || Guides.show('island'));
+  if (d.p === 'mado') return (closeSheet(), askMado());
   if (d.p) return panel(d.p);
   if (d.put) return put(d.put);
   if (d.tool) {
@@ -871,7 +889,7 @@ export function plusClick(b, d) {
     return true;
   }
   if (flyClick(d)) return true;
-  if (myAircraftClick(d, $('sheet')) || rivalsClick(d, race) || guestClick(d)) return true;
+  if (myAircraftClick(d, $('sheet')) || rivalsClick(d, race) || guestClick(d) || flightsClick(d)) return true;
   if (d.fx) {
     repair(d.fx);
     return true;
@@ -887,9 +905,8 @@ export function plusClick(b, d) {
   }
   if (airlineClick(d, b)) return true;
   if (islandClick(d, b)) return true;
-  if (d.mo) {
-    closeSheet();
-    mount(d.mo);
+  if (d.fit) {
+    mount(d.fit);
   } else if (d.ex) hang(d.ex);
   else if (d.see) {
     now.current = d.see;

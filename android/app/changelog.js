@@ -1,6 +1,54 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.55',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'The Island: follow your aircraft sent to a city, live on a map',
+        'The Island: the buttons no longer slip under the status bar of the phone, and the fleet always opens',
+        'The Island: Mado looks at your situation, opens the right page or shows you where to go',
+        'The Island: fitting a part at the museum works again',
+      ],
+      fr: [
+        'L’Île : suis en direct sur une carte les avions envoyés vers une ville',
+        'L’Île : les boutons ne passent plus sous la barre d’état du téléphone, et la flotte s’ouvre toujours',
+        'L’Île : Mado tient compte de ta situation, ouvre la bonne page ou te montre où aller',
+        'L’Île : monter une pièce au musée marche de nouveau',
+      ],
+      es: [
+        'La Isla: sigue en directo en un mapa los aviones enviados a una ciudad',
+        'La Isla: los botones ya no quedan bajo la barra de estado del teléfono, y la flota siempre se abre',
+        'La Isla: Mado tiene en cuenta tu situación, abre la página adecuada o te muestra adónde ir',
+        'La Isla: montar una pieza en el museo vuelve a funcionar',
+      ],
+      de: [
+        'Die Insel: verfolge deine Flugzeuge auf dem Weg in eine Stadt live auf einer Karte',
+        'Die Insel: Die Knöpfe rutschen nicht mehr unter die Statusleiste, und die Flotte öffnet sich immer',
+        'Die Insel: Mado achtet auf deine Lage, öffnet die richtige Seite oder zeigt dir den Weg',
+        'Die Insel: Teile lassen sich im Museum wieder einbauen',
+      ],
+      it: [
+        'L’Isola: segui dal vivo su una mappa gli aerei inviati in una città',
+        'L’Isola: i pulsanti non finiscono più sotto la barra di stato del telefono, e la flotta si apre sempre',
+        'L’Isola: Mado tiene conto della tua situazione, apre la pagina giusta o ti mostra dove andare',
+        'L’Isola: montare un pezzo al museo funziona di nuovo',
+      ],
+      pt: [
+        'A Ilha: segue em direto num mapa os aviões enviados para uma cidade',
+        'A Ilha: os botões já não ficam por baixo da barra de estado do telemóvel, e a frota abre sempre',
+        'A Ilha: a Mado tem em conta a tua situação, abre a página certa ou mostra-te onde ir',
+        'A Ilha: montar uma peça no museu volta a funcionar',
+      ],
+      nl: [
+        'Het Eiland: volg vliegtuigen op weg naar een stad live op een kaart',
+        'Het Eiland: de knoppen schuiven niet meer onder de statusbalk van de telefoon, en de vloot gaat altijd open',
+        'Het Eiland: Mado let op je situatie, opent de juiste pagina of wijst je de weg',
+        'Het Eiland: een onderdeel plaatsen in het museum werkt weer',
+      ],
+    },
+  },
+  {
     version: '1.54',
     date: '2026-12-31',
     notes: {

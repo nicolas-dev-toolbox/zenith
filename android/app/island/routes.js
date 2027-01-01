@@ -1,5 +1,6 @@
 import * as O from './things.js';
 import { icon, pop, rand, toast } from './base.js';
+import { follow } from './flights.js';
 import { happened, todo } from './goals.js';
 import { expose } from './models.js';
 import { drive } from './motor.js';
@@ -14,7 +15,7 @@ import { playSound } from './sounds.js';
 
 /* Routes: an aircraft really leaves, for the real duration, and comes back with something from the city */
 /* The island is near the player, to within a degree: the routes have real distances. */
-const home = () => {
+export const home = () => {
   const p = ZENITH.me();
   return p && p[0] > 36 && p[0] < 62 && p[1] > -10 && p[1] < 28 ? p.map(Math.round) : [46, 2];
 };
@@ -59,6 +60,7 @@ export function send(k, v) {
   setTimeout(() => now.flight || playSound('engine', 0), 2600);
   toast(PHR('{0} leaves for {1}. Back in {2}', EXPO[k].n, v[0], durationText(game.line[k].d)));
   todo();
+  follow(k);
 }
 export const back = (k) => game.line[k] && clock() >= game.line[k].t + game.line[k].d;
 export function unload(k) {

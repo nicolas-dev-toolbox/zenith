@@ -10,6 +10,7 @@ import { U, height } from './gfx.js';
 import { GOALS, done, goalNow, happened, nearest, talk, todo } from './goals.js';
 import { level } from './level.js';
 import { people } from './life.js';
+import { help } from './mado.js';
 import { fetchExpo, shown } from './models.js';
 import { mount } from './museum-work.js';
 import { EXPO } from './museum.js';
@@ -318,6 +319,7 @@ export function chat(p) {
   p.tx = null;
   p.a = Math.atan2(player.x - p.x, player.z - p.z);
   player.a = p.a + Math.PI;
+  if (p.n === 'Mado' && !now.guest) return help();
   const g = GOALS[game.ob],
     q = g && g.who === p.n && g.say;
   talk(
