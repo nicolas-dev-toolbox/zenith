@@ -2,7 +2,7 @@ import * as O from './things.js';
 import { $, TAU, icon, pick, rand, smooth1, toast } from './base.js';
 import { race } from './circuits.js';
 import { ringMeshes } from './courses.js';
-import { land } from './flight.js';
+import { land, retry } from './flight.js';
 import { happened } from './goals.js';
 import { endHelp } from './hints.js';
 import { pic, whirl } from './models.js';
@@ -41,6 +41,9 @@ export function crash(why) {
   const o = f.p.m.position,
     sea = alt(o.x, o.z) < 0.4;
   if (!f.race) {
+    /* The rings already flown are not lost, and a quarter of the style is kept. */
+    for (let i = 0; i < f.got; i++) game.mat[pick(['wood', 'stone', 'metal'])]++;
+    f.kept = f.got;
     /* The first flights are for learning: Mado takes care of the aircraft. */
     if ((game.tot.fly || 0) >= 3) (game.dmg ||= {})[f.k] = 1;
     save();
@@ -90,6 +93,18 @@ export function crash(why) {
       );
   }
 }
+/* The aircraft still flies: one tap, and it is on its final approach. */
+function again(k, f) {
+  $('gift').innerHTML =
+    `<div class="gc"><small>It happens to the best pilots</small>${pic(k)}<b>Mado has repaired it</b><p>${f.kept ? PHR('Rings kept: {0}, one material for each.', f.kept) : 'Nothing is lost.'}</p><div class="gb"><button class="btn" data-g="again">${f.heli ? 'Fly again' : 'Try the landing again'}</button><button class="btn alt" data-g="ok">Later</button></div></div>`;
+  $('gift').hidden = false;
+  $('gift').onclick = (e) => {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    $('gift').hidden = true;
+    if (b.dataset.g === 'again') retry(k);
+  };
+}
 export function wreck(dt) {
   const f = now.flight,
     o = f.p.m.position;
@@ -123,13 +138,17 @@ export function wreck(dt) {
       return race(k, n);
     }
     land(-1);
-    if (!game.dmg?.[k]) return toast('Mado has repaired it. Try again!');
     setTimeout(() => {
+      const fine = !game.dmg?.[k];
+      if (fine) return again(k, f);
       $('gift').innerHTML =
         `<div class="gc"><small>Nothing broken but the aircraft</small>${pic(k)}<b>To repair</b><p>${PHR('{0} is waiting at its place.', EXPO[k].n)} You need:</p><div class="ms">${Object.entries(
           REPAIR_COST[EXPO[k].cat],
         )
-          .map(([m, n]) => `<span>${icon(m)}${O.MATS[m][0]}<b>${game.mat[m] || 0}/${n}</b></span>`)
+          .map(
+            ([m, n]) =>
+              `<span>${icon(m)}${O.MATS[m][0]}<b>${n}</b>${(game.mat[m] || 0) >= n ? '' : `<small>${PHR('you have {0}', game.mat[m] || 0)}</small>`}</span>`,
+          )
           .join('')}</div><div class="gb"><button class="btn" data-g="ok">All right</button></div></div>`;
       $('gift').hidden = false;
       $('gift').onclick = (e) => {

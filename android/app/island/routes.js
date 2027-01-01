@@ -1,4 +1,5 @@
 import * as O from './things.js';
+import { atlas, bend, mapPoint } from './atlas.js';
 import { icon, pop, rand, toast } from './base.js';
 import { follow } from './flights.js';
 import { happened, todo } from './goals.js';
@@ -6,7 +7,7 @@ import { expose } from './models.js';
 import { drive } from './motor.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { closeSheet, draw, thumbnail } from './panels.js';
+import { closeSheet, thumbnail } from './panels.js';
 import { gift, someMaterials } from './parcels.js';
 import { nextPart, nextSty } from './rewards.js';
 import { game, save } from './saved.js';
@@ -17,7 +18,7 @@ import { playSound } from './sounds.js';
 /* The island is near the player, to within a degree: the routes have real distances. */
 export const home = () => {
   const p = ZENITH.me();
-  return p && p[0] > 36 && p[0] < 62 && p[1] > -10 && p[1] < 28 ? p.map(Math.round) : [46, 2];
+  return p ? [Math.round(p.lat), Math.round(p.lon)] : [46, 2];
 };
 export const RADIAN = Math.PI / 180;
 export const distanceTo = (v) => {
@@ -34,16 +35,7 @@ export const durationText = (ms) => {
 };
 export const away = (k) => game.line[k];
 export const clock = () => Date.now();
-now.coast = null;
 now.destination = null;
-fetch('coast.json')
-  .then((r) => r.json())
-  .then((j) => {
-    now.coast = j;
-    if (now.sheet === 'routes') draw();
-  })
-  .catch(() => {});
-export const mapPoint = (la, lo) => [(lo + 27) * 5.6, (72 - la) * 7.4];
 export function send(k, v) {
   if (away(k) || now.flight) return;
   game.line[k] = {
@@ -71,7 +63,8 @@ export function remindMe() {
     .sort((a, b) => game.line[a].t + game.line[a].d - game.line[b].t - game.line[b].d)[0];
   if (!game.bell || !next) return window.N.remind(0, '', '');
   const l = game.line[next],
-    at = new Date(l.t + l.d);
+    at = new Date(l.t + l.d),
+    others = Object.keys(game.line).filter((k) => k !== next && game.line[k].t + game.line[k].d < +at + 72e5).length;
   if (at.getHours() >= 21 || at.getHours() < 9) {
     if (at.getHours() >= 21) at.setDate(at.getDate() + 1);
     at.setHours(9, 0, 0, 0);
@@ -79,7 +72,9 @@ export function remindMe() {
   window.N.remind(
     at.getTime(),
     PHR('{0} is back from {1}', EXPO[next].n, l.to),
-    'Something is waiting to be unloaded on your island.',
+    others
+      ? PHR('{0} more will be back within two hours.', others)
+      : 'Something is waiting to be unloaded on your island.',
   );
 }
 export const back = (k) => game.line[k] && clock() >= game.line[k].t + game.line[k].d;
@@ -129,33 +124,22 @@ PANELS.routes = () => {
     })),
     b = mapPoint(...home()),
     sel2 = now.destination !== null && W[now.destination];
-  return `<h2>${PHR('Route: {0}', EXPO[now.current].n)}</h2><div class="map"><svg viewBox="28 -6 330 440" preserveAspectRatio="xMidYMid slice">${(
-    now.coast || []
-  )
-    .map((r) => {
-      let s = '';
-      for (let i = 0; i < r.length; i += 2)
-        s +=
-          (i ? 'L' : 'M') +
-          mapPoint(r[i + 1], r[i])
-            .map((n) => n.toFixed(1))
-            .join(' ');
-      return `<path d="${s}Z"/>`;
-    })
-    .join('')}${W.filter((w) => w.lk && w.p[0] < 370)
-    .map((w) => `<path class="ln" d="M${b}Q${(b[0] + w.p[0]) / 2} ${(b[1] + w.p[1]) / 2 - 22} ${w.p}"/>`)
-    .join(
-      '',
-    )}${sel2 && sel2.p[0] < 370 ? `<path class="ln now" d="M${b}Q${(b[0] + sel2.p[0]) / 2} ${(b[1] + sel2.p[1]) / 2 - 22} ${sel2.p}"/>` : ''}<circle class="me" cx="${b[0]}" cy="${b[1]}" r="7"/>${W.filter(
-    (w) => w.p[0] < 370,
-  )
-    .map(
-      (w) =>
-        `<g data-ci="${w.i}" class="${w.ok ? '' : 'no'} ${w.lk ? 'lk2' : ''} ${now.destination === w.i ? 'on' : ''}"><circle cx="${w.p[0]}" cy="${w.p[1]}" r="15" fill="transparent"/><circle class="pt" cx="${w.p[0]}" cy="${w.p[1]}" r="5"/><text x="${w.p[0]}" y="${w.p[1] - 9}">${w.v[0]}</text></g>`,
-    )
-    .join(
-      '',
-    )}</svg></div>${sel2 ? `<div class="mu" style="border:0;grid-template-columns:minmax(0,1fr) auto"><span><b>${sel2.v[0]}</b><small>${Math.round(sel2.d)} km. ${sel2.ok ? PHR('There and back: {0}', durationText(tripTime(now.current, sel2.v))) : 'Too far for this aircraft'}${sel2.lk ? '' : '. Never linked'}</small></span><div>${sel2.ok ? `<button class="btn" id="gol">Send off</button>` : ''}</div></div>${sel2.ok ? pays(sel2.v) : ''}` : '<p>Tap a city. Real distances, real durations.</p>'}`;
+  const line = (p, now) => `<path class="ln ${now}" d="M${b}Q${bend(b, p)} ${p}"/>`,
+    reach = W.filter((w) => w.ok).map((w) => w.p);
+  return `<h2>${PHR('Route: {0}', EXPO[now.current].n)}</h2>${atlas(
+    'routes',
+    now.current,
+    [b, ...(reach.length ? reach : [mapPoint(50, 10)])],
+    W.filter((w) => w.lk)
+      .map((w) => line(w.p, ''))
+      .join('') +
+      (sel2 ? line(sel2.p, 'now') : '') +
+      `<circle class="me" cx="${b[0]}" cy="${b[1]}"/>` +
+      W.map(
+        (w) =>
+          `<g data-ci="${w.i}" class="${w.ok ? '' : 'no'} ${w.lk ? 'lk2' : ''} ${sel2 === w ? 'on' : ''}"><circle class="tap" cx="${w.p[0]}" cy="${w.p[1]}"/><circle class="pt" cx="${w.p[0]}" cy="${w.p[1]}"/><text class="${sel2 === w ? 'hi' : ''}" x="${w.p[0]}" y="${w.p[1]}" dy="-.75em">${w.v[0]}</text></g>`,
+      ).join(''),
+  )}${sel2 ? `<div class="mu" style="border:0;grid-template-columns:minmax(0,1fr) auto"><span><b>${sel2.v[0]}</b><small>${Math.round(sel2.d)} km. ${sel2.ok ? PHR('There and back: {0}', durationText(tripTime(now.current, sel2.v))) : 'Too far for this aircraft'}${sel2.lk ? '' : '. Never linked'}</small></span><div>${sel2.ok ? `<button class="btn" id="gol">Send off</button>` : ''}</div></div>${sel2.ok ? pays(sel2.v) : ''}` : `<p>${PHR('Tap a city: {0} within reach of this aircraft. Real distances, real durations.', reach.length)}</p>`}`;
 };
 export const lineRow = (k) => {
   const l = away(k);

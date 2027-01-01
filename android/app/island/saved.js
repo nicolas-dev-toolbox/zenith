@@ -23,7 +23,7 @@ export const fresh = () => ({
   obn: 0,
   pal: 0,
   told: -1,
-  guide: 3,
+  guide: 4,
   pre: 0,
   inv: {
     lamp: 1,
@@ -33,7 +33,7 @@ export const fresh = () => ({
   things: [],
   run: [6, -62, 104, 52],
   cl: 'cove',
-  w: 'fine',
+  w: 'auto',
   h: -1,
   plane: 3,
   found: [],
@@ -60,7 +60,7 @@ export const fresh = () => ({
   fleet: [],
   tot: {},
   cn: '',
-  co: ['#ffffff', '#c9d3da', '#a9b4bb', '#54616b'],
+  co: ['#ffffff', '#0f4c81', '#ffd166', '#0f4c81'],
 });
 export const toBase64 = (a) => {
   let s = '';
@@ -92,7 +92,13 @@ export function unpack(d) {
   /* The first steps changed order: those already done are skipped, the others are explained. */
   if (!(r.guide >= 2)) Object.assign(game, { ob: 0, obn: 0 });
   /* Until 1.53, a step was marked as explained as soon as Mado began to speak. */
-  if (r.guide !== 3) Object.assign(game, { guide: 3, told: -1, quiet: 0 });
+  if (!(r.guide >= 3)) Object.assign(game, { told: -1, quiet: 0 });
+  /* 1.58: landing became a step of its own, after the rings. */
+  if (!(r.guide >= 4) && game.ob > 3) {
+    game.ob++;
+    if (game.told > 3) game.told++;
+  }
+  game.guide = 4;
   const a = new Int16Array(unbase64(h).buffer),
     b = unbase64(q);
   for (let i = 0; i < a.length; i++) H[i] = a[i] / 100;

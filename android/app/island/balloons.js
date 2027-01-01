@@ -2,13 +2,14 @@
 import * as T from 'three';
 import { $, pick, pop, toast } from './base.js';
 import { height } from './gfx.js';
-import { today } from './goals.js';
+import { happened, today } from './goals.js';
 import { now } from './now.js';
 import { burst } from './particles.js';
 import { choose } from './rewards.js';
 import { game, save } from './saved.js';
 import { tone } from './sounds.js';
 import { dummy, inst, tint } from './stage.js';
+import { feat } from './stunts.js';
 
 export const MANY = 12;
 const COLOURS = ['#ff6f61', '#f6c445', '#3fa7d6', '#5cbf7a', '#a879d8', '#ff8a3d'];
@@ -31,7 +32,7 @@ function lay() {
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   places = Array.from({ length: MANY }, (_, i) => {
     const a = (i / MANY) * Math.PI * 2 + r() * 0.5,
-      d = 50 + r() * 150,
+      d = 70 + r() * 330,
       x = Math.cos(a) * d,
       z = Math.sin(a) * d;
     return { x, z, y: Math.max(0, height(x, z)) + 15 + r() * 30 };
@@ -48,6 +49,8 @@ function take(i, p) {
   tone(520 + n * 45, 0, 0.35, 0.09, 'triangle');
   pop(m, '+1');
   toast(PHR('{0} balloons of {1}', n, MANY));
+  happened('balloon');
+  feat('balloon');
   if (n === MANY) game.bal.due = 1;
   save();
 }

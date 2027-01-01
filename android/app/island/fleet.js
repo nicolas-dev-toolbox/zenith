@@ -4,6 +4,7 @@ import { CAPS, EXPO } from './museum.js';
 import { settle, sync } from './placed.js';
 import { plantAll } from './plants.js';
 import { game, save } from './saved.js';
+import { shelterAll } from './shelter.js';
 
 export const styleOf = (k) => game.on[k] || 0;
 export const best = (k) => Math.max(1, ...game.things.filter((t) => t.k === k).map((t) => t.l || 1));
@@ -30,35 +31,25 @@ export function deploy(k) {
     return false;
   }
   game.fleet.push(k);
-  {
-    const r = game.run,
-      L = Math.hypot(r[2] - r[0], r[3] - r[1]),
-      n = game.fleet.length,
-      u = (0.14 + n * 0.17) % 0.9,
-      w = 16 + EXPO[k].e * 0.5,
-      sd = n % 2 ? -1 : 1,
-      q0 = [
-        r[0] + (r[2] - r[0]) * u - ((r[3] - r[1]) / L) * w * sd,
-        r[1] + (r[3] - r[1]) * u + ((r[2] - r[0]) / L) * w * sd,
-      ],
-      t = {
-        k: 'pad',
-        l: 1,
-        x: q0[0],
-        z: q0[1],
-        r: rand() * TAU,
-        c: 0,
-        e: k,
-        pk: 1,
-      };
-    game.things.push(t);
-    settle(t);
-  }
+  game.things.push({ k: 'pad', l: 1, x: 0, z: 0, r: rand() * TAU, c: 0, e: k, pk: 1 });
+  shelterAll();
   sync();
   plantAll();
   save();
   happened('expo');
   game.pts0 = 1;
-  toast(PHR('{0} is parked by the runway', EXPO[k].n));
+  toast(PHR('{0} is in your hangar', EXPO[k].n));
   return true;
+}
+/** Outside, each aircraft has its stand along the runway. */
+export function deployAt(t) {
+  const r = game.run,
+    L = Math.hypot(r[2] - r[0], r[3] - r[1]),
+    n = game.fleet.indexOf(t.e) + 1,
+    u = (0.14 + n * 0.17) % 0.9,
+    w = 16 + EXPO[t.e].e * 0.5,
+    sd = n % 2 ? -1 : 1;
+  t.x = r[0] + (r[2] - r[0]) * u - ((r[3] - r[1]) / L) * w * sd;
+  t.z = r[1] + (r[3] - r[1]) * u + ((r[2] - r[0]) / L) * w * sd;
+  settle(t);
 }

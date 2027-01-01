@@ -1,21 +1,24 @@
 import * as O from './things.js';
+import { caught } from './balloons.js';
 import { $, pick, pop, toast } from './base.js';
 import { passesSince } from './cards.js';
 import { player } from './character.js';
 import { CIRCUITS } from './circuits.js';
-import { checkWish, newWish, tellWish, wish, wishTitle } from './folk.js';
+import { findsHtml } from './finds.js';
+import { checkWish, friendsHtml, newWish, tellWish, wish, wishTitle } from './folk.js';
 import { height } from './gfx.js';
 import { svg } from './icons.js';
 import { level } from './level.js';
 import { washed } from './looks.js';
-import { allAway, askMado, help, lead } from './mado.js';
+import { allAway, askMado, help, lead, seek } from './mado.js';
 import { canFit } from './museum-work.js';
 import { EXPO, PIECES } from './museum.js';
-import { showCollection } from './my-aircraft.js';
+import { showCollection, view } from './my-aircraft.js';
 import { now } from './now.js';
 import { can, closeSheet, panel } from './panels.js';
-import { drops, gift, roll, someMaterials } from './parcels.js';
+import { drops, gift, grounded, roll, someMaterials } from './parcels.js';
 import { anyNews } from './places.js';
+import { advance, newProject, projectHtml } from './project.js';
 import { MILESTONES, choose, known, nextPart, nextSty } from './rewards.js';
 import { away, back } from './routes.js';
 import { game, save } from './saved.js';
@@ -23,7 +26,7 @@ import { PANELS } from './sheets.js';
 import { chime, sound, tone } from './sounds.js';
 import { alt } from './stage.js';
 import { SURPRISES } from './surprises.js';
-import { PRODUCES } from './works.js';
+import { PRODUCES, nextCost } from './works.js';
 
 /* Notebook: one goal at a time, always with an arrow, and what it brings */
 export const near = (a, b, d) =>
@@ -64,6 +67,7 @@ export const GOALS = [
   {
     t: 'Create your airline',
     e: 'co',
+    now: ['Give your airline a name and colours. Your whole fleet will wear them.'],
     go: () => panel('brand'),
     then: 1,
     say: [
@@ -74,6 +78,7 @@ export const GOALS = [
   {
     t: 'Open the washed-up parcel',
     e: 'parcel',
+    now: ['A parcel was washed up on the beach. Follow the yellow arrow, and open it.'],
     pre: () => drops.some((d) => !d.open) || washed(1, 'Washed up on the beach'),
     m: () => nearest(drops.filter((d) => !d.open)),
     say: [
@@ -84,7 +89,16 @@ export const GOALS = [
   {
     t: 'Choose your first aircraft',
     e: 'expo',
-    go: () => (showCollection(), panel('cards')),
+    now: [
+      'Bring in an aircraft: every one you have seen in the real sky can live here. Press Add next to the one you like.',
+    ],
+    go: () => {
+      showCollection();
+      /* The first one is small: it is the easiest to fly. */
+      if (!game.tot.expo && Object.values(EXPO).some((d) => d.mine && d.cat === 'light'))
+        Object.assign(view, { only: 'light', sort: 'seen' });
+      panel('cards');
+    },
     then: 1,
     say: [
       'Now, an aircraft! Every one you have seen in the real sky can live here.',
@@ -98,14 +112,25 @@ export const GOALS = [
     m: () => ride(),
     alt: () => allAway() && 'Add another aircraft to fly',
     say: [
-      'Magnificent, and in your colours! Walk up to it and press Fly.',
+      'Magnificent, and in your colours! It is in the hangar: go in, walk up to it and press Fly.',
       'The lever on the right is the throttle: push it up. When you are fast enough, push the stick up to take off, then aim at the rings.',
       'Land gently on the runway: that is what makes the flight count.',
     ],
   },
   {
+    t: 'Land on the runway',
+    e: 'fly',
+    m: () => ride(),
+    alt: () => allAway() && 'Add another aircraft to fly',
+    say: [
+      'Four rings already! Now the landing.',
+      'Pull the throttle back: blue rings appear, and lead down to the runway. Touch it gently, then brake.',
+    ],
+  },
+  {
     t: 'Shake trees to find wood',
     e: 'wood',
+    now: ['Gather some wood: walk up to a tree and shake it. The yellow arrow shows the nearest one.'],
     n: 3,
     m: () => nearest(now.trees.filter((v) => !done(v.id))),
     say: [
@@ -116,6 +141,7 @@ export const GOALS = [
   {
     t: 'Break rocks',
     e: 'stone',
+    now: ['Gather some stone: walk up to a rock and break it. The yellow arrow shows the nearest one.'],
     n: 2,
     m: () => nearest(now.rocks.filter((v) => !done(v.id))),
     say: ['Good. And stone comes from the rocks.'],
@@ -123,6 +149,7 @@ export const GOALS = [
   {
     t: 'Build something',
     e: 'put',
+    now: ['You have enough to build. Choose an object, then drag it where you want it.'],
     go: () => panel('build'),
     then: 1,
     say: ['You have enough to build!', 'Choose an object, then place it anywhere: you can always move it.'],
@@ -130,22 +157,28 @@ export const GOALS = [
   {
     t: 'Refit the engine of the old triplane',
     e: 'mount',
+    now: ['The engine of the old triplane is found. Follow the arrow to the wreck, and fit it.'],
     pre: () => {
       if (!game.part.dr1) game.part.dr1 = 1;
       game.mat.metal = Math.max(2, game.mat.metal || 0);
     },
     m: whereIs((t) => t.e === 'dr1'),
-    say: ['Did you see the rusty wreck up there? It is a triplane from 1917.', 'I found its engine! Go and fit it.'],
+    say: [
+      'Did you see the rusty wreck in the museum? It is a triplane from 1917.',
+      'I found its engine! Go and fit it.',
+    ],
   },
   {
     t: 'Visit your hangar',
     e: 'hall',
+    now: ['Go and see your fleet inside the hangar. The yellow arrow leads to its door.'],
     m: whereIs((t) => t.k === 'hangar'),
     say: ['What a pilot! Your whole fleet is waiting in the hangar.'],
   },
   {
     t: 'Wave to a passing plane',
     e: 'signal',
+    now: ['When a plane passes over the island, a yellow button appears: wave, and it drops a parcel.'],
     say: [
       'When a plane passes over the island, a yellow button appears.',
       'Wave to it: it will drop a parcel, and you will earn points.',
@@ -154,12 +187,14 @@ export const GOALS = [
   {
     t: 'Open your gift of the day',
     e: 'day',
+    now: ['Your gift of the day is in the notebook. Open it!'],
     go: () => panel('notebook'),
     say: ['There is a gift every day, in the notebook. Missing a day loses nothing.'],
   },
   {
     t: 'Enlarge your island',
     e: 'up',
+    now: ['You have an extension point: choose what you want more of, aircraft, objects or land.'],
     pre: () => {
       if (!game.pts) game.pts = 1;
     },
@@ -209,6 +244,24 @@ export const GOALS = [
     say: ['Bring two lamps close together and a string of lights appears.'],
   },
 ];
+/* During a flight: what is asked, in one line. */
+function flightLine() {
+  const f = now.flight,
+    c = now.courseInfo,
+    e = now.surprise;
+  if (f.kind === 'timed') return `${CIRCUITS[f.race.n]}, ${PHR('{0} of {1}', f.got, c.n)}`;
+  if (f.kind === 'done') return 'Mission done. Land or go back';
+  if (f.kind === 'mission') return !e ? 'Land or go back' : e.ph ? SURPRISES[e.k].back : SURPRISES[e.k].t;
+  if (f.kind === 'fire')
+    return !now.fire
+      ? 'Fire out. Land or go back'
+      : f.tank < 1 && $('act').disabled
+        ? 'Skim the sea to fill up'
+        : 'Drop when the circle is green';
+  if (!c) return '';
+  if (f.got === c.n || !now.rings.length) return 'Land on the runway';
+  return f.done ? 'Brake and stop' : PHR('{0}: {1}', c.name, PHR('{0} of {1}', f.got, c.n));
+}
 export const goalNow = () => GOALS[game.ob] || null;
 export function todo() {
   if (now.guest) {
@@ -238,19 +291,25 @@ export function todo() {
           : '';
     k = 'notebook';
   }
-  $('todo').innerHTML =
-    t && !now.flight
+  $('todo').innerHTML = now.flight
+    ? `<button>${flightLine()}</button>`
+    : t
       ? `<button data-t="${k}" class="${hot ? 'hot' : ''}">${t}</button>`
-      : now.flight
-        ? `<button>${now.flight.kind === 'timed' ? `${CIRCUITS[now.flight.race.n]}, ${PHR('{0} of {1}', now.flight.got, now.courseInfo.n)}` : now.flight.kind === 'done' ? 'Mission done. Land or go back' : now.flight.kind === 'mission' ? (!now.surprise ? 'Land or go back' : now.surprise.ph ? 'Take him back to the runway' : SURPRISES[now.surprise.k].t) : now.flight.kind === 'fire' ? (!now.fire ? 'Fire out. Land or go back' : now.flight.tank < 1 && $('act').disabled ? 'Skim the sea to fill up' : 'Drop when the circle is green') : !now.courseInfo ? '' : now.flight.got === now.courseInfo.n ? 'Land on the runway' : now.flight.done ? 'Brake and stop' : now.courseInfo.name + ' : ' + PHR('{0} of {1}', now.flight.got, now.courseInfo.n)}</button>`
-        : '';
+      : '';
   const out = Object.keys(game.line),
     home = out.filter(back).length;
   if (out.length && !now.flight)
     $('todo').innerHTML +=
       `<button data-t="flights">${svg('send')}${home ? PHR(home > 1 ? '{0} aircraft back' : '{0} plane back', home) : PHR('{0} in flight', out.length)}</button>`;
-  $('mn').classList.toggle('dot', !!game.gift);
-  $('ca').classList.toggle('dot', anyNews());
+  const fallen = grounded();
+  if (fallen.length && !now.flight)
+    $('todo').innerHTML +=
+      `<button data-t="parcel">${svg('present')}${PHR(fallen.length > 1 ? '{0} parcels on the ground' : '{0} parcel on the ground', fallen.length)}</button>`;
+  /* The first steps are shown one by one: no dot calls elsewhere until then. */
+  const begun = game.ob > 5;
+  $('mn').classList.toggle('dot', !!game.gift && (begun || g?.e === 'day'));
+  $('ca').classList.toggle('dot', begun && anyNews());
+  $('lvl').classList.toggle('dot', begun && game.pts > 0);
 }
 for (const [id, name] of [
   ['ca', 'places'],
@@ -265,6 +324,7 @@ $('todo').onclick = (e) => {
   if (!b || now.flight) return;
   if (b.dataset.t === 'flights') return panel('flights');
   if (b.dataset.t === 'wish') return tellWish();
+  if (b.dataset.t === 'parcel') return seek(nearest(grounded()));
   if (now.fire || now.surprise) return toast('Follow the arrow to your aircraft');
   const g = goalNow();
   if (!g) return panel('notebook');
@@ -312,7 +372,14 @@ let waiting = 0;
 export function whenFree(f) {
   clearInterval(waiting);
   waiting = setInterval(() => {
-    const free = $('gift').hidden && $('talk').hidden && $('boot').hidden && !now.sheet && !now.flight && !now.sel;
+    const free =
+      $('gift').hidden &&
+      $('talk').hidden &&
+      $('boot').hidden &&
+      !now.sheet &&
+      !now.flight &&
+      !now.sel &&
+      !(now.boarding > Date.now());
     if (!now.running || now.guest || !free || now.view === 'hall') return;
     clearInterval(waiting);
     f();
@@ -389,6 +456,7 @@ export function talk(who, L, then, skip) {
         if (++i < L.length) show();
         else {
           box.hidden = true;
+          now.quietUntil = performance.now() + 450;
           $('hud').classList.remove('tk');
           if (then) then();
         }
@@ -420,11 +488,12 @@ export const IDEAS = [
   ['expo', 1, 'Change what you display'],
   ['stone', 3, 'Break 3 rocks'],
   ['parcel', 2, 'Open 2 parcels'],
+  ['balloon', 5, 'Catch 5 balloons in flight'],
 ];
 export const WEEK = ['Materials', 'Style', 'Part', 'Object', 'Style', 'Part', 'Your pick'];
 /* One idea in the air, one to build, one on foot: never three of the same, never one that cannot be done. */
 const KINDS = [
-  [0, 1, 2, 6, 7, 8],
+  [0, 1, 2, 6, 7, 8, 14],
   [3, 5, 9, 10, 11],
   [4, 12, 13],
 ];
@@ -434,11 +503,12 @@ const possible = (k) =>
     route: () => game.fleet.length > 1,
     fly: () => !!ride(),
     ring: () => !!ride(),
+    balloon: () => !!ride() && caught().length < 8,
     perfect: () => (game.tot.fly || 0) > 3 && !!ride(),
     timed: () => (game.tot.fly || 0) > 1 && !!ride(),
     collect: () => game.things.some((t) => PRODUCES[t.k]),
     mount: () => PIECES.some(canFit),
-    up: () => game.things.some((t) => !t.up && O.T_[t.k].max > (t.l || 1) && can(O.T_[t.k].f)),
+    up: () => game.things.some((t) => !t.up && O.T_[t.k].max > (t.l || 1) && O.T_[t.k].f && can(nextCost(t))),
     expo: () => game.fleet.length > 0,
     parcel: () => drops.filter((d) => !d.open).length > 1 || passesSince(Date.now() - 864e5).length > 2,
   })[k]?.() ?? true;
@@ -458,11 +528,13 @@ export function newDay() {
     game.mis.push({ i: pick(fresh.length ? fresh : able), n: 0 });
   }
   newWish();
+  newProject();
   save();
 }
 export function happened(k) {
   game.tot[k] = (game.tot[k] || 0) + 1;
   learn(k);
+  advance(k);
   for (const m of game.mis) {
     const d = IDEAS[m.i];
     if (d?.[0] === k && m.n < d[1]) {
@@ -526,7 +598,7 @@ export function dayGift() {
   level();
 }
 PANELS.notebook = () =>
-  `<h2>Notebook</h2>${goalNow() ? `<div class="rc hot2"><span><b>${goalNow().t}</b><small>${goalNow().n ? PHR('{0} of {1}', game.obn, goalNow().n) + '. ' : ''}${PHR('Goal {0} of {1}', game.ob + 1, GOALS.length)}</small></span></div>` : ''}<button class="rc cl" data-p="catalogue"><span><b>Catalogue</b><small>${PHR('{0} objects of {1}', known(), Object.keys(O.T_).length)}${MILESTONES[game.pal] ? '. ' + PHR('Milestone at {0}', MILESTONES[game.pal]) : ''}</small></span></button>${MILESTONES[game.pal] && known() >= MILESTONES[game.pal] ? '<button class="btn" id="pal">Open the milestone</button>' : ''}<h3>Gift of the day</h3><div class="wk">${WEEK.map(
+  `<h2>${svg('book')}Notebook</h2>${goalNow() ? `<div class="rc hot2"><span><b>${goalNow().t}</b><small>${goalNow().n ? PHR('{0} of {1}', game.obn, goalNow().n) + '. ' : ''}${PHR('Goal {0} of {1}', game.ob + 1, GOALS.length)}</small></span></div>` : ''}${MILESTONES[game.pal] && known() >= MILESTONES[game.pal] ? '<button class="btn" id="pal">Open the milestone</button>' : ''}<h3>Gift of the day</h3><div class="wk">${WEEK.map(
     (w, i) => {
       const c = game.day % 7,
         st = i < c || (!game.gift && i === c && false) ? 'ok' : i === c && game.gift ? 'now' : '';
@@ -534,7 +606,7 @@ PANELS.notebook = () =>
     },
   ).join(
     '',
-  )}</div>${game.gift ? '<button class="btn" id="dg">Open the gift</button>' : '<p>The next gift comes tomorrow.</p>'}<p class="nt">Missing a day loses nothing: you carry on where you were.</p>${wish() ? `<h3>${wishTitle()}</h3><p>${PHR('Near: {0}', O.T_[wish().w[1]].n)}</p>` : ''}<h3>Three ideas for today</h3>${game.mis
+  )}</div>${game.gift ? '<button class="btn" id="dg">Open the gift</button>' : '<p>The next gift comes tomorrow.</p>'}<p class="nt">Missing a day loses nothing: you carry on where you were.</p>${wish() ? `<h3>${wishTitle()}</h3><p>The arrow on the island shows the place.</p>` : ''}<h3>Three ideas for today</h3>${game.mis
     .map((m) => {
       const d = IDEAS[m.i],
         k = m.n >= d[1];
@@ -542,5 +614,5 @@ PANELS.notebook = () =>
     })
     .join(
       '',
-    )}${game.mis.every((m) => m.n >= IDEAS[m.i][1]) ? (game.bonus ? '<p>All done, see you tomorrow.</p>' : '<button class="btn" id="db">Choose my reward</button>') : '<p class="nt">All three done: a reward of your choice.</p>'}`;
+    )}${game.mis.every((m) => m.n >= IDEAS[m.i][1]) ? (game.bonus ? '<p>All done, see you tomorrow.</p>' : '<button class="btn" id="db">Choose my reward</button>') : '<p class="nt">All three done: a reward of your choice.</p>'}${projectHtml()}${friendsHtml()}${findsHtml()}<button class="go" data-p="catalogue">${svg('book')}<span><b>Catalogue</b><small>${PHR('{0} objects of {1}', known(), Object.keys(O.T_).length)}${MILESTONES[game.pal] ? '. ' + PHR('Milestone at {0}', MILESTONES[game.pal]) : ''}</small></span>${svg('next')}</button>`;
 export const done = (k) => (game.did ||= {})[k] === today();

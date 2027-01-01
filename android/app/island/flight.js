@@ -2,27 +2,31 @@ import * as X from './gfx.js';
 import { crash, wreck } from './accidents.js';
 import { balloons, putBalloonsAway } from './balloons.js';
 import { $, TAU, onPress, pick, pop, rand, smooth1, toast } from './base.js';
-import { fade, hud, player, spotNear, stick, switchView } from './character.js';
+import { fade, floorAt, hud, player, spotNear, stick, switchView } from './character.js';
 import { big, finish, raceTick, secs } from './circuits.js';
 import { course, perf, press, ringMeshes } from './courses.js';
 import { fingers, select } from './gestures.js';
 import { height } from './gfx.js';
 import { happened, todo } from './goals.js';
-import { endHelp, flightHelp } from './hints.js';
+import { endHelp, flightHelp, threshold } from './hints.js';
+import { level } from './level.js';
 import { smoke } from './life.js';
-import { expose, whirl, winding } from './models.js';
+import { expose, shown, whirl, winding } from './models.js';
 import { drive } from './motor.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
 import { closeSheet } from './panels.js';
 import { gift, roll, someMaterials } from './parcels.js';
 import { burst, puff } from './particles.js';
+import { cushion, enough, fine, guideHeli, helped, lean } from './pilot.js';
 import { inside, wall, walls } from './placed.js';
 import { game, save } from './saved.js';
 import { ring } from './shaping.js';
 import { chime, playSound, sound, tone } from './sounds.js';
+import { clearStacks, offRock, rockNear } from './stacks.js';
 import { alt, camera, chasePoint, dummy, eye, fovs, pointA, renderer, scene, slope, tint } from './stage.js';
-import { SURPRISES, job, mission, putOut } from './surprises.js';
+import { bankStyle, endStunts, feat, graze, stunts } from './stunts.js';
+import { SURPRISES, boxFalls, dropBox, givePending, job, mission, putOut } from './surprises.js';
 
 now.flight = null;
 function showControls(p) {
@@ -31,7 +35,49 @@ function showControls(p) {
   press.brk = 0;
   $('fl').hidden = $('br').hidden = !!p.heli;
   $('hv').hidden = !p.heli;
-  $('hv').classList.remove('on');
+  /* Stick released, a helicopter stays where it is. */
+  now.flight.hover = !!p.heli && helped();
+  $('hv').classList.toggle('on', now.flight.hover);
+}
+/** Straight back into the air, lined up with the runway: what was won is kept. */
+export function retry(k) {
+  const go = (n) =>
+    shown[k] ? takeoff({ m: shown[k], k, heli: !!shown[k].heli }, 'free') : n && setTimeout(() => go(n - 1), 150);
+  go(80);
+  const f = now.flight;
+  if (!f) return;
+  if (f.heli) return;
+  const e = threshold({ x: game.run[0], z: game.run[1] }),
+    far = Math.max(220, perf(k).v * 7),
+    o = f.p.m.position;
+  now.rings = [];
+  clearStacks();
+  f.gate = e;
+  f.yaw = f.hd = Math.atan2(-e.dx, -e.dz);
+  o.set(e.x + e.dx * far, e.y + 5 + far * 0.13, e.z + e.dz * far);
+  Object.assign(f, { air: true, t: 16, v: perf(k).v * 0.85, pw: 0.3, ga: -0.08, pitch: -0.05, cut: 1 });
+  lever(0.3);
+}
+/* Which way the door of its hangar looks. */
+const DOOR = (t) => game.things.find((q) => q.k === 'hangar' && q.x === t.x && q.z === t.z)?.r || 0;
+/* A plane at the start of the runway, a helicopter where it stands. */
+function lineUp(p, k, L) {
+  const [ax, az, bx, bz] = game.run;
+  const m = p.m.position;
+  if (!p.heli) {
+    now.flight.yaw = Math.atan2(bx - ax, bz - az);
+    m.set(ax + ((bx - ax) / L) * 6, 0, az + ((bz - az) / L) * 6);
+    m.y = height(m.x, m.z);
+  } else {
+    /* From the hangar: on the helipad if there is one, otherwise in front of the door. */
+    const t = game.things.find((q) => q.e === k),
+      pad = game.things.find((q) => q.k === 'helipad');
+    if (t?.in) {
+      const spot = pad ? [pad.x, pad.z] : spotNear(t.x + Math.sin(DOOR(t)) * 24, t.z + Math.cos(DOOR(t)) * 24);
+      m.set(spot[0], floorAt(...spot) + 0.1, spot[1]);
+    }
+    now.flight.yaw = p.m.rotation.y;
+  }
 }
 export function takeoff(p, kind) {
   if (now.flight) return;
@@ -66,16 +112,13 @@ export function takeoff(p, kind) {
     s: 0,
     L,
   };
-  const m = p.m.position;
-  if (!p.heli) {
-    now.flight.yaw = Math.atan2(bx - ax, bz - az);
-    m.set(ax + ((bx - ax) / L) * 6, 0, az + ((bz - az) / L) * 6);
-    m.y = height(m.x, m.z);
-  } else now.flight.yaw = p.m.rotation.y;
+  lineUp(p, k, L);
   kind = job(k) || kind;
   now.flight.kind = kind;
-  if (kind !== 'free') now.rings = [];
-  else course(k);
+  if (kind !== 'free') {
+    now.rings = [];
+    clearStacks();
+  } else course(k);
   hud();
   now.flight.thr = 0;
   press.gas = 0;
@@ -83,7 +126,9 @@ export function takeoff(p, kind) {
   flapsUi();
   $('hu').hidden = $('hd').hidden = !p.heli;
   $('act').hidden = false;
-  $('act').textContent = kind === 'fire' ? 'Drop' : 'Smoke';
+  const drops = kind === 'mission' && SURPRISES[now.surprise.k].how === 'drop';
+  $('act').textContent = kind === 'fire' || drops ? 'Drop' : 'Smoke';
+  $('act').classList.toggle('mini', kind !== 'fire' && !drops);
   $('act').disabled = kind === 'fire';
   $('call').hidden = true;
   sound();
@@ -100,6 +145,8 @@ export function takeoff(p, kind) {
   renderer.shadowMap.needsUpdate = true;
   chasePoint.copy(camera.position);
   now.flight.cut = 1;
+  /* While learning, the line on the screen says it, step by step. */
+  if (kind === 'free' && (game.tot.fly || 0) < 6) return;
   toast(
     kind === 'mission'
       ? SURPRISES[now.surprise.k].fly
@@ -120,6 +167,7 @@ export const drop3 = (f) => {
 onPress('act', () => {
   const f = now.flight;
   if (!f) return;
+  if (f.kind === 'mission' && SURPRISES[now.surprise?.k]?.how === 'drop') return dropBox(f);
   if (f.kind !== 'fire') {
     f.smoke = !f.smoke;
     $('act').classList.toggle('on', f.smoke);
@@ -158,6 +206,8 @@ function showGauge(f, o) {
   $('gauge').classList.toggle('low', !!f.stall && f.air);
   $('gauge').firstChild.textContent = f.stall && f.air ? 'Too slow: add power' : '';
 }
+/* 1,200 m on the dial. */
+const CEILING = 400;
 /* A helicopter only goes where it leans: tilting speeds up, the air brakes, and the momentum stays when the stick is released. */
 function leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up) {
   const hov = f.hover && !(Math.abs(sx) + Math.abs(sy) > 0.35),
@@ -179,8 +229,8 @@ function leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up) {
   f.vz += (fz * push + fx * side - f.vz * 0.62) * dt;
   const lift = !ready
     ? 0
-    : (press.up ? pf.lift : 0) -
-      (press.down ? 7 * Math.min(1, 0.3 + up * 0.14) : 0) +
+    : (press.up ? pf.lift * (up > 25 ? 2.1 : 1.3) : 0) -
+      (press.down ? (up > 40 ? 14 : 7) * Math.min(1, 0.3 + up * 0.14) : 0) +
       (f.t > 1.9 && f.t < 3.3 && !press.down ? 4.5 : 0) -
       (hov ? 0 : (Math.abs(f.pitch) + Math.abs(f.roll)) * 1.6);
   f.vy = smooth1(f.vy, lift, 0.9 + pf.tilt * 0.35, dt);
@@ -197,7 +247,7 @@ function touchHeli(o, f, sp, dt) {
     o.y = g2;
     if (f.air) {
       const v = -f.vy;
-      if (v > 6.2 || sp > 8 || Math.abs(f.pitch) + Math.abs(f.roll) > 0.55) {
+      if (v > 6.2 || sp > (helped() ? 14 : 8) || Math.abs(f.pitch) + Math.abs(f.roll) > (helped() ? 0.8 : 0.55)) {
         crash('Landed far too hard');
         return true;
       }
@@ -213,8 +263,7 @@ function touchHeli(o, f, sp, dt) {
     f.vx *= 1 - dt * 4;
     f.vz *= 1 - dt * 4;
     if (f.td && !press.up && f.t > 5 && Math.hypot(f.vx, f.vz) < 0.8) {
-      land(1);
-      return true;
+      f.rest = 1;
     }
   }
   return false;
@@ -228,6 +277,7 @@ function flyHeli(m0, o, f, sx, sy, pf, dt) {
     fz = Math.cos(f.yaw),
     loose = ready && up > 0.5 ? 1 : 0;
   leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up);
+  guideHeli(f, o, up, dt);
   o.x += f.vx * dt;
   o.z += f.vz * dt;
   o.y += f.vy * dt;
@@ -285,7 +335,7 @@ function taxi(o, f, base, pf, brk, fl, dt, sx, sy, vs, g0) {
     return true;
   }
   o.y = h + 0.05;
-  if (f.v > vs * 1.12 && (sy < -0.2 || f.s > f.L * 0.86) && f.thr > 0.25) {
+  if (f.v > vs * 1.12 && (sy < -0.2 || f.s > f.L * 0.86 || (helped() && f.v > vs * 1.4)) && f.thr > 0.25) {
     f.air = true;
     f.up = 0.7;
     f.vy = 1;
@@ -294,10 +344,7 @@ function taxi(o, f, base, pf, brk, fl, dt, sx, sy, vs, g0) {
     f.td = null;
     f.done = 0;
     f.s = 0;
-  } else if (f.done && f.v < 1.2 && f.thr < 0.1) {
-    land(1);
-    return true;
-  }
+  } else if (f.done && f.v < 1.2 && f.thr < 0.1) f.rest = 1;
   return false;
 }
 /* In the air: the nose follows the stick, the path follows the nose with a delay. This slide gives weight, and lets the player round out before touching. */
@@ -323,12 +370,12 @@ function bankAndClimb(f, dt, vs, base, sx, pf, sy, brk, vm, fl) {
     f.v +
       (f.pw * vm * 0.3 - f.v * 0.3 * (0.55 + (0.45 * f.v) / vm) + 0.4 - f.v * 0.075 * fl) * pf.acc * dt -
       brk * f.v * 0.42 * dt -
-      (Math.sin(f.pitch) * 8.5 + Math.abs(f.roll) * 0.8) * dt,
+      (Math.sin(f.pitch) * (f.pitch < 0 ? 13 : 8) + Math.abs(f.roll) * 0.8) * dt,
   ); /* The path follows the nose with a delay: this slide gives weight, and lets the player round out before touching. */
-  f.ga = smooth1(f.ga || 0, f.pitch, (0.9 + 1.9 * lift) * pf.glide, dt);
+  f.ga = smooth1(f.ga || 0, f.pitch, (0.9 + 3.3 * lift) * pf.glide, dt);
   f.hd =
     f.yaw +
-    smooth1(Math.atan2(Math.sin((f.hd ?? f.yaw) - f.yaw), Math.cos((f.hd ?? f.yaw) - f.yaw)), 0, 3.4 * pf.glide, dt);
+    smooth1(Math.atan2(Math.sin((f.hd ?? f.yaw) - f.yaw), Math.cos((f.hd ?? f.yaw) - f.yaw)), 0, 4.6 * pf.glide, dt);
   return lift;
 }
 function meetSurface(o, f) {
@@ -378,10 +425,12 @@ function flyPlane(base, f, dt, o, pf, sx, sy) {
   if (!f.air) {
     if (taxi(o, f, base, pf, brk, fl, dt, sx, sy, vs, g0)) return true;
   } else {
+    f.pw = enough(f, o, vs, dt);
     const lift = bankAndClimb(f, dt, vs, base, sx, pf, sy, brk, vm, fl);
     const c = Math.cos(f.ga),
       low = Math.max(0, 1 - (o.y - Math.max(0, alt(o.x, o.z))) / (f.e * 0.7));
     f.vy = Math.sin(f.ga) * f.v - (1 - lift) * (7 - 3 * low) - Math.max(0, Math.abs(f.roll) - 0.8) * 3;
+    f.vy = cushion(f, o, f.vy);
     o.x += Math.sin(f.hd) * c * f.v * dt;
     o.z += Math.cos(f.hd) * c * f.v * dt;
     o.y += f.vy * dt;
@@ -435,7 +484,7 @@ function fillTank(o, f, dt) {
 /* Too far out at sea: the aircraft comes round by itself. */
 function turnBack(o, f, dt) {
   const far = Math.hypot(o.x, o.z);
-  if (far > 420) {
+  if (far > Math.max(900, now.courseInfo?.far || 0)) {
     const want = Math.atan2(-o.x, -o.z),
       df = Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw));
     f.yaw += Math.sign(df) * Math.min(Math.abs(df), 0.9 * dt);
@@ -462,15 +511,17 @@ function crossRing(n, o, f, dt) {
     return true;
   }
   f.lf = Math.min(f.lf || 0, fa);
-  if (Math.abs(fa) < 2.5 + f.v * dt * 1.5 && rd < now.courseInfo.size * 1.05) {
+  if (Math.abs(fa) < 2.5 + f.v * dt * 1.5 && rd < (r.w || now.courseInfo.size) * 1.05) {
+    const centre = rd < (r.w || now.courseInfo.size) * 0.38;
     now.courseInfo.on = 1;
     r.on = 0;
     f.got++;
-    burst(r.x, r.y, r.z, 34, ['#ffd24a', '#fff'], 12);
+    burst(r.x, r.y, r.z, centre ? 26 : 14, centre ? ['#7dffb0', '#ffd24a', '#fff'] : ['#ffd24a', '#fff'], 15, 0.45);
     tone(440 + f.got * 70, 0, 0.4, 0.1, 'triangle');
     tone(660 + f.got * 70, 0.08, 0.5, 0.08, 'triangle');
     pop('ring', f.got + '/' + now.courseInfo.n);
     happened('ring');
+    feat(centre ? 'centre' : 'ring');
     if (f.race) {
       const q = now.ghost && now.ghost.g.length / 5;
       $('todo').firstChild && todo();
@@ -499,6 +550,13 @@ function aimDrop(f) {
     ring.position.set(hx, Math.max(0, alt(hx, hz)) + 1, hz);
     ring.scale.setScalar(9);
     ring.material.color.set(Math.hypot(hx - now.fire.x, hz - now.fire.z) < 13 ? '#6dff8a' : '#ffffff');
+  } else if (f.kind === 'mission' && SURPRISES[now.surprise?.k]?.how === 'drop' && !f.box) {
+    /* Where the box would fall: green above the boat. */
+    const [x, z] = boxFalls(f);
+    ring.visible = true;
+    ring.position.set(x, 1, z);
+    ring.scale.setScalar(7);
+    ring.material.color.set(Math.hypot(x - now.surprise.x, z - now.surprise.z) < 12 ? '#6dff8a' : '#ffffff');
   } else ring.visible = false;
   $('tank').hidden = f.kind !== 'fire';
   if (f.kind === 'fire') $('tank').firstElementChild.style.width = f.tank * 100 + '%';
@@ -519,9 +577,39 @@ function drawRings(n, f) {
   ringMeshes.instanceMatrix.needsUpdate = true;
   if (ringMeshes.instanceColor) ringMeshes.instanceColor.needsUpdate = true;
 }
+/* Side wind on an airline flight: felt on the wings, and to be held all the way down. */
+function gusts(f, o, dt) {
+  const g = now.courseInfo?.gust;
+  if (!g || !f.air || f.kind !== 'free' || f.heli) return;
+  const blow = Math.sin(f.t * 0.31) * g * (0.6 + 0.4 * Math.sin(f.t * 1.7));
+  o.x += Math.cos(f.yaw) * blow * dt;
+  o.z -= Math.sin(f.yaw) * blow * dt;
+  f.roll += blow * 0.0035 * Math.sin(f.t * 2.3);
+  f.tilt = Math.max(f.tilt || 0, Math.abs(f.roll));
+}
+/** The cross and the back key: what was flown is not thrown away by accident. */
+export function leaveFlight() {
+  const f = now.flight;
+  if (!f) return;
+  if (!f.air && f.td) return land(1);
+  if (!f.air || !f.got || f.best || f.race || f.crash || f.kind !== 'free') return land(0);
+  f.hold = 1;
+  $('gift').innerHTML =
+    `<div class="gc"><b>Leave this flight?</b><p>${PHR('You flew through {0} rings. They only count after a landing.', f.got)}</p><div class="gb"><button class="btn" data-g="stay">Keep flying</button><button class="btn alt" data-g="go">Leave</button></div></div>`;
+  $('gift').hidden = false;
+  $('gift').onclick = (e) => {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    $('gift').hidden = true;
+    if (b.dataset.g === 'go') land(0);
+  };
+}
 export function fly(dt) {
   const f = now.flight;
   if (!f) return;
+  if (f.hold && !$('gift').hidden) return;
+  f.hold = 0;
+  f.rest = 0;
   const m0 = f.p.m,
     o = m0.position,
     pf = perf(f.k),
@@ -542,9 +630,15 @@ export function fly(dt) {
   whirl(m0, dt);
   if (now.audio && !now.mute)
     drive(now.audio, m0.rpm, f.w || 0, (f.heli ? Math.hypot(f.vx, f.vz) : f.v) / 45, !f.heli && !f.air ? 1 : 0);
-  const sx = Math.abs(stick.x) < 0.06 ? 0 : stick.x,
-    sy = (Math.abs(stick.y) < 0.06 ? 0 : stick.y) * (game.inv2 ? -1 : 1);
-  if (f.heli) {
+  const [sx, sy] = lean(
+    f,
+    o,
+    Math.abs(stick.x) < 0.06 ? 0 : fine(stick.x),
+    (Math.abs(stick.y) < 0.06 ? 0 : fine(stick.y)) * (game.inv2 ? -1 : 1),
+  );
+  if (stunts(f, o, dt)) {
+    /* A loop is flying it. */
+  } else if (f.heli) {
     /* A helicopter only goes where it leans: tilting speeds up, the air brakes, and the momentum stays when the stick is released. */
     if (flyHeli(m0, o, f, sx, sy, pf, dt)) return;
   } else {
@@ -556,10 +650,25 @@ export function fly(dt) {
   }
   if (f.kind === 'mission') mission(f, o, dt);
   bump(f, o);
+  gusts(f, o, dt);
+  const rock = f.race ? 1e9 : rockNear(o, f.e * 0.28);
+  if (rock < 0) {
+    if (!helped() || !offRock(f, o)) crash('You hit a rock');
+    else {
+      f.chain = f.left = 0;
+      playSound('thud');
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+  } else if (rock < 7) graze(f);
   if (!now.flight || f.crash) return;
-  o.y = Math.min(130, o.y);
+  if (o.y > CEILING) {
+    o.y = CEILING;
+    if (!f.topped) toast('No higher: the air is too thin');
+    f.topped = 1;
+  }
   turnBack(o, f, dt);
-  f.p.m.rotation.set(-f.pitch, f.yaw, f.roll, 'YXZ');
+  const e = f.extra;
+  f.p.m.rotation.set(-f.pitch - (e?.pitch || 0), f.yaw + (e?.yaw || 0), f.roll + (e?.roll || 0), 'YXZ');
   if (f.smoke) trailSmoke(o, f, dt);
   const n = now.rings.findIndex((r) => r.on);
   if (n >= 0) {
@@ -569,6 +678,9 @@ export function fly(dt) {
   aimDrop(f);
   balloons(f, o);
   flightHelp(f, o);
+  /* Stopped on the ground: the player gets out when he wants, or leaves again. */
+  $('off').hidden = !f.rest;
+  if (f.rest && f.td?.ok && (!f.best || f.td.v < f.best.v)) f.best = f.td;
 }
 /* The camera follows behind, a little late; sliding a finger looks around. */
 /* Touchdown: vertical speed, attitude and place decide. Nothing counts until the aircraft has stopped on the runway. */
@@ -579,7 +691,8 @@ export function touch(f, g) {
     tilt = Math.abs(f.roll),
     nose = f.pitch;
   if (!on) {
-    if (slope(o.x, o.z) > 0.16 || v > 4 || f.v > perf(f.k).v) return crash('You touched the ground off the runway');
+    if (slope(o.x, o.z) > (helped() ? 0.32 : 0.16) || v > (helped() ? 6.5 : 4) || f.v > perf(f.k).v)
+      return crash('You touched the ground off the runway');
   }
   if (v > 8.5 || tilt > 0.42 || nose < -0.3)
     return crash(tilt > 0.42 ? 'A wing touched the runway' : 'Landed far too hard');
@@ -595,6 +708,8 @@ export function touch(f, g) {
     v,
     ok: on && v < 6,
     c: off,
+    /* How far from the nearest end of the runway. */
+    at: Math.min(Math.hypot(o.x - r[0], o.z - r[1]), Math.hypot(o.x - r[2], o.z - r[3])),
     tilt,
     nose,
   };
@@ -651,15 +766,45 @@ export function chase(dt) {
       q = Math.min(L, Math.max(3, wall(o.x, o.y + 1, o.z, dx / L, dy / L, dz / L, L) - 0.6));
     camera.position.set(o.x + (dx / L) * q, o.y + 1 + (dy / L) * q, o.z + (dz / L) * q);
   }
+  /* It looks into the turn, and leans with it. */
+  const into = f.yaw - (f.heli ? f.yr * 0.12 : f.roll * 0.2);
   camera.lookAt(
-    o.x + Math.sin(f.yaw) * d * 0.7,
+    o.x + Math.sin(into) * d * 0.7,
     o.y + 0.9 + Math.sin(f.pitch) * d * 0.5,
-    o.z + Math.cos(f.yaw) * d * 0.7,
+    o.z + Math.cos(into) * d * 0.7,
   );
-  camera.rotateZ(f.roll * -0.12);
-  now.wantFov = fovs()[0] + (f.heli ? 0 : f.v / 6) + 3;
+  camera.rotateZ(f.roll * -0.24);
+  now.wantFov = fovs()[0] + (f.heli ? 0 : Math.min(9, f.v / 6)) + 3 + (f.hot || 0) * 16;
+  if (f.hot > 0.1) camera.position.y += (rand() - 0.5) * 0.14 * f.hot * (f.e / 8);
   eye.x = o.x;
   eye.z = o.z;
+}
+/* The model goes back to how it stands on the ground. */
+function atRest(f) {
+  f.p.m.skin?.fly(0);
+  f.p.m.rotation.order = 'XYZ';
+  f.p.m.rotation.set(0, 0, 0);
+  f.p.m.traverse((q) => {
+    if (q.userData.cs) q.castShadow = true;
+  });
+}
+/* Three marks out of three, so that the next landing has something to aim at. */
+function landingMarks(f, td) {
+  const note = (v, a, b) => (v < a ? 3 : v < b ? 2 : 1),
+    M = [
+      ['Softness', note(td.v, 2.4, 4.5)],
+      ...(f.heli
+        ? []
+        : [
+            ['Centre line', note(td.c, 2, 5)],
+            ['Touchdown point', note(Math.abs((td.at ?? 60) - 45), 25, 50)],
+          ]),
+      ...(now.courseInfo?.gust && f.kind === 'free' ? [['Comfort on board', note(f.tilt || 0, 0.5, 0.75)]] : []),
+    ];
+  return M.map(
+    ([name, n]) =>
+      `<div class="mk"><span>${name}</span>${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`,
+  ).join('');
 }
 export function land(good) {
   const f = now.flight;
@@ -671,6 +816,8 @@ export function land(good) {
   }
   ring.visible = false;
   ringMeshes.count = 0;
+  $('off').hidden = true;
+  endStunts();
   endHelp();
   putBalloonsAway();
   press.gas = press.up = press.down = press.brk = 0;
@@ -680,27 +827,31 @@ export function land(good) {
   const o = f.p.m.position,
     x = o.x,
     z = o.z,
-    td = f.td,
-    ok = good === 1 && td && td.ok;
-  f.p.m.skin?.fly(0);
-  f.p.m.rotation.order = 'XYZ';
-  f.p.m.rotation.set(0, 0, 0);
-  f.p.m.traverse((q) => {
-    if (q.userData.cs) q.castShadow = true;
-  });
+    /* A good landing stays earned, even after taking off again. */
+    td = f.best || f.td,
+    ok = !!f.best || (good === 1 && td && td.ok);
+  atRest(f);
   expose();
   hud();
   playSound('engine', 0);
   const pad = game.things.find((t) => t.e === f.k),
-    q = good === 1 && alt(x, z) > 1 ? spotNear(x + 5, z + 4) : spotNear((pad ? pad.x : 0) + 6, (pad ? pad.z : 0) + 5);
+    q =
+      good === 1 && alt(x, z) > 1 && !pad?.in
+        ? spotNear(x + 5, z + 4)
+        : spotNear(
+            (pad ? pad.x : 0) + Math.sin(DOOR(pad || {})) * 20 + 2,
+            (pad ? pad.z : 0) + Math.cos(DOOR(pad || {})) * 20 + 2,
+          );
   player.x = q[0];
   player.z = q[1];
   player.y = height(...q);
   player.goal = null;
   winding.add(f.p.m);
   fade();
+  setTimeout(level, 1200);
   if (good < 0 || f.race) return;
   if (ok) happened('fly');
+  givePending();
   if (f.kind === 'mission') {
     if (now.surprise) toast('The mission is still waiting. You can go back.');
     return;
@@ -725,9 +876,10 @@ export function land(good) {
       gift(['Landed, a bit hard', 'Nice landing', 'Perfect landing'][lvl], {
         mats: {
           ...someMaterials(f.got),
-          metal: 1 + lvl + (f.star || 0),
+          metal: 1 + lvl + (f.star || 0) + bankStyle(f),
         },
         item: f.star === 3 || (lvl === 2 && rand() < 0.3) ? roll(1.4) : null,
+        marks: landingMarks(f, td),
       }),
     500,
   );
@@ -739,6 +891,7 @@ export const flapsUi = () => {
   $('fl').lastChild.textContent = ['in', '1', '2'][n];
   $('fl').classList.toggle('on', n > 0);
 };
+onPress('off', () => land(1));
 onPress('fl', () => {
   const f = now.flight;
   if (!f || f.heli) return;

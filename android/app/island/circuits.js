@@ -5,14 +5,16 @@ import { fade, stick } from './character.js';
 import { perf } from './courses.js';
 import { land, lever, takeoff } from './flight.js';
 import { happened, todo } from './goals.js';
-import { shown } from './models.js';
+import { svg } from './icons.js';
+import { landMap, onMap, showSea } from './map.js';
+import { fetchExpo, shown } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { closeSheet, panel, segments } from './panels.js';
+import { closeSheet, panel } from './panels.js';
 import { burst } from './particles.js';
 import { challengesHtml, publish, rivals } from './rivals.js';
 import { game, save } from './saved.js';
-import { SHAPES, SIDES } from './shaping.js';
+import { SHAPES, SIDES, hasRoom, plot } from './shaping.js';
 import { PANELS } from './sheets.js';
 import { chime, tone } from './sounds.js';
 import { scene } from './stage.js';
@@ -26,6 +28,8 @@ export function circuit(k, n) {
     span = c === 'heli' ? 3.3 : c === 'liner' ? 5.6 : 4.8,
     N0 = c === 'liner' ? 9 : 11,
     size = c === 'heli' ? 5.5 : c === 'light' ? 6.5 : c === 'special' ? 9.5 : 20,
+    /* Wider than the path was drawn for: the way, and so the times already flown, stay the same. */
+    open = c === 'liner' ? 24 : size * 1.35,
     wide = c === 'liner' ? 13 : c === 'special' ? 24 : c === 'light' ? 27 : 17,
     a0 = 0.6 + n * 1.1,
     out = [];
@@ -49,7 +53,7 @@ export function circuit(k, n) {
       z: Math.sin(a) * r,
       y,
       on: 1,
-      s: size / 5.4,
+      s: open / 5.4,
     });
   }
   out.forEach((p, i) => {
@@ -63,7 +67,7 @@ export function circuit(k, n) {
   const v = perf(k).v * (c === 'heli' ? 0.97 : c === 'liner' ? 1.02 : 1.42);
   return {
     rings: out,
-    size,
+    size: open,
     gold: len / v,
     len,
   };
@@ -123,6 +127,7 @@ export function race(k, n) {
   if (!game.fleet.includes(k)) return;
   closeSheet();
   if (!shown[k]) {
+    fetchExpo(k);
     toast('The aircraft is coming, one moment');
     return setTimeout(() => shown[k] && race(k, n), 900);
   }
@@ -267,7 +272,7 @@ export function finish(f) {
     stick.x = stick.y = 0;
     f.pause = 1;
     $('gift').innerHTML =
-      `<div class="gc" style="--r:${['#7b8b92', '#b0713a', '#8d9aa3', '#d9a21b'][m]}"><small>${CIRCUITS[n]}, ${EXPO[k].n}</small><b class="chr">${secs(t)}</b><em>${m ? MEDAL[m] : rec ? 'Record' : 'Finished'}</em><p>${rec ? (first ? 'First time recorded' : PHR('New record, {0} faster', secs(old.t - t))) : PHR('Your record: {0}', secs(old.t))}</p>${m < 3 ? `<p class="nt">${MEDAL[m + 1]} : ${secs(circuit(k, n).gold * [1.45, 1.15, 1][m])}</p>` : ''}<div class="ms"><span>${icon('xp')}+${xp}</span>${
+      `<div class="gc" style="--r:${['#7b8b92', '#b0713a', '#8d9aa3', '#d9a21b'][m]}"><small>${CIRCUITS[n]}, ${EXPO[k].n}</small><b class="chr">${secs(t)}</b><em>${m ? MEDAL[m] : rec ? 'Record' : 'Finished'}</em><p>${rec ? (first ? 'First time recorded' : PHR('New record, {0} faster', secs(old.t - t))) : PHR('Your record: {0}', secs(old.t))}</p>${m < 3 ? `<p class="nt">${PHR('{0}: {1}', MEDAL[m + 1], secs(circuit(k, n).gold * [1.45, 1.15, 1][m]))}</p>` : ''}<div class="ms"><span>${icon('xp')}+${xp}</span>${
         up
           ? Object.keys(O.MATS)
               .map((q) => `<span>${icon(q)}+${m}</span>`)
@@ -292,8 +297,8 @@ export const COMMA = (1.5).toLocaleString(document.documentElement.lang || 'fr')
 PANELS.circuits = () => {
   if (!game.fleet.includes(now.current)) now.current = game.fleet[0];
   if (!now.current)
-    return `<h2>Circuits</h2><p>First bring in an aircraft from your cards.</p><button class="btn" data-p="cards">My cards</button>`;
-  return `<h2>Circuits</h2><p>The same rings for everyone. Flying start: the clock starts at the first ring.</p>${challengesHtml()}<div class="ch">${game.fleet.map((k) => `<button data-cx="${k}" class="${k === now.current ? 'on' : ''}">${EXPO[k].n}</button>`).join('')}</div>${CIRCUITS.map(
+    return `<h2>${svg('circuits')}Circuits</h2><p>First bring in an aircraft from your cards.</p><button class="btn" data-p="cards">My cards</button>`;
+  return `<h2>${svg('circuits')}Circuits</h2><p>The same rings for everyone. Flying start: the clock starts at the first ring.</p>${challengesHtml()}<div class="ch">${game.fleet.map((k) => `<button data-cx="${k}" class="${k === now.current ? 'on' : ''}">${EXPO[k].n}</button>`).join('')}</div>${CIRCUITS.map(
     (c, n) => {
       const r = recOf(now.current, n),
         m = r ? medalOf(now.current, n, r.t) : 0,
@@ -310,7 +315,7 @@ PANELS.circuits = () => {
             : []),
           ...rivals(now.current, n),
         ].sort((a, b) => a.t - b.t);
-      return `<div class="ct"><i class="md m${m}"></i><span><b>${c}</b><small>${r ? secs(r.t) + '. ' + (m < 3 ? MEDAL[m + 1] + ' : ' + secs(g * [1.45, 1.15, 1][m]) : 'Gold medal') : PHR('Not flown yet. Gold: {0}', secs(g))}</small>${
+      return `<div class="ct"><i class="md m${m}"></i><span><b>${c}</b><small>${r ? secs(r.t) + '. ' + (m < 3 ? PHR('{0}: {1}', MEDAL[m + 1], secs(g * [1.45, 1.15, 1][m])) : 'Gold medal') : PHR('Not flown yet. Gold: {0}', secs(g))}</small>${
         L.length > 1
           ? `<ol>${L.slice(0, 4)
               .map((q) => `<li class="${q.me ? 'me' : ''}">${escapeText(q.n)} <b>${secs(q.t)}</b></li>`)
@@ -320,16 +325,33 @@ PANELS.circuits = () => {
     },
   ).join('')}`;
 };
-PANELS.extend = () =>
-  `<h2>Enlarge the island</h2><h3>On which side?</h3>${segments(
-    'exs',
-    SIDES.map((s, i) => [i, s[0]]),
-    now.extension[0],
+/** Another choice on the page of the extension. */
+export function extensionClick(d) {
+  if (d.side) now.extension[0] = +d.side;
+  else if (d.shape) now.extension[1] = d.shape;
+  else return false;
+  return true;
+}
+PANELS.extend = () => {
+  showSea();
+  const [side, shape] = now.extension,
+    spots = SIDES.map((_, i) => plot(i, shape)),
+    p = spots[side],
+    room = hasRoom(p);
+  return `<h2>${svg('island')}New land</h2><p>It rises from the sea, next to your island. Nothing you have built moves. Choose where:</p>${landMap(
+    p,
+    spots
+      .map(
+        (q, i) =>
+          `<button class="spot ${i === side ? 'on' : ''} ${hasRoom(q) ? '' : 'full'}" data-side="${i}" style="${onMap({ x: q.cx, z: q.cz })}" aria-label="${SIDES[i][0]}">${svg(i === side ? 'check' : 'add')}</button>`,
+      )
+      .join(''),
   )}<h3>With what?</h3><div class="mt">${Object.entries(SHAPES)
     .map(
       ([k, q]) =>
-        `<button data-shape="${k}" class="${now.extension[1] === k ? 'pick' : ''}"><b>${q[0]}</b><small>${q[1]}</small></button>`,
+        `<button data-shape="${k}" class="${shape === k ? 'pick' : ''}"><b>${q[0]}</b><small>${q[1]}</small></button>`,
     )
-    .join('')}</div><div class="gb"><button class="btn" id="exg">Enlarge</button></div>`;
-
-/* One choice out of three: never imposed, and what is left may come back. */
+    .join(
+      '',
+    )}</div>${room ? '' : '<p class="nt">There is no sea left on this side: choose another one.</p>'}<div class="gb"><button class="btn" id="exg" ${room ? '' : 'disabled'}>${SIDES[side][0]}: add this land</button></div>`;
+};

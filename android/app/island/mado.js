@@ -40,6 +40,27 @@ function ideas() {
   if (ride()) return [['Your aircraft are ready. How about a circuit, or a flight to a city?'], () => panel('tower')];
   return Object.keys(game.line).length ? whileAway() : [['Bring in an aircraft, the runway is empty!'], choose];
 }
+/* Which aircraft, how far, and what then. */
+function flying(g) {
+  const at = ride(),
+    t = game.things.find((q) => q.e && q.x === at.x && q.z === at.z),
+    m = Math.round(Math.hypot(at.x - player.x, at.z - player.z));
+  return [
+    t.in
+      ? PHR(
+          'Your {0} is ready, in the hangar. Follow the yellow arrow, go in, walk up to it and press Fly.',
+          EXPO[t.e].n,
+        )
+      : PHR(
+          'Your {0} is ready, {1} m from here. Follow the yellow arrow, walk up to it and press Fly.',
+          EXPO[t.e].n,
+          m,
+        ),
+    g.e === 'ring'
+      ? PHR('In the air, fly through the golden rings: {0} left.', Math.max(1, g.n - game.obn))
+      : 'This time the goal is the landing. Pull the throttle back: blue rings lead down to the runway.',
+  ];
+}
 /** What she says, the page that then opens, or the place to look at. */
 function advice() {
   const g = goalNow(),
@@ -63,18 +84,22 @@ function advice() {
     if (broken && game.fleet.length === 1)
       return [['Your aircraft needs repairs before it can fly. Press Repair in your fleet.'], () => panel('cards')];
   }
-  return [g.say, g.m ? null : g.go, g.m && g.m()];
+  if (g.e === 'ring' || g.e === 'fly') return [flying(g), null, g.m()];
+  /* What to do, and not the congratulations of the step before. */
+  return [g.now || g.say, g.m ? null : g.go, g.m && g.m()];
 }
-/* She does not only talk: the page opens, or the camera turns to the place. */
-function show(go, place) {
-  if (go) return go();
+/** The camera turns to a place, and the yellow arrow leads there. */
+export function seek(place) {
   if (!place) return;
+  now.sought = place;
   const x = player.x - place.x,
     z = player.z - place.z;
   player.cy = Math.atan2(x, z);
   player.free = 3;
   toast(PHR('Follow the yellow arrow: {0} m', Math.round(Math.hypot(x, z))));
 }
+/* She does not only talk: the page opens, or the camera turns to the place. */
+const show = (go, place) => (go ? go() : seek(place));
 /** Asked from the menu, from the goal on the screen or by talking to her. */
 export function help(first) {
   const [say, go, place] = advice();
@@ -95,14 +120,14 @@ const TOPICS = {
     t: 'What is this island for?',
     say: [
       'It is yours: an airline, a runway, and room to build. It grows with what really passes above your home.',
-      'Six buildings hold everything there is to do. Their name floats above them: walk in, or press Places.',
+      'Six buildings hold everything there is to do. Walk in, or press Places: the map shows where they are.',
       'Start with one aircraft, fly it, and come back to see me. I always know what is next!',
     ],
   },
   fly: {
     t: 'How do I fly?',
     say: [
-      'Walk up to one of your aircraft and press Fly.',
+      'Your aircraft are in the hangar. Go in, walk up to one of them and press Fly.',
       'Push the throttle up, on the right. Once you are fast enough, push the stick up to take off. Left and right, you turn.',
       'To land, slow down, come down gently along the runway, then brake. A good landing earns metal.',
       'With a helicopter, two buttons make you climb and come down. Hover keeps you still.',
@@ -196,7 +221,7 @@ const offered = new Set();
 setInterval(() => {
   const free =
     $('talk').hidden && $('gift').hidden && $('boot').hidden && !now.sheet && !now.flight && now.view === 'foot';
-  if (!now.running || now.guest || game.quiet || !free || !goalNow() || game.told !== game.ob) return;
+  if (!now.running || now.guest || !free || !goalNow()) return;
   const here = game.ob + ':' + game.obn;
   if (here !== step) [step, since] = [here, 0];
   since += 5;
@@ -205,7 +230,7 @@ setInterval(() => {
     game.owed = 1;
     return nextOb();
   }
-  if (since < 60 || offered.has(game.ob)) return;
+  if (game.quiet || game.told !== game.ob || since < 60 || offered.has(game.ob)) return;
   offered.add(game.ob);
   help('Need a hand?');
 }, 5000);

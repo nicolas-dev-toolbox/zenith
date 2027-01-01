@@ -4,16 +4,17 @@ import * as X from './gfx.js';
 import { ambience } from './ambience.js';
 import { $, pick, rand, smooth1 } from './base.js';
 import { compass, cutFrom, cutTurn, findAction, follow, hallTick, hero, player, walk, walkIdle } from './character.js';
+import { glint } from './finds.js';
 import { styleOf } from './fleet.js';
 import { chase, fly } from './flight.js';
 import { dot, drift, fingers, orbiting } from './gestures.js';
 import { U, height } from './gfx.js';
-import { RAINBOW, air, alive, blobs, boat, hour, life, rain } from './life.js';
+import { RAINBOW, air, alive, blobs, boat, hour, life, rain, weatherNow } from './life.js';
 import { whirl, winding } from './models.js';
 import { STYLES } from './museum.js';
 import { aircraftLights } from './night.js';
 import { now } from './now.js';
-import { loot, traffic } from './parcels.js';
+import { loot, traffic, watchParcel } from './parcels.js';
 import { particleMaterial, parts, puff } from './particles.js';
 import { beam } from './placed.js';
 import { moveSigns } from './places.js';
@@ -22,7 +23,8 @@ import { quality, size } from './quality.js';
 import { game } from './saved.js';
 import { edge } from './shaping.js';
 import { tone } from './sounds.js';
-import { alt, ambient, camera, eye, lim, renderer, scene, sun } from './stage.js';
+import { TIER, alt, ambient, camera, eye, lim, renderer, scene, sun } from './stage.js';
+import { showStopover } from './stopover.js';
 import { unforeseen } from './surprises.js';
 
 /* Loop */
@@ -47,7 +49,7 @@ now.envRT = null;
 now.envAt = -99;
 now.envKey = '';
 export function envSoon(h, inH) {
-  const k = inH + game.w + (game.on.air === 5);
+  const k = inH + weatherNow() + (game.on.air === 5);
   if (k === now.envKey && Math.abs(h - now.envAt) < 0.35) return;
   now.envAt = h;
   now.envKey = k;
@@ -107,21 +109,35 @@ export function envSoon(h, inH) {
   scene.environment = rt.texture;
   scene.environmentIntensity = inH ? 0.9 : 0.55;
 }
+function sharpness(pr) {
+  now.pr = pr;
+  renderer.setPixelRatio(pr);
+  size();
+}
+/* Too slow: fewer pixels, then fewer plants and shadows, and a coarse picture only as a last resort.
+   Fluid again: the picture gets its detail back, up to what was too much. */
+function adapt() {
+  const most = Math.min(devicePixelRatio || 1, TIER[now.tier].pr);
+  if (now.fps < 44) {
+    now.slow = 0;
+    now.tooMuch = Math.min(now.tooMuch || 9, now.pr);
+    if (now.pr > 1.05) sharpness(Math.max(1, now.pr * 0.86));
+    else if (now.tier) quality(now.tier - 1);
+    else if (now.fps < 28 && now.pr > 0.8) sharpness(Math.max(0.75, now.pr * 0.86));
+  } else if (now.fps > 54 && ++now.slow > 2) {
+    now.slow = 0;
+    const next = Math.min(most, now.pr * 1.12);
+    if (next > now.pr + 0.02) next < (now.tooMuch || 9) - 0.02 && sharpness(next);
+    else if (now.tier < 2 && !now.tooMuch && innerWidth * innerHeight * now.pr * now.pr < 1.6e6) quality(now.tier + 1);
+  }
+}
 /* Picture size and quality follow the speed of the phone. */
 function keepFluid(raw) {
   now.timeCounted += raw;
   if (++now.framesCounted >= 40) {
     now.fps = Math.round(now.framesCounted / now.timeCounted);
     if (!now.forced) {
-      if (now.fps < 46 && now.pr > 0.8) {
-        now.pr = Math.max(0.75, now.pr * 0.86);
-        renderer.setPixelRatio(now.pr);
-        size();
-      } else if (now.fps < 34 && now.tier) quality(now.tier - 1);
-      else if (now.fps > 57 && ++now.slow > 3 && now.tier < 2 && innerWidth * innerHeight * now.pr * now.pr < 1.6e6) {
-        now.slow = 0;
-        quality(now.tier + 1);
-      }
+      adapt();
     }
     now.timeCounted = now.framesCounted = 0;
     const f = $('fps');
@@ -135,7 +151,7 @@ function weather(dt, t) {
       rain: [0.9, 1, 0.8, 0.25],
       storm: [1.15, 1.3, 1.6, 0.4],
       mist: [0.7, 0, 0.12, 1],
-    }[game.w] || [0, 0, 0.35, 0],
+    }[weatherNow()] || [0, 0, 0.35, 0],
     q = Math.min(1, dt * 0.9);
   now.weatherNow.c += (W[0] - now.weatherNow.c) * q;
   now.weatherNow.r += (W[1] - now.weatherNow.r) * q;
@@ -159,8 +175,9 @@ function lightHall() {
   U.uHall.value = 0.62;
   const L = HL.LAMPS.map((l) => [l, Math.hypot(l[0] - player.x, l[2] - player.z)]).sort((a, b) => a[1] - b[1]);
   for (let i = 0; i < 12; i++) {
-    const l = L[i][0];
-    U.uLamps.value[i].set(l[0] + HL.HALL.x, l[1] + HL.HALL.y - 2.5, l[2] + HL.HALL.z, 0.95);
+    const l = L[i]?.[0];
+    if (l) U.uLamps.value[i].set(l[0] + HL.HALL.x, l[1] + HL.HALL.y - 2.5, l[2] + HL.HALL.z, 0.95);
+    else U.uLamps.value[i].set(0, -99, 0, 0);
   }
   now.hallLit = 1;
 }
@@ -177,7 +194,7 @@ function lightning(dt, inHall) {
     now.bolt -= dt;
     const f = Math.max(0, Math.sin(now.bolt * 34)) * now.bolt * 5;
     ambient.intensity += f;
-  } else if (game.w === 'storm' && !inHall && rand() < dt * 0.11) {
+  } else if (weatherNow() === 'storm' && !inHall && rand() < dt * 0.11) {
     now.bolt = 0.45;
     if (now.audio && !now.mute)
       setTimeout(
@@ -342,7 +359,7 @@ function moveCamera(dt, o1) {
       camera.lookAt(eye.x, eye.y - off, eye.z);
       now.wantFov = innerWidth < innerHeight ? 46 : 36;
       U.uNear.value = 0;
-    } else follow(dt);
+    } else if (!watchParcel(dt)) follow(dt);
   }
 }
 function liveOn(h, inHall, t, dt) {
@@ -352,6 +369,8 @@ function liveOn(h, inHall, t, dt) {
   windDown(dt);
   traffic(t, dt);
   loot(t, dt);
+  glint(dt);
+  showStopover();
   fly(dt);
   if (now.fire) {
     burn(dt);
@@ -379,8 +398,8 @@ export function tick(ms) {
   const inHall = now.view === 'hall' && !now.flight,
     h = inHall ? 10.5 : hour();
   X.daylight(h, now.weatherNow, sun, ambient, scene.fog);
-  if (now.sheet === 'settings' && $('hv'))
-    $('hv').textContent = (h | 0) + ' h ' + String(((h % 1) * 60) | 0).padStart(2, '0');
+  if (now.sheet === 'settings' && $('ht'))
+    $('ht').textContent = (h | 0) + ' h ' + String(((h % 1) * 60) | 0).padStart(2, '0');
   if (inHall) {
     lightHall();
   } else if (now.hallLit) {

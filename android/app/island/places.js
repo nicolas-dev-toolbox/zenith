@@ -8,12 +8,12 @@ import { cap } from './fleet.js';
 import { inFlight } from './flights.js';
 import { height } from './gfx.js';
 import { button, svg } from './icons.js';
-import { LEVELS } from './level.js';
+import { islandMap } from './map.js';
 import { canFit } from './museum-work.js';
 import { PIECES } from './museum.js';
 import { CATEGORIES } from './my-aircraft.js';
 import { now } from './now.js';
-import { panel, styleRows } from './panels.js';
+import { styleRows } from './panels.js';
 import { radiusOf, settle } from './placed.js';
 import { back } from './routes.js';
 import { game } from './saved.js';
@@ -23,7 +23,7 @@ import { camera, pointB } from './stage.js';
 const HOME = [-6, -30];
 /* thing: what stands on the island; page: what its door opens; at: where it is built on an island that has none. */
 export const PLACES = [
-  { thing: 'office', page: 'office', icon: 'paint', name: () => game.cn || 'My airline', at: [-30, -28] },
+  { thing: 'office', page: 'office', icon: 'paint', name: () => 'Airline office', at: [-30, -28] },
   { thing: 'hangar', page: 'cards', icon: 'hangar', name: () => 'Hangar', at: [34, -78] },
   { thing: 'tower', page: 'tower', icon: 'tower', name: () => 'Control tower', at: [104, 4] },
   { thing: 'workshop', page: 'build', icon: 'build', name: () => 'Workshop', at: [72, -34] },
@@ -94,20 +94,18 @@ export function raisePlaces() {
   }
 }
 
-/* Two of them have a real room to walk in; its board opens the same page. */
-const ROOMS = { cards: 1, museum: 1 };
 /* The door: a short fade, then the room or the page. */
 export function enter(p) {
   $('fade').classList.add('on');
   setTimeout(() => {
-    if (now.running && !now.sheet) ROOMS[p.page] ? enterHall(p.page === 'museum') : panel(p.page);
+    if (now.running && !now.sheet) enterHall(p.page);
     $('fade').classList.remove('on');
   }, 420);
 }
 
 /* What is waiting inside, in a few words; the second value lights the red dot. */
 const STATUS = {
-  office: () => ['Name, colours, crew'],
+  office: () => [PHR('{0}: name, colours, crew', escapeText(game.cn || 'My airline'))],
   cards: () => [
     PHR(
       '{0} of {1} places used',
@@ -125,21 +123,17 @@ const STATUS = {
   build: () => ['Build, mix, shape the land'],
   museum: () => (PIECES.some(canFit) ? ['A part to fit', 1] : ['Old machines to restore']),
   cafe: () => ['Friends, missions, games'],
-  island: () =>
-    game.pts
-      ? [PHR(game.pts > 1 ? '{0} extensions to place' : '{0} extension to place', game.pts), 1]
-      : [LEVELS[game.lv][1]],
 };
 const tile = (page, icon, name) => {
   const [text, dot] = STATUS[page]();
-  return `<button data-p="${page}" class="${dot ? 'new' : ''}">${svg(icon)}<b>${escapeText(name)}</b><small>${text}</small></button>`;
+  return `<button data-p="${page}" class="${dot ? 'new' : ''}" aria-label="${escapeText(name)}, ${text}">${svg(icon)}<b>${escapeText(name)}</b>${dot ? `<small>${text}</small>` : ''}</button>`;
 };
 /** Something to do somewhere: the dot on the button of the screen. */
 export const anyNews = () => Object.keys(STATUS).some((k) => STATUS[k]()[1]);
 PANELS.places = () =>
-  `<h2>${svg('home')}Places</h2><p>Each building has its own purpose. Walk in through the door, or choose it here.</p><div class="mt">${
-    PLACES.map((p) => tile(p.page, p.icon, p.name())).join('') + tile('island', 'island', game.name)
-  }</div>`;
+  `<h2>${svg('home')}Places</h2>${islandMap()}<div class="mt doors">${PLACES.map((p) =>
+    tile(p.page, p.icon, p.name()),
+  ).join('')}</div>`;
 
 const row = (icon, name, detail, data) =>
   `<button class="go" ${data}>${svg(icon)}<span><b>${name}</b><small>${detail}</small></span>${svg('next')}</button>`;
@@ -148,25 +142,36 @@ PANELS.office = () =>
     .map((c) => `<i style="background:${c}"></i>`)
     .join(
       '',
-    )}<span>Your colours are on the fleet, the hangar and the tower.</span></div>${button('paint', 'Name and colours', 'id="lv"')}${styleRows(['uniform', 'outfit', 'smoke'])}`;
+    )}</div>${row('paint', 'Name and colours', 'On the fleet, the hangar, the tower', 'id="lv"')}${row('hand', 'Uniforms and smoke', 'Yours, and those of the islanders', 'data-p="crew"')}${row('hangar', 'My fleet', PHR('{0} aircraft', game.fleet.length), 'data-p="cards"')}`;
+/* Each of these pages shows what it changes, behind it. */
+PANELS.surface = () =>
+  `<h2>${svg('paint')}Runway</h2>${styleRows(['runway', 'lights'])}<div class="gb">${button('undo', 'Draw it elsewhere', 'id="pr"', 'alt')}</div>`;
+PANELS.crew = () => `<h2>${svg('paint')}Uniforms and smoke</h2>${styleRows(['uniform', 'outfit', 'smoke'])}`;
+PANELS.scenery = () => `<h2>${svg('island')}Water and air</h2>${styleRows(['water', 'air'])}`;
+/** Where the camera looks while one of them is open. */
+export function showcase(page) {
+  const r = game.run,
+    mid = (u) => [r[0] + (r[2] - r[0]) * u, r[1] + (r[3] - r[1]) * u],
+    along = Math.atan2(r[0] - r[2], r[1] - r[3]);
+  return {
+    surface: { at: mid(0.3), d: 62, tilt: 0.42, turn: along },
+    crew: { at: [player.x, player.z], d: 6.4, tilt: 0.1, turn: player.a },
+    scenery: { at: [0, 0], d: 260, tilt: 0.55, turn: 0.6 },
+  }[page];
+}
 PANELS.tower = () =>
   `<h2>${svg('tower')}Control tower</h2>${
     row(
       'send',
-      'Flights',
-      inFlight().length ? STATUS.tower()[0] : 'Follow your aircraft on the map',
+      'World map',
+      `${PHR('{0} cities linked of {1}', game.link.length, O.CITIES.length)}${inFlight().length ? '. ' + STATUS.tower()[0] : ''}`,
       'data-p="flights"',
     ) +
     row('circuits', 'Circuits', 'Times and medals', 'data-p="circuits"') +
-    `<div class="go">${svg('games')}<span><b>Balloons of the day</b><small>${PHR('Fly into them: {0} of {1}', caught().length, MANY)}</small></span></div>` +
-    row('undo', 'Redraw the runway', 'Drag from one end to the other', 'id="pr"')
-  }<h3>Cities<small> ${PHR('{0} of {1}', game.link.length, O.CITIES.length)}</small></h3><div class="ci">${O.CITIES.map(
-    (v) => `<span class="${game.link.includes(v[0]) ? 'on' : ''}">${v[0]}</span>`,
-  ).join(
-    '',
-  )}</div><p class="nt">An aircraft sent to a city links it to your island and brings something back.</p>${styleRows(['runway', 'lights'])}`;
+    row('paint', 'Runway', 'Where it is, its surface, its lights', 'data-p="surface"')
+  }<p class="nt">${PHR('Balloons caught today: {0} of {1}. Fly into them.', caught().length, MANY)}</p>`;
 
-/* Signs: above each building, always the same size, faint when it is far. */
+/* Names of the buildings. */
 const signs = {};
 function signOf(p) {
   if (signs[p.page]) return signs[p.page];
@@ -180,34 +185,42 @@ function walkTo(t, p) {
   player.goal = { x: t.x + Math.sin(t.r) * (radiusOf(t) + 1), z: t.z + Math.cos(t.r) * (radiusOf(t) + 1) };
   toast(PHR('On the way: {0}', p.name()));
 }
+const standing = (p) => game.things.find((q) => q.k === p.thing);
+/* One name at a time: the building close by, or the one straight ahead. Nothing otherwise. */
+function aimed() {
+  let best = null,
+    score = 1;
+  for (const p of PLACES) {
+    const t = standing(p);
+    if (!t) continue;
+    const d = Math.hypot(t.x - player.x, t.z - player.z) - radiusOf(t),
+      turn = Math.atan2(player.x - t.x, player.z - t.z) - player.cy,
+      aside = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    if (d < 3 || d > 75 || aside > 0.5) continue;
+    const s = d < 16 ? d / 40 : 0.4 + aside / 0.28 + d / 300;
+    if (s < score) [score, best] = [s, p];
+  }
+  return best;
+}
 export function moveSigns() {
   const box = $('signs'),
     shown = now.view === 'foot' && !now.flight && !now.sheet && !now.guest && $('talk').hidden && $('gift').hidden;
   box.hidden = !shown;
   if (!shown) return;
-  const taken = [];
-  for (const p of PLACES) {
-    const e = signOf(p),
-      t = game.things.find((q) => q.k === p.thing);
-    e.hidden = true;
-    if (!t) continue;
-    const d = Math.hypot(t.x - player.x, t.z - player.z);
-    pointB.set(t.x, t.y + Math.min(11, O.T_[t.k].h) + 1.5, t.z).project(camera);
-    if (d > 130 || d < radiusOf(t) + 4 || pointB.z > 1 || Math.abs(pointB.x) > 1.1 || pointB.y < -0.4) continue;
-    e.hidden = false;
-    e.at = t;
-    const name = p.name();
-    if (e.dataset.n !== name) {
-      e.dataset.n = name;
-      e.innerHTML = svg(p.icon) + escapeText(name);
-    }
-    const top = parseFloat(getComputedStyle($('hud')).top) || 0,
-      w = e.offsetWidth / 2,
-      x = Math.max(w + 8, Math.min(innerWidth - w - 86, ((pointB.x + 1) / 2) * innerWidth));
-    let y = Math.max(205, ((1 - pointB.y) / 2) * innerHeight - top);
-    while (taken.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < 48)) y += 50;
-    taken.push([x, y, w]);
-    e.style.opacity = d < 60 ? 1 : 0.75;
-    e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%) scale(${d < 40 ? 1 : 0.86})`;
+  const p = aimed();
+  for (const q of PLACES) signOf(q).classList.toggle('on', q === p);
+  if (!p) return;
+  const e = signOf(p),
+    t = (e.at = standing(p)),
+    name = p.name();
+  if (e.dataset.n !== name) {
+    e.dataset.n = name;
+    e.innerHTML = svg(p.icon) + escapeText(name);
   }
+  pointB.set(t.x, t.y + Math.min(11, O.T_[t.k].h) + 1, t.z).project(camera);
+  const top = parseFloat(getComputedStyle($('hud')).top) || 0,
+    w = e.offsetWidth / 2,
+    x = Math.max(w + 8, Math.min(innerWidth - w - 86, ((pointB.x + 1) / 2) * innerWidth)),
+    y = Math.max(205, ((1 - pointB.y) / 2) * innerHeight - top);
+  e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
 }

@@ -64,6 +64,8 @@ function light(g, at, r, gr, b, size) {
   tint.setXYZW(n++, r, gr, b, size);
 }
 function dress(g, t, phase, flying, night) {
+  /* In a figure the aircraft has turned since the last picture. */
+  if (flying) g.updateWorldMatrix(true, false);
   const E = ends(g),
     on = Math.max(night, flying ? 0.55 : 0),
     flash = (t + phase) % 1.3;

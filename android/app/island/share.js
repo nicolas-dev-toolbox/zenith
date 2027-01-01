@@ -40,6 +40,7 @@ export async function sharedIsland() {
   const o = { v: 1 };
   for (const k of SEEN) o[k] = game[k];
   o.things = game.things
+    .filter((t) => !t.in)
     .slice(0, MOST_THINGS)
     .map((t) => [
       t.k,

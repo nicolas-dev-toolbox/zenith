@@ -19,20 +19,20 @@ export const APP_PAGES = {
   places: { page: 'places' },
   quit: undefined,
 };
-const tile = (data, picture, name, detail) =>
-  `<button ${data}>${picture}<b>${name}</b><small>${detail}</small></button>`;
+const line = (data, picture, name, detail) =>
+  `<button class="go" ${data}>${picture}<span><b>${name}</b><small>${detail}</small></span>${svg('next')}</button>`;
 const drawn = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
 PANELS.cafe = () =>
-  `<h2>${svg('friends')}Café</h2><div class="mt">${tile(
+  `<h2>${svg('friends')}Café</h2>${line(
     'data-p="visits"',
     svg('friends'),
     'Islands of my friends',
     'Visit, offer a present',
-  )}</div><h3>With the real sky</h3><div class="mt">${
-    tile('data-app="challenges"', svg('games'), 'Missions and trophies', 'Of the day, wanted, series') +
-    tile('data-app="guess"', drawn('guess'), 'Silhouettes', 'Which aircraft is it?') +
-    tile('data-app="fleets"', drawn('fleets'), 'Airline fleets', 'To complete') +
-    tile('data-app="places"', drawn('places'), 'Logbook', 'Your stamps') +
-    tile('data-app="day"', drawn('day'), 'Your day', 'What passed above you')
-  }</div>`;
+  )}<h3>With the real sky</h3>${
+    line('data-app="challenges"', svg('games'), 'Missions and trophies', 'Of the day, wanted, series') +
+    line('data-app="guess"', drawn('guess'), 'Silhouettes', 'Which aircraft is it?') +
+    line('data-app="fleets"', drawn('fleets'), 'Airline fleets', 'To complete') +
+    line('data-app="places"', drawn('places'), 'Logbook', 'Your stamps') +
+    line('data-app="day"', drawn('day'), 'Your day', 'What passed above you')
+  }`;

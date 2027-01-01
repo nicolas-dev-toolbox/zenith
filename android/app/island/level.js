@@ -1,8 +1,9 @@
 import * as O from './things.js';
 import { balloonReward } from './balloons.js';
 import { $ } from './base.js';
+import { friendReward } from './folk.js';
 import { todo } from './goals.js';
-import { button } from './icons.js';
+import { button, svg } from './icons.js';
 import { pic } from './models.js';
 import { canFit } from './museum-work.js';
 import { EXPO, PIECES, STYLES } from './museum.js';
@@ -42,7 +43,9 @@ export function level() {
     return;
   }
   todo();
-  if (balloonReward()) return;
+  const calm = $('talk').hidden && $('gift').hidden && !now.flight && !now.sel && !now.sheet && !indoors();
+  if (game.owe && calm) return choose(...game.owe);
+  if (balloonReward() || friendReward(calm)) return;
   if (p < nx.to || !$('talk').hidden || !$('gift').hidden || now.flight || now.sel || indoors()) return;
   if (nx.more) nx.more.n++;
   else game.lv++;
@@ -61,17 +64,22 @@ export const UPGRADES = {
   mill: 'More wood',
 };
 PANELS.museum = () =>
-  `<h2>Museum</h2><p>The machines nobody will see flying over again. Find their parts, fit them, display them.</p>${button('hangar', 'Walk inside', 'id="mw"', 'alt')}${PIECES.map(
+  `<h2>${svg('museum')}Museum</h2><p>Machines nobody will see flying over again. Find their parts and restore them.</p>${now.view === 'hall' ? '' : button('hangar', 'Walk inside', 'id="mw"', 'alt')}${PIECES.map(
     (k) => {
       const d = EXPO[k],
         n = game.mus[k],
         p = game.part[k] || 0;
-      if (n === undefined)
-        return `<div class="mu lo">${pic(k)}<span><b>Wreck to discover</b><small style="color:${O.RT[d.r]}">${O.RAR[d.r]}</small></span></div>`;
-      const on = game.things.some((t) => t.e === k);
-      return `<div class="mu">${pic(k)}<span><b>${d.n}</b><small>${d.a}. ${n > 4 ? 'Restored' : p ? PHR('To fit: {0}', d.q[n]) : PHR('Missing: {0}', d.q[n])}</small>${p && n < 5 && !canFit(k) ? '<small>You need 2 metal</small>' : ''}<i class="pg">${d.q.map((_, i) => `<i class="${i < n ? 'on' : i < n + p ? 'ha' : ''}"></i>`).join('')}</i></span><div>${p && n < 5 ? `<button class="btn" data-fit="${k}" ${canFit(k) ? '' : 'disabled'}>Fit¦a part</button>` : ''}${on ? `<button class="btn alt" ${n > 4 && STYLES['p_' + k] ? 'data-det' : 'data-see'}="${k}">See</button>` : `<button class="btn alt" data-ex="${k}">Display</button>`}</div></div>`;
+      if (n === undefined) return '';
+      const on = game.things.some((t) => t.e === k && !t.in);
+      return `<div class="mu">${pic(k)}<span><b>${d.n}</b><small>${d.a}. ${n > 4 ? 'Restored' : p ? PHR('To fit: {0}', d.q[n]) : PHR('Missing: {0}', d.q[n])}</small>${p && n < 5 && !canFit(k) ? '<small>You need 2 metal</small>' : ''}<i class="pg">${d.q.map((_, i) => `<i class="${i < n ? 'on' : i < n + p ? 'ha' : ''}"></i>`).join('')}</i></span><div>${p && n < 5 ? `<button class="btn" data-fit="${k}" ${canFit(k) ? '' : 'disabled'}>Fit¦a part</button>` : ''}${on ? `<button class="btn alt" ${n > 4 && STYLES['p_' + k] ? 'data-det' : 'data-see'}="${k}">See</button><button class="btn alt" data-sh="${k}">Bring in</button>` : `<button class="btn alt" data-ex="${k}">Put outside</button>`}</div></div>`;
     },
-  ).join('')}`;
+  ).join('')}${
+    PIECES.some((k) => game.mus[k] === undefined)
+      ? `<h3>Wrecks to discover</h3><div class="wr">${PIECES.filter((k) => game.mus[k] === undefined)
+          .map((k) => `<span>${pic(k)}<small style="color:${O.RT[EXPO[k].r]}">${O.RAR[EXPO[k].r]}</small></span>`)
+          .join('')}</div><p class="nt">Their parts come from parcels, gifts and missions.</p>`
+      : ''
+  }`;
 PANELS.display = () =>
   `<h2>What do you want to display here?</h2><div class="gr">${Object.keys(EXPO)
     .filter((k) => game.mus[k] !== undefined)

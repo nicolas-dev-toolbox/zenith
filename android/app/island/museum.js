@@ -70,9 +70,9 @@ export const CAPS = {
   light: ['Light aircraft', 1, 1],
   heli: ['Helicopters', 1, 1],
   special: ['Special aircraft', 1, 1],
-  obj: ['Objects placed', 35, 20],
+  obj: ['Large objects', 35, 20],
   crew: ['Building crews', 1, 1],
-  land: ['Size of the island', 1, 1],
+  land: ['New land around the island', 1, 1],
 };
 export const PIECES = Object.keys(EXPO).filter((k) => !EXPO[k].mine);
 

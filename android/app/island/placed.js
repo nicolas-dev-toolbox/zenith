@@ -3,6 +3,7 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { COL, TAU } from './base.js';
 import { hangBoards } from './boards.js';
+import { padSize } from './buildings.js';
 import { H, M, N, SIZE, STEP, U, height, smooth } from './gfx.js';
 import { expose } from './models.js';
 import { EXPO } from './museum.js';
@@ -15,21 +16,37 @@ import { dummy, inst, renderer, scene, tint } from './stage.js';
 export const geos = {};
 export const groups = {};
 export const geo = (k, l) => (geos[k + l] ||= O.geometry(k, l));
+/** Kept in the hangar or in the museum: it takes no room outside. */
 export const radiusOf = (t) =>
-  t.e ? Math.max(3, EXPO[t.e].e * 0.56) : O.T_[t.k].rad * (O.T_[t.k].gr ? 1 + ((t.l || 1) - 1) * 0.16 : 1);
+  t.in ? -99 : t.e ? Math.max(3, EXPO[t.e].e * 0.56) : O.T_[t.k].rad * (O.T_[t.k].gr ? 1 + ((t.l || 1) - 1) * 0.16 : 1);
 export const groundOf = (t) => {
   const d = O.T_[t.k];
+  if (t.k === 'pad') {
+    /* Above the highest ground under it, so that no grass comes through. */
+    const r = radiusOf(t),
+      h = height(t.x, t.z);
+    let top = h;
+    for (let i = 0; i < 16; i++) {
+      const q = r * (i % 2 ? 0.95 : 0.55);
+      top = Math.max(top, height(t.x + Math.cos(i * 0.393) * q, t.z + Math.sin(i * 0.393) * q));
+    }
+    return Math.min(top, h + 1.6);
+  }
   return d.water ? 0.02 : d.shore ? Math.max(1.05, height(t.x, t.z)) : height(t.x, t.z);
 };
 now.lampsAt = [];
+/* The size of stand that suits an aircraft. */
+const sizeOf = (t) => (t.e ? Math.max(1, 1 + Math.round(Math.log(radiusOf(t) / 5) / Math.log(1.35))) : t.l || 1);
 export function sync(ao = true) {
   now.wallList = null;
   for (const g of Object.values(groups)) g.count = 0;
   for (const t of game.things) {
-    const k = t.k + '@' + (t.l || 1);
+    if (t.in) continue;
+    const size = sizeOf(t),
+      k = t.k + '@' + size;
     let g = groups[k];
     if (!g) {
-      g = groups[k] = inst(geo(t.k, t.l || 1), X.thingMat, 200);
+      g = groups[k] = inst(geo(t.k, size), X.thingMat, 200);
       g.setColorAt(0, tint.set('#fff'));
       g.count = 0;
       g.list = [];
@@ -40,7 +57,7 @@ export function sync(ao = true) {
     dummy.position.set(t.x, t.y, t.z);
     dummy.rotation.set(0, t.r || 0, 0);
     {
-      const s = t.e ? radiusOf(t) / 5 : 1;
+      const s = t.e ? radiusOf(t) / padSize(size) : 1;
       dummy.scale.set(s, 1, s);
       if (t === now.sel) dummy.scale.multiplyScalar(1.04);
     }
@@ -76,7 +93,7 @@ export function sync(ao = true) {
     for (let i = 2; i < M.length; i += 4) M[i] = 0;
     for (const t of game.things) {
       const d = O.T_[t.k];
-      if (!d.water) X.dab(t.x, t.z, radiusOf(t) * 1.25, 2, 210, 0.75);
+      if (!d.water && !t.in) X.dab(t.x, t.z, radiusOf(t) * 1.25, 2, 210, 0.75);
     }
     X.touchMask();
   }
@@ -281,8 +298,9 @@ export function walls() {
   now.wallList = [];
   for (const t of game.things) {
     const d = O.T_[t.k];
-    if (!solidT(t) || d.rad < 1.5 || d.air || t.e) continue;
+    if (!solidT(t) || d.rad < 3 || d.air || t.e) continue;
     const b = geo(t.k, t.l || 1).boundingBox,
+      wide = radiusOf(t) * 1.08,
       c = Math.cos(t.r || 0),
       s = Math.sin(t.r || 0);
     now.wallList.push({
@@ -291,8 +309,8 @@ export function walls() {
       y: t.y || 0,
       c,
       s,
-      a: [b.min.x * 0.92, Math.min(0, b.min.y), b.min.z * 0.92],
-      b: [b.max.x * 0.92, b.max.y * 0.94, b.max.z * 0.92],
+      a: [Math.max(b.min.x, -wide), Math.min(0, b.min.y), Math.max(b.min.z, -wide)],
+      b: [Math.min(b.max.x, wide), b.max.y * 0.97, Math.min(b.max.z, wide)],
       R: Math.hypot(Math.max(-b.min.x, b.max.x), Math.max(-b.min.z, b.max.z)),
       top: (t.y || 0) + b.max.y * 0.94,
     });

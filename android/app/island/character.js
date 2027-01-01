@@ -3,29 +3,36 @@ import * as O from './things.js';
 import * as T from 'three';
 import { repair } from './accidents.js';
 import { $, onPress, smooth1 } from './base.js';
+import { pictureOf } from './cards.js';
 import { press } from './courses.js';
-import { land, lever, takeoff } from './flight.js';
+import { aroundFinds } from './finds.js';
+import { leaveFlight, lever, takeoff } from './flight.js';
 import { smallTalk, tellWish, wish } from './folk.js';
 import { select, tap } from './gestures.js';
 import { U, height } from './gfx.js';
-import { done, goalNow, happened, nearest, talk, todo } from './goals.js';
-import { threshold } from './hints.js';
+import { done, goalNow, happened, nearest, talk, todo, whereIs } from './goals.js';
+import { homeward, threshold } from './hints.js';
 import { level } from './level.js';
 import { people } from './life.js';
 import { help } from './mado.js';
 import { fetchExpo, shown } from './models.js';
+import { act } from './moves.js';
 import { mount } from './museum-work.js';
-import { EXPO } from './museum.js';
+import { EXPO, PIECES } from './museum.js';
 import { now } from './now.js';
-import { closeSheet, panel } from './panels.js';
-import { drops, openCrate } from './parcels.js';
-import { radiusOf, solidT, wall } from './placed.js';
-import { enter, placeOf } from './places.js';
+import { openAt } from './order.js';
+import { closeSheet, flyClick, panel } from './panels.js';
+import { drops, endShot, grounded, openCrate } from './parcels.js';
+import { radiusOf, solidT, wall, walls } from './placed.js';
+import { PLACES, enter, placeOf } from './places.js';
+import { ROOMS, room } from './rooms.js';
 import { away, clock } from './routes.js';
 import { game } from './saved.js';
 import { history, undoUi } from './shaping.js';
+import { isInside } from './shelter.js';
 import { sound } from './sounds.js';
-import { alt, camera, eye, fovs, pointA, pointB, scene, slope } from './stage.js';
+import { alt, camera, eye, fovs, pointA, pointB, scene } from './stage.js';
+import { aroundStopover, stopover } from './stopover.js';
 import { job } from './surprises.js';
 import { PRODUCES, harvest, inaugurate, ready, reap, water } from './works.js';
 import { GLTFLoader } from 'gltf';
@@ -167,9 +174,7 @@ export const CLIP_NAMES = {
   Running_A: 'correr',
   Cheer: 'comemorar',
   Wave: 'acenar',
-  Interact: 'empurrar',
-  Use_Item: 'empurrar',
-  '1H_Melee_Attack_Chop': 'empurrar',
+  Sit: 'sentar',
 };
 export function play(h, n, once, speed = 1) {
   if (!h || h.now === n || !CLIPS[CLIP_NAMES[n]]) return;
@@ -206,7 +211,7 @@ function aroundAircraft(t, add) {
               },
               'free',
             ),
-      'Interact',
+      game.dmg?.[t.e] ? 'hammer' : '',
       2,
       t.y,
     );
@@ -220,7 +225,7 @@ function aroundAircraft(t, add) {
         now.current = t.e;
         game.part[t.e] > 0 ? mount(t.e) : panel('aircraft');
       },
-      'Use_Item',
+      game.part[t.e] > 0 ? 'hammer' : '',
       game.part[t.e] > 0 ? 3 : 0,
       t.y,
     );
@@ -228,10 +233,11 @@ function aroundAircraft(t, add) {
 function aroundThings(add) {
   for (const t of game.things) {
     const d = O.T_[t.k];
+    if (t.in) continue;
     if (t.e) {
       aroundAircraft(t, add);
     } else if (t.up && clock() >= t.up)
-      add(t.x, t.z, radiusOf(t) + 2.5, 'Open it', () => inaugurate(t), 'Interact', 7, t.y);
+      add(t.x, t.z, radiusOf(t) + 2.5, 'Open it', () => inaugurate(t), 'door', 7, t.y);
     else if (ready(t) > 0)
       add(
         t.x,
@@ -239,15 +245,15 @@ function aroundThings(add) {
         radiusOf(t) + 2.2,
         PHR('Collect: {0} x {1}', O.MATS[PRODUCES[t.k]][0], ready(t)),
         () => reap(t),
-        'Interact',
+        'gather',
         5,
         t.y,
       );
     else if (placeOf(t)) {
       const p = placeOf(t);
-      add(t.x, t.z, radiusOf(t) + 2.5, PHR('Enter: {0}', p.name()), () => enter(p), '', 5, t.y);
-    } else if (t.k === 'sapling' && (t.l || 1) < 3 && !t.w)
-      add(t.x, t.z, 3, 'Water it', () => water(t), 'Use_Item', 2, t.y);
+      add(t.x, t.z, radiusOf(t) * 1.15 + 3, PHR('Enter: {0}', p.name()), () => enter(p), 'door', 5, t.y);
+    } else if (t.k === 'bench') add(t.x, t.z, 2.4, 'Sit down', () => sit(t), '', 0, t.y);
+    else if (t.k === 'sapling' && (t.l || 1) < 3 && !t.w) add(t.x, t.z, 3, 'Water it', () => water(t), 'water', 2, t.y);
     else if (t.k === 'pad' && !t.e)
       add(
         t.x,
@@ -273,7 +279,7 @@ function aroundGuest(add, L) {
 }
 export function around(all) {
   const L = [],
-    add = (x, z, r, t, run, an, w = 0, y = 0) => {
+    add = (x, z, r, t, run, an, w = 0, y = 0, v) => {
       const d = Math.hypot(x - player.x, z - player.z);
       if (all || d < r)
         L.push({
@@ -284,13 +290,19 @@ export function around(all) {
           t,
           run,
           an,
+          v,
           s: d - w,
           d,
         });
     };
   if (now.view === 'hall') {
-    add(0, HL.L0, 5, 'Go out', () => leaveHall(), '', 3);
-    if (!now.guest)
+    const small = now.hangarRoom?.at;
+    add(0, HL.L0, small ? 2.4 : 5, 'Go out', () => leaveHall(), '', 3);
+    if (small) {
+      add(...small, 2.6, now.hangarRoom.look, () => panel(now.hangarRoom.page), '', 2, 1);
+      const p = people[now.hangarRoom.host];
+      add(small[0] + 1.7, small[1] - 1.5, 2.9, PHR('Talk to {0}', p.n), () => chat(p), '', 1, 1);
+    } else if (!now.guest)
       add(
         -9,
         4,
@@ -309,12 +321,13 @@ export function around(all) {
           h.position.x,
           h.position.z,
           h.r + 2.4,
-          d.mine ? 'Repaint' : game.part[k] > 0 ? 'Fit the part' : 'Look¦at a machine',
+          d.mine ? (game.dmg?.[k] ? 'Repair' : 'Fly') : game.part[k] > 0 ? 'Fit the part' : 'Look¦at a machine',
           () => {
             now.current = k;
-            !d.mine && game.part[k] > 0 ? mount(k) : panel('aircraft');
+            if (d.mine && !game.dmg?.[k]) flyClick({ go: k });
+            else !d.mine && game.part[k] > 0 ? mount(k) : panel('aircraft');
           },
-          'Interact',
+          !d.mine && game.part[k] > 0 ? 'hammer' : '',
           0,
           d.e * 0.3,
         );
@@ -324,13 +337,15 @@ export function around(all) {
   if (now.guest) return aroundGuest(add, L);
   for (const d of drops)
     if (!d.open && d.y < height(d.x, d.z) + 0.3)
-      add(d.x, d.z, 3.4, 'Open the parcel', () => openCrate(d), 'Interact', 4, d.y);
+      add(d.x, d.z, 3.4, 'Open the parcel', () => openCrate(d), 'open', 4, d.y);
   for (const p of people) add(p.x, p.z, 3, PHR('Talk to {0}', p.n), () => chat(p), '', 1.5);
+  aroundFinds(add);
+  aroundStopover(add);
   aroundThings(add);
   for (const v of now.trees)
-    if (!done(v.id)) add(v.x, v.z, 2.7, 'Shake the tree', () => harvest(v, 'wood'), '1H_Melee_Attack_Chop', 0, v.y);
+    if (!done(v.id)) add(v.x, v.z, 2.7, 'Shake the tree', () => harvest(v, 'wood'), 'shake', 0, v.y, v);
   for (const v of now.rocks)
-    if (!done(v.id)) add(v.x, v.z, 3.1, 'Break the rock', () => harvest(v, 'stone'), '1H_Melee_Attack_Chop', 0, v.y);
+    if (!done(v.id)) add(v.x, v.z, 3.1, 'Break the rock', () => harvest(v, 'stone'), 'strike', 0, v.y);
   return L.sort((a, b) => a.s - b.s);
 }
 /* Building sites: time is real, one crew per site, and the player opens the result. Production: limited, collected on the spot. */
@@ -339,57 +354,86 @@ export function chat(p) {
   p.tx = null;
   p.a = Math.atan2(player.x - p.x, player.z - p.z);
   player.a = p.a + Math.PI;
+  const who = islanders[people.indexOf(p)];
+  if (who?.g) {
+    who.t = 0;
+    play(who, 'tell', 1);
+  }
   if (p.n === 'Mado' && !now.guest) return help();
   const g = goalNow();
   if (wish()?.who === p.n) return tellWish();
   talk(p.n, g?.who === p.n && g.say ? g.say : [smallTalk()]);
 }
 export function doIt(a) {
-  if (!a || player.busy) return;
+  if (!a || player.busy || performance.now() < (now.quietUntil || 0)) return;
   player.goal = null;
   player.a = Math.atan2(a.x - player.x, a.z - player.z);
   if (a.an && hero.g) {
-    player.busy = 0.75;
-    hero.now = hero.now === a.an ? '' : hero.now;
-    play(hero, a.an, 1, 1.5);
-    setTimeout(() => {
-      a.run();
-    }, 480);
+    player.busy = act(a.an, a, a.run);
   } else a.run();
 }
 onPress('do', () => {
   sound();
   doIt(now.nextAction);
 });
-/** museum: the room of the restored machines, otherwise the hangar of the fleet. */
-export function enterHall(museum) {
+/* The museum shows every machine; the hangar, the aircraft that are in it. */
+function parkedIn(museum) {
+  if (museum) return PIECES;
+  return game.fleet.filter((k) => !away(k) && (now.guest || isInside(k)));
+}
+function openHall(museum) {
+  HL.size(-158);
+  const all = parkedIn(museum).map((k) => [k, EXPO[k].e]);
+  HL.assignSpots(all);
+  /* No longer than what it holds. */
+  const end = Math.min(-44, ...Object.entries(HL.SPOTS).map(([k, s]) => s[1] - EXPO[k].e * 0.6 - 7));
+  HL.size(end);
+  now.hangarRoom = HL.hall(game.co, museum ? 'Museum' : game.cn || 'My airline', museum);
+  HL.assignSpots(all);
+  for (const k in HL.SPOTS)
+    if (museum && game.mus[k] === undefined) {
+      HL.silhouette(now.hangarRoom, k, pictureOf(EXPO[k].type || k), 'Wreck to discover');
+      delete HL.SPOTS[k];
+    } else if (!shown[k]) fetchExpo(k);
+}
+/** Through the door of a building: page says which one. */
+export function enterHall(page = 'cards') {
   if (now.flight) return;
   closeSheet();
-  HL.size(museum ? -74 : -158);
-  now.museum = !!museum;
+  const museum = page === 'museum',
+    small = ROOMS[page];
+  now.museum = museum;
   if (now.hangarRoom) {
+    HL.free(now.hangarRoom);
     scene.remove(now.hangarRoom);
     now.hangarRoom = null;
   }
-  now.hangarRoom = HL.hall(game.co, museum ? 'Museum' : game.cn || 'My airline', museum);
+  if (small) {
+    const [w, d, h] = small.size;
+    for (const k in HL.SPOTS) delete HL.SPOTS[k];
+    HL.size(-d / 2, w, d / 2, h);
+    now.hangarRoom = room(
+      page,
+      game.co,
+      page === 'office' ? game.cn || 'My airline' : PLACES.find((p) => p.page === page).name(),
+    );
+  } else openHall(museum);
   scene.add(now.hangarRoom);
-  const parked = museum ? Object.keys(game.mus) : game.fleet.filter((k) => !away(k));
-  HL.assignSpots(parked.map((k) => [k, EXPO[k].e]));
-  for (const k in HL.SPOTS) if (!shown[k]) fetchExpo(k);
-  player.out = [player.x, player.z];
+  if (now.view !== 'hall') player.out = [player.x, player.z];
   Object.assign(player, {
     x: 0,
-    z: 3,
+    z: HL.L0 - (small ? 4.6 : 11),
     y: 0,
     a: Math.PI,
     cy: 0,
-    cp: 0.22,
+    cp: small ? 0.42 : 0.22,
+    cd: small ? 6.4 : 7.6,
     goal: null,
   });
   now.view = 'hall';
   hud();
   fade();
-  if (!museum) happened('hall');
+  if (page === 'cards') happened('hall');
 }
 export function leaveHall() {
   const q = player.out || [0, 0],
@@ -398,6 +442,7 @@ export function leaveHall() {
     x: s[0],
     z: s[1],
     y: height(...s),
+    cd: 7.6,
     goal: null,
   });
   now.view = 'foot';
@@ -416,6 +461,26 @@ export const fade = () => {
     }),
   );
 };
+/* A building stops at its walls, not at a circle: out by the nearest side. */
+export function outside(x, z, m = 0.5) {
+  for (const w of walls()) {
+    const dx = x - w.x,
+      dz = z - w.z;
+    if (Math.abs(dx) > w.R + 2 || Math.abs(dz) > w.R + 2 || w.b[1] < 0.5) continue;
+    let u = dx * w.c - dz * w.s,
+      v = dx * w.s + dz * w.c;
+    const s = [u - w.a[0] + m, w.b[0] + m - u, v - w.a[2] + m, w.b[2] + m - v],
+      least = Math.min(...s);
+    if (least <= 0) continue;
+    if (least === s[0]) u = w.a[0] - m;
+    else if (least === s[1]) u = w.b[0] + m;
+    else if (least === s[2]) v = w.a[2] - m;
+    else v = w.b[2] + m;
+    x = w.x + u * w.c + v * w.s;
+    z = w.z - u * w.s + v * w.c;
+  }
+  return [x, z];
+}
 /* Slides along obstacles instead of sticking to them. */
 export function push(x, z, L) {
   for (const [ox, oz, r] of L) {
@@ -430,7 +495,7 @@ export function push(x, z, L) {
   }
   return [x, z];
 }
-export function obstacles() {
+export function obstacles(who = player) {
   if (now.view === 'hall')
     return now.hangarRoom
       ? [
@@ -440,13 +505,18 @@ export function obstacles() {
       : [];
   const L = [],
     n = (x, z, r) => {
-      if (Math.abs(x - player.x) < r + 4 && Math.abs(z - player.z) < r + 4) L.push([x, z, r]);
+      if (Math.abs(x - who.x) < r + 4 && Math.abs(z - who.z) < r + 4) L.push([x, z, r]);
     };
   for (const t of game.things)
-    if (solidT(t)) n(t.x, t.z, radiusOf(t) * 0.68);
-    else if (t.e) n(t.x, t.z, EXPO[t.e].e * 0.09);
+    if (solidT(t) && radiusOf(t) < 3) n(t.x, t.z, radiusOf(t) * 0.68);
+    else if (solidT(t)) continue;
+    else if (t.e && !t.in) n(t.x, t.z, EXPO[t.e].e * 0.09);
   for (const v of now.trees) n(v.x, v.z, 0.5);
   for (const v of now.rocks) n(v.x, v.z, 0.9);
+  for (const p of now.guest ? [player] : [player, ...people]) if (p !== who) n(p.x, p.z, 0.2);
+  for (const d of grounded()) n(d.x, d.z, 0.9);
+  const s = stopover();
+  if (s) n(s.x, s.z, s.e * 0.09);
   return L;
 }
 export function spotNear(x, z) {
@@ -455,15 +525,7 @@ export function spotNear(x, z) {
       r = i * 0.22,
       X1 = x + Math.cos(a) * r,
       Z1 = z + Math.sin(a) * r;
-    if (
-      Math.abs(X1) < 214 &&
-      Math.abs(Z1) < 214 &&
-      height(X1, Z1) > 1 &&
-      slope(X1, Z1) < 0.7 &&
-      !game.things.some((t) => solidT(t) && Math.hypot(t.x - X1, t.z - Z1) < radiusOf(t) * 0.75 + 0.6) &&
-      ![...now.trees, ...now.rocks].some((v) => Math.hypot(v.x - X1, v.z - Z1) < 2.5)
-    )
-      return [X1, Z1];
+    if (openAt(X1, Z1)) return [X1, Z1];
   }
   return [x, z];
 }
@@ -479,11 +541,42 @@ export const floorAt = (x, z) => {
         v = (x - t.x) * s + (z - t.z) * c;
       if (Math.abs(u) < 1.5 && v > -0.6 && v < 17.3) h = Math.max(h, 1.15);
     }
-    if (t.k === 'pad' && r < radiusOf(t)) h = Math.max(h, t.y + 0.5);
+    if (t.k === 'pad' && !t.in && r < radiusOf(t)) h = Math.max(h, t.y + 0.3);
+    if (t.k === 'helipad' && r < 6) h = Math.max(h, t.y + 0.2);
   }
   return h;
 };
+function cameraBehind(dt) {
+  /* Seen from far with two fingers: walking brings the view back. */
+  if (player.v > 1 && player.cd > 9) player.cd = smooth1(player.cd, 7.6, 0.8, dt);
+  /* The camera gently comes back behind, unless it has just been turned. */
+  player.free = Math.max(0, player.free - dt);
+  if (player.v > 1 && !player.free) {
+    const d = Math.atan2(Math.sin(player.a + Math.PI - player.cy), Math.cos(player.a + Math.PI - player.cy));
+    if (Math.abs(d) < 2.5) player.cy += d * (1 - Math.exp((-dt * 1.15 * player.v) / 9));
+    player.cp = smooth1(player.cp, 0.3, 0.5, dt);
+  }
+}
+/* On a bench, facing the way it faces; any push on the stick stands up. */
+function sit(t) {
+  player.seat = { x: player.x, z: player.z };
+  Object.assign(player, { x: t.x, z: t.z, a: t.r || 0, cy: (t.r || 0) + 0.5, cp: 0.16, cd: 9, v: 0, goal: null });
+  player.free = 9;
+  hero.now = '';
+  play(hero, 'Sit', 1);
+}
+function seated(dt) {
+  if (Math.hypot(stick.x, stick.y) > 0.2 || KEYS.ArrowUp || KEYS.ArrowDown || player.goal || now.view !== 'foot') {
+    Object.assign(player, player.seat, { seat: null, cd: 7.6 });
+    return false;
+  }
+  hero.g?.position.set(player.x, floorAt(player.x, player.z) + 0.02, player.z);
+  if (hero.g) hero.g.rotation.y = player.a;
+  hero.mx?.update(dt);
+  return true;
+}
 export function walk(dt) {
+  if (player.seat && seated(dt)) return;
   player.busy = Math.max(0, player.busy - dt);
   const kx = (KEYS.ArrowRight || KEYS.d ? 1 : 0) - (KEYS.ArrowLeft || KEYS.q || KEYS.a ? 1 : 0),
     ky = (KEYS.ArrowDown || KEYS.s ? 1 : 0) - (KEYS.ArrowUp || KEYS.z || KEYS.w ? 1 : 0),
@@ -520,9 +613,10 @@ export function walk(dt) {
     let x = player.x + Math.sin(player.a) * player.v * dt,
       z = player.z + Math.cos(player.a) * player.v * dt;
     [x, z] = push(x, z, obstacles());
+    if (now.view !== 'hall') [x, z] = outside(x, z);
     const ok = (x, z) =>
       now.view === 'hall'
-        ? Math.abs(x) < HL.W / 2 - 1.4 && z < HL.L0 - 1 && z > HL.L1 + 1.4
+        ? Math.abs(x) < HL.W / 2 - 0.9 && z < HL.L0 - 0.8 && z > HL.L1 + 0.9
         : Math.abs(x) < 216 &&
           Math.abs(z) < 216 &&
           floorAt(x, z) > -0.75 &&
@@ -553,13 +647,7 @@ export function walk(dt) {
     hero.mx.update(dt);
     hero.g.visible = true;
   }
-  /* The camera gently comes back behind, unless it has just been turned. */
-  player.free = Math.max(0, player.free - dt);
-  if (player.v > 1 && !player.free) {
-    const d = Math.atan2(Math.sin(player.a + Math.PI - player.cy), Math.cos(player.a + Math.PI - player.cy));
-    if (Math.abs(d) < 2.5) player.cy += d * (1 - Math.exp((-dt * 1.15 * player.v) / 9));
-    player.cp = smooth1(player.cp, 0.3, 0.5, dt);
-  }
+  cameraBehind(dt);
 }
 export const ORIGIN = new T.Vector3();
 export function follow(dt) {
@@ -580,7 +668,9 @@ export function follow(dt) {
       x = player.x + dx * q,
       z = player.z + dz * q,
       y = player.y + 1.75 + dy * q;
-    if (h ? Math.abs(x) > HL.W / 2 - 0.8 || z > HL.L0 - 0.6 || z < HL.L1 + 0.8 || y > 12.4 : alt(x, z) + 0.7 > y) {
+    if (
+      h ? Math.abs(x) > HL.W / 2 - 0.8 || z > HL.L0 - 0.6 || z < HL.L1 + 0.8 || y > HL.TOP - 0.3 : alt(x, z) + 0.7 > y
+    ) {
       d = Math.max(1.6, q - D0 / 14);
       break;
     }
@@ -616,7 +706,7 @@ export function guideTo() {
         ? runEnd()
         : {
             x: now.surprise.x,
-            y: 4,
+            y: now.surprise.y + 4,
             z: now.surprise.z,
           };
     if (now.flight.kind === 'fire')
@@ -634,6 +724,7 @@ export function guideTo() {
               z: now.fire.z,
               y: now.fire.y + 9,
             };
+    if (!now.flight.heli && homeward(now.flight)) return runEnd();
     const r = now.rings.find((r) => r.on);
     return r
       ? {
@@ -647,8 +738,12 @@ export function guideTo() {
   if (now.view !== 'foot' || now.sheet || !$('talk').hidden || !$('gift').hidden) return null;
   if (now.fire || now.surprise)
     return nearest(game.things.filter((t) => t.e && EXPO[t.e].mine && !away(t.e) && job(t.e)));
+  const to = now.sought;
+  if (to && !to.open && !to.dead && Math.hypot(to.x - player.x, to.z - player.z) > 7) return to;
+  now.sought = null;
   const g = goalNow();
-  return g && g.m ? g.m() : null;
+  if (g) return g.m ? g.m() : null;
+  return wish() ? whereIs((t) => t.k === wish().w[1])() : null;
 }
 export const runEnd = () => {
   const e = now.flight?.gate || threshold(now.flight ? now.flight.p.m.position : player);
@@ -682,13 +777,14 @@ export function compass(t) {
   if (out) {
     const k = Math.min(
       (W / 2 - 40) / Math.max(1, Math.abs(x)),
-      (Hh * (now.flight && y > 0 ? 0.08 : 0.27)) / Math.max(1, Math.abs(y)),
+      (Hh * (now.flight && y > 0 ? 0.16 : 0.27)) / Math.max(1, Math.abs(y)),
     );
     x *= k;
     y *= k;
   } else y -= 52;
-  /* Never over the buttons of the right-hand column. */
+  /* Never over the buttons of the right-hand column, nor under those at the bottom. */
   if (Hh / 2 + y < 270) x = Math.min(x, W / 2 - 118);
+  if (!now.flight && Hh / 2 + y > Hh - 240) x = Math.min(x, W / 2 - 200);
   el.style.transform = `translate(${W / 2 + x}px,${Hh / 2 + y}px) translate(-50%,-50%)`;
   el.firstElementChild.style.transform = `rotate(${out ? Math.atan2(y, x) : Math.PI / 2}rad)`;
   el.lastElementChild.textContent = g.sea ? 'The sea' : Math.round(d) + ' m';
@@ -719,6 +815,7 @@ export function findAction() {
   };
   z.addEventListener('pointerdown', (e) => {
     if (id !== null) return;
+    endShot();
     sound();
     id = e.pointerId;
     z.setPointerCapture(id);
@@ -779,7 +876,7 @@ addEventListener('keyup', (e) => {
   }
 });
 $('out').onclick = () => {
-  if (now.flight) land(0);
+  if (now.flight) leaveFlight();
   else if (now.view === 'hall') leaveHall();
   else {
     if (now.sel) select(null);
@@ -796,7 +893,19 @@ $('mn').onclick = () => {
 export const walkIdle = () => {
   player.v = 0;
 };
-export function hallTick() {
+/* Who works there is behind the counter. */
+function hostAtWork(dt) {
+  const room = now.hangarRoom,
+    h = room.at && islanders[room.host];
+  if (!h?.g) return;
+  h.g.visible = true;
+  h.g.position.set(HL.HALL.x + room.at[0] + 1.7, HL.HALL.y, HL.HALL.z + room.at[1] - 2.2);
+  h.g.rotation.y = Math.atan2(player.x - room.at[0] - 1.7, player.z - room.at[1] + 2.2);
+  if (h.now !== 'tell' || (h.t = (h.t || 0) + dt) > 2.4) play(h, 'Idle');
+  h.mx.update(dt);
+}
+export function hallTick(dt = 0.016) {
+  hostAtWork(dt);
   for (const k in HL.SPOTS) {
     const d = EXPO[k],
       src = shown[k];

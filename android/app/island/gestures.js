@@ -1,18 +1,19 @@
-import * as X from './gfx.js';
 import * as HL from './hall.js';
 import * as O from './things.js';
 import * as T from 'three';
-import { toast } from './base.js';
-import { around, doIt, floorAt, player } from './character.js';
+import { $, toast } from './base.js';
+import { around, doIt, floorAt, player, switchView } from './character.js';
 import { SIZE, height } from './gfx.js';
 import { quest } from './goals.js';
 import { now } from './now.js';
+import { whyNot } from './order.js';
 import { closeSheet, place } from './panels.js';
-import { ALT, signal } from './parcels.js';
-import { heavy, radiusOf, seat, solidT, sync } from './placed.js';
+import { ALT, endShot, signal } from './parcels.js';
+import { heavy, radiusOf, seat, sync } from './placed.js';
 import { plantAll } from './plants.js';
 import { game, save } from './saved.js';
 import { endStroke, keep, ring, ring2, snapshot, stroke, undo, undoUi } from './shaping.js';
+import { shelterAll } from './shelter.js';
 import { sound } from './sounds.js';
 import { alt, camera, canvas, eye, scene } from './stage.js';
 
@@ -103,20 +104,18 @@ export const two = () => {
 export const half = (v) => Math.round(v * 2) / 2;
 /** Can this stand here? Not on the runway, not in another building, not in the sea unless made for it. */
 export function allowed(t) {
-  const d = O.T_[t.k],
-    h = height(t.x, t.z),
-    r = radiusOf(t);
-  if (d.water ? h > -1 : d.shore ? h < -1.5 || h > 2.6 : h < 0.9) return false;
-  if (!d.water)
-    for (let i = 0; i < 8; i++)
-      if (X.mask(t.x + Math.cos(i * 0.785) * r * 0.8, t.z + Math.sin(i * 0.785) * r * 0.8, 0) > 60) return false;
-  return !game.things.some(
-    (o) =>
-      o !== t &&
-      o.b !== t.b &&
-      solidT(o) &&
-      Math.hypot(o.x - t.x, o.z - t.z) < (radiusOf(o) + r) * (r < 3 ? 0.55 : 0.75),
-  );
+  return !whyNot(t);
+}
+/** What moves together: the object held, and its neighbours if the player asked for them. */
+const together = () => [now.sel, ...(now.group || []).map((g) => g[0])];
+/** The small things around it come along: lamps, benches, fences. */
+export function withNeighbours(t) {
+  now.group = now.group
+    ? null
+    : game.things
+        .filter((o) => o !== t && !o.pk && !o.e && !heavy(o) && Math.hypot(o.x - t.x, o.z - t.z) < radiusOf(t) + 11)
+        .map((o) => [o, o.x - t.x, o.z - t.z]);
+  return now.group?.length || 0;
 }
 export const grab = (t, p) => {
   const g = ground(p);
@@ -134,7 +133,25 @@ export const grab = (t, p) => {
         dz: 0,
       };
 };
+/* On foot, a long press on an object: it is picked up, seen from above, and follows the finger. */
+function lift(p) {
+  const t = thing(p);
+  if (!t || Math.hypot(t.x - player.x, t.z - player.z) > 70 + radiusOf(t)) return;
+  now.hold = setTimeout(() => {
+    if (now.moved > 9 || fingers.size !== 1 || now.view !== 'foot' || now.sheet || !$('talk').hidden) return;
+    switchView('above');
+    eye.td = Math.max(34, radiusOf(t) * 5);
+    select(t, true);
+    eye.tx = eye.x = t.x;
+    eye.tz = eye.z = t.z;
+    now.mode = 'held';
+    now.moved = 99;
+    navigator.vibrate?.(20);
+    toast('Drag it to move it');
+  }, 450);
+}
 canvas.addEventListener('pointerdown', (e) => {
+  endShot();
   sound();
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, {
@@ -151,6 +168,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (now.flight || (now.view !== 'above' && !orbiting())) {
     now.mode = 'look';
+    if (now.view === 'foot' && !now.flight && !now.guest && !now.sheet) lift(fingers.get(e.pointerId));
     return;
   }
   if (fingers.size === 2) {
@@ -214,7 +232,7 @@ canvas.addEventListener('pointermove', (e) => {
   } else if (now.mode === 'near') {
     if (fingers.size > 1) {
       const n = two();
-      player.cd = Math.max(4, Math.min(26, (player.cd * now.pinch.d) / Math.max(20, n.d)));
+      player.cd = Math.max(4, Math.min(15, (player.cd * now.pinch.d) / Math.max(20, n.d)));
       now.pinch = n;
     }
   } else if (now.mode === 'pan') {
@@ -239,6 +257,7 @@ canvas.addEventListener('pointermove', (e) => {
     pan(n.x - now.pinch.x, 0);
     now.pinch = n;
   } else if (now.mode === 'brush') stroke(o);
+  else if (now.mode === 'held' && now.sel && !now.cutLeft) grab(now.sel, o);
   else if (now.mode === 'move' && now.sel) carry(o);
 });
 export const zoom = (d) => Math.max(12, Math.min(430, d));
@@ -250,7 +269,11 @@ export function carry(o) {
   if (g) {
     now.sel.x = half(Math.max(-210, Math.min(210, g.x + now.pinch.dx)));
     now.sel.z = half(Math.max(-210, Math.min(210, g.z + now.pinch.dz)));
-    const ok = allowed(now.sel);
+    for (const [t, x, z] of now.group || []) {
+      t.x = now.sel.x + x;
+      t.z = now.sel.z + z;
+    }
+    const ok = together().every(allowed);
     ring.visible = true;
     ring.material.color.set(ok ? '#7dffb0' : '#ff5a4a');
     ring.position.set(now.sel.x, Math.max(0.2, height(now.sel.x, now.sel.z)) + 0.4, now.sel.z);
@@ -267,14 +290,17 @@ export const up = (e) => {
     now.drag = null;
     ring.visible = false;
     ring.material.color.set('#ffffff');
-    if (!allowed(now.sel)) {
+    const wrong = together().map(whyNot).find(Boolean);
+    if (wrong) {
       Object.assign(now.sel, now.from);
-      toast('Not here: the place is taken');
+      for (const [t, x, z] of now.group || []) Object.assign(t, { x: now.from.x + x, z: now.from.z + z });
+      toast(wrong);
     } else if (now.sel.x !== now.from.x || now.sel.z !== now.from.z) {
       keep(now.before);
       if (heavy(now.sel)) seat(now.sel);
       navigator.vibrate?.(12);
     }
+    shelterAll();
     sync();
     plantAll();
     place();
@@ -297,7 +323,7 @@ canvas.addEventListener(
   (e) => {
     e.preventDefault();
     if (now.view !== 'above') {
-      player.cd = Math.max(4, Math.min(26, player.cd * (1 + Math.sign(e.deltaY) * 0.1)));
+      player.cd = Math.max(4, Math.min(15, player.cd * (1 + Math.sign(e.deltaY) * 0.1)));
       return;
     }
     eye.td = zoom(eye.td * (1 + Math.sign(e.deltaY) * 0.09));
@@ -335,7 +361,7 @@ export function drift(dt) {
 export const thing = (p) =>
   hit(
     p,
-    game.things,
+    game.things.filter((t) => !t.in),
     (t) => radiusOf(t) * 0.9,
     (t) => O.T_[t.k].h,
   );
@@ -447,9 +473,12 @@ scene.add(dot);
 /* The view from above is for building, painting and looking at a machine; the rest of the time the player walks. */
 export const orbiting = () =>
   now.view === 'above' ||
-  (now.view === 'foot' && !now.flight && (now.sheet === 'brand' || now.sheet === 'aircraft' || !!now.sweep));
+  (now.view === 'foot' &&
+    !now.flight &&
+    (['brand', 'aircraft', 'surface', 'crew', 'scenery'].includes(now.sheet) || !!now.sweep));
 now.wasOrb = false;
 export function select(t, stay) {
+  if (t !== now.sel) now.group = null;
   now.sel = t;
   if (t) {
     closeSheet();

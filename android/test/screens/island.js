@@ -65,15 +65,19 @@ module.exports = {
     await inside("$('#out').click()");
     ok('and back on foot', await inside("return !$('#hud').classList.contains('above') && $('#bar').offsetHeight > 0"));
     await inside("$('#ca').click()");
-    ok('the six buildings and the island', await inside("return $$('.mt [data-p]').length === 7"));
+    ok('six buildings, each with one door', await inside("return $$('.mt [data-p]').length === 6"));
+    ok('and a map with a mark for each', await inside("return $$('.im .house').length === 6 && !!$('.im .me')"));
     await snap(q, 'island-places');
-    for (const page of ['office', 'tower', 'museum', 'cafe', 'island', 'build']) {
+    for (const page of ['office', 'tower', 'museum', 'cafe', 'build']) {
       await inside(`$('[data-p=${page}]').click()`);
       ok('page: ' + page, await inside("return !$('#sheet').hidden && $('#sheet').textContent.length > 80"));
       await snap(q, 'island-' + page);
       await inside("$('.x.up').click()");
     }
-    await inside("$('[data-p=cards]').click()");
+    await inside("$('.x').click(); $('#lvl').click()");
+    ok('the page of the island opens from its name', await inside("return $$('[data-up]').length === 7"));
+    await snap(q, 'island-island');
+    await inside("$('.x').click(); $('#ca').click(); $('[data-p=cards]').click()");
     ok('every card with a 3D model can be chosen', await inside("return $$('[data-in]').length >= 6"));
     await inside("$('[data-in=C172]').click()");
     await inside("$('[data-in=R44]').click()");
@@ -97,6 +101,7 @@ module.exports = {
     ok('a tap and it is on the runway', await until("$('#throttle') && !$('#throttle').hidden"));
     const lever = JSON.parse(await inside("return JSON.stringify($('#throttle').getBoundingClientRect())"));
     await q.mouse.click(lever.x + 30, lever.y + 8);
+    ok('each name is used once in the page', await inside("const L = $$('[id]').map((e) => e.id); return new Set(L).size === L.length"));
     ok('a line says what to do', await until("!$('#hint').hidden && $('#hint').textContent.length > 5"));
     ok('the throttle moves it', await until("!/^0 km/.test($('#gauge span').textContent.trim())"));
     await snap(q, 'island-flight');
@@ -125,6 +130,10 @@ module.exports = {
     await inside(
       "$('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=mine]').click(); $('[data-li=C172]').click()",
     );
+    ok(
+      'the whole world is on the map',
+      await until("$('.wd path') && $('#sheet').querySelectorAll('g[data-ci]').length > 35"),
+    );
     await inside("$('g[data-ci]:not(.no)').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     await inside("$('#gol').click()");
     ok('sent to a city: its flight on a map', await until("/km/.test($('[data-km]')?.textContent) && $('[data-av]')"));
@@ -150,7 +159,7 @@ module.exports = {
 
     await inside("$('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click()");
     await inside("$('.x.up').click()");
-    ok('the arrow goes back one level', await inside("return !!$('#pr') && !!$('.x.up')"));
+    ok('the arrow goes back one level', await inside("return !!$('[data-p=surface]') && !!$('.x.up')"));
     await q.evaluate(() => window.__back());
     ok('the back key too', await inside("return !!$('[data-p=museum]') && !$('.x.up')"));
     await q.evaluate(() => (window.__back(), window.__back()));
@@ -183,14 +192,50 @@ module.exports = {
     const saved = () => q.waitForTimeout(4600);
     await saved();
     const count = await all();
+    const island = () => q.evaluate(() => JSON.parse(localStorage['zenith.island']));
+    const levels = async () =>
+      (await island()).things
+        .filter((t) => t.k === 'house')
+        .map((t) => t.l)
+        .join();
+    const before = await levels();
+    ok('aircraft sleep in the hangar', (await island()).things.find((t) => t.e === 'R44')?.in === 1);
     ok('an object in hand can be undone', await inside("return $('#undo').offsetHeight > 0 && !$('#undo').disabled"));
     await inside("$('#undo').click()");
     await saved();
     ok('undo takes it back', (await all()) === count - 1);
+    ok('undo leaves the houses at their level', /2/.test(before) && (await levels()) === before);
+    ok(
+      'nothing stands in something else',
+      await q.evaluate(() => {
+        const wide = {
+            house: 5.4,
+            hangar: 14,
+            tower: 5.5,
+            workshop: 7,
+            museum: 8.5,
+            office: 8,
+            cafe: 7.5,
+            lighthouse: 5,
+          },
+          L = JSON.parse(localStorage['zenith.island']).things.filter((t) => wide[t.k]);
+        return L.every((a) =>
+          L.every((b) => a === b || Math.hypot(a.x - b.x, a.z - b.z) > (wide[a.k] + wide[b.k]) * 0.6),
+        );
+      }),
+    );
     await inside("$('#out').click()");
     await inside("$('#ca').click(); $('[data-p=build]').click(); $('[data-v=terrain]').click()");
     ok('a way out of the land tools', await inside("return $('#out').offsetHeight > 0"));
     await inside("$('#out').click()");
+    await inside("$('#lvl').click()");
+    ok(
+      'the page of new land shows where it goes',
+      await inside(
+        "const b = $('[data-up=land]'); if (b.disabled) return true; b.click(); return $$('.im .spot').length === 8 && !!$('#exg')",
+      ),
+    );
+    await inside("$('.x').click()");
     await inside("$('#ca').click(); $('[data-p=museum]').click(); $('#mw').click()");
     ok('the museum has its room', await until("$('#hud').classList.contains('hall')"));
     await q.waitForTimeout(1500);

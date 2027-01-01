@@ -2,14 +2,14 @@ import * as O from './things.js';
 import * as T from 'three';
 import * as X from './gfx.js';
 import { repair } from './accidents.js';
-import { $, COL, icon, pick, rand, toast } from './base.js';
-import { cut, enterHall, leaveHall, player, stick, switchView } from './character.js';
-import { race } from './circuits.js';
+import { $, COL, icon, pick, placeMessage, rand, toast } from './base.js';
+import { cut, enterHall, hud, leaveHall, player, stick, switchView } from './character.js';
+import { extensionClick, race } from './circuits.js';
 import { cap, deploy, styleOf } from './fleet.js';
 import { takeoff } from './flight.js';
 import { flightsClick } from './flights.js';
 import { APP_PAGES } from './games.js';
-import { allowed, half, select } from './gestures.js';
+import { allowed, half, select, withNeighbours } from './gestures.js';
 import { height } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
@@ -19,27 +19,30 @@ import { hour } from './life.js';
 import { company, livery } from './livery.js';
 import { style } from './looks.js';
 import { ask } from './mado.js';
-import { expose, look, place3, shown } from './models.js';
-import { hang, mount } from './museum-work.js';
+import { mapClick } from './map.js';
+import { expose, fetchExpo, look, place3, shown } from './models.js';
+import { hang, makeStand, mount } from './museum-work.js';
 import { EXPO, STYLES, swatch } from './museum.js';
 import { myAircraftClick, search } from './my-aircraft.js';
 import { now } from './now.js';
 import { gift } from './parcels.js';
 import { burst, puff } from './particles.js';
 import { geo, groundOf, heavy, radiusOf, seat, sync } from './placed.js';
+import { showcase } from './places.js';
 import { plantAll } from './plants.js';
 import { quality } from './quality.js';
 import { MILESTONES, choose, ownsStyle } from './rewards.js';
 import { rivalsClick } from './rivals.js';
 import { clock, durationText, remindMe, send, unload } from './routes.js';
 import { KEY, game, save } from './saved.js';
-import { TOOLS, extend, keep, snapshot, undo, undoUi } from './shaping.js';
+import { TOOLS, extend, hasRoom, keep, plot, snapshot, undo, undoUi } from './shaping.js';
 import { PANELS } from './sheets.js';
+import { bringIn, isInside, takeOut } from './shelter.js';
 import { chime, playSound, sound } from './sounds.js';
 import { eye, slope } from './stage.js';
 import { begin } from './start.js';
 import { leave } from './visit.js';
-import { PRODUCES, works } from './works.js';
+import { PRODUCES, nextCost, works } from './works.js';
 
 now.sheet = null;
 export const thumbnails = {};
@@ -79,7 +82,7 @@ export const cost = (f) =>
   Object.entries(f)
     .map(
       ([k, n]) =>
-        `<span class="${(game.mat[k] || 0) >= n ? '' : 'no'}">${icon(k)}<b>${Math.min(99, game.mat[k] || 0)}</b>/${n}</span>`,
+        `<span class="${(game.mat[k] || 0) >= n ? '' : 'no'}">${icon(k)}<b>${n}</b>${(game.mat[k] || 0) >= n ? '' : `<small>${PHR('you have {0}', game.mat[k] || 0)}</small>`}</span>`,
     )
     .join('');
 export const can = (f) => Object.entries(f).every(([k, n]) => (game.mat[k] || 0) >= n);
@@ -87,13 +90,16 @@ export const pay = (f) => {
   for (const k in f) game.mat[k] -= f[k];
 };
 export const matbar = () =>
-  `<div class="wa"><small>You have</small><div class="mb">${Object.entries(O.MATS)
-    .map(([k, m]) => `<span>${icon(k)}<b>${game.mat[k] || 0}</b> ${m[0]}</span>`)
-    .join('')}</div>${howTo('mats')}</div>`;
+  `<div class="wa one"><div class="mb">${Object.entries(O.MATS)
+    .map(([k, m]) => `<span aria-label="${m[0]}">${icon(k)}<b>${game.mat[k] || 0}</b></span>`)
+    .join('')}</div><button class="ho" data-ask="mats" aria-label="How do I get more?">${svg('help')}</button></div>`;
 /** How to get more of what is missing: Mado explains it and shows the place. */
 export const howTo = (topic) => `<button class="lk ho" data-ask="${topic}">${svg('help')}How do I get more?</button>`;
 export const segments = (id, L, v) =>
   `<div class="seg" data-s="${id}">${L.map(([k, n]) => `<button data-v="${k}" class="${String(k) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/** A setting that is on or off. */
+export const toggle = (id, name, on, detail = '') =>
+  `<div class="tg" data-s="${id}"><span><b>${name}</b>${detail ? `<small>${detail}</small>` : ''}</span><button role="switch" aria-checked="${on}" aria-label="${name}" data-v="${on ? 0 : 1}" class="${on ? 'on' : ''}"></button></div>`;
 export const swatches = (id, L, v) =>
   `<div class="sw" data-s="${id}">${L.map((c, i) => `<button data-v="${i}" class="${i === v ? 'on' : ''}" style="--c:${c}" aria-label="${PHR('Colour {0}', i + 1)}"></button>`).join('')}</div>`;
 now.category = 'Garden';
@@ -141,7 +147,7 @@ export const workshopTabs = (on) =>
     [
       ['build', 'Objects'],
       ['mixes', 'Mixes'],
-      ['upgrades', 'Buildings'],
+      ['upgrades', 'Improve'],
       ['terrain', 'Land'],
     ],
     on,
@@ -162,7 +168,7 @@ Object.assign(PANELS, {
     `<h2>Leave the island?</h2><p>Everything is saved: you will find it as you leave it.</p><div class="ac">${button('back', 'Leave¦the island', 'id="bye"')}${button('home', 'Stay', 'id="stay"', 'alt')}</div>`,
   build: () => {
     const cats = [...new Set(Object.values(O.T_).map((d) => d.g))];
-    return `<h2>${svg('build')}Workshop</h2>${workshopTabs('build')}<div style="height:10px"></div>${matbar()}<div class="tabs" data-s="cat">${cats.map((c) => `<button data-v="${c}" class="${c === now.category ? 'on' : ''}">${c}</button>`).join('')}</div><div class="gr">${Object.entries(
+    return `<h2>${svg('build')}Workshop</h2>${workshopTabs('build')}${matbar()}<div class="tabs" data-s="cat">${cats.map((c) => `<button data-v="${c}" class="${c === now.category ? 'on' : ''}">${c}</button>`).join('')}</div><div class="gr">${Object.entries(
       O.T_,
     )
       .filter(([k, d]) => d.g === now.category && (d.f || game.inv[k] > 0 || game.seen[k]))
@@ -176,41 +182,31 @@ Object.assign(PANELS, {
     }`;
   },
   mixes: () =>
-    `<h2>${svg('build')}Workshop</h2>${workshopTabs('mixes')}<p style="margin-top:12px">Put two objects from your chest together. Some pairs make a new one.</p><p>${PHR('{0} found of {1}.', game.found.length, O.SECRETS.length)}</p><div class="mx"><button data-m="0">${slot(0)}</button><span>+</span><button data-m="1">${slot(1)}</button><button class="btn" id="mgo" ${now.mixing[0] && now.mixing[1] ? '' : 'disabled'}>Mix</button></div><div class="ch">${Object.keys(
-      game.inv,
+    `<h2>${svg('build')}Workshop</h2>${workshopTabs('mixes')}<p style="margin-top:12px">Put two objects from your chest together. Some pairs make a new one.</p><p>${PHR('{0} found of {1}.', game.found.length, O.SECRETS.length)}</p><div class="mx"><button data-m="0">${slot(0)}</button><span>+</span><button data-m="1">${slot(1)}</button><button class="btn" id="mgo" ${now.mixing[0] && now.mixing[1] ? '' : 'disabled'}>Mix</button></div>${(
+      game.hints || []
     )
+      .filter((h) => !game.found.includes(h[0]))
+      .map((h) => `<p class="nt">${PHR('A tip you were given: {0} + ?', O.T_[h[1]].n)}</p>`)
+      .join('')}<div class="ch">${Object.keys(game.inv)
       .filter((k) => game.inv[k] > 0 && O.T_[k])
       .map((k) => `<button data-c="${k}"><img src="${thumbnail(k)}" alt="">${O.T_[k].n}</button>`)
       .join('')}</div>`,
   terrain: () =>
-    `${workshopTabs('terrain')}<div class="tl">${TOOLS.map((t) => `<button data-tool="${t[0]}" class="${now.tool === t[0] ? 'on' : ''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')}</div><div class="rw"><label for="bs">Size</label><input id="bs" type="range" min="5" max="34" value="${now.bsize}"></div>`,
+    `${workshopTabs('terrain')}<div class="tl">${TOOLS.filter((t) => t[0] !== 'run')
+      .map(
+        (t) =>
+          `<button data-tool="${t[0]}" class="${now.tool === t[0] ? 'on' : ''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`,
+      )
+      .join(
+        '',
+      )}</div><div class="rw"><label for="bs">Size</label><input id="bs" type="range" min="5" max="34" value="${now.bsize}"></div>`,
   brand: () =>
-    `<h2>${game.cn ? 'My livery' : 'Create your airline'}</h2><label class="nm">Its name<input id="cn" maxlength="14" autocomplete="off" placeholder="Your choice"></label><h3>Ready-made</h3><div class="rm">${LIVERIES.map((c, i) => `<button data-co="${i}" class="${c.join() === game.co.join() ? 'on' : ''}" aria-label="${PHR('Colours {0}', i + 1)}">${c.map((q) => `<i style="background:${q}"></i>`).join('')}</button>`).join('')}</div><button class="btn alt ic" id="any">${svg('paint')}Surprise me</button>${['Fuselage', 'Tail', 'Stripe', 'Name'].map((n, i) => `<h3>${n}</h3><div class="sw" data-s="k${i}">${COL2.map((c, q) => `<button data-v="${q}" class="${c === game.co[i] ? 'on' : ''}" style="--c:${c}" aria-label="${PHR('Colour {0}', q + 1)}"></button>`).join('')}<label class="cp" style="--c:${COL2.includes(game.co[i]) ? 'conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)' : game.co[i]}"><input type="color" data-k="${i}" value="${game.co[i]}" aria-label="Any colour"></label></div>`).join('')}<p class="nt">Your colours dress the fleet, your uniform, the hangar and the tower. You can change everything later.</p><button class="btn" id="cok">This is my airline</button>`,
+    `<h2>${game.cn ? 'My livery' : 'Create your airline'}</h2><label class="nm">Its name<input id="cn" maxlength="14" autocomplete="off" placeholder="Your choice"></label><h3>Ready-made</h3><div class="rm">${LIVERIES.map((c, i) => `<button data-co="${i}" class="${c.join() === game.co.join() ? 'on' : ''}" aria-label="${PHR('Colours {0}', i + 1)}">${c.map((q) => `<i style="background:${q}"></i>`).join('')}</button>`).join('')}</div><button class="btn alt ic" id="any">${svg('paint')}Surprise me</button>${!game.tot.co && !now.allColours ? '<button class="lk" id="allc">Choose each colour</button>' : ['Fuselage', 'Tail', 'Stripe', 'Name'].map((n, i) => `<h3>${n}</h3><div class="sw" data-s="k${i}">${COL2.map((c, q) => `<button data-v="${q}" class="${c === game.co[i] ? 'on' : ''}" style="--c:${c}" aria-label="${PHR('Colour {0}', q + 1)}"></button>`).join('')}<label class="cp" style="--c:${COL2.includes(game.co[i]) ? 'conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)' : game.co[i]}"><input type="color" data-k="${i}" value="${game.co[i]}" aria-label="Any colour"></label></div>`).join('')}<p class="nt">Your colours dress the fleet, your uniform, the hangar and the tower. You can change everything later.</p><button class="btn" id="cok">This is my airline</button>`,
   settings: () =>
-    `<h2>Settings</h2><h3>Sound</h3>${segments(
-      'son',
-      [
-        [1, 'On'],
-        [0, 'Off'],
-      ],
-      now.mute ? 0 : 1,
-    )}<h3>Music</h3>${segments(
-      'song',
-      [
-        [1, 'On'],
-        [0, 'Off'],
-      ],
-      game.song === 0 ? 0 : 1,
-    )}<h3>In flight, pushing the stick up</h3>${segments(
-      'inv',
-      [
-        [0, 'climbs'],
-        [1, 'goes down'],
-      ],
-      game.inv2 ? 1 : 0,
-    )}<h3>Weather</h3>${segments(
+    `<h2>${svg('gear')}Settings</h2>${toggle('son', 'Sound', !now.mute)}${toggle('song', 'Music', game.song !== 0)}${toggle('inv', 'Stick reversed in flight', !!game.inv2, 'Pushing up makes the aircraft go down')}${toggle('help', 'Help in flight', !game.alone, 'It never stalls, leans towards the next ring, and pulls up above the water')}<h3>Weather</h3>${segments(
       'w',
       [
+        ['auto', 'By itself'],
         ['fine', 'Fine'],
         ['wind', 'Wind'],
         ['rain', game.cl === 'snow' ? 'Snow' : 'Rain'],
@@ -218,7 +214,7 @@ Object.assign(PANELS, {
         ['mist', 'Mist'],
       ],
       game.w,
-    )}<h3>Time <span id="hv"></span></h3><input id="hr" type="range" min="0" max="23.9" step=".1" value="${hour().toFixed(1)}" aria-label="Time"><button class="lk" id="hn">${game.h < 0 ? 'Follows the real time' : 'Back to the real time'}</button><h3>Quality</h3>${segments(
+    )}<h3>Time <span id="ht"></span></h3><input id="hr" type="range" min="0" max="23.9" step=".1" value="${hour().toFixed(1)}" aria-label="Time"><button class="lk" id="hn">${game.h < 0 ? 'Follows the real time' : 'Back to the real time'}</button><h3>Quality</h3>${segments(
       'ql',
       [
         [-1, 'Auto'],
@@ -280,6 +276,16 @@ export function panel(k) {
       eye.ty = eye.yaw = (t.r || 0) + 1.25;
     }
   }
+  const show = showcase(k) && (now.view === 'hall' && leaveHall(), showcase(k));
+  if (show) {
+    now.view = 'foot';
+    hud();
+    eye.tx = eye.x = show.at[0];
+    eye.tz = eye.z = show.at[1];
+    eye.td = eye.d = show.d;
+    eye.tp = eye.pit = show.tilt;
+    eye.ty = eye.yaw = show.turn;
+  }
   if (k === 'aircraft' && now.view === 'foot') look(now.current);
   if (k !== 'terrain') now.tool = null;
   else now.tool = now.tool || 'up';
@@ -296,8 +302,13 @@ export function panel(k) {
   if (k === 'brand') $('cn').value = game.cn;
   if (k === 'island') $('nm').value = game.name;
   $('sheet').className =
-    k === 'terrain' ? 'low' : ['build', 'mixes', 'upgrades', 'brand', 'quit', 'aircraft'].includes(k) ? '' : 'tall';
+    k === 'terrain'
+      ? 'low'
+      : ['build', 'mixes', 'upgrades', 'brand', 'quit', 'aircraft', 'surface', 'crew', 'scenery', 'stand'].includes(k)
+        ? ''
+        : 'tall';
   $('sheet').scrollTop = 0;
+  placeMessage();
   undoUi();
   todo();
 }
@@ -390,6 +401,11 @@ function choiceClick(d, g) {
   }
   if (s === 'exs') {
     now.extension[0] = +v;
+    return keepY();
+  }
+  if (s === 'help') {
+    game.alone = +v ? 0 : 1;
+    save();
     return keepY();
   }
   if (s === 'inv') {
@@ -559,8 +575,10 @@ export function put(k, near) {
     if (!d0.f) return toast('To find: parcels, cities or mixes');
     if (!can(d0.f)) return toast('You need more materials');
   }
-  if (game.things.filter((t) => !t.pk).length >= cap('obj'))
-    return toast('The island is full: put an object away, or enlarge it');
+  /* The small ones have their own limit: a fence does not take the place of a house. */
+  const large = (q) => O.T_[q].rad >= 3,
+    same = game.things.filter((t) => !t.pk && large(t.k) === large(k)).length;
+  if (same >= (large(k) ? cap('obj') : 150)) return toast('The island is full: put an object away, or enlarge it');
   const before = snapshot(d0.rad > 3);
   if (game.inv[k] > 0) game.inv[k]--;
   else {
@@ -573,9 +591,9 @@ export function put(k, near) {
   const d = O.T_[k];
   let x = eye.tx,
     z = eye.tz;
-  for (let i = 0; i < 160; i++) {
-    const a = i * 0.7,
-      r = i * 0.6,
+  for (let i = 0; i < 900; i++) {
+    const a = i * 2.4,
+      r = Math.sqrt(i) * 4.5,
       X1 = eye.tx + Math.cos(a) * r,
       Z1 = eye.tz + Math.sin(a) * r;
     if (Math.abs(X1) > 205 || Math.abs(Z1) > 205) continue;
@@ -640,7 +658,7 @@ export function place() {
   const d = O.T_[t.k],
     up = d.max && (t.l || 1) < d.max;
   $('obj').innerHTML =
-    `<div class="oh"><b>${d.n}${d.max ? ` <small>${PHR('Level {0}', t.l || 1)}</small>` : ''}</b><span class="ac">${!t.pk && !t.e && (can(d.f || { wood: 1e9 }) || game.inv[t.k] > 0) ? '<button class="btn alt" data-o="more">Another</button>' : ''}<button class="btn" data-o="ok">Done</button></span></div>${swatches('c', COL, t.c || 0)}<div class="oa"><button data-o="l"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/></svg>Turn</button>${t.pk ? '<button data-o="av"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>Aircraft</button>' : ''}<button data-o="in"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/></svg>Put away</button>${t.k === 'sapling' && !t.w && (t.l || 1) < 3 ? '<button data-o="water"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Water it</button>' : ''}${t.up ? `<button class="no"><b>${clock() >= t.up ? 'Go and open it' : PHR('{0} left', durationText(t.up - clock()))}</b></button>` : up ? `<button data-o="up" ${can(d.f) ? '' : 'class="no"'}><svg viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 3h14"/></svg><span>Improve</span><span class="co">${cost(d.f)}</span></button>` : ''}${t.k === 'pad' && !t.pk ? `<button data-o="ex"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>${t.e ? 'Change' : 'Display'}</button>` : ''}</div><small>${t.k === 'pad' ? (t.e ? EXPO[t.e].n : 'Choose what you want to show there.') : t.k === 'sapling' ? ((t.l || 1) > 2 ? 'Full-grown: it bears fruit.' : t.w ? 'Watered. It will have grown tomorrow.' : 'Water it so that it grows tomorrow.') : t.k === 'lamp' ? 'Two lamps close together are joined by a string of lights.' : t.k === 'lighthouse' ? 'At night, it draws rarer parcels.' : 'Drag the object to move it.'}</small>`;
+    `<div class="oh"><b>${d.n}${d.max ? ` <small>${PHR('Level {0}', t.l || 1)}</small>` : ''}</b><span class="ac">${!t.pk && !t.e && (can(d.f || { wood: 1e9 }) || game.inv[t.k] > 0) ? '<button class="btn alt" data-o="more">Another</button>' : ''}<button class="btn" data-o="ok">Done</button></span></div>${now.colouring ? swatches('c', COL, t.c || 0) : ''}<div class="oa"><button data-o="col" class="${now.colouring ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12v.1M9.500 8v.1M14.500 8v.1"/></svg>Colour</button><button data-o="l"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/></svg>Turn</button>${t.pk ? '<button data-o="av"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>Aircraft</button>' : ''}${!t.pk && !t.e ? `<button data-o="gr" class="${now.group ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z"/></svg>Move the group</button>` : ''}<button data-o="in"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/></svg>Put away</button>${t.k === 'sapling' && !t.w && (t.l || 1) < 3 ? '<button data-o="water"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Water it</button>' : ''}${t.up ? `<button class="no"><b>${clock() >= t.up ? 'Go and open it' : PHR('{0} left', durationText(t.up - clock()))}</b></button>` : up ? `<button data-o="up" ${can(nextCost(t)) ? '' : 'class="no"'}><svg viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 3h14"/></svg><span>Improve</span><span class="co">${cost(nextCost(t))}</span></button>` : ''}${t.k === 'pad' && !t.pk ? `<button data-o="ex"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>${t.e ? 'Change' : 'Display'}</button>` : ''}</div><small>${t.k === 'pad' ? (t.e ? EXPO[t.e].n : 'Choose what you want to show there.') : t.k === 'sapling' ? ((t.l || 1) > 2 ? 'Full-grown: it bears fruit.' : t.w ? 'Watered. It will have grown tomorrow.' : 'Water it so that it grows tomorrow.') : t.k === 'lamp' ? 'Two lamps close together are joined by a string of lights.' : t.k === 'lighthouse' ? 'At night, it draws rarer parcels.' : 'Drag the object to move it.'}</small>`;
 }
 $('obj').onclick = (e) => {
   const b = e.target.closest('button'),
@@ -683,6 +701,14 @@ $('obj').onclick = (e) => {
     panel('display');
   } else if (o === 'more') {
     another(t);
+  } else if (o === 'col') {
+    now.colouring = !now.colouring;
+    place();
+  } else if (o === 'gr') {
+    const n = withNeighbours(t);
+    if (now.group) toast(n ? PHR('{0} objects around move with it', n) : 'Nothing small around it');
+    if (!n) now.group = null;
+    place();
   } else if (o === 'l') {
     keep(snapshot());
     t.r = (Math.round((t.r || 0) / EIGHTH) + 1) * EIGHTH;
@@ -711,14 +737,18 @@ $('obj').onclick = (e) => {
   }
 };
 
-function flyClick(d) {
+export function flyClick(d) {
   if (d.go) {
     if (now.view === 'hall') leaveHall();
     const k = d.go;
     if (!game.dmg?.[k]) {
+      /* Nobody speaks between the tap and the runway. */
+      now.boarding = Date.now() + 25000;
       if (!game.fleet.includes(k) && !deploy(k)) return true;
       closeSheet();
       toast(PHR('{0} is getting ready', EXPO[k].n));
+      /* In the hangar, its model may not have been read yet. */
+      if (!shown[k]) fetchExpo(k);
       const go = (n) =>
         shown[k]
           ? now.flight ||
@@ -773,8 +803,12 @@ function airlineClick(d, b) {
     panel('aircraft');
     return true;
   }
+  if (b.id === 'mst') {
+    makeStand();
+    return true;
+  }
   if (b.id === 'mw') {
-    enterHall(true);
+    enterHall('museum');
     return true;
   }
   if (b.id === 'hl') {
@@ -789,6 +823,11 @@ function airlineClick(d, b) {
     game.co = d.co ? [...LIVERIES[d.co]] : surprise();
     company();
     save();
+    keepY();
+    return true;
+  }
+  if (b.id === 'allc') {
+    now.allColours = 1;
     keepY();
     return true;
   }
@@ -827,13 +866,12 @@ function islandClick(d, b) {
     keepY();
     return true;
   }
-  if (d.shape) {
-    now.extension[1] = d.shape;
+  if (extensionClick(d)) {
     keepY();
     return true;
   }
   if (b.id === 'exg') {
-    if (!game.pts) return true;
+    if (!game.pts || !hasRoom(plot(...now.extension))) return true;
     game.pts--;
     game.cap.land = (game.cap.land || 0) + 1;
     happened('up');
@@ -862,6 +900,26 @@ function islandClick(d, b) {
   }
   return false;
 }
+/* In the hangar or outside, and the cities of the control tower. */
+function placeClick(d) {
+  if (d.sh) {
+    isInside(d.sh) ? takeOut(d.sh) : bringIn(d.sh);
+    toast(
+      isInside(d.sh)
+        ? PHR(EXPO[d.sh].mine ? '{0} is in your hangar' : '{0} is in the museum', EXPO[d.sh].n)
+        : PHR('{0} is parked by the runway', EXPO[d.sh].n),
+    );
+    keepY();
+    return true;
+  }
+  if (d.li) {
+    now.current = d.li;
+    now.destination = null;
+    panel('routes');
+    return true;
+  }
+  return false;
+}
 /* Stands: an aircraft of the player or a museum machine, only one of each */
 export function plusClick(b, d) {
   if (d.sw) {
@@ -876,22 +934,18 @@ export function plusClick(b, d) {
     choose('Catalogue milestone', PHR('{0} objects known', MILESTONES[game.pal - 1]), 2);
     return true;
   }
-  if (d.li) {
-    now.current = d.li;
-    now.destination = null;
-    panel('routes');
-    return true;
-  }
   if (d.un) {
     unload(d.un);
     return true;
   }
+  if (placeClick(d)) return true;
   if (b.id === 'gol') {
     send(now.current, O.CITIES[now.destination]);
     return true;
   }
   if (flyClick(d)) return true;
-  if (myAircraftClick(d, $('sheet')) || rivalsClick(d, race) || guestClick(d) || flightsClick(d)) return true;
+  if (myAircraftClick(d, $('sheet')) || rivalsClick(d, race) || guestClick(d) || flightsClick(d) || mapClick(d))
+    return true;
   if (d.fx) {
     repair(d.fx);
     return true;

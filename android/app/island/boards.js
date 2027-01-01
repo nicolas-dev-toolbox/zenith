@@ -38,7 +38,7 @@ function make(k, name) {
     new T.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.4 }),
   );
 }
-const light = (c) => {
+export const light = (c) => {
   const n = parseInt(c.slice(1), 16);
   return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150;
 };

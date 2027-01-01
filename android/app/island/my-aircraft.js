@@ -66,8 +66,6 @@ function filters(all) {
     `<button data-mf="${c}" class="${view.only === c ? 'on' : ''}">${c ? svg(c) : ''}${name}<small>${n}</small></button>`;
   return `<div class="tabs mf">${one('', 'All', all.length)}${CATEGORIES.map((c) =>
     one(c, CAPS[c][0], all.filter((k) => EXPO[k].cat === c).length),
-  ).join('')}</div><div class="seg">${SORTS.map(
-    ([id, name]) => `<button data-mo="${id}" class="${view.sort === id ? 'on' : ''}">${name}</button>`,
   ).join('')}</div>`;
 }
 function collection() {
@@ -77,7 +75,8 @@ function collection() {
       .sort((a, b) => ORDER[view.sort](a, b) || byName(a, b));
   if (!all.length)
     return '<p class="nt">No aircraft yet. The first one arrives as soon as it passes above you, in the Sky tab.</p>';
-  return `<input id="mq" type="search" placeholder="Search" aria-label="Search" value="${escapeText(view.query)}">${filters(all)}${
+  const at = SORTS.findIndex((q) => q[0] === view.sort);
+  return `<div class="fd"><input id="mq" type="search" placeholder="Search" aria-label="Search" value="${escapeText(view.query)}"><button data-mo="${SORTS[(at + 1) % SORTS.length][0]}" aria-label="${PHR('Sorted by: {0}', SORTS[at][1])}">${svg('sort')}${SORTS[at][1]}</button></div>${filters(all)}${
     view.only ? heading(view.only) : ''
   }${found.map((k) => row(k, CAPS[EXPO[k].cat][0], addButton(k), 'one')).join('')}${
     found.length ? '' : '<p class="nt">No card here.</p>'

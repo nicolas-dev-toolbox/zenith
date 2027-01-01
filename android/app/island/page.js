@@ -45,7 +45,7 @@ const HTML = `<link rel="stylesheet" href="island.css">
     <button id="go">${svg('present')}Offer</button>
     <button id="gh">${svg('home')}Home¦go back to my island</button>
   </nav>
-  <button class="rd" id="out" aria-label="Back¦go back">${svg('close')}</button>
+  <button class="rd" id="out" aria-label="Back¦go back">${svg('close')}<span>Back on foot</span></button>
   <button class="rd" id="undo" aria-label="Undo" hidden disabled>${svg('undo')}</button>
   <div id="tank" hidden><i></i></div>
   <div id="joy" aria-hidden="true"><i></i></div>
@@ -65,6 +65,11 @@ const HTML = `<link rel="stylesheet" href="island.css">
   <div id="sheet" hidden></div>
   <div id="obj" hidden></div>
   <button id="act" hidden></button>
+  <button id="bst" class="fb sm" hidden>${svg('arrow')}Turbo</button>
+  <button id="trk" class="fb sm" hidden>${svg('special')}Trick</button>
+  <div id="style" hidden></div>
+  <div id="wind" aria-hidden="true"></div>
+  <button id="off" hidden>${svg('exit')}Get out</button>
   <div id="gift" hidden></div>
   <div id="big" hidden></div>
   <div id="fade"></div>

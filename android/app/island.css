@@ -2261,37 +2261,78 @@ h3 > svg {
   top: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 44px;
-  padding: 0 15px 0 11px;
-  border-radius: 22px;
-  background: var(--ink);
+  padding: 0 10px;
   color: #fff;
   font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
-  pointer-events: auto;
+  text-shadow: 0 1px 3px #123440, 0 0 8px #123440cc;
+  background: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0.35s;
   will-change: transform;
 }
-.sign[hidden] {
-  display: none;
-}
-.sign::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  background: var(--ink);
-  transform: rotate(45deg);
-  border-radius: 2px;
+.sign.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 .sign svg {
-  width: 21px;
-  height: 21px;
-  color: #ffd45c;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 1px 2px #123440);
+}
+/* The map of the island. */
+.im {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+.im canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.im button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  background: none;
+}
+.im button svg {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+.im .air svg {
+  background: #fff;
+  color: var(--ink);
+}
+.im .drop svg {
+  width: 34px;
+  height: 34px;
+  background: #ffc93c;
+  color: var(--ink);
+}
+.im .me {
+  position: absolute;
+  width: 18px;
+  height: 22px;
+  margin: -11px 0 0 -9px;
+  background: #e8513c;
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+  pointer-events: none;
 }
 /* A line that leads somewhere. */
 .go {
@@ -2524,4 +2565,495 @@ h3 > svg {
 }
 div.go {
   cursor: default;
+}
+/* The world under the routes and the flights. */
+.map.fo {
+  position: relative;
+}
+.map.fo svg {
+  touch-action: none;
+}
+.map.fo .zm svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.map.fo .pt {
+  r: calc(5px * var(--s));
+}
+.map.fo .on .pt {
+  r: calc(7px * var(--s));
+}
+.map.fo .me {
+  r: calc(6.5px * var(--s));
+}
+.map.fo .tap {
+  r: calc(17px * var(--s));
+  fill: transparent;
+  stroke: none;
+}
+.map.fo .wd path {
+  stroke-width: calc(0.6px * var(--s));
+}
+.zm {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  gap: 6px;
+}
+.zm button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: #fffaf0;
+  color: var(--ink);
+}
+.ci button {
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #1234400f;
+  color: var(--ink);
+  font-weight: 700;
+}
+.ci button.on {
+  background: #ffd45c;
+}
+.im .spot svg {
+  background: #fffaf0;
+  color: var(--ink);
+}
+.im .spot.on svg {
+  background: #e8513c;
+  color: #fff;
+}
+.im .spot.full {
+  visibility: hidden;
+}
+.stn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.stn img {
+  width: 42%;
+  max-height: 130px;
+  object-fit: contain;
+}
+.stn svg {
+  width: 26px;
+  height: 26px;
+}
+/* A message about the page that is open is shown over it, not behind. */
+#hud:has(#sheet:not([hidden])) #toast {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: auto;
+  bottom: 26px;
+  max-width: min(88%, 420px);
+  font-weight: 700;
+  box-shadow: 0 0 0 3px #ffd45c;
+}
+small[style] {
+  opacity: 1;
+}
+.x.up {
+  margin-left: -18px;
+}
+.seg button {
+  flex: 0 1 auto;
+}
+.seg[data-s='go'] button {
+  flex: 1 0 auto;
+}
+.tl button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  font-size: 12.5px;
+}
+#hud:has(#sheet:not([hidden]):not(.low)) #lvl,
+#hud.hall #lvl,
+#hud.hall #todo {
+  visibility: hidden;
+}
+.wa.one {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wa.one .ho {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.fr5 i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #12344022;
+  margin-right: 4px;
+}
+.fr5 i.on {
+  background: #e8513c;
+}
+#out span {
+  display: none;
+}
+#hud.above #out {
+  grid-auto-flow: column;
+  gap: 8px;
+  align-items: center;
+  width: auto;
+  padding: 0 18px 0 12px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+#hud.above #out span {
+  display: inline;
+}
+#off {
+  position: absolute;
+  left: 50%;
+  bottom: 230px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 0 24px;
+  border-radius: 99px;
+  background: var(--sun);
+  box-shadow: 0 5px 0 #a87708;
+  font-size: 20px;
+  font-weight: 800;
+}
+#off[hidden] {
+  display: none;
+}
+#off svg {
+  width: 24px;
+  height: 24px;
+}
+/* In the air: the boost fills its own button, and the chain runs out under the score. */
+#bst {
+  bottom: 206px;
+  background: linear-gradient(0deg, #ff9d2e calc(var(--v, 0.5) * 100%), var(--pa) 0);
+}
+#bst svg {
+  transform: rotate(-90deg);
+}
+#trk {
+  bottom: 122px;
+}
+#style {
+  position: absolute;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  text-shadow: 0 2px 6px #123440;
+  pointer-events: none !important;
+}
+#style::after {
+  content: '';
+  display: block;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 9px;
+  background: #ffc93c;
+  transform: scaleX(var(--left, 0));
+}
+.im button,
+.im .me {
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+}
+.im .me {
+  rotate: var(--a);
+}
+#bst.hl {
+  right: 22px;
+  bottom: 236px;
+}
+#trk.hl {
+  right: 118px;
+  bottom: 220px;
+}
+/* One way to look for every page: a title, lines of the same height, one round button at the end of a line. */
+.plus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sea);
+  color: #fff;
+}
+.plus svg {
+  width: 23px;
+  height: 23px;
+}
+.plus:disabled {
+  background: #1234400f;
+  color: #12344066;
+}
+.pts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: #ffd45c66;
+}
+.pts.none {
+  background: #1234400d;
+}
+.pts b {
+  font-size: 26px;
+  font-weight: 800;
+}
+.pts span {
+  flex: 1;
+  font-weight: 700;
+}
+.pts .ho,
+.wa.one .ho {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.pts .ho svg,
+.wa.one .ho svg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.wa.one {
+  background: none;
+  padding: 0;
+  margin: 10px 0 4px;
+}
+.wa.one .mb {
+  margin: 0;
+}
+.wa.one .mb span {
+  background: #1234400d;
+}
+.ex.up {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+}
+.ex.up img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.tg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid #1234401a;
+}
+.tg span {
+  flex: 1;
+}
+.tg b,
+.tg small {
+  display: block;
+}
+.tg button {
+  position: relative;
+  width: 56px;
+  height: 44px;
+  background: none;
+}
+.tg button::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  border-radius: 99px;
+  background: #12344033;
+  transition: background 0.2s;
+}
+.tg button::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.tg button.on::before {
+  background: var(--sea);
+}
+.tg button.on::after {
+  transform: translateX(24px);
+}
+.im {
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+.mt.doors {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mt.doors button {
+  justify-items: center;
+  text-align: center;
+  padding: 12px 6px;
+}
+.mt.doors b {
+  font-size: 14.5px;
+  line-height: 1.15;
+}
+.mt.doors small {
+  font-size: 13px;
+}
+.wr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.wr span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.wr img,
+.wr .sp {
+  width: 100%;
+  height: 46px;
+  object-fit: contain;
+  filter: brightness(0) opacity(0.2);
+}
+.fd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fd input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.fd button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 4px;
+  font-weight: 700;
+  color: var(--sea);
+}
+.fd svg {
+  width: 20px;
+  height: 20px;
+}
+.lv {
+  margin-bottom: 8px;
+}
+.tl button {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+/* Speed: thin lines that run from the centre of the picture. */
+#wind {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none !important;
+  background: repeating-conic-gradient(#fff0 0 5deg, #ffffffcc 5.3deg 5.6deg, #fff0 6deg 11deg, #ffffff99 11.2deg 11.4deg, #fff0 11.8deg 17deg);
+  mask: radial-gradient(closest-side, #0000 62%, #000 130%);
+  animation: wi 0.16s steps(2) infinite;
+}
+@keyframes wi {
+  to {
+    transform: rotate(4deg) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wind {
+    display: none;
+  }
+}
+#hud.fly #act.mini {
+  bottom: 54px;
+  padding: 0 14px;
+  min-height: 44px;
+  font-size: 14px;
+  background: var(--pa);
+  box-shadow: none;
+}
+#act.mini.on {
+  background: var(--sun);
+}
+.mk {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 4px;
+  text-align: left;
+}
+.mk span {
+  flex: 1;
+}
+.mk i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #12344022;
+}
+.mk i.on {
+  background: #ffc93c;
+}
+#hint {
+  margin-top: 30px;
+}
+.co small {
+  font-size: 12.5px;
+  opacity: 1;
+}
+.oa button.on {
+  background: var(--sea);
+  color: #fff;
+}
+.oa {
+  flex-wrap: wrap;
+}
+.oa button {
+  flex: 1 0 21%;
+}
+#sheet #cok {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+/* In flight the goal is one line: speed and height are just under it. */
+#hud.fly #todo button {
+  max-width: min(64vw, 300px);
+}
+#hud.fly #todo button > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

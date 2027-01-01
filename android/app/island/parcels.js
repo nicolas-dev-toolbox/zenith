@@ -1,7 +1,8 @@
+import * as T from 'three';
 import * as O from './things.js';
 import { $, COL, TAU, icon, onPress, pick, pop, rand, toast } from './base.js';
 import { describe, passesSince } from './cards.js';
-import { hero, play, player } from './character.js';
+import { cut, hero, play, player } from './character.js';
 import { best } from './fleet.js';
 import { U, height } from './gfx.js';
 import { happened, todo } from './goals.js';
@@ -10,19 +11,22 @@ import { chutes, crates } from './life.js';
 import { firstPlane } from './mado.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
+import { openAt } from './order.js';
 import { panel, put, thumbnail } from './panels.js';
 import { burst, puff } from './particles.js';
 import { readModel } from './read-model.js';
 import { nextPart, nextSty, partRow, styRow } from './rewards.js';
 import { game, save } from './saved.js';
 import { chime, playSound } from './sounds.js';
-import { alt, dummy, scene, slope, tint } from './stage.js';
+import { alt, camera, dummy, inst, pointA, pointB, scene, tint } from './stage.js';
 
 export const ALT = 125;
 /* Traffic and parcels */
 export const drops = [];
 now.visitor = null;
 now.visitorIn = 5;
+/* A real event, not a chore: one aircraft every few minutes, a little more often with a better tower. In seconds. */
+const PAUSE = [300, 480];
 now.count = 0;
 /* The real passes since the last visit, three at most each time: each one flies over, and leaves a parcel if it is greeted. */
 const queue = [];
@@ -97,34 +101,37 @@ export function traffic(t, dt) {
     now.visitor.drop = 2;
     let px = x,
       pz = z;
-    for (let k = 0; k < 40; k++) {
+    for (let k = 0; k < 120; k++) {
       const q = 12 + rand() * 45,
         a = rand() * TAU,
         X1 = player.x + Math.cos(a) * q,
         Z1 = player.z + Math.sin(a) * q;
-      if (alt(X1, Z1) > 1.2 && slope(X1, Z1) < 0.6) {
+      if (openAt(X1, Z1, 1.5)) {
         px = X1;
         pz = Z1;
         break;
       }
     }
-    drops.push({
-      x: px,
-      z: pz,
-      y: ALT - 6,
-      sx: x,
-      sz: z,
-      v: now.visitor.v,
-      txt: PHR('Parcel from a {0}', now.visitor.name),
-      c: 1 + (now.count++ % 10),
-      a: rand() * TAU,
-    });
+    now.shot = { left: 1.2 };
+    drops.push(
+      (now.shot.d = {
+        x: px,
+        z: pz,
+        y: ALT - 6,
+        sx: x,
+        sz: z,
+        v: now.visitor.v,
+        txt: PHR('Parcel from a {0}', now.visitor.name),
+        c: 1 + (now.count++ % 10),
+        a: rand() * TAU,
+      }),
+    );
   }
   if (now.visitor.u > 1) {
     now.visitor = null;
     scene.remove(now.liner);
     $('call').hidden = true;
-    now.visitorIn = (28 + rand() * 20) / (0.7 + best('tower') * 0.3);
+    now.visitorIn = (PAUSE[0] + rand() * (PAUSE[1] - PAUSE[0])) / (0.8 + best('tower') * 0.2);
   }
 }
 export function signal() {
@@ -150,20 +157,84 @@ export function signal() {
   toast('It saw you! The parcel is coming down');
 }
 onPress('call', () => signal());
+/** On the ground, waiting to be opened. */
+export const grounded = () => drops.filter((d) => !d.open && d.y < Math.max(0.1, height(d.x, d.z)) + 0.3);
+/* A soft column of light above each parcel on the ground: seen from the other side of the island. */
+const light = inst(
+  new T.CylinderGeometry(0.15, 0.7, 34, 12, 1, true).translate(0, 17, 0),
+  new T.MeshBasicMaterial({
+    color: '#ffd45c',
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    side: T.DoubleSide,
+    fog: false,
+  }),
+  14,
+  false,
+);
+function beams(t) {
+  let n = 0;
+  if (now.view !== 'hall')
+    for (const d of grounded().slice(0, 14)) {
+      const wide = 1 + Math.sin(t * 2 + d.a) * 0.12;
+      dummy.position.set(d.x, d.y, d.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(wide, 1, wide);
+      dummy.updateMatrix();
+      light.setMatrixAt(n++, dummy.matrix);
+    }
+  light.count = n;
+  light.instanceMatrix.needsUpdate = true;
+}
+/** The camera watches the parcel come down, behind the player. Any touch gives the view back. */
+export function watchParcel(dt) {
+  const s = now.shot;
+  if (!s) return false;
+  const d = s.d;
+  if (d.land && (s.left -= dt) < 0) s.end = 1;
+  if (s.end || d.open || now.flight || now.sheet || now.view !== 'foot') {
+    now.shot = null;
+    player.cy = Math.atan2(player.x - d.x, player.z - d.z);
+    cut();
+    return false;
+  }
+  const x = d.px ?? d.sx,
+    z = d.pz ?? d.sz,
+    u = player.x - d.x,
+    v = player.z - d.z,
+    l = Math.hypot(u, v) || 1;
+  pointA.set(player.x + (u / l) * 6.5, player.y + 3, player.z + (v / l) * 6.5);
+  pointA.y = Math.max(pointA.y, alt(pointA.x, pointA.z) + 1.2);
+  s.pos ||= camera.position.clone();
+  s.look ||= new T.Vector3(player.x, player.y + 1.75, player.z);
+  const k = 1 - Math.exp(-dt * 4);
+  s.pos.lerp(pointA, k);
+  s.look.lerp(pointB.set(x, d.y + 1.5, z), k);
+  camera.position.copy(s.pos);
+  camera.lookAt(s.look);
+  now.wantFov = Math.max(24, Math.min(50, 1500 / Math.max(20, camera.position.distanceTo(s.look))));
+  player.a = Math.atan2(x - player.x, z - player.z);
+  return true;
+}
+/** Touched: the view goes back to the player. */
+export const endShot = () => now.shot && (now.shot.end = 1);
 export function loot(t, dt) {
   let n = 0,
     m = 0;
   for (const d of drops) {
     const g = Math.max(0.1, height(d.x, d.z));
     if (d.y > g + 0.05 && !d.open) {
-      d.y = Math.max(g, d.y - dt * 12);
-      const k = Math.min(1, (ALT - 6 - d.y) / 80);
+      const left = d.y - g;
+      d.y = Math.max(g, d.y - dt * (left > 45 ? 32 : 7 + left * 0.3));
+      const k = Math.min(1, (ALT - 6 - d.y) / 70);
       d.px = d.sx + (d.x - d.sx) * k;
       d.pz = d.sz + (d.z - d.sz) * k;
       if (d.y <= g) {
         d.land = t;
         burst(d.x, g + 0.4, d.z, 10, ['#d9c79a', '#ffffff'], 5);
         playSound('thud');
+        toast(PHR('The parcel has landed, {0} m away', Math.round(Math.hypot(d.x - player.x, d.z - player.z))));
         todo();
       }
     } else {
@@ -195,6 +266,7 @@ export function loot(t, dt) {
       puff(d.x + rand() * 3 - 1.5, d.y + 1 + rand() * 2, d.z + rand() * 3 - 1.5, 0, 1.4, 0, '#fff2a8', 0.55, 1.1);
   }
   for (let i = drops.length; i--;) if (drops[i].dead) drops.splice(i, 1);
+  beams(t);
   crates.count = n;
   chutes.count = m;
   for (const q of [crates, chutes]) {
@@ -251,12 +323,12 @@ export function gift(t, g) {
   if (g.item) game.inv[g.item] = (game.inv[g.item] || 0) + 1;
   game.n++;
   save();
-  play(hero, 'Cheer', 1);
-  player.busy = 1.6;
+  play(hero, g.item || g.part || g.sty ? 'show' : 'Cheer', 1);
+  player.busy = 1.5;
   const it = g.item && O.T_[g.item];
   if (it && it.r > 1) chime(it.r);
   $('gift').innerHTML =
-    `<div class="gc" ${it ? `style="--r:${O.RC[it.r]}"` : ''}><small>${t}</small>${it ? `<img src="${thumbnail(g.item)}" alt=""><b>${it.n}</b><em>${O.RAR[it.r]}</em>` : ''}${g.part ? partRow(g) : ''}${g.sty ? styRow(g.sty) : ''}<div class="ms">${Object.entries(
+    `<div class="gc" ${it ? `style="--r:${O.RC[it.r]}"` : ''}><small>${t}</small>${it ? `<img src="${thumbnail(g.item)}" alt=""><b>${it.n}</b><em>${O.RAR[it.r]}</em>` : ''}${g.part ? partRow(g) : ''}${g.sty ? styRow(g.sty) : ''}${g.marks || ''}${g.hint ? `<p>${g.hint}</p>` : ''}<div class="ms">${Object.entries(
       g.mats || {},
     )
       .filter((e) => e[1])

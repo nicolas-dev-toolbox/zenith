@@ -3,7 +3,7 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { footstep } from './ambience.js';
 import { $, TAU, pick, rand, smooth1 } from './base.js';
-import { hero, islanders, play, player } from './character.js';
+import { floorAt, hero, islanders, obstacles, outside, play, player, push } from './character.js';
 import { styleOf } from './fleet.js';
 import { U, height, mask } from './gfx.js';
 import { shown } from './models.js';
@@ -141,7 +141,7 @@ function flyGulls(dt, t) {
     dummy.updateMatrix();
     gulls.setMatrixAt(i, dummy.matrix);
   });
-  gulls.count = U.uNight.value > 0.7 || game.w === 'storm' ? 0 : 9;
+  gulls.count = U.uNight.value > 0.7 || weatherNow() === 'storm' ? 0 : 9;
   gulls.instanceMatrix.needsUpdate = true;
 }
 /* An islander waves at the player who comes near, then turns to face them. */
@@ -165,6 +165,13 @@ function greet(p, i, dt) {
     p.a += d * Math.min(1, dt * 5);
   }
 }
+/* At work during the day, at the café in the evening, near a house at night. Mado stays where she can be found. */
+const WORK = { Noah: 'tower', Ines: 'cafe', Sami: 'workshop', Mado: 'office' };
+function usualPlace(name) {
+  const h = hour();
+  if (h >= 8 && h < 18) return WORK[name];
+  return h >= 18 && h < 23 ? 'cafe' : name === 'Mado' ? 'office' : 'house';
+}
 export function life(t, dt) {
   flyGulls(dt, t);
   people.forEach((p, i) => {
@@ -174,8 +181,10 @@ export function life(t, dt) {
     if (p.tx === null) {
       if (p.w < 0) {
         const o = game.things.filter((q) => !O.T_[q.k].water && Math.hypot(q.x - p.x, q.z - p.z) < 70),
-          q =
-            o.length && rand() < 0.85
+          own = rand() < 0.7 && game.things.find((q) => q.k === usualPlace(p.n)),
+          q = own
+            ? own
+            : o.length && rand() < 0.85
               ? pick(o)
               : {
                   x: p.x + rand() * 40 - 20,
@@ -215,15 +224,18 @@ export function life(t, dt) {
         }
       }
     }
-    p.y = height(p.x, p.z);
+    const near = now.view !== 'hall' && Math.hypot(eye.x - p.x, eye.z - p.z) < 130;
+    if (near) {
+      [p.x, p.z] = outside(...push(p.x, p.z, obstacles(p)));
+      p.y = smooth1(p.y, floorAt(p.x, p.z), 14, dt);
+    }
     const h = islanders[i];
     if (!h || !h.g) return;
-    const on = now.view !== 'hall' && Math.hypot(eye.x - p.x, eye.z - p.z) < 130;
-    h.g.visible = on;
-    if (!on) return;
+    if (now.view !== 'hall') h.g.visible = near;
+    if (!near) return;
     h.g.position.set(p.x, p.y, p.z);
     h.g.rotation.y = p.a;
-    if (h.now !== 'Cheer' || (h.t = (h.t || 0) + dt) > 2.4) {
+    if (!['Cheer', 'tell'].includes(h.now) || (h.t = (h.t || 0) + dt) > 2.4) {
       h.t = 0;
       play(h, v > 0.2 ? 'Walk' : 'Idle');
     }
@@ -307,6 +319,14 @@ $('lvl').onclick = () => {
 };
 
 /* Time going by */
+/* By itself, it changes with the part of the day; the same for the whole part. It is the weather of the game, not the real one. */
+export function weatherNow() {
+  if (game.w !== 'auto') return game.w;
+  const d = new Date(),
+    n = d.getFullYear() * 1500 + d.getMonth() * 124 + d.getDate() * 4 + ((d.getHours() / 6) | 0),
+    r = Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+  return r < 0.6 ? 'fine' : r < 0.75 ? 'wind' : r < 0.87 ? 'rain' : r < 0.95 ? 'mist' : 'storm';
+}
 export const hour = () => {
   if (game.h >= 0) return game.h;
   const d = new Date();
@@ -400,7 +420,7 @@ function leanAndStep(dt) {
 }
 export function alive(t, dt) {
   const out = now.view === 'foot' && !now.flight,
-    day = U.uNight.value < 0.4 && game.w !== 'rain' && game.w !== 'storm' && game.cl !== 'snow';
+    day = U.uNight.value < 0.4 && weatherNow() !== 'rain' && weatherNow() !== 'storm' && game.cl !== 'snow';
   let n = 0;
   if (out && day)
     for (const b of butterflies) {

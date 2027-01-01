@@ -27,14 +27,20 @@ export const TOOLS = [
 export const history = [];
 now.lastPoint = null;
 now.runwayStart = null;
+/* Each object has its number: two of them can be born in the same instant. */
+const number = () => {
+  for (const t of game.things) t.id ||= game.ids = (game.ids || 0) + 1;
+};
 /** The island as it is now. land: its ground too, when it is about to change. */
-export const snapshot = (land) => ({
-  H: land && H.slice(),
-  M: land && M.slice(),
-  run: [...game.run],
-  things: game.things.map((t) => ({ ...t })),
-  inv: { ...game.inv },
-});
+export const snapshot = (land) => (
+  number(),
+  {
+    H: land && H.slice(),
+    M: land && M.slice(),
+    run: [...game.run],
+    things: game.things.map((t) => ({ ...t })),
+  }
+);
 export function keep(before = snapshot(true)) {
   history.push(before);
   if (history.length > 10) history.shift();
@@ -57,9 +63,7 @@ export function undo(silent) {
   game.run = h.run;
   if (now.sel) select(null);
   /* Works, harvests and growth go on: only places come back. */
-  const live = new Map(game.things.map((t) => [t.k + t.b, t]));
-  game.things = h.things.map((t) => ({ ...t, ...pickLive(live.get(t.k + t.b)) }));
-  game.inv = h.inv;
+  rearrange(h);
   for (const k in h.paid) game.mat[k] = (game.mat[k] || 0) + h.paid[k];
   sync();
   plantAll();
@@ -67,7 +71,26 @@ export function undo(silent) {
   undoUi();
   if (!silent) toast('Undone');
 }
-const pickLive = (t) => (t ? { l: t.l, up: t.up, p: t.p, w: t.w, e: t.e, pk: t.pk } : {});
+/* Only what the last step did: an object placed goes back to the chest, one put away comes out of it.
+   Gifts, mixes and aircraft that came or left since then stay as they are. */
+function rearrange(h) {
+  number();
+  const live = new Map(game.things.map((t) => [t.id, t])),
+    before = new Set(h.things.map((t) => t.id)),
+    chest = (k, n) => (game.inv[k] = Math.max(0, (game.inv[k] || 0) + n)),
+    kept = h.things.filter((t) => {
+      if (live.has(t.id)) return true;
+      if (t.pk || !(game.inv[t.k] > 0)) return false;
+      chest(t.k, -1);
+      return true;
+    });
+  for (const t of game.things) if (!before.has(t.id) && !t.pk && !h.paid) chest(t.k, 1);
+  game.things = [
+    ...kept.map((t) => ({ ...t, ...pickLive(live.get(t.id)) })),
+    ...game.things.filter((t) => t.pk && !before.has(t.id)),
+  ];
+}
+const pickLive = (t) => (t ? { l: t.l, up: t.up, p: t.p, w: t.w, e: t.e, pk: t.pk, in: t.in } : {});
 export function stroke(p, first) {
   const g = ground(p, now.tool !== 'up');
   if (!g || Math.abs(g.x) > 214 || Math.abs(g.z) > 214) return;
@@ -251,12 +274,17 @@ export function marks() {
   dash.instanceMatrix.needsUpdate = edge.instanceMatrix.needsUpdate = true;
 }
 /* Aircraft */
-/* The island gains land: the side and the landscape are chosen. */
+/* The island gains land: always new ground in the sea around it, on the side and with the landscape chosen. */
+const D = Math.SQRT1_2;
 export const SIDES = [
   ['North', 0, -1],
+  ['North-east', D, -D],
   ['East', 1, 0],
+  ['South-east', D, D],
   ['South', 0, 1],
+  ['South-west', -D, D],
   ['West', -1, 0],
+  ['North-west', -D, -D],
 ];
 export const SHAPES = {
   beach: ['Beach', 'Sand, just above the water'],
@@ -264,23 +292,48 @@ export const SHAPES = {
   forest: ['Forest', 'Flat and thickly wooded'],
   islet: ['Islet', 'Separate, reached by a ford'],
 };
-now.extension = [1, 'beach'];
-export function extend([s, k]) {
-  const [, dx, dz] = SIDES[s];
-  let R0 = 30;
-  while (R0 < 200 && height(dx * R0, dz * R0) > 0.6) R0 += 3;
-  const far = k === 'islet' ? 40 : 20,
-    R1 = Math.min(168, R0 + far),
-    cx = dx * R1 + (dz ? 26 * Math.sin((game.cap.land || 0) * 2) : 0),
-    cz = dz * R1 + (dx ? 26 * Math.sin((game.cap.land || 0) * 2) : 0),
+now.extension = [2, 'beach'];
+/** Where the new land goes: its centre beyond the present coast, its size, and the share of it that is sea today. */
+export function plot(s, k) {
+  const [, dx, dz] = SIDES[s],
+    edge = 168 / Math.max(Math.abs(dx), Math.abs(dz)),
     rr = k === 'islet' ? 34 : 46;
+  let coast = 30;
+  while (coast < edge + 30 && height(dx * coast, dz * coast) > 0.6) coast += 3;
+  const away = Math.min(edge, coast + (k === 'islet' ? 46 : 32)),
+    drift = 26 * Math.sin((game.cap.land || 0) * 2);
+  const p = { dx, dz, rr, coast, cx: dx * away - dz * drift, cz: dz * away + dx * drift };
+  const lim = (v) => Math.max(-172, Math.min(172, v));
+  p.cx = lim(p.cx);
+  p.cz = lim(p.cz);
+  let sea = 0,
+    all = 0;
+  for (let x = -60; x <= 60; x += 8)
+    for (let z = -60; z <= 60; z += 8)
+      if (away01(p, p.cx + x, p.cz + z) < 1) {
+        all++;
+        if (height(p.cx + x, p.cz + z) < 0.6) sea++;
+      }
+  p.sea = sea / all;
+  return p;
+}
+/** 0 at the centre of the new land, 1 on its edge: wider along the coast than towards the sea. */
+export const away01 = (p, x, z) => {
+  const a = (x - p.cx) * p.dx + (z - p.cz) * p.dz,
+    b = -(x - p.cx) * p.dz + (z - p.cz) * p.dx;
+  return Math.hypot(a, b / 1.35) / p.rr;
+};
+export const hasRoom = (p) => p.sea > 0.3;
+export function extend([s, k]) {
+  const p = plot(s, k),
+    { dx, dz, rr, cx, cz, coast } = p;
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
       const x = i * STEP - SIZE / 2,
         z = j * STEP - SIZE / 2,
         e = smooth(218, 200, Math.max(Math.abs(x), Math.abs(z))),
         n = (X.nz(x / 50 + s, z / 50) - 0.5) * 0.5,
-        d = Math.hypot((x - cx) / (dx ? 1 : 1.35), (z - cz) / (dz ? 1 : 1.35)) / rr + n,
+        d = away01(p, x, z) + n,
         q = i + j * N;
       if (d > 1.5) continue;
       const flat = smooth(1.35, 0.72, d);
@@ -297,17 +350,18 @@ export function extend([s, k]) {
       if (k === 'hill') h += 17 * Math.exp(-((d / 0.5) ** 2)) * (0.8 + X.nz(x / 40, z / 40) * 0.5);
       H[q] = Math.max(H[q], h * e - 11 * (1 - e));
     }
-  if (k === 'islet')
-    for (let t = 0; t <= 1; t += 0.02) {
-      const x = dx * (R0 - 6) * (1 - t) + cx * t,
-        z = dz * (R0 - 6) * (1 - t) + cz * t;
-      for (let j = -3; j < 4; j++)
-        for (let i = -3; i < 4; i++) {
-          const p = Math.round((x + SIZE / 2) / STEP) + i,
-            q = Math.round((z + SIZE / 2) / STEP) + j;
-          if (Math.hypot(i, j) < 2.6) H[p + q * N] = Math.max(H[p + q * N], 0.35 - Math.hypot(i, j) * 0.2);
-        }
-    }
+  /* A way on foot, whatever the gap: a ford to the islet, a strip of sand to the rest. */
+  for (let t = 0; t <= 1; t += 0.02) {
+    const x = dx * (coast - 6) * (1 - t) + cx * t,
+      z = dz * (coast - 6) * (1 - t) + cz * t,
+      top = k === 'islet' ? 0.35 : 1.5;
+    for (let j = -3; j < 4; j++)
+      for (let i = -3; i < 4; i++) {
+        const a = Math.round((x + SIZE / 2) / STEP) + i,
+          b = Math.round((z + SIZE / 2) / STEP) + j;
+        if (Math.hypot(i, j) < 2.6) H[a + b * N] = Math.max(H[a + b * N], top - Math.hypot(i, j) * 0.2);
+      }
+  }
   X.dab(cx, cz, rr * 1.1, 3, k === 'forest' ? 255 : k === 'beach' ? 40 : 150, 0.5);
   X.touchMask();
   X.touchLand();

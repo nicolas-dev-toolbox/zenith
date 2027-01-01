@@ -253,7 +253,7 @@ function besideRunway() {
 export function expose() {
   if (now.flight && shown[now.flight.k] === now.flight.p.m) return;
   const by = {};
-  for (const t of game.things) if (t.e && !away(t.e)) by[t.e] = t;
+  for (const t of game.things) if (t.e && !t.in && !away(t.e)) by[t.e] = t;
   const model = now.sheet === 'brand' && !game.fleet.length && modelForColours();
   if (model) by[model] = besideRunway();
   for (const k in shown) if (!by[k] && !(now.flight && now.flight.k === k)) shown[k].visible = false;

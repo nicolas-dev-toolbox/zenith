@@ -63,10 +63,31 @@ export const onPress = (id, f) => {
   };
 };
 export const smooth1 = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+/** Right above the page that is open: seen with it, and never over what it says. */
+export function placeMessage() {
+  const page = $('sheet').hidden ? 0 : $('sheet').getBoundingClientRect().top;
+  $('toast').style.bottom = page > 90 ? innerHeight - page + 10 + 'px' : '';
+}
+/* One message at a time, each long enough to be read: those that follow wait for their turn, three at most. */
+const messages = [];
+let shownAt = 0;
+function nextMessage() {
+  const e = $('toast'),
+    s = messages.shift();
+  e.classList.toggle('on', !!s);
+  shownAt = s ? performance.now() : 0;
+  if (!s) return;
+  e.textContent = s;
+  placeMessage();
+  now.toastTimer = setTimeout(nextMessage, messages.length ? 1500 : 2900);
+}
 export const toast = (s) => {
-  $('toast').textContent = s;
-  $('toast').classList.add('on');
+  if (messages.includes(s) || (shownAt && $('toast').textContent === s)) return;
+  messages.push(s);
+  if (messages.length > 3) messages.shift();
+  const left = shownAt ? 1400 - (performance.now() - shownAt) : 0;
   clearTimeout(now.toastTimer);
-  now.toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2900);
+  if (left > 0) now.toastTimer = setTimeout(nextMessage, left);
+  else nextMessage();
 };
 export const escapeText = (s) => s.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');

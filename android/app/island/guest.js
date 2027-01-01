@@ -74,6 +74,12 @@ export function comeHome() {
 export function dropPresents() {
   for (const g of Friends.presents()) {
     Friends.opened(g);
+    if (g.kind === 'like') {
+      game.likes = (game.likes || 0) + 1;
+      save();
+      toast(PHR('{0} loves your island!', g.n));
+      continue;
+    }
     if (!O.T_[g.kind] && !O.MATS[g.kind]) continue;
     const [x, z] = spotNear(-8 + drops.length * 5, 40);
     drops.push({
@@ -115,7 +121,7 @@ PANELS.offer = () => {
     mats = Object.keys(O.MATS).filter((k) => mine.mat[k] >= 3);
   if (!Friends.canOffer(to))
     return `<h2>${svg('present')}A present</h2><p>${PHR('You already gave something to {0} today. Come back tomorrow.', escapeText(friend.n))}</p>`;
-  return `<h2>${svg('present')}${PHR('A present for {0}', escapeText(friend.n))}</h2><p>One a day. It leaves your chest.</p><div class="gr">${mats
+  return `<h2>${svg('present')}${PHR('A present for {0}', escapeText(friend.n))}</h2><p>One a day. It leaves your chest, except the heart: that one costs nothing.</p><button class="go" data-pr="like">${svg('present')}<span><b>I love your island!</b><small>A word that goes straight to the heart</small></span>${svg('next')}</button><div class="gr">${mats
     .map(
       (k) =>
         `<button class="it" data-pr="${k}" style="--r:#c9c4b8">${icon(k)}<b>${O.MATS[k][0]}</b><small>3</small></button>`,
@@ -128,6 +134,10 @@ PANELS.offer = () => {
     .join('')}</div>${mats.length || items.length ? '' : '<p class="nt">Your chest is empty for now.</p>'}`;
 };
 function give(kind) {
+  if (kind === 'like') {
+    if (Friends.offer(to, kind, 1)) toast('Your word is on its way');
+    return closeSheet();
+  }
   const mine = chest(),
     item = !O.MATS[kind];
   if (!Friends.offer(to, kind, item ? 1 : 3)) return;

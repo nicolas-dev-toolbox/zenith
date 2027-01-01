@@ -1,16 +1,19 @@
 // The hangar from inside: same materials and palette as the island, the fleet parked on both sides of an aisle.
 import * as T from 'three';
+import { light } from './boards.js';
 import { C } from './buildings.js';
 import { thingMat } from './gfx.js';
 import { build, geometry } from './things.js';
 export const HALL = { x: 0, y: 60, z: 1500 },
-  W = 74,
-  L0 = 14,
   HT = 21,
   LAMPS = [];
+/* The room one is in: width, where the door is, height under the ceiling. */
+export let W = 74,
+  L0 = 14,
+  TOP = 12.4;
 /* How far the room goes: the museum is shorter than the hangar. */
 export let L1 = -158;
-export const size = (end) => (L1 = end);
+export const size = (end, w = 74, door = 14, top = 12.4) => ([L1, W, L0, TOP] = [end, w, door, top]);
 /* What is parked: x, z, angle. The smallest near the door, on both sides of the aisle, each with the room it needs. */
 export const SPOTS = {};
 export function assignSpots(list) {
@@ -36,7 +39,7 @@ export const paint = (w, h, f) => {
   return t;
 };
 /* The round roof, and its ribs. */
-function buildVault(n, arc, b, len, box) {
+function buildVault(n, arc, b, len, box, wall) {
   const sh = new T.Shape();
   sh.moveTo(-W / 2, 0);
   for (let i = 0; i <= n; i++) {
@@ -45,10 +48,10 @@ function buildVault(n, arc, b, len, box) {
   }
   sh.lineTo(W / 2, 0);
   sh.closePath();
-  b.add(new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), '#c9a68c', {
+  b.add(new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), wall, {
     m: 14,
     at: [0, 0, L1 - 0.4],
-  }).add(new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), '#c9a68c', { m: 14, at: [0, 0, L0] });
+  }).add(new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), wall, { m: 14, at: [0, 0, L0] });
   const P = [];
   for (let i = 0; i < n; i++) {
     const u = (i / n) * 2 - 1,
@@ -155,7 +158,7 @@ function hangSigns(main, co, name, g) {
       x.fillRect(0, 0, w, h);
       x.fillStyle = co[2];
       x.fillRect(0, h - 20, w, 20);
-      x.fillStyle = '#fffaf0';
+      x.fillStyle = light(main) ? '#123440' : '#fffaf0';
       let f = 118;
       x.font = `800 ${f}px Gabarito,sans-serif`;
       while (x.measureText(name).width > 900) x.font = `800 ${(f -= 8)}px Gabarito,sans-serif`;
@@ -170,10 +173,7 @@ function hangSigns(main, co, name, g) {
       emissiveMap: sign,
       emissiveIntensity: 0.35,
     });
-  for (const [y, z, w] of [
-    [8.6, L1 + 0.3, 28],
-    [15.2, -34, 20],
-  ]) {
+  for (const [y, z, w] of [[8.6, L1 + 0.3, 28]]) {
     const o = new T.Mesh(new T.PlaneGeometry(w, w * 0.1875), sm);
     o.position.set(0, y, z);
     g.add(o);
@@ -219,16 +219,17 @@ export function hall(co, name, museum) {
   const len = L0 - L1,
     mid = (L0 + L1) / 2,
     main = co[1] === '#ffffff' ? '#3f7378' : co[1],
+    wall = museum ? '#8fa9b5' : '#c9a68c',
     arc = (u, k = 0) => 12.5 + (HT - 12.5) * Math.sqrt(Math.max(0, 1 - u * u)) + k,
     n = 24;
   const shell = build((b) => {
     const box = (w, h, d, x, y, z, c, m, o = {}) => b.box(w, h, d, x, y, z, c, { ...o, m });
-    box(W, 0.4, len, 0, -0.4, mid, '#a39c90', 4);
+    box(W, 0.4, len, 0, -0.4, mid, museum ? '#b9b2a4' : '#a39c90', 4);
     for (let z = L1 + 8; z < L0; z += 8) box(W, 0.012, 0.05, 0, 0, z, '#5f5a52', 13);
     for (let x = -W / 2 + 8.7; x < W / 2; x += 9.45) box(0.05, 0.012, len, x, 0, mid, '#5f5a52', 13);
     for (const s of [-1, 1]) {
       const x = s * (W / 2 + 0.2);
-      box(0.5, 4.2, len, x, 0, mid, '#c9a68c', 14);
+      box(0.5, 4.2, len, x, 0, mid, wall, 14);
       box(0.6, 0.35, len, x, 4.2, mid, main, 13);
       box(0.4, 2, len, x, 4.5, mid, C.wood, 2);
       box(0.3, 4.4, len, x + s * 0.1, 6.5, mid, '#dff0f6', 13, { glow: 0.55 });
@@ -236,7 +237,7 @@ export function hall(co, name, museum) {
       for (let z = L1 + 2; z < L0; z += 4.3) box(0.16, 4.4, 0.14, x - s * 0.26, 6.5, z, C.steel, 5);
       for (const y of [6.5, 8.7, 10.85]) box(0.16, 0.12, len, x - s * 0.26, y, mid, C.steel, 5);
     }
-    buildVault(n, arc, b, len, box);
+    buildVault(n, arc, b, len, box, wall);
     for (const x of [-9, 9]) box(0.7, 9.8, 0.5, x, 0, L0 - 0.15, C.steel, 5);
     box(18.7, 0.7, 0.5, 0, 9.4, L0 - 0.15, C.steel, 5);
     for (let i = 0; i < 6; i++) {
@@ -347,4 +348,57 @@ export function park(g, k, src, d, color) {
   g.add(h);
   g.items[k] = h;
   h.r = r;
+}
+/** What a room built for itself is given back to the phone when it is left. The aircraft are shared: they stay. */
+export function free(g) {
+  const shared = new Set(Object.values(g.items));
+  g.children.forEach((c) => {
+    if (shared.has(c)) return;
+    c.traverse((o) => {
+      o.geometry?.dispose();
+      if (o.material && o.material !== thingMat) {
+        o.material.map?.dispose();
+        o.material.dispose();
+      }
+    });
+  });
+}
+/* A machine still to be found: its shadow on a panel, where it will stand. */
+export function silhouette(g, k, picture, name) {
+  const spot = SPOTS[k];
+  if (!spot) return;
+  const [x, z, a] = spot,
+    h = new T.Group(),
+    map = picture
+      ? new T.TextureLoader().load(picture)
+      : paint(256, 180, (q) => {
+          q.font = '800 150px Gabarito,sans-serif';
+          q.textAlign = 'center';
+          q.fillStyle = '#fff';
+          q.fillText('?', 128, 145);
+        });
+  const p = new T.Mesh(
+    new T.PlaneGeometry(6, 4.2),
+    new T.MeshBasicMaterial({ map, color: '#24323a', transparent: true, alphaTest: 0.2, side: T.DoubleSide }),
+  );
+  p.position.y = 2.6;
+  h.add(p);
+  const plate = new T.Mesh(
+    new T.PlaneGeometry(4.4, 0.8),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      map: paint(512, 96, (q) => {
+        q.font = '800 54px Gabarito,sans-serif';
+        q.textAlign = 'center';
+        q.textBaseline = 'middle';
+        q.fillStyle = '#123440';
+        q.fillText(name, 256, 50, 500);
+      }),
+    }),
+  );
+  plate.position.y = 0.55;
+  h.add(plate);
+  h.position.set(x, 0, z);
+  h.rotation.y = a;
+  g.add(h);
 }

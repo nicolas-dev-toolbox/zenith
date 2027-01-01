@@ -211,6 +211,15 @@ export function dab(x, z, r, c, v, soft = 0.4) {
 U.uMat = { value: new T.DataArrayTexture(new Uint8Array(4 * 16).fill(118), 1, 1, 16) };
 U.uMat.value.needsUpdate = true;
 U.uHall = { value: 0 };
+/* Some of the pictures are not as high as the square they are in: the empty part showed as black bands. They are stretched. */
+function fillSquares(im, x, s) {
+  for (let l = 0; l < 16; l++) {
+    const p = x.getImageData(s >> 1, l * s, 1, s).data;
+    let high = s;
+    while (high > 1 && p[high * 4 - 4] + p[high * 4 - 3] + p[high * 4 - 2] < 24) high--;
+    if (high < s - 4 && high > s / 4) x.drawImage(im, 0, l * s, s, high - 4, 0, l * s, s, s);
+  }
+}
 export async function materials() {
   const im = await new T.ImageLoader().loadAsync('x3d/island_materials.webp'),
     s = im.width,
@@ -219,6 +228,7 @@ export async function materials() {
   c.width = s;
   c.height = im.height;
   x.drawImage(im, 0, 0);
+  fillSquares(im, x, s);
   const t = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, s, im.height).data.buffer), s, s, 16);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.magFilter = T.LinearFilter;
@@ -523,7 +533,8 @@ export function daylight(h, w, sun, amb, fog) {
   amb.groundColor
     .copy(U.uGrass.value)
     .lerp(U.uSand.value, 0.5)
-    .multiplyScalar(0.55 - U.uNight.value * 0.3);
+    .multiplyScalar(0.55 - U.uNight.value * 0.3)
+    .lerp(cA.set('#2c4470'), 0.6 * U.uNight.value);
   fog.color.copy(U.uHor.value);
 }
 export function climate(k) {

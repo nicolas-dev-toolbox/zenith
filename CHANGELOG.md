@@ -2,6 +2,17 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.58 (2027-01-01)
+
+- The Island: flying is easier and more fun. The aircraft no longer stalls, leans towards the next ring, pulls up above the water; helicopters climb higher and hold their place. Can be turned off in the settings
+- The Island: rocks in the sea to graze, turbo, loops and rolls, points for the centre of a ring, landings marked on three things
+- The Island: airliners have a real flight, wide around the island with a long approach; after a crash, straight back on approach, rings kept
+- The Island: rescues, patrols, fires and business trips, with mail to drop by hand
+- The Island: rooms you really enter; aircraft sleep in the hangar or the museum
+- The Island: a map of the world to move and zoom, with far destinations, and new land to choose around the island
+- The Island: long press to move an object, nothing on top of anything else, clearer menus and costs, Mado gives useful advice
+- The Island: a different gesture for each action, and the camera shows the parcels falling
+
 ## 1.57 (2027-01-01)
 
 - The Island: a line that guides take-off and landing, blue rings down to the runway, twelve balloons a day to catch

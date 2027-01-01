@@ -1,12 +1,13 @@
 /* Aircraft sent to a city: where each one is now, on a map that moves by itself. */
 import * as O from './things.js';
+import { atlas, bend, mapPoint, scaleOf } from './atlas.js';
 import { $, escapeText } from './base.js';
 import { button, svg } from './icons.js';
 import { pic } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { panel, segments } from './panels.js';
-import { back, clock, distanceTo, durationText, home, mapPoint } from './routes.js';
+import { panel, toggle } from './panels.js';
+import { back, clock, distanceTo, durationText, home, send, tripTime } from './routes.js';
 import { game } from './saved.js';
 import { PANELS } from './sheets.js';
 
@@ -31,7 +32,7 @@ function curve(k) {
   const a = mapPoint(...home()),
     v = cityOf(k),
     b = mapPoint(v[1], v[2]);
-  return [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 22], b];
+  return [a, bend(a, b), b];
 }
 function place(k) {
   const [a, c, b] = curve(k),
@@ -57,68 +58,64 @@ const followed = () => {
   const all = inFlight();
   return all.includes(now.follow) ? now.follow : all[0];
 };
-/* The map shows the whole trip of the aircraft followed, from the island to the city. */
-function frame(k) {
-  const P = curve(k),
-    x = P.map((p) => p[0]),
-    y = P.map((p) => p[1]),
-    w = Math.max(Math.max(...x) - Math.min(...x), (Math.max(...y) - Math.min(...y)) * 1.3, 90) * 1.5,
-    h = w / 1.3;
-  return [(Math.max(...x) + Math.min(...x) - w) / 2, (Math.max(...y) + Math.min(...y) - h) / 2, w, h];
-}
-const coast = () =>
-  (now.coast || [])
-    .map((r) => {
-      let s = '';
-      for (let i = 0; i < r.length; i += 2)
-        s +=
-          (i ? 'L' : 'M') +
-          mapPoint(r[i + 1], r[i])
-            .map((n) => n.toFixed(1))
-            .join(' ');
-      return `<path d="${s}Z"/>`;
-    })
-    .join('');
+const free = (k) => !game.line[k] && !game.dmg?.[k];
+export const within = (k, v) => distanceTo(v) * 1.02 < EXPO[k].trip[1];
+/* Every city, those already linked, and the trips under way. */
 function map(all, k) {
-  const box = frame(k),
-    s = box[2] / 340,
-    city = cityOf(k),
-    [home2, , there] = curve(k),
-    label = (p, name) => `<text x="${p[0]}" y="${p[1] + 20 * s}">${name}</text>`;
-  return `<div class="map fo"><svg viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid slice" data-scale="${s}" style="--s:${s}">${coast()}${all
-    .map((q) => {
-      const [a, c, b] = curve(q);
-      return `<path class="ln ${q === k ? 'now' : ''}" d="M${a}Q${c} ${b}"/>`;
-    })
-    .join(
-      '',
-    )}<circle class="me" cx="${home2[0]}" cy="${home2[1]}" r="${6 * s}"/><circle class="pt" cx="${there[0]}" cy="${there[1]}" r="${5 * s}"/>${label(home2, escapeText(game.name))}${label(there, city[0])}${all
-    .map((q) => `<path class="av ${q === k ? 'on' : ''}" data-av="${q}" d="${PLANE}"/>`)
-    .join('')}</svg></div>`;
+  const a = mapPoint(...home()),
+    able = game.fleet.filter(free),
+    spots = O.CITIES.map((v) => [v, mapPoint(v[1], v[2])]),
+    near = spots.filter(([v]) => able.some((q) => within(q, v))).map((s) => s[1]);
+  return atlas(
+    'flights',
+    k || 'all',
+    k ? curve(k) : [a, ...(near.length ? near : [mapPoint(50, 10)])],
+    all
+      .map((q) => {
+        const [p, c, b] = curve(q);
+        return `<path class="ln ${q === k ? 'now' : ''}" d="M${p}Q${c} ${b}"/>`;
+      })
+      .join('') +
+      spots
+        .map(
+          ([v, p], i) =>
+            `<g data-city="${i}" class="${game.link.includes(v[0]) ? 'lk2' : ''} ${now.city === i ? 'on' : ''}"><circle class="tap" cx="${p[0]}" cy="${p[1]}"/><circle class="pt" cx="${p[0]}" cy="${p[1]}"/><text class="${now.city === i ? 'hi' : ''}" x="${p[0]}" y="${p[1]}" dy="-.75em">${v[0]}</text></g>`,
+        )
+        .join('') +
+      `<circle class="me" cx="${a[0]}" cy="${a[1]}"/>` +
+      all.map((q) => `<path class="av ${q === k ? 'on' : ''}" data-av="${q}" d="${PLANE}"/>`).join(''),
+  );
+}
+/* The city touched: how far, and who can go. */
+function city() {
+  const v = O.CITIES[now.city];
+  if (!v) return '<p class="nt">Touch a city to send an aircraft there. It leaves for the real duration.</p>';
+  const able = game.fleet.filter((k) => free(k) && within(k, v));
+  return `<h3>${v[0]} <small>${Math.round(distanceTo(v))} km${game.link.includes(v[0]) ? '' : '. ' + 'Never linked'}</small></h3>${
+    able
+      .map(
+        (k) =>
+          `<div class="mr one"><span class="mp">${pic(k)}<span><b>${escapeText(EXPO[k].n)}</b><small>${PHR('There and back: {0}', durationText(tripTime(k, v)))}</small></span></span><div class="ac">${button('send', 'Send', `data-to="${k}"`)}</div></div>`,
+      )
+      .join('') ||
+    `<p>${game.fleet.some((k) => within(k, v)) ? 'Your aircraft that can go that far are busy.' : 'None of your aircraft can go that far. Bring in one with a longer range.'}</p>`
+  }`;
 }
 const line = (k, on) =>
   `<div class="mr fo ${on ? 'on' : ''}"><button class="mp" data-fo="${k}">${pic(k)}<span><b>${escapeText(EXPO[k].n)}</b><small data-st="${k}"></small><small data-km="${k}"></small></span></button><div class="trk"><i data-pg="${k}"></i><em></em></div><div class="tn"><span>${escapeText(game.name)}</span><span>${game.line[k].to}</span><span>${escapeText(game.name)}</span></div>${
     back(k) ? `<div class="ac">${button('unload', 'Unload', `data-un="${k}"`)}</div>` : ''
   }</div>`;
 /* Off until the player asks for it. */
-const bell = () =>
-  window.N?.remind
-    ? `<h3>Tell me when an aircraft is back</h3>${segments(
-        'bell',
-        [
-          [1, 'On'],
-          [0, 'Off'],
-        ],
-        game.bell ? 1 : 0,
-      )}`
-    : '';
+const bell = () => (window.N?.remind ? toggle('bell', 'Tell me when an aircraft is back', !!game.bell) : '');
 PANELS.flights = () => {
   const all = inFlight(),
     k = followed();
   setTimeout(move);
-  if (!k)
-    return `<h2>${svg('send')}Flights</h2><p>No aircraft is away. Send one to a city from your fleet.</p><button class="btn alt" data-p="cards">Hangar</button>`;
-  return `<h2>${svg('send')}Flights</h2>${map(all, k)}${all.map((q) => line(q, q === k)).join('')}${bell()}`;
+  return `<h2>${svg('send')}World map</h2>${map(all, k)}${city()}${
+    all.length
+      ? `<h3>In flight <small>${all.length}</small></h3>${all.map((q) => line(q, q === k)).join('')}${bell()}`
+      : ''
+  }`;
 };
 /* Only what changes is written again: the page does not jump under the finger. */
 let landed = '';
@@ -126,7 +123,7 @@ function move() {
   if (now.sheet !== 'flights') return;
   const sheet = $('sheet'),
     each = (name, f) => sheet.querySelectorAll(`[data-${name}]`).forEach((e) => f(e, e.dataset[name])),
-    s = +(sheet.querySelector('[data-scale]')?.dataset.scale || 1);
+    s = scaleOf('flights');
   each('av', (e, k) => {
     const [x, y, angle] = place(k);
     e.setAttribute(
@@ -138,6 +135,7 @@ function move() {
   each('st', (e, k) => (e.textContent = status(k)));
   each('km', (e, k) => (e.textContent = back(k) ? '' : distance(k)));
 }
+now.mapMoved = move;
 setInterval(() => {
   if (now.sheet !== 'flights' || !now.running) return;
   const state = inFlight().filter(back).join();
@@ -148,7 +146,23 @@ setInterval(() => {
     $('sheet').scrollTop = y;
   } else move();
 }, 1000);
-export const flightsClick = (d) => d.fo && (follow(d.fo), true);
+export function flightsClick(d) {
+  if (d.fo) follow(d.fo);
+  else if (d.to) {
+    const v = O.CITIES[now.city];
+    now.city = null;
+    send(d.to, v);
+  } else return false;
+  return true;
+}
+$('sheet').addEventListener('click', (e) => {
+  const g = e.target.closest('g[data-city]');
+  if (!g) return;
+  now.city = +g.dataset.city;
+  const y = $('sheet').scrollTop;
+  now.redraw();
+  $('sheet').scrollTop = y;
+});
 /** Follows one aircraft: from its button, or as soon as it leaves. */
 export function follow(k) {
   now.follow = k;

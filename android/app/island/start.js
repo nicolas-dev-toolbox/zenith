@@ -4,6 +4,7 @@ import * as X from './gfx.js';
 import { $, pick } from './base.js';
 import { checkFleet } from './cards.js';
 import { hero, hud, islanders, person, play, player, spotNear } from './character.js';
+import { layFinds } from './finds.js';
 import { height } from './gfx.js';
 import { brief, newDay, today, todo } from './goals.js';
 import { level } from './level.js';
@@ -11,7 +12,9 @@ import { people } from './life.js';
 import { company } from './livery.js';
 import { grow, morning, style, washed } from './looks.js';
 import { envSoon } from './loop.js';
+import { learnMoves } from './moves.js';
 import { now } from './now.js';
+import { tidy } from './order.js';
 import { drawThumbnails } from './panels.js';
 import { drops } from './parcels.js';
 import { radiusOf, seat, settle, sync } from './placed.js';
@@ -21,7 +24,9 @@ import { quality, size } from './quality.js';
 import { clock } from './routes.js';
 import { KEY, fresh, game, refill, unpack } from './saved.js';
 import { history, marks, runway } from './shaping.js';
+import { shelterAll } from './shelter.js';
 import { camera, eye, renderer, scene, slope } from './stage.js';
+import { welcomeStopover } from './stopover.js';
 import { HARVEST_MS, PRODUCES } from './works.js';
 
 function firstVillage() {
@@ -160,6 +165,7 @@ export function arrive() {
   history.length = 0;
   showIsland();
   placePeople();
+  layFinds();
   now.view = 'foot';
   hud();
   level();
@@ -170,6 +176,10 @@ export function comeBack(since) {
   const fresh = game.date !== today(),
     long = Date.now() - since > 54e5;
   if (!fresh && !long) return;
+  if (fresh) {
+    layFinds();
+    welcomeStopover();
+  }
   const grown = grow();
   let parcels = 0;
   if (fresh) {
@@ -212,6 +222,9 @@ export function begin(anew) {
   }
   checkFleet();
   raisePlaces();
+  shelterAll();
+  tidy();
+  shelterAll();
   showIsland();
   if (d) {
     comeBack(d.t || Date.now());
@@ -235,6 +248,8 @@ export function begin(anew) {
     placePeople();
   }
   now.view = 'foot';
+  layFinds();
+  welcomeStopover();
   hud();
   level();
   game.pre = 0;
@@ -266,6 +281,7 @@ async function load() {
   step(85);
   Object.assign(hero, await person('hero'));
   company();
+  learnMoves();
   play(hero, 'Idle');
 }
 async function invite() {

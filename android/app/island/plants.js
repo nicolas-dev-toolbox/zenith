@@ -38,9 +38,9 @@ function showPlants(by) {
     now.fields.push(new NA.Field(scene, k, by[k], /rock/.test(k) ? 110 : /pine|tree|red|palm/.test(k) ? cap : cap * 2));
   now.fieldAt = [1e9, 0];
 }
-/* A rock rests on the lowest ground under it: on a slope it must not hang in the air. */
-const lowest = (x, z) =>
-  Math.min(...[0, 1, 2, 3, 4, 5].map((i) => height(x + Math.cos(i * 1.047) * 1.9, z + Math.sin(i * 1.047) * 1.9)));
+/* A rock rests on the lowest ground under it: on a slope it must not hang in the air. r: half its width. */
+const lowest = (x, z, r) =>
+  Math.min(...[0, 1, 2, 3, 4, 5].map((i) => height(x + Math.cos(i * 1.047) * r, z + Math.sin(i * 1.047) * r)));
 export function plantAll() {
   for (const v of now.fields) v.dispose();
   now.fields = [];
@@ -102,11 +102,11 @@ export function plantAll() {
         s: ((0.7 + u * 0.5) * (k === 'bush' ? 1.5 : k === 'banana' ? 2.6 : 0.9)) / NA.info(k).h,
       });
       b++;
-    } else if (q > 0.84 && c < 110 && h > -2 && (h < 1.7 || sl > 0.42 || u < 0.07) && free(x, z)) {
+    } else if (q > 0.84 && c < 110 && h > -2 && (h < 1.7 || sl > 0.42 || u < 0.07) && sl < 0.75 && free(x, z)) {
       const v = {
         x,
         z,
-        y: lowest(x, z) - 0.25,
+        y: lowest(x, z, 0.8 + u * 1.5) - 0.2 * (0.8 + u * 1.5),
         r: u * TAU,
         t: (t - 0.5) * 0.3,
         s: ((0.8 + u * 1.5) * 1.2) / NA.info('rock1').h,

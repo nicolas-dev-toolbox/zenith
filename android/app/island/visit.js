@@ -1,7 +1,7 @@
 /* Coming to the island, leaving it, and going to the pages of the app that belong to the game. */
 import { $ } from './base.js';
 import { checkFleet, levelOfApp, readCards } from './cards.js';
-import { land } from './flight.js';
+import { leaveFlight } from './flight.js';
 import { comeHome, dropPresents, shareMine, visitFriend } from './guest.js';
 import { level } from './level.js';
 import { tick } from './loop.js';
@@ -44,8 +44,14 @@ function pause() {
 }
 document.addEventListener('visibilitychange', () => {
   if (host.hidden) return;
-  if (document.hidden) leftAt = Date.now();
-  else if (leftAt) comeBack(leftAt);
+  if (document.hidden) {
+    leftAt = Date.now();
+    now.audio?.suspend();
+    write();
+  } else {
+    if (!now.mute && now.running) now.audio?.resume();
+    if (leftAt) comeBack(leftAt);
+  }
 });
 /** Shows the island. left: called when the player goes back to the app; friend: whose island to visit at once. */
 export async function open(left, friend) {
@@ -83,7 +89,7 @@ export function back() {
   if (!$('gift').hidden) $('gift').hidden = true;
   else if (now.sheet === 'quit') leave();
   else if (now.sheet) up() || closeSheet();
-  else if (now.flight) land(0);
+  else if (now.flight) leaveFlight();
   else if (now.view === 'hall' || now.view === 'above') $('out').click();
   else if (now.guest) comeHome();
   else panel('quit');

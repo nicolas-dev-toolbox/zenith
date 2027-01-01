@@ -2,6 +2,7 @@
 import { pick, rand } from './base.js';
 import { floorAt, player } from './character.js';
 import { U, height, mask } from './gfx.js';
+import { weatherNow } from './life.js';
 import { now } from './now.js';
 import { game } from './saved.js';
 import { tone } from './sounds.js';
@@ -35,7 +36,7 @@ function play(night) {
 export function ambience(dt) {
   if (!now.audio || now.mute || now.flight) return;
   const night = U.uNight.value > 0.6,
-    wet = game.w === 'rain' || game.w === 'storm',
+    wet = weatherNow() === 'rain' || weatherNow() === 'storm',
     out = now.view !== 'hall';
   if (out && !night && !wet && (bird -= dt) < 0) {
     bird = 2.5 + rand() * 6;

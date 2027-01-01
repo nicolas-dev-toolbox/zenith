@@ -24,9 +24,13 @@ export const crewsBusy = () => game.things.filter((t) => t.up).length;
 export const BUILD_MS = [0, 6e5, 27e5];
 export const ready = (t) =>
   PRODUCES[t.k] && t.p ? Math.min(4 * (t.l || 1) + 1, Math.floor(((clock() - t.p) / HARVEST_MS) * (t.l || 1))) : 0;
+/** The next level of a building: the first one is cheap, the next ones are not. */
+export const nextCost = (t) =>
+  Object.fromEntries(
+    Object.entries(O.T_[t.k].f).map(([k, n]) => [k, Math.round(n * [0.5, 1.3, 2][(t.l || 1) - 1 || 0])]),
+  );
 export function works(t) {
-  const d = O.T_[t.k],
-    f = d.f;
+  const f = nextCost(t);
   if (t.up) return toast('The work is already under way');
   if (crewsBusy() >= cap('crew')) return toast('Your crew is already at work. Enlarge your island to hire another');
   if (!can(f)) return toast('You need more materials');
@@ -68,7 +72,7 @@ export function reap(t) {
 }
 export function harvest(v, m) {
   game.did[v.id] = today();
-  game.mat[m] = (game.mat[m] || 0) + 1;
+  game.mat[m] = (game.mat[m] || 0) + 2;
   const extra = rand() < 0.12;
   if (extra) game.mat.metal++;
   save();
@@ -83,7 +87,7 @@ export function harvest(v, m) {
     0.6,
   );
   playSound(m === 'wood' ? 'put' : 'thud');
-  pop(m, `+1 (${game.mat[m]})`);
+  pop(m, `+2 (${game.mat[m]})`);
   if (extra) pop('metal', `+1 (${game.mat.metal})`);
   navigator.vibrate?.(12);
   v.s *= 0.86;

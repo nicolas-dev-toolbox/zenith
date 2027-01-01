@@ -142,6 +142,8 @@ const stripes = (b, w, x, y, z, d = 1.8) => {
       m(13, { ...(i % 2 ? {} : A), at: [x - w / 2 + ((i + 0.5) * w) / n, y, z + d / 2 - 0.05], rot: [0.32, 0, 0] }),
     );
 };
+/** Stands come in a few sizes, each a third wider than the one before. */
+export const padSize = (l) => 5 * 1.35 ** (l - 1);
 export const ARCH = {
   scaffold(b) {
     for (let i = 0; i < 8; i++)
@@ -539,13 +541,16 @@ export const ARCH = {
     for (let i = 0; i < 10; i++)
       cyl(b, 0.1, 0.12, 0.16, Math.cos(i * 0.628) * 5.6, 0.2, Math.sin(i * 0.628) * 5.6, '#a8e8c0', 13, G, 8);
   },
-  pad(b) {
-    cyl(b, 5, 5.15, 0.5, 0, -0.2, 0, C.concrete, 4, {}, 48);
-    b.add(new T.RingGeometry(4.55, 4.75, 48).rotateX(-PI / 2), '#ffffff', m(13, { ...A, at: [0, 0.32, 0] }));
-    for (let i = 0; i < 12; i++)
-      cyl(b, 0.07, 0.08, 0.06, Math.cos((i * PI) / 6) * 4.88, 0.3, Math.sin((i * PI) / 6) * 4.88, '#ffe2a0', 13, G, 8);
-    b.add(new T.BoxGeometry(1.3, 0.06, 0.6), '#c9a24a', m(5, { at: [0, 0.62, 4.3], rot: [0.55, 0, 0] }));
-    box(b, 0.1, 0.35, 0.1, 0, 0.3, 4.3, C.steel, 5);
+  /* Built at its real size: stretched, its lamps became large discs. The foot goes deep, for uneven ground. */
+  pad(b, l) {
+    const r = padSize(l),
+      n = Math.round(r * 2.4);
+    cyl(b, r, r + 0.15, 2.3, 0, -2, 0, C.concrete, 4, {}, 48);
+    b.add(new T.RingGeometry(r - 0.45, r - 0.25, 64).rotateX(-PI / 2), '#ffffff', m(13, { ...A, at: [0, 0.32, 0] }));
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * PI) / n;
+      cyl(b, 0.07, 0.08, 0.06, Math.cos(a) * (r - 0.12), 0.3, Math.sin(a) * (r - 0.12), '#ffe2a0', 13, G, 8);
+    }
   },
   container(b) {
     for (const [y, z, c] of [
