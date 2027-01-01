@@ -1,6 +1,6 @@
 import * as O from './things.js';
 import { pop, rand, toast } from './base.js';
-import { hero, play } from './character.js';
+import { hero, play, player } from './character.js';
 import { cap } from './fleet.js';
 import { happened, quest, today } from './goals.js';
 import { level } from './level.js';
@@ -23,7 +23,7 @@ export const HARVEST_MS = 72e5;
 export const crewsBusy = () => game.things.filter((t) => t.up).length;
 export const BUILD_MS = [0, 6e5, 27e5];
 export const ready = (t) =>
-  PRODUCES[t.k] && t.p ? Math.min(4 + (t.l || 1), Math.floor((clock() - t.p) / HARVEST_MS)) : 0;
+  PRODUCES[t.k] && t.p ? Math.min(4 * (t.l || 1) + 1, Math.floor(((clock() - t.p) / HARVEST_MS) * (t.l || 1))) : 0;
 export function works(t) {
   const d = O.T_[t.k],
     f = d.f;
@@ -47,6 +47,7 @@ export function inaugurate(t) {
   burst(t.x, t.y + 5, t.z, 60, ['#ffd24a', '#fff', game.co[1]], 13, 0.7);
   chime(3);
   play(hero, 'Cheer', 1);
+  player.busy = 1.6;
   pop('xp', '+10');
   toast(PHR('{0}: level {1}!', O.T_[t.k].n, t.l));
   level();
@@ -61,7 +62,8 @@ export function reap(t) {
   save();
   playSound('put');
   burst(t.x, t.y + 4, t.z, 18, [O.MATS[m][1], '#fff'], 7, 0.5);
-  pop(m, '+' + n);
+  pop(m, `+${n} (${game.mat[m]})`);
+  navigator.vibrate?.(12);
   happened('collect');
 }
 export function harvest(v, m) {
@@ -81,8 +83,10 @@ export function harvest(v, m) {
     0.6,
   );
   playSound(m === 'wood' ? 'put' : 'thud');
-  pop(m, '+1');
-  if (extra) pop('metal', '+1');
+  pop(m, `+1 (${game.mat[m]})`);
+  if (extra) pop('metal', `+1 (${game.mat.metal})`);
+  navigator.vibrate?.(12);
+  v.s *= 0.86;
   happened(m);
 }
 export function water(t) {

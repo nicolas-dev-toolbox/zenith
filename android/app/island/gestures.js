@@ -1,16 +1,18 @@
+import * as X from './gfx.js';
 import * as HL from './hall.js';
 import * as O from './things.js';
 import * as T from 'three';
+import { toast } from './base.js';
 import { around, doIt, floorAt, player } from './character.js';
 import { SIZE, height } from './gfx.js';
 import { quest } from './goals.js';
 import { now } from './now.js';
 import { closeSheet, place } from './panels.js';
 import { ALT, signal } from './parcels.js';
-import { heavy, radiusOf, seat, sync } from './placed.js';
+import { heavy, radiusOf, seat, solidT, sync } from './placed.js';
 import { plantAll } from './plants.js';
 import { game, save } from './saved.js';
-import { endStroke, keep, ring, ring2, stroke, undo } from './shaping.js';
+import { endStroke, keep, ring, ring2, snapshot, stroke, undo, undoUi } from './shaping.js';
 import { sound } from './sounds.js';
 import { alt, camera, canvas, eye, scene } from './stage.js';
 
@@ -97,8 +99,29 @@ export const two = () => {
     y: (a.y + b.y) / 2,
   };
 };
+/** To the nearest half metre: fences and lamps line up. */
+export const half = (v) => Math.round(v * 2) / 2;
+/** Can this stand here? Not on the runway, not in another building, not in the sea unless made for it. */
+export function allowed(t) {
+  const d = O.T_[t.k],
+    h = height(t.x, t.z),
+    r = radiusOf(t);
+  if (d.water ? h > -1 : d.shore ? h < -1.5 || h > 2.6 : h < 0.9) return false;
+  if (!d.water)
+    for (let i = 0; i < 8; i++)
+      if (X.mask(t.x + Math.cos(i * 0.785) * r * 0.8, t.z + Math.sin(i * 0.785) * r * 0.8, 0) > 60) return false;
+  return !game.things.some(
+    (o) =>
+      o !== t &&
+      o.b !== t.b &&
+      solidT(o) &&
+      Math.hypot(o.x - t.x, o.z - t.z) < (radiusOf(o) + r) * (r < 3 ? 0.55 : 0.75),
+  );
+}
 export const grab = (t, p) => {
   const g = ground(p);
+  now.before = snapshot(heavy(t));
+  now.from = { x: t.x, z: t.z };
   now.mode = 'move';
   now.drag = p;
   now.pinch = g
@@ -225,8 +248,13 @@ export const tilt = (dy) => {
 export function carry(o) {
   const g = ground(o);
   if (g) {
-    now.sel.x = Math.max(-210, Math.min(210, g.x + now.pinch.dx));
-    now.sel.z = Math.max(-210, Math.min(210, g.z + now.pinch.dz));
+    now.sel.x = half(Math.max(-210, Math.min(210, g.x + now.pinch.dx)));
+    now.sel.z = half(Math.max(-210, Math.min(210, g.z + now.pinch.dz)));
+    const ok = allowed(now.sel);
+    ring.visible = true;
+    ring.material.color.set(ok ? '#7dffb0' : '#ff5a4a');
+    ring.position.set(now.sel.x, Math.max(0.2, height(now.sel.x, now.sel.z)) + 0.4, now.sel.z);
+    ring.scale.setScalar(radiusOf(now.sel) + 0.6);
     sync(false);
   }
 }
@@ -237,9 +265,15 @@ export const up = (e) => {
   if (now.mode === 'brush' && !fingers.size) endStroke();
   if (now.mode === 'move') {
     now.drag = null;
-    if (heavy(now.sel)) {
-      keep();
-      seat(now.sel);
+    ring.visible = false;
+    ring.material.color.set('#ffffff');
+    if (!allowed(now.sel)) {
+      Object.assign(now.sel, now.from);
+      toast('Not here: the place is taken');
+    } else if (now.sel.x !== now.from.x || now.sel.z !== now.from.z) {
+      keep(now.before);
+      if (heavy(now.sel)) seat(now.sel);
+      navigator.vibrate?.(12);
     }
     sync();
     plantAll();
@@ -427,5 +461,6 @@ export function select(t, stay) {
   }
   sync(false);
   place();
+  undoUi();
 }
 /* Shaping the land */

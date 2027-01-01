@@ -2,6 +2,7 @@ import * as O from './things.js';
 import * as T from 'three';
 import * as X from './gfx.js';
 import { COL, TAU } from './base.js';
+import { hangBoards } from './boards.js';
 import { H, M, N, SIZE, STEP, U, height, smooth } from './gfx.js';
 import { expose } from './models.js';
 import { EXPO } from './museum.js';
@@ -28,13 +29,13 @@ export function sync(ao = true) {
     const k = t.k + '@' + (t.l || 1);
     let g = groups[k];
     if (!g) {
-      g = groups[k] = inst(geo(t.k, t.l || 1), X.thingMat, 60);
+      g = groups[k] = inst(geo(t.k, t.l || 1), X.thingMat, 200);
       g.setColorAt(0, tint.set('#fff'));
       g.count = 0;
       g.list = [];
     }
     if (!g.count) g.list = [];
-    if (g.count >= 60) continue;
+    if (g.count >= 200) continue;
     t.y = groundOf(t);
     dummy.position.set(t.x, t.y, t.z);
     dummy.rotation.set(0, t.r || 0, 0);
@@ -93,6 +94,7 @@ export function sync(ao = true) {
     U.uLamps.value[i].set(l ? l.x : 0, l ? l.y : -99, l ? l.z : 0, l ? l.p : 0);
   }
   garland();
+  hangBoards();
   expose();
   renderer.shadowMap.needsUpdate = true;
 }

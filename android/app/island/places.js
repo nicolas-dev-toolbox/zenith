@@ -1,8 +1,9 @@
 /* The buildings of the island: each thing to do has one place, with its sign, its door and its page. */
 import * as O from './things.js';
 import * as X from './gfx.js';
+import { MANY, caught } from './balloons.js';
 import { $, escapeText, toast } from './base.js';
-import { player } from './character.js';
+import { enterHall, player } from './character.js';
 import { cap } from './fleet.js';
 import { inFlight } from './flights.js';
 import { height } from './gfx.js';
@@ -93,11 +94,13 @@ export function raisePlaces() {
   }
 }
 
-/* The door: a short fade, then the page. */
+/* Two of them have a real room to walk in; its board opens the same page. */
+const ROOMS = { cards: 1, museum: 1 };
+/* The door: a short fade, then the room or the page. */
 export function enter(p) {
   $('fade').classList.add('on');
   setTimeout(() => {
-    if (now.running && !now.sheet) panel(p.page);
+    if (now.running && !now.sheet) ROOMS[p.page] ? enterHall(p.page === 'museum') : panel(p.page);
     $('fade').classList.remove('on');
   }, 420);
 }
@@ -155,6 +158,7 @@ PANELS.tower = () =>
       'data-p="flights"',
     ) +
     row('circuits', 'Circuits', 'Times and medals', 'data-p="circuits"') +
+    `<div class="go">${svg('games')}<span><b>Balloons of the day</b><small>${PHR('Fly into them: {0} of {1}', caught().length, MANY)}</small></span></div>` +
     row('undo', 'Redraw the runway', 'Drag from one end to the other', 'id="pr"')
   }<h3>Cities<small> ${PHR('{0} of {1}', game.link.length, O.CITIES.length)}</small></h3><div class="ci">${O.CITIES.map(
     (v) => `<span class="${game.link.includes(v[0]) ? 'on' : ''}">${v[0]}</span>`,

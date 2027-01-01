@@ -9,8 +9,10 @@ import { now } from './now.js';
 import { host } from './page.js';
 import { closeSheet, draw, panel, up } from './panels.js';
 import { game, save, write } from './saved.js';
-import { start } from './start.js';
+import { comeBack, start } from './start.js';
 
+/* When the island was last looked at: after that, a new day may have begun. */
+let leftAt = 0;
 let ready = null,
   onLeave = () => {},
   writing = 0;
@@ -30,15 +32,21 @@ function run() {
   requestAnimationFrame(tick);
   clearInterval(writing);
   writing = setInterval(write, 4000);
-  now.audio?.resume();
+  if (!now.mute) now.audio?.resume();
 }
 function pause() {
+  leftAt = Date.now();
   now.running = false;
   clearInterval(writing);
   write();
   now.audio?.suspend();
   shareMine();
 }
+document.addEventListener('visibilitychange', () => {
+  if (host.hidden) return;
+  if (document.hidden) leftAt = Date.now();
+  else if (leftAt) comeBack(leftAt);
+});
 /** Shows the island. left: called when the player goes back to the app; friend: whose island to visit at once. */
 export async function open(left, friend) {
   onLeave = left;
@@ -53,6 +61,7 @@ export async function open(left, friend) {
     checkFleet();
     growWithLevel();
     dropPresents();
+    if (leftAt) comeBack(leftAt);
   }
   level();
   if (now.sheet) draw();
@@ -69,6 +78,8 @@ export function leave(request) {
 /** Back key: one level up, then asks before leaving; pressed again there, it leaves. */
 export function back() {
   if (host.hidden) return false;
+  /* A reward to choose stays there until it is chosen. */
+  if (now.mustChoose) return true;
   if (!$('gift').hidden) $('gift').hidden = true;
   else if (now.sheet === 'quit') leave();
   else if (now.sheet) up() || closeSheet();

@@ -52,6 +52,7 @@ export function send(k, v) {
     d: tripTime(k, v),
   };
   save();
+  remindMe();
   closeSheet();
   expose();
   happened('route');
@@ -62,12 +63,32 @@ export function send(k, v) {
   todo();
   follow(k);
 }
+/** A message when the next aircraft is back, if the player asked for it. Nothing at night. */
+export function remindMe() {
+  if (!window.N?.remind) return;
+  const next = Object.keys(game.line)
+    .filter((k) => EXPO[k] && !back(k))
+    .sort((a, b) => game.line[a].t + game.line[a].d - game.line[b].t - game.line[b].d)[0];
+  if (!game.bell || !next) return window.N.remind(0, '', '');
+  const l = game.line[next],
+    at = new Date(l.t + l.d);
+  if (at.getHours() >= 21 || at.getHours() < 9) {
+    if (at.getHours() >= 21) at.setDate(at.getDate() + 1);
+    at.setHours(9, 0, 0, 0);
+  }
+  window.N.remind(
+    at.getTime(),
+    PHR('{0} is back from {1}', EXPO[next].n, l.to),
+    'Something is waiting to be unloaded on your island.',
+  );
+}
 export const back = (k) => game.line[k] && clock() >= game.line[k].t + game.line[k].d;
 export function unload(k) {
   const l = game.line[k],
     v = O.CITIES.find((v) => v[0] === l.to);
   if (!back(k)) return;
   delete game.line[k];
+  remindMe();
   const first = !game.link.includes(l.to);
   {
     const x = first ? 20 : 5 + Math.min(5, (distanceTo(v) / 500) | 0);
@@ -81,19 +102,21 @@ export function unload(k) {
   happened('back');
   const far = distanceTo(v),
     g = {
-      mats: someMaterials(3 + Math.min(5, (far / 500) | 0)),
+      mats: someMaterials(cargo(k, v)),
     };
   if (first || rand() < 0.45) g.item = v[3 + ((rand() * 2) | 0)];
   else if (rand() < 0.5) g.part = nextPart();
   else g.sty = nextSty();
   gift(first ? PHR('{0}: linked to your island!', l.to) : PHR('Back from {0}', l.to), g);
 }
+/** Materials brought back: the longer the trip, the more there are. */
+export const cargo = (k, v) => Math.min(24, 3 + Math.round((tripTime(k, v) / 36e5) * 0.8));
 /* What a route brings, told before leaving. */
 export const pays = (v) => {
   const n = Math.min(5, (distanceTo(v) / 500) | 0),
     lk = game.link.includes(v[0]),
     it = [v[3], v[4]].filter((k) => O.T_[k]);
-  return `<div class="win"><b>What it brings back</b><div class="ms">${icon('wood')}${icon('stone')}${icon('metal')}<span>${PHR('{0} materials', 3 + n)}</span><span>${icon('xp')}+${lk ? 5 + n : 20}</span></div><p>${lk ? 'And one chance in two of a souvenir:' : 'First time: a souvenir for sure:'}</p><div class="so">${it.map((k) => `<span><img src="${thumbnail(k)}" alt="">${O.T_[k].n}<em style="color:${O.RC[O.T_[k].r]}">${O.RAR[O.T_[k].r]}</em></span>`).join('<i>or</i>')}</div>${lk ? '<p class="nt">Otherwise, a museum part or a paint.</p>' : ''}</div>`;
+  return `<div class="win"><b>What it brings back</b><div class="ms">${icon('wood')}${icon('stone')}${icon('metal')}<span>${PHR('{0} materials', cargo(now.current, v))}</span><span>${icon('xp')}+${lk ? 5 + n : 20}</span></div><p>${lk ? 'And one chance in two of a souvenir:' : 'First time: a souvenir for sure:'}</p><div class="so">${it.map((k) => `<span><img src="${thumbnail(k)}" alt="">${O.T_[k].n}<em style="color:${O.RT[O.T_[k].r]}">${O.RAR[O.T_[k].r]}</em></span>`).join('<i>or</i>')}</div>${lk ? '<p class="nt">Otherwise, a museum part or a paint.</p>' : ''}</div>`;
 };
 PANELS.routes = () => {
   const W = O.CITIES.map((v, i) => ({

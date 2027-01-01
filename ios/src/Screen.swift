@@ -117,6 +117,7 @@ final class Screen: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScri
             do { try Backup.createKey(s0).write(to: u); socket = u; let p = UIDocumentPickerViewController(forExporting: [u], asCopy: true); p.delegate = self; present(p, animated: true) } catch { saysAloud("Copy not saved") }
         case "openBackup": socket = nil; let p = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .text, .data], asCopy: true); p.delegate = self; present(p, animated: true)
         case "open": if let u = URL(string: s0), u.scheme == "https" { UIApplication.shared.open(u) }
+        case "remind": Notices.later(at: a.first.flatMap { ($0 as? NSNumber)?.doubleValue } ?? 0, titleOf: a.count > 1 ? txt(a[1]) : "", body: a.count > 2 ? txt(a[2]) : "")
         case "testNotif": Notices.send(id: "exemple", titleOf: Lang.t("Example: New! Airbus A380"), body: Lang.t("You will see its photo, its route and how far from you it passes."))
         default: break
         }

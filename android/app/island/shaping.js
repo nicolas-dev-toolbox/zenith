@@ -2,7 +2,7 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { $, TAU, rand, toast } from './base.js';
 import { switchView } from './character.js';
-import { ground } from './gestures.js';
+import { ground, select } from './gestures.js';
 import { H, M, N, SIZE, STEP, height, smooth } from './gfx.js';
 import { quest } from './goals.js';
 import { now } from './now.js';
@@ -27,25 +27,47 @@ export const TOOLS = [
 export const history = [];
 now.lastPoint = null;
 now.runwayStart = null;
-export function keep() {
-  history.push([H.slice(), M.slice(), [...game.run]]);
-  if (history.length > 6) history.shift();
-  $('undo').disabled = false;
+/** The island as it is now. land: its ground too, when it is about to change. */
+export const snapshot = (land) => ({
+  H: land && H.slice(),
+  M: land && M.slice(),
+  run: [...game.run],
+  things: game.things.map((t) => ({ ...t })),
+  inv: { ...game.inv },
+});
+export function keep(before = snapshot(true)) {
+  history.push(before);
+  if (history.length > 10) history.shift();
+  undoUi();
+}
+/** Undo is there whenever the island is being arranged. */
+export function undoUi() {
+  $('undo').hidden = now.view !== 'above' || !!now.flight || !!now.guest || !!(now.sheet && now.sheet !== 'terrain');
+  $('undo').disabled = !history.length;
 }
 export function undo(silent) {
   const h = history.pop();
   if (!h) return;
-  H.set(h[0]);
-  M.set(h[1]);
-  game.run = h[2];
-  X.touchLand();
-  X.touchMask();
+  if (h.H) {
+    H.set(h.H);
+    M.set(h.M);
+    X.touchLand();
+    X.touchMask();
+  }
+  game.run = h.run;
+  if (now.sel) select(null);
+  /* Works, harvests and growth go on: only places come back. */
+  const live = new Map(game.things.map((t) => [t.k + t.b, t]));
+  game.things = h.things.map((t) => ({ ...t, ...pickLive(live.get(t.k + t.b)) }));
+  game.inv = h.inv;
+  for (const k in h.paid) game.mat[k] = (game.mat[k] || 0) + h.paid[k];
   sync();
   plantAll();
   save();
-  $('undo').disabled = !history.length;
+  undoUi();
   if (!silent) toast('Undone');
 }
+const pickLive = (t) => (t ? { l: t.l, up: t.up, p: t.p, w: t.w, e: t.e, pk: t.pk } : {});
 export function stroke(p, first) {
   const g = ground(p, now.tool !== 'up');
   if (!g || Math.abs(g.x) > 214 || Math.abs(g.z) > 214) return;

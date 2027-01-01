@@ -5,7 +5,7 @@ import { button, svg } from './icons.js';
 import { pic } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
-import { panel } from './panels.js';
+import { panel, segments } from './panels.js';
 import { back, clock, distanceTo, durationText, home, mapPoint } from './routes.js';
 import { game } from './saved.js';
 import { PANELS } from './sheets.js';
@@ -100,13 +100,25 @@ const line = (k, on) =>
   `<div class="mr fo ${on ? 'on' : ''}"><button class="mp" data-fo="${k}">${pic(k)}<span><b>${escapeText(EXPO[k].n)}</b><small data-st="${k}"></small><small data-km="${k}"></small></span></button><div class="trk"><i data-pg="${k}"></i><em></em></div><div class="tn"><span>${escapeText(game.name)}</span><span>${game.line[k].to}</span><span>${escapeText(game.name)}</span></div>${
     back(k) ? `<div class="ac">${button('unload', 'Unload', `data-un="${k}"`)}</div>` : ''
   }</div>`;
+/* Off until the player asks for it. */
+const bell = () =>
+  window.N?.remind
+    ? `<h3>Tell me when an aircraft is back</h3>${segments(
+        'bell',
+        [
+          [1, 'On'],
+          [0, 'Off'],
+        ],
+        game.bell ? 1 : 0,
+      )}`
+    : '';
 PANELS.flights = () => {
   const all = inFlight(),
     k = followed();
   setTimeout(move);
   if (!k)
     return `<h2>${svg('send')}Flights</h2><p>No aircraft is away. Send one to a city from your fleet.</p><button class="btn alt" data-p="cards">Hangar</button>`;
-  return `<h2>${svg('send')}Flights</h2>${map(all, k)}${all.map((q) => line(q, q === k)).join('')}`;
+  return `<h2>${svg('send')}Flights</h2>${map(all, k)}${all.map((q) => line(q, q === k)).join('')}${bell()}`;
 };
 /* Only what changes is written again: the page does not jump under the finger. */
 let landed = '';

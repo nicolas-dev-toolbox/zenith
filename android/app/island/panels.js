@@ -2,14 +2,14 @@ import * as O from './things.js';
 import * as T from 'three';
 import * as X from './gfx.js';
 import { repair } from './accidents.js';
-import { $, COL, TAU, icon, pick, rand, toast } from './base.js';
-import { cut, enterHall, player, stick, switchView } from './character.js';
+import { $, COL, icon, pick, rand, toast } from './base.js';
+import { cut, enterHall, leaveHall, player, stick, switchView } from './character.js';
 import { race } from './circuits.js';
 import { cap, deploy, styleOf } from './fleet.js';
 import { takeoff } from './flight.js';
 import { flightsClick } from './flights.js';
 import { APP_PAGES } from './games.js';
-import { select } from './gestures.js';
+import { allowed, half, select } from './gestures.js';
 import { height } from './gfx.js';
 import { brief, dayGift, happened, quest, today, todo } from './goals.js';
 import { guestClick } from './guest.js';
@@ -31,9 +31,9 @@ import { plantAll } from './plants.js';
 import { quality } from './quality.js';
 import { MILESTONES, choose, ownsStyle } from './rewards.js';
 import { rivalsClick } from './rivals.js';
-import { clock, durationText, send, unload } from './routes.js';
+import { clock, durationText, remindMe, send, unload } from './routes.js';
 import { KEY, game, save } from './saved.js';
-import { TOOLS, extend, keep, undo } from './shaping.js';
+import { TOOLS, extend, keep, snapshot, undo, undoUi } from './shaping.js';
 import { PANELS } from './sheets.js';
 import { chime, playSound, sound } from './sounds.js';
 import { eye, slope } from './stage.js';
@@ -115,11 +115,24 @@ export const COL2 = [
   '#7cc3ea',
   '#ffffff',
   '#54616b',
+  '#c9d3da',
+  '#a9b4bb',
+  '#f6f1e7',
+  '#24305e',
+];
+/* Ready-made airlines: fuselage, tail, stripe, name. */
+export const LIVERIES = [
+  ['#ffffff', '#0f4c81', '#ffd166', '#0f4c81'],
+  ['#f6f1e7', '#a8233a', '#123440', '#123440'],
+  ['#ffffff', '#0e7c86', '#a9cf7a', '#0e7c86'],
+  ['#ffd166', '#e8513c', '#ffffff', '#a8233a'],
+  ['#24305e', '#ff8a3d', '#ffffff', '#ffffff'],
+  ['#ffffff', '#8b45c9', '#f3a9c5', '#8b45c9'],
 ];
 export const styleRows = (K) =>
   K.map(
     (k) =>
-      `<h3>${STYLES[k][0]} <small>${STYLES[k][1][styleOf(k)][0]}</small></h3><div class="sl" data-sl="${k}">${STYLES[k][1].map((o, i) => (ownsStyle(k, i) ? `<button data-i="${i}" class="${styleOf(k) === i ? 'on' : ''}"><i style="background:${swatch(o[2])}"></i>${o[0]}</button>` : `<button data-i="${i}" class="lo"><i style="background:${swatch(o[2])}"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></svg></i>${o[0]}<em style="color:${O.RC[o[1]]}">${O.RAR[o[1]]}</em></button>`)).join('')}</div>`,
+      `<h3>${STYLES[k][0]} <small>${STYLES[k][1][styleOf(k)][0]}</small></h3><div class="sl" data-sl="${k}">${STYLES[k][1].map((o, i) => (ownsStyle(k, i) ? `<button data-i="${i}" class="${styleOf(k) === i ? 'on' : ''}"><i style="background:${swatch(o[2])}"></i>${o[0]}</button>` : `<button data-i="${i}" class="lo"><i style="background:${swatch(o[2])}"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></svg></i>${o[0]}<em style="color:${O.RT[o[1]]}">${O.RAR[o[1]]}</em></button>`)).join('')}</div>`,
   ).join('');
 /* The four tables of the workshop. */
 export const workshopTabs = (on) =>
@@ -163,7 +176,7 @@ Object.assign(PANELS, {
     }`;
   },
   mixes: () =>
-    `<h2>${svg('build')}Workshop</h2>${workshopTabs('mixes')}<p style="margin-top:12px">Put two objects from your chest together. Some pairs make a new one, found nowhere else.</p><p>${PHR('{0} found of {1}.', game.found.length, O.SECRETS.length)}</p><div class="mx"><button data-m="0">${slot(0)}</button><span>+</span><button data-m="1">${slot(1)}</button><button class="btn" id="mgo" ${now.mixing[0] && now.mixing[1] ? '' : 'disabled'}>Mix</button></div><div class="ch">${Object.keys(
+    `<h2>${svg('build')}Workshop</h2>${workshopTabs('mixes')}<p style="margin-top:12px">Put two objects from your chest together. Some pairs make a new one.</p><p>${PHR('{0} found of {1}.', game.found.length, O.SECRETS.length)}</p><div class="mx"><button data-m="0">${slot(0)}</button><span>+</span><button data-m="1">${slot(1)}</button><button class="btn" id="mgo" ${now.mixing[0] && now.mixing[1] ? '' : 'disabled'}>Mix</button></div><div class="ch">${Object.keys(
       game.inv,
     )
       .filter((k) => game.inv[k] > 0 && O.T_[k])
@@ -172,7 +185,7 @@ Object.assign(PANELS, {
   terrain: () =>
     `${workshopTabs('terrain')}<div class="tl">${TOOLS.map((t) => `<button data-tool="${t[0]}" class="${now.tool === t[0] ? 'on' : ''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('')}</div><div class="rw"><label for="bs">Size</label><input id="bs" type="range" min="5" max="34" value="${now.bsize}"></div>`,
   brand: () =>
-    `<h2>${game.cn ? 'My livery' : 'Create your airline'}</h2><label class="nm">Its name<input id="cn" maxlength="14" autocomplete="off" placeholder="Your choice"></label>${['Fuselage', 'Tail', 'Stripe', 'Name'].map((n, i) => `<h3>${n}</h3><div class="sw" data-s="k${i}">${COL2.map((c, q) => `<button data-v="${q}" class="${c === game.co[i] ? 'on' : ''}" style="--c:${c}" aria-label="${PHR('Colour {0}', q + 1)}"></button>`).join('')}<label class="cp" style="--c:${COL2.includes(game.co[i]) ? 'conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)' : game.co[i]}"><input type="color" data-k="${i}" value="${game.co[i]}" aria-label="Any colour"></label></div>`).join('')}<p class="nt">Your colours dress the fleet, your uniform, the hangar and the tower. You can change everything later.</p><button class="btn" id="cok">This is my airline</button>`,
+    `<h2>${game.cn ? 'My livery' : 'Create your airline'}</h2><label class="nm">Its name<input id="cn" maxlength="14" autocomplete="off" placeholder="Your choice"></label><h3>Ready-made</h3><div class="rm">${LIVERIES.map((c, i) => `<button data-co="${i}" class="${c.join() === game.co.join() ? 'on' : ''}" aria-label="${PHR('Colours {0}', i + 1)}">${c.map((q) => `<i style="background:${q}"></i>`).join('')}</button>`).join('')}</div><button class="btn alt ic" id="any">${svg('paint')}Surprise me</button>${['Fuselage', 'Tail', 'Stripe', 'Name'].map((n, i) => `<h3>${n}</h3><div class="sw" data-s="k${i}">${COL2.map((c, q) => `<button data-v="${q}" class="${c === game.co[i] ? 'on' : ''}" style="--c:${c}" aria-label="${PHR('Colour {0}', q + 1)}"></button>`).join('')}<label class="cp" style="--c:${COL2.includes(game.co[i]) ? 'conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)' : game.co[i]}"><input type="color" data-k="${i}" value="${game.co[i]}" aria-label="Any colour"></label></div>`).join('')}<p class="nt">Your colours dress the fleet, your uniform, the hangar and the tower. You can change everything later.</p><button class="btn" id="cok">This is my airline</button>`,
   settings: () =>
     `<h2>Settings</h2><h3>Sound</h3>${segments(
       'son',
@@ -181,6 +194,13 @@ Object.assign(PANELS, {
         [0, 'Off'],
       ],
       now.mute ? 0 : 1,
+    )}<h3>Music</h3>${segments(
+      'song',
+      [
+        [1, 'On'],
+        [0, 'Off'],
+      ],
+      game.song === 0 ? 0 : 1,
     )}<h3>In flight, pushing the stick up</h3>${segments(
       'inv',
       [
@@ -278,7 +298,7 @@ export function panel(k) {
   $('sheet').className =
     k === 'terrain' ? 'low' : ['build', 'mixes', 'upgrades', 'brand', 'quit', 'aircraft'].includes(k) ? '' : 'tall';
   $('sheet').scrollTop = 0;
-  $('undo').hidden = k !== 'terrain';
+  undoUi();
   todo();
 }
 export function draw() {
@@ -295,7 +315,7 @@ export function closeSheet() {
   if (cr) expose();
   now.tool = null;
   $('sheet').hidden = true;
-  $('undo').hidden = true;
+  undoUi();
   if (game.mat) todo();
 }
 $('undo').onclick = () => undo();
@@ -377,8 +397,24 @@ function choiceClick(d, g) {
     save();
     return keepY();
   }
+  if (s === 'bell') {
+    game.bell = +v;
+    if (game.bell) window.N.askNotif?.();
+    save();
+    remindMe();
+    draw();
+    return;
+  }
+  if (s === 'song') {
+    game.song = +v;
+    save();
+    draw();
+    return;
+  }
   if (s === 'son') {
     now.mute = v === '0';
+    game.mute = now.mute ? 1 : 0;
+    save();
     if (now.audio) now.mute ? now.audio.suspend() : now.audio.resume();
     else sound();
     return keepY();
@@ -394,6 +430,8 @@ function choiceClick(d, g) {
     company();
   } else if (s === 'ql') {
     now.forced = +v >= 0;
+    game.ql = +v;
+    save();
     if (now.forced) quality(+v);
   }
   save();
@@ -514,7 +552,8 @@ export function blend() {
     item: r[2],
   });
 }
-export function put(k) {
+/** near: a place to start from, with the angle and the colour of the one just placed. */
+export function put(k, near) {
   const d0 = O.T_[k];
   if (!(game.inv[k] > 0)) {
     if (!d0.f) return toast('To find: parcels, cities or mixes');
@@ -522,8 +561,10 @@ export function put(k) {
   }
   if (game.things.filter((t) => !t.pk).length >= cap('obj'))
     return toast('The island is full: put an object away, or enlarge it');
+  const before = snapshot(d0.rad > 3);
   if (game.inv[k] > 0) game.inv[k]--;
   else {
+    before.paid = d0.f;
     pay(d0.f);
     happened('craft');
   }
@@ -549,26 +590,28 @@ export function put(k) {
       break;
     }
   }
+  if (near) [x, z] = [near.x, near.z];
   const t = {
     k,
     l: 1,
-    x,
-    z,
-    r: rand() * TAU,
-    c: ['pad', 'helipad'].includes(k)
-      ? 0
-      : ['hangar', 'tower', 'workshop', 'tanker', 'flag'].includes(k)
-        ? 12
-        : pick([14, 15, 16, 17, 12]),
+    x: half(x),
+    z: half(z),
+    /* Straight in front of the camera: two of them can be lined up. */
+    r: near ? near.r : Math.round(eye.yaw / EIGHTH) * EIGHTH,
+    c: near
+      ? near.c
+      : ['pad', 'helipad'].includes(k)
+        ? 0
+        : ['hangar', 'tower', 'workshop', 'tanker', 'flag'].includes(k)
+          ? 12
+          : pick([14, 15, 16, 17, 12]),
     b: Date.now(),
   };
   if (PRODUCES[k]) t.p = clock();
   game.seen[k] = 1;
   game.things.push(t);
-  if (heavy(t)) {
-    keep();
-    seat(t);
-  }
+  keep(before);
+  if (heavy(t)) seat(t);
   sync();
   plantAll();
   select(t);
@@ -579,6 +622,17 @@ export function put(k) {
   level();
   setTimeout(quest, 400);
 }
+const EIGHTH = Math.PI / 4;
+/* One more beside the one just placed, in the same line; or the next free spot. */
+function another(t) {
+  const size = geo(t.k, t.l || 1).boundingBox,
+    w = size ? size.max.x - size.min.x : O.T_[t.k].rad * 2;
+  for (const s of [1, -1]) {
+    const q = { ...t, b: 0, x: half(t.x + Math.cos(t.r) * w * s), z: half(t.z - Math.sin(t.r) * w * s) };
+    if (allowed(q)) return put(t.k, q);
+  }
+  put(t.k);
+}
 export function place() {
   const t = now.sel;
   $('obj').hidden = !t;
@@ -586,7 +640,7 @@ export function place() {
   const d = O.T_[t.k],
     up = d.max && (t.l || 1) < d.max;
   $('obj').innerHTML =
-    `<div class="oh"><b>${d.n}${d.max ? ` <small>${PHR('Level {0}', t.l || 1)}</small>` : ''}</b><button class="btn" data-o="ok">Done</button></div>${swatches('c', COL, t.c || 0)}<div class="oa"><button data-o="l"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/></svg>Turn</button>${t.pk ? '<button data-o="av"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>Aircraft</button>' : ''}<button data-o="in"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/></svg>Put away</button>${t.k === 'sapling' && !t.w && (t.l || 1) < 3 ? '<button data-o="water"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Water it</button>' : ''}${t.up ? `<button class="no"><b>${clock() >= t.up ? 'Go and open it' : PHR('{0} left', durationText(t.up - clock()))}</b></button>` : up ? `<button data-o="up" ${can(d.f) ? '' : 'class="no"'}><svg viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 3h14"/></svg><span>Improve</span><span class="co">${cost(d.f)}</span></button>` : ''}${t.k === 'pad' && !t.pk ? `<button data-o="ex"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>${t.e ? 'Change' : 'Display'}</button>` : ''}</div><small>${t.k === 'pad' ? (t.e ? EXPO[t.e].n : 'Choose what you want to show there.') : t.k === 'sapling' ? ((t.l || 1) > 2 ? 'Full-grown: it bears fruit.' : t.w ? 'Watered. It will have grown tomorrow.' : 'Water it so that it grows tomorrow.') : t.k === 'lamp' ? 'Two lamps close together are joined by a string of lights.' : t.k === 'lighthouse' ? 'At night, it draws rarer parcels.' : 'Drag the object to move it.'}</small>`;
+    `<div class="oh"><b>${d.n}${d.max ? ` <small>${PHR('Level {0}', t.l || 1)}</small>` : ''}</b><span class="ac">${!t.pk && !t.e && (can(d.f || { wood: 1e9 }) || game.inv[t.k] > 0) ? '<button class="btn alt" data-o="more">Another</button>' : ''}<button class="btn" data-o="ok">Done</button></span></div>${swatches('c', COL, t.c || 0)}<div class="oa"><button data-o="l"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 20v-5h5"/></svg>Turn</button>${t.pk ? '<button data-o="av"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>Aircraft</button>' : ''}<button data-o="in"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/></svg>Put away</button>${t.k === 'sapling' && !t.w && (t.l || 1) < 3 ? '<button data-o="water"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Water it</button>' : ''}${t.up ? `<button class="no"><b>${clock() >= t.up ? 'Go and open it' : PHR('{0} left', durationText(t.up - clock()))}</b></button>` : up ? `<button data-o="up" ${can(d.f) ? '' : 'class="no"'}><svg viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 3h14"/></svg><span>Improve</span><span class="co">${cost(d.f)}</span></button>` : ''}${t.k === 'pad' && !t.pk ? `<button data-o="ex"><svg viewBox="0 0 24 24"><path d="M3 13l18-8-6 16-3-6z"/></svg>${t.e ? 'Change' : 'Display'}</button>` : ''}</div><small>${t.k === 'pad' ? (t.e ? EXPO[t.e].n : 'Choose what you want to show there.') : t.k === 'sapling' ? ((t.l || 1) > 2 ? 'Full-grown: it bears fruit.' : t.w ? 'Watered. It will have grown tomorrow.' : 'Water it so that it grows tomorrow.') : t.k === 'lamp' ? 'Two lamps close together are joined by a string of lights.' : t.k === 'lighthouse' ? 'At night, it draws rarer parcels.' : 'Drag the object to move it.'}</small>`;
 }
 $('obj').onclick = (e) => {
   const b = e.target.closest('button'),
@@ -627,8 +681,11 @@ $('obj').onclick = (e) => {
     now.spot = t;
     select(null);
     panel('display');
+  } else if (o === 'more') {
+    another(t);
   } else if (o === 'l') {
-    t.r = (t.r || 0) + Math.PI / 8;
+    keep(snapshot());
+    t.r = (Math.round((t.r || 0) / EIGHTH) + 1) * EIGHTH;
     sync(false);
     save();
   } else if (o === 'av') {
@@ -639,6 +696,7 @@ $('obj').onclick = (e) => {
     select(null);
     deploy(t.e);
   } else if (o === 'in') {
+    keep(snapshot());
     t.e = null;
     game.things.splice(game.things.indexOf(t), 1);
     game.inv[t.k] = (game.inv[t.k] || 0) + 1;
@@ -655,6 +713,7 @@ $('obj').onclick = (e) => {
 
 function flyClick(d) {
   if (d.go) {
+    if (now.view === 'hall') leaveHall();
     const k = d.go;
     if (!game.dmg?.[k]) {
       if (!game.fleet.includes(k) && !deploy(k)) return true;
@@ -700,11 +759,22 @@ function flyClick(d) {
   }
   return false;
 }
+/* Colours drawn at random, with a name that stays readable on the fuselage. */
+function surprise() {
+  const hull = pick(['#ffffff', '#f6f1e7', '#ffd166', '#7cc3ea', '#24305e', '#123440']),
+    dark = ['#24305e', '#123440'].includes(hull),
+    others = COL2.filter((c) => c !== hull);
+  return [hull, pick(others), pick(others), dark ? '#ffffff' : pick(['#123440', '#0f4c81', '#a8233a'])];
+}
 function airlineClick(d, b) {
   if (d.det) {
     now.current = d.det;
     look(now.current);
     panel('aircraft');
+    return true;
+  }
+  if (b.id === 'mw') {
+    enterHall(true);
     return true;
   }
   if (b.id === 'hl') {
@@ -713,6 +783,13 @@ function airlineClick(d, b) {
   }
   if (b.id === 'lv') {
     panel('brand');
+    return true;
+  }
+  if (d.co || b.id === 'any') {
+    game.co = d.co ? [...LIVERIES[d.co]] : surprise();
+    company();
+    save();
+    keepY();
     return true;
   }
   if (b.id === 'cok') {

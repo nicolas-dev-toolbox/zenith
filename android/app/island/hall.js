@@ -6,9 +6,11 @@ import { build, geometry } from './things.js';
 export const HALL = { x: 0, y: 60, z: 1500 },
   W = 74,
   L0 = 14,
-  L1 = -158,
   HT = 21,
   LAMPS = [];
+/* How far the room goes: the museum is shorter than the hangar. */
+export let L1 = -158;
+export const size = (end) => (L1 = end);
 /* What is parked: x, z, angle. The smallest near the door, on both sides of the aisle, each with the room it needs. */
 export const SPOTS = {};
 export function assignSpots(list) {
@@ -23,7 +25,7 @@ export function assignSpots(list) {
     edge[side] = z - r;
   }
 }
-const paint = (w, h, f) => {
+export const paint = (w, h, f) => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -199,7 +201,7 @@ function furnish(mk, g) {
     ['crate', 33.6, -96, 0.3, 1.1],
     ['barrel', -34, -108, 0, 0.6],
   ])
-    put(k, x, z, r, s);
+    if (z > L1 + 4) put(k, x, z, r, s);
   for (const [x, z, r] of [
     [-27, 5.9, 1.7],
     [-31.6, 2, 1.7],
@@ -209,7 +211,7 @@ function furnish(mk, g) {
   ])
     g.solid.push([x, z, r]);
 }
-export function hall(co, name) {
+export function hall(co, name, museum) {
   const g = new T.Group();
   g.position.set(HALL.x, HALL.y, HALL.z);
   g.items = {};
@@ -258,8 +260,38 @@ export function hall(co, name) {
   hangLamps(main, g);
   hangSigns(main, co, name, g);
   furnish(mk, g);
+  board(g, museum ? 'Machines' : 'Fleet');
   g.visible = false;
   return g;
+}
+/* The board near the door: it opens the list. */
+function board(g, name) {
+  const m = new T.Mesh(
+    new T.BoxGeometry(3.4, 2.1, 0.12),
+    new T.MeshLambertMaterial({
+      emissive: '#fff',
+      emissiveIntensity: 0.3,
+      map: paint(512, 320, (x, w, h) => {
+        x.fillStyle = '#123440';
+        x.fillRect(0, 0, w, h);
+        x.fillStyle = '#ffd45c';
+        x.font = '800 84px Gabarito,sans-serif';
+        x.textAlign = 'center';
+        x.fillText(name, w / 2, 116);
+        x.fillStyle = '#ffffff55';
+        for (let i = 0; i < 4; i++) x.fillRect(70, 160 + i * 36, w - 140 - (i % 2) * 90, 14);
+      }),
+    }),
+  );
+  m.material.emissiveMap = m.material.map;
+  m.position.set(-9, 2.1, 1.4);
+  m.rotation.y = 0.35;
+  g.add(m);
+  for (const s of [-1.4, 1.4]) {
+    const leg = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 1.2, 8), new T.MeshLambertMaterial({ color: '#3c474d' }));
+    leg.position.set(-9 + s * Math.cos(0.35), 0.6, 1.4 - s * Math.sin(0.35));
+    g.add(leg);
+  }
 }
 export function park(g, k, src, d, color) {
   const [x, z, a] = SPOTS[k],
@@ -284,7 +316,7 @@ export function park(g, k, src, d, color) {
       q.textAlign = 'center';
       q.textBaseline = 'middle';
       q.fillStyle = '#fffaf0';
-      q.fillText(d.n, 256, 50);
+      q.fillText(d.a ? `${d.n}, ${d.a}` : d.n, 256, 50, 500);
     }),
     w = Math.max(4.4, Math.min(8, r));
   flat(

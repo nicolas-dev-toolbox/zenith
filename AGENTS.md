@@ -23,6 +23,8 @@ android/app/          interface: classic scripts, one global per file, no framew
     page.js icons.js sheets.js       its own page (shadow DOM, island.css), pictures of the commands, panels
     visit.js cards.js read-model.js  opening and leaving, the collection seen from there, models of the app
     my-aircraft.js airline.js games.js circuits.js rivals.js   fleet, airline, games, timed circuits, friends
+    hints.js balloons.js             help for take-off and landing, balloons of the day
+    ambience.js boards.js folk.js    birds, steps and music; painted signs; requests and talk of the islanders
     places.js mado.js flights.js     the six buildings (one page each, never two ways to the same thing), the guide, aircraft sent away
     guest.js share.js                visiting a friend, presents; what friends receive of an island
     flight.js courses.js accidents.js motor.js                 flying, landing, crashes, engines
@@ -59,6 +61,7 @@ android/src/app/zenith/   Java shell
   Api Net Quota       allowed hosts, fallbacks, daily budgets of the free services
   Store Vault         data; keys encrypted with the phone's Keystore
   LiveModels Later ShareProvider Backup Alerts Route Lang Updater    models (downloaded when shown, then kept), sharing, backup, alerts, routes, translations, app update
+  Reminder            one message at a given time: an aircraft of the Island is back
   Widget              home screen widget: last pass, number of the day
 ios/                  Swift shell for iPhone, see below
 android/languages/    one file per translation, French included

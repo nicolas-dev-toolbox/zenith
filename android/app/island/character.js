@@ -2,12 +2,14 @@ import * as HL from './hall.js';
 import * as O from './things.js';
 import * as T from 'three';
 import { repair } from './accidents.js';
-import { $, onPress, pick, smooth1 } from './base.js';
+import { $, onPress, smooth1 } from './base.js';
 import { press } from './courses.js';
 import { land, lever, takeoff } from './flight.js';
+import { smallTalk, tellWish, wish } from './folk.js';
 import { select, tap } from './gestures.js';
 import { U, height } from './gfx.js';
-import { GOALS, done, goalNow, happened, nearest, talk, todo } from './goals.js';
+import { done, goalNow, happened, nearest, talk, todo } from './goals.js';
+import { threshold } from './hints.js';
 import { level } from './level.js';
 import { people } from './life.js';
 import { help } from './mado.js';
@@ -21,6 +23,7 @@ import { radiusOf, solidT, wall } from './placed.js';
 import { enter, placeOf } from './places.js';
 import { away, clock } from './routes.js';
 import { game } from './saved.js';
+import { history, undoUi } from './shaping.js';
 import { sound } from './sounds.js';
 import { alt, camera, eye, fovs, pointA, pointB, scene, slope } from './stage.js';
 import { job } from './surprises.js';
@@ -78,7 +81,10 @@ export function switchView(m) {
     eye.d = 30;
   }
   now.view = m;
+  /* What was arranged is settled once back on foot. */
+  if (m !== 'above') history.length = 0;
   hud();
+  undoUi();
 }
 export function hud() {
   const c = $('hud').classList;
@@ -284,6 +290,17 @@ export function around(all) {
     };
   if (now.view === 'hall') {
     add(0, HL.L0, 5, 'Go out', () => leaveHall(), '', 3);
+    if (!now.guest)
+      add(
+        -9,
+        4,
+        5,
+        now.museum ? 'List of the machines' : 'My fleet and my cards',
+        () => panel(now.museum ? 'museum' : 'cards'),
+        '',
+        2,
+        1,
+      );
     if (now.hangarRoom && !now.guest)
       for (const k in now.hangarRoom.items) {
         const h = now.hangarRoom.items[k],
@@ -323,24 +340,9 @@ export function chat(p) {
   p.a = Math.atan2(player.x - p.x, player.z - p.z);
   player.a = p.a + Math.PI;
   if (p.n === 'Mado' && !now.guest) return help();
-  const g = GOALS[game.ob],
-    q = g && g.who === p.n && g.say;
-  talk(
-    p.n,
-    q
-      ? g.say
-      : [
-          pick([
-            'What a view!',
-            'It is good to be here.',
-            PHR('I saw a plane from {0} go by.', pick(O.CITIES)[0]),
-            'Will you take us flying one of these days?',
-            'The sea is beautiful today.',
-            'I heard there is an old wreck around here.',
-            'Nice uniform!',
-          ]),
-        ],
-  );
+  const g = goalNow();
+  if (wish()?.who === p.n) return tellWish();
+  talk(p.n, g?.who === p.n && g.say ? g.say : [smallTalk()]);
 }
 export function doIt(a) {
   if (!a || player.busy) return;
@@ -359,16 +361,19 @@ onPress('do', () => {
   sound();
   doIt(now.nextAction);
 });
-export function enterHall() {
+/** museum: the room of the restored machines, otherwise the hangar of the fleet. */
+export function enterHall(museum) {
   if (now.flight) return;
   closeSheet();
+  HL.size(museum ? -74 : -158);
+  now.museum = !!museum;
   if (now.hangarRoom) {
     scene.remove(now.hangarRoom);
     now.hangarRoom = null;
   }
-  now.hangarRoom = HL.hall(game.co, game.cn || 'My airline');
+  now.hangarRoom = HL.hall(game.co, museum ? 'Museum' : game.cn || 'My airline', museum);
   scene.add(now.hangarRoom);
-  const parked = [...game.fleet.filter((k) => !away(k)), ...Object.keys(game.mus)];
+  const parked = museum ? Object.keys(game.mus) : game.fleet.filter((k) => !away(k));
   HL.assignSpots(parked.map((k) => [k, EXPO[k].e]));
   for (const k in HL.SPOTS) if (!shown[k]) fetchExpo(k);
   player.out = [player.x, player.z];
@@ -384,7 +389,7 @@ export function enterHall() {
   now.view = 'hall';
   hud();
   fade();
-  happened('hall');
+  if (!museum) happened('hall');
 }
 export function leaveHall() {
   const q = player.out || [0, 0],
@@ -455,7 +460,8 @@ export function spotNear(x, z) {
       Math.abs(Z1) < 214 &&
       height(X1, Z1) > 1 &&
       slope(X1, Z1) < 0.7 &&
-      !game.things.some((t) => solidT(t) && Math.hypot(t.x - X1, t.z - Z1) < radiusOf(t) * 0.75 + 0.6)
+      !game.things.some((t) => solidT(t) && Math.hypot(t.x - X1, t.z - Z1) < radiusOf(t) * 0.75 + 0.6) &&
+      ![...now.trees, ...now.rocks].some((v) => Math.hypot(v.x - X1, v.z - Z1) < 2.5)
     )
       return [X1, Z1];
   }
@@ -466,7 +472,13 @@ export const floorAt = (x, z) => {
   let h = height(x, z);
   for (const t of game.things) {
     const r = Math.hypot(t.x - x, t.z - z);
-    if (t.k === 'pier' && r < 7 && h < 1.2) h = Math.max(h, 1.15);
+    if (t.k === 'pier' && r < 19) {
+      const c = Math.cos(t.r || 0),
+        s = Math.sin(t.r || 0),
+        u = (x - t.x) * c - (z - t.z) * s,
+        v = (x - t.x) * s + (z - t.z) * c;
+      if (Math.abs(u) < 1.5 && v > -0.6 && v < 17.3) h = Math.max(h, 1.15);
+    }
     if (t.k === 'pad' && r < radiusOf(t)) h = Math.max(h, t.y + 0.5);
   }
   return h;
@@ -546,6 +558,7 @@ export function walk(dt) {
   if (player.v > 1 && !player.free) {
     const d = Math.atan2(Math.sin(player.a + Math.PI - player.cy), Math.cos(player.a + Math.PI - player.cy));
     if (Math.abs(d) < 2.5) player.cy += d * (1 - Math.exp((-dt * 1.15 * player.v) / 9));
+    player.cp = smooth1(player.cp, 0.3, 0.5, dt);
   }
 }
 export const ORIGIN = new T.Vector3();
@@ -638,12 +651,8 @@ export function guideTo() {
   return g && g.m ? g.m() : null;
 }
 export const runEnd = () => {
-  const r = game.run;
-  return {
-    x: r[0],
-    z: r[1],
-    y: height(r[0], r[1]) + 4,
-  };
+  const e = now.flight?.gate || threshold(now.flight ? now.flight.p.m.position : player);
+  return { x: e.x, z: e.z, y: e.y + 4 };
 };
 export function compass(t) {
   const g = guideTo(),
@@ -678,6 +687,8 @@ export function compass(t) {
     x *= k;
     y *= k;
   } else y -= 52;
+  /* Never over the buttons of the right-hand column. */
+  if (Hh / 2 + y < 270) x = Math.min(x, W / 2 - 118);
   el.style.transform = `translate(${W / 2 + x}px,${Hh / 2 + y}px) translate(-50%,-50%)`;
   el.firstElementChild.style.transform = `rotate(${out ? Math.atan2(y, x) : Math.PI / 2}rad)`;
   el.lastElementChild.textContent = g.sea ? 'The sea' : Math.round(d) + ' m';

@@ -257,6 +257,14 @@ enum Notices {
         let pause = UNNotificationAction(identifier: "muet", title: Lang.t("Pause until tomorrow"))
         UNUserNotificationCenter.current().setNotificationCategories([UNNotificationCategory(identifier: "passage", actions: [pause], intentIdentifiers: [])])
     }
+    /* One message later, or none when at is 0: an aircraft of the Island is back. */
+    static func later(at: Double, titleOf: String, body: String) {
+        let center = UNUserNotificationCenter.current(), wait = at / 1000 - Date().timeIntervalSince1970
+        center.removePendingNotificationRequests(withIdentifiers: ["island"])
+        if wait < 1 { return }
+        let c = UNMutableNotificationContent(); c.title = titleOf; c.body = body
+        center.add(UNNotificationRequest(identifier: "island", content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
+    }
     static func send(id: String, targetOf: String = "", titleOf: String, body: String, below: String = "", photo: Data? = nil, pass: Bool = false) {
         let c = UNMutableNotificationContent(); c.title = titleOf; c.body = body; c.subtitle = below; c.userInfo = ["cible": targetOf]; if pass { c.categoryIdentifier = "passage"; c.threadIdentifier = "passages" }
         if nb(AlertRules.de(Storage.cfg())["style"]) != 1 { c.sound = .default }

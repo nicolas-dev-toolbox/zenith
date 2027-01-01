@@ -1,6 +1,8 @@
 import * as O from './things.js';
+import { balloonReward } from './balloons.js';
 import { $ } from './base.js';
 import { todo } from './goals.js';
+import { button } from './icons.js';
 import { pic } from './models.js';
 import { canFit } from './museum-work.js';
 import { EXPO, PIECES, STYLES } from './museum.js';
@@ -20,26 +22,35 @@ export const LEVELS = [
   [300, 'Crossroads'],
   [420, 'Legend'],
 ];
+/** What is next: a new name for the island, then one step more every 150 points, without end. */
+export function nextStep() {
+  const nx = LEVELS[game.lv + 1];
+  if (nx) return { from: LEVELS[game.lv][0], to: nx[0], name: nx[1], n: game.lv + 1 };
+  const more = (game.more ||= { from: Math.max(game.xp, LEVELS[game.lv][0]), n: 0 }),
+    from = more.from + more.n * 150;
+  return { from, to: from + 150, name: LEVELS[game.lv][1], n: game.lv + 1 + more.n, more };
+}
 export const indoors = () => now.view === 'hall';
 export function level() {
   const p = game.xp,
-    nx = LEVELS[game.lv + 1],
-    lo = LEVELS[game.lv][0];
+    nx = nextStep();
   $('lvl').innerHTML =
-    `<b></b><span>${LEVELS[game.lv][1]}${nx ? ` <i><i style="width:${Math.max(4, Math.min(100, ((p - lo) / (nx[0] - lo)) * 100))}%"></i></i>` : ''}</span>`;
+    `<b></b><span>${LEVELS[game.lv][1]}${nx.more?.n ? ' ' + nx.n : ''} <i><i style="width:${Math.max(4, Math.min(100, ((p - nx.from) / (nx.to - nx.from)) * 100))}%"></i></i></span>`;
   $('lvl').firstChild.textContent = game.name;
   if (now.guest) {
     $('lvl').lastChild.textContent = PHR('Island of {0}', now.guest.n);
     return;
   }
   todo();
-  if (nx && p >= nx[0] && $('talk').hidden && $('gift').hidden && !now.flight && !now.sel && !indoors()) {
-    game.lv++;
-    game.pts += 2;
-    save();
-    chime(3);
-    choose('Your island becomes', LEVELS[game.lv][1], 2);
-  }
+  if (balloonReward()) return;
+  if (p < nx.to || !$('talk').hidden || !$('gift').hidden || now.flight || now.sel || indoors()) return;
+  if (nx.more) nx.more.n++;
+  else game.lv++;
+  game.pts += nx.more ? 1 : 2;
+  save();
+  chime(3);
+  if (nx.more) choose(PHR('Level {0}', nx.n + 1), 'Your island grows', 2);
+  else choose('Your island becomes', LEVELS[game.lv][1], 2);
 }
 /* The island gains land: the side and the landscape are chosen. */
 export const UPGRADES = {
@@ -50,13 +61,13 @@ export const UPGRADES = {
   mill: 'More wood',
 };
 PANELS.museum = () =>
-  `<h2>Museum</h2><p>The machines nobody will see flying over again. Find their parts, fit them, display them.</p>${PIECES.map(
+  `<h2>Museum</h2><p>The machines nobody will see flying over again. Find their parts, fit them, display them.</p>${button('hangar', 'Walk inside', 'id="mw"', 'alt')}${PIECES.map(
     (k) => {
       const d = EXPO[k],
         n = game.mus[k],
         p = game.part[k] || 0;
       if (n === undefined)
-        return `<div class="mu lo">${pic(k)}<span><b>Wreck to discover</b><small style="color:${O.RC[d.r]}">${O.RAR[d.r]}</small></span></div>`;
+        return `<div class="mu lo">${pic(k)}<span><b>Wreck to discover</b><small style="color:${O.RT[d.r]}">${O.RAR[d.r]}</small></span></div>`;
       const on = game.things.some((t) => t.e === k);
       return `<div class="mu">${pic(k)}<span><b>${d.n}</b><small>${d.a}. ${n > 4 ? 'Restored' : p ? PHR('To fit: {0}', d.q[n]) : PHR('Missing: {0}', d.q[n])}</small>${p && n < 5 && !canFit(k) ? '<small>You need 2 metal</small>' : ''}<i class="pg">${d.q.map((_, i) => `<i class="${i < n ? 'on' : i < n + p ? 'ha' : ''}"></i>`).join('')}</i></span><div>${p && n < 5 ? `<button class="btn" data-fit="${k}" ${canFit(k) ? '' : 'disabled'}>Fit¦a part</button>` : ''}${on ? `<button class="btn alt" ${n > 4 && STYLES['p_' + k] ? 'data-det' : 'data-see'}="${k}">See</button>` : `<button class="btn alt" data-ex="${k}">Display</button>`}</div></div>`;
     },

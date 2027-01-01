@@ -2,7 +2,7 @@
 import { $, toast } from './base.js';
 import { player, switchView } from './character.js';
 import { follow } from './flights.js';
-import { done, goalNow, nearest, ride, talk } from './goals.js';
+import { GOALS, done, goalNow, nearest, nextOb, ride, talk, whenFree } from './goals.js';
 import { svg } from './icons.js';
 import { EXPO } from './museum.js';
 import { CATEGORIES, roomIn, showCollection } from './my-aircraft.js';
@@ -200,10 +200,22 @@ setInterval(() => {
   const here = game.ob + ':' + game.obn;
   if (here !== step) [step, since] = [here, 0];
   since += 5;
+  /* Nothing passes above for now: the next steps do not wait for it, she will explain when it comes. */
+  if (goalNow().e === 'signal' && since >= 60 && !now.visitor) {
+    game.owed = 1;
+    return nextOb();
+  }
   if (since < 60 || offered.has(game.ob)) return;
   offered.add(game.ob);
   help('Need a hand?');
 }, 5000);
+/** A plane comes over, and the goal had been left for later. */
+export function firstPlane() {
+  if (!game.owed) return;
+  game.owed = 0;
+  save();
+  whenFree(() => talk('Mado', GOALS.find((g) => g.e === 'signal').say));
+}
 /** From the menu: she also goes on with the next steps. */
 export function askMado() {
   game.quiet = 0;

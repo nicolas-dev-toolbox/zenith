@@ -1,16 +1,19 @@
 import * as O from './things.js';
-import { $, pop, rand, toast } from './base.js';
+import { $, pick, pop, toast } from './base.js';
+import { passesSince } from './cards.js';
 import { player } from './character.js';
 import { CIRCUITS } from './circuits.js';
+import { checkWish, newWish, tellWish, wish, wishTitle } from './folk.js';
 import { height } from './gfx.js';
 import { svg } from './icons.js';
 import { level } from './level.js';
 import { washed } from './looks.js';
 import { allAway, askMado, help, lead } from './mado.js';
-import { EXPO } from './museum.js';
+import { canFit } from './museum-work.js';
+import { EXPO, PIECES } from './museum.js';
 import { showCollection } from './my-aircraft.js';
 import { now } from './now.js';
-import { closeSheet, panel } from './panels.js';
+import { can, closeSheet, panel } from './panels.js';
 import { drops, gift, roll, someMaterials } from './parcels.js';
 import { anyNews } from './places.js';
 import { MILESTONES, choose, known, nextPart, nextSty } from './rewards.js';
@@ -20,6 +23,7 @@ import { PANELS } from './sheets.js';
 import { chime, sound, tone } from './sounds.js';
 import { alt } from './stage.js';
 import { SURPRISES } from './surprises.js';
+import { PRODUCES } from './works.js';
 
 /* Notebook: one goal at a time, always with an arrow, and what it brings */
 export const near = (a, b, d) =>
@@ -220,6 +224,9 @@ export function todo() {
     t = now.fire ? 'A fire! Take a helicopter or a water bomber' : SURPRISES[now.surprise.k].call;
     hot = 1;
     k = 'ev';
+  } else if (!g && wish()) {
+    t = wishTitle();
+    k = 'wish';
   } else if (!g) {
     const n = drops.filter((d) => !d.open).length;
     t = game.gift
@@ -257,6 +264,7 @@ $('todo').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || now.flight) return;
   if (b.dataset.t === 'flights') return panel('flights');
+  if (b.dataset.t === 'wish') return tellWish();
   if (now.fire || now.surprise) return toast('Follow the arrow to your aircraft');
   const g = goalNow();
   if (!g) return panel('notebook');
@@ -301,7 +309,7 @@ function explain(g) {
   });
 }
 let waiting = 0;
-function whenFree(f) {
+export function whenFree(f) {
   clearInterval(waiting);
   waiting = setInterval(() => {
     const free = $('gift').hidden && $('talk').hidden && $('boot').hidden && !now.sheet && !now.flight && !now.sel;
@@ -337,6 +345,7 @@ export function learn(k) {
 }
 export function quest() {
   const g = goalNow();
+  checkWish();
   if (g && g.ok && g.ok()) nextOb();
   else todo();
 }
@@ -409,23 +418,46 @@ export const IDEAS = [
   ['mount', 1, 'Fit a part at the museum'],
   ['up', 1, 'Improve a building'],
   ['expo', 1, 'Change what you display'],
+  ['stone', 3, 'Break 3 rocks'],
+  ['parcel', 2, 'Open 2 parcels'],
 ];
 export const WEEK = ['Materials', 'Style', 'Part', 'Object', 'Style', 'Part', 'Your pick'];
+/* One idea in the air, one to build, one on foot: never three of the same, never one that cannot be done. */
+const KINDS = [
+  [0, 1, 2, 6, 7, 8],
+  [3, 5, 9, 10, 11],
+  [4, 12, 13],
+];
+const possible = (k) =>
+  ({
+    signal: () => passesSince(Date.now() - 864e5).length > 1,
+    route: () => game.fleet.length > 1,
+    fly: () => !!ride(),
+    ring: () => !!ride(),
+    perfect: () => (game.tot.fly || 0) > 3 && !!ride(),
+    timed: () => (game.tot.fly || 0) > 1 && !!ride(),
+    collect: () => game.things.some((t) => PRODUCES[t.k]),
+    mount: () => PIECES.some(canFit),
+    up: () => game.things.some((t) => !t.up && O.T_[t.k].max > (t.l || 1) && can(O.T_[t.k].f)),
+    expo: () => game.fleet.length > 0,
+    parcel: () => drops.filter((d) => !d.open).length > 1 || passesSince(Date.now() - 864e5).length > 2,
+  })[k]?.() ?? true;
 export function newDay() {
   game.date = today();
   game.gift = 1;
   game.bonus = 0;
-  const L = IDEAS.map((_, i) => i)
-    .filter((i) => IDEAS[i][0] !== 'fire')
-    .sort(() => rand() - 0.5)
-    .slice(0, 4);
-  game.mis = [0, 1, ...L.filter((i) => i > 1), 2, 3]
-    .filter((v, i, a) => a.indexOf(v) === i)
-    .slice(0, 3)
-    .map((i) => ({
-      i,
-      n: 0,
-    }));
+  /* What was gathered yesterday can be gathered again: nothing to remember. */
+  game.did = {};
+  const before = game.mis.map((m) => m.i);
+  game.mis = [];
+  for (const kind of KINDS) {
+    const free = (L) => L.filter((i) => possible(IDEAS[i][0]) && !game.mis.some((m) => m.i === i)),
+      /* No aircraft yet, nothing to fly: something else takes its place. */
+      able = free(kind).length ? free(kind) : free(IDEAS.map((_, i) => i)),
+      fresh = able.filter((i) => !before.includes(i));
+    game.mis.push({ i: pick(fresh.length ? fresh : able), n: 0 });
+  }
+  newWish();
   save();
 }
 export function happened(k) {
@@ -433,7 +465,7 @@ export function happened(k) {
   learn(k);
   for (const m of game.mis) {
     const d = IDEAS[m.i];
-    if (d[0] === k && m.n < d[1]) {
+    if (d?.[0] === k && m.n < d[1]) {
       m.n++;
       save();
       if (m.n === d[1]) {
@@ -502,7 +534,7 @@ PANELS.notebook = () =>
     },
   ).join(
     '',
-  )}</div>${game.gift ? '<button class="btn" id="dg">Open the gift</button>' : '<p>The next gift comes tomorrow.</p>'}<p class="nt">Missing a day loses nothing: you carry on where you were.</p><h3>Three ideas for today</h3>${game.mis
+  )}</div>${game.gift ? '<button class="btn" id="dg">Open the gift</button>' : '<p>The next gift comes tomorrow.</p>'}<p class="nt">Missing a day loses nothing: you carry on where you were.</p>${wish() ? `<h3>${wishTitle()}</h3><p>${PHR('Near: {0}', O.T_[wish().w[1]].n)}</p>` : ''}<h3>Three ideas for today</h3>${game.mis
     .map((m) => {
       const d = IDEAS[m.i],
         k = m.n >= d[1];

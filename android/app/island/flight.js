@@ -1,5 +1,6 @@
 import * as X from './gfx.js';
 import { crash, wreck } from './accidents.js';
+import { balloons, putBalloonsAway } from './balloons.js';
 import { $, TAU, onPress, pick, pop, rand, smooth1, toast } from './base.js';
 import { fade, hud, player, spotNear, stick, switchView } from './character.js';
 import { big, finish, raceTick, secs } from './circuits.js';
@@ -7,6 +8,7 @@ import { course, perf, press, ringMeshes } from './courses.js';
 import { fingers, select } from './gestures.js';
 import { height } from './gfx.js';
 import { happened, todo } from './goals.js';
+import { endHelp, flightHelp } from './hints.js';
 import { smoke } from './life.js';
 import { expose, whirl, winding } from './models.js';
 import { drive } from './motor.js';
@@ -370,6 +372,7 @@ function flyPlane(base, f, dt, o, pf, sx, sy) {
     brk = (f.bk = smooth1(f.bk || 0, press.brk, 6, dt)),
     vs = base * 0.52 * (1 - 0.15 * fl),
     g0 = alt(o.x, o.z);
+  f.vs = vs;
   f.pw = smooth1(f.pw || 0, f.thr, pf.spool, dt);
   f.w = f.pw;
   if (!f.air) {
@@ -564,6 +567,8 @@ export function fly(dt) {
   }
   drawRings(n, f);
   aimDrop(f);
+  balloons(f, o);
+  flightHelp(f, o);
 }
 /* The camera follows behind, a little late; sliding a finger looks around. */
 /* Touchdown: vertical speed, attitude and place decide. Nothing counts until the aircraft has stopped on the runway. */
@@ -666,6 +671,8 @@ export function land(good) {
   }
   ring.visible = false;
   ringMeshes.count = 0;
+  endHelp();
+  putBalloonsAway();
   press.gas = press.up = press.down = press.brk = 0;
   $('act').classList.remove('on');
   $('act').disabled = false;

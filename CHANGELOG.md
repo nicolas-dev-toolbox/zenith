@@ -2,6 +2,18 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.57 (2027-01-01)
+
+- The Island: a line that guides take-off and landing, blue rings down to the runway, twelve balloons a day to catch
+- The Island: birds, crickets, steps and soft music; the islanders have requests and things to tell
+- The Island: a notification when an aircraft is back, if you want it
+- The Island: a new day starts even if the app stayed open, with ideas that change and that can always be done
+- The Island: objects line up, turn by eighths, cannot fall on the runway; Another places one more, Undo takes back anything
+- The Island: walk into the hangar and the museum
+- The Island: levels without end, and long trips that bring back more
+- The Island: ready-made colours for your airline, brighter land, a better first view
+- The Island: free repairs for your first flights, sound and quality remembered, many small fixes
+
 ## 1.56 (2027-01-01)
 
 - The Island: six buildings with their name and their door: your airline, hangar, control tower, workshop, museum, café. Each thing has one place

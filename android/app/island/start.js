@@ -61,7 +61,7 @@ function firstVillage() {
   a('house', 6, 40, -0.6, 16);
   a('cafe', -16, 22, 0.5, 12);
   a('lighthouse', -92, 84, 0.6, 12);
-  a('hangar', 34, -78, 0.84, 12);
+  a('hangar', 34, -78, -0.69, 12);
   a('tower', 104, 4, -0.8, 12);
   a('workshop', 72, -34, 0.84, 12);
   a('tanker', 60, -44, 0.9, 12);
@@ -164,6 +164,31 @@ export function arrive() {
   hud();
   level();
 }
+/** Time has passed since the last visit: what grew, what came back, and the gift of a new day. */
+export function comeBack(since) {
+  if (now.guest || now.flight) return;
+  const fresh = game.date !== today(),
+    long = Date.now() - since > 54e5;
+  if (!fresh && !long) return;
+  const grown = grow();
+  let parcels = 0;
+  if (fresh) {
+    parcels = game.fleet.length ? washed(1, 'Washed up on the beach') : 0;
+    newDay();
+    sync();
+    plantAll();
+  }
+  todo();
+  if (long && game.fleet.length) morning(parcels, grown);
+}
+/* Sound and quality stay as they were chosen. */
+function settingsKept() {
+  now.mute = !!game.mute;
+  if (game.ql >= 0) {
+    now.forced = 1;
+    quality(game.ql);
+  }
+}
 export function begin(anew) {
   let d = null;
   if (!anew)
@@ -189,14 +214,7 @@ export function begin(anew) {
   raisePlaces();
   showIsland();
   if (d) {
-    const min = (Date.now() - (d.t || Date.now())) / 6e4,
-      g = grow();
-    if (min > 90 && game.fleet.length) {
-      const n = game.date !== today() ? washed(1, 'Washed up on the beach') : 0;
-      if (game.date !== today()) newDay();
-      todo();
-      morning(n, g);
-    }
+    comeBack(d.t || Date.now());
   } else {
     const [x, z] = spotNear(HOME[0] - 12, HOME[1] + 14);
     drops.push({
@@ -241,6 +259,7 @@ async function load() {
   step(45);
   await idle();
   quality(small ? 0 : 1);
+  settingsKept();
   step(70);
   await idle();
   renderer.compile(scene, camera);

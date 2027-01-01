@@ -304,7 +304,9 @@ export function tuft() {
 
 /* n name, r rarity 0 to 3, f recipe, rad room taken, h height, sea: placed on water, lum: height of the lamp, max level */
 export const RAR = ['Common', 'Uncommon', 'Rare', 'Epic'],
-  RC = ['#7b8b92', '#2f8f63', '#2f6fd0', '#8b45c9'];
+  RC = ['#7b8b92', '#2f8f63', '#2f6fd0', '#8b45c9'],
+  /* The same, darker: for words on the light page. */
+  RT = ['#5c6a71', '#1f7350', '#2a62bd', '#7d3bb8'];
 export const T_ = {
   pad: { n: 'Stand', r: 0, f: { stone: 3 }, rad: 5, h: 2.5, lum: 3, g: 'Aircraft¦category' },
   helipad: { n: 'Helipad', r: 1, f: { stone: 4, metal: 2 }, rad: 6.2, h: 1, g: 'Aircraft¦category' },

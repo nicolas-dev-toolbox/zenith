@@ -61,6 +61,7 @@ module.exports = {
       'Build leads to moving the objects, seen from above',
       await inside("return $('#hud').classList.contains('above') && $('#sheet').hidden"),
     );
+    ok('with a button to leave', await inside("return $('#out').offsetHeight > 0"));
     await inside("$('#out').click()");
     ok('and back on foot', await inside("return !$('#hud').classList.contains('above') && $('#bar').offsetHeight > 0"));
     await inside("$('#ca').click()");
@@ -96,6 +97,7 @@ module.exports = {
     ok('a tap and it is on the runway', await until("$('#throttle') && !$('#throttle').hidden"));
     const lever = JSON.parse(await inside("return JSON.stringify($('#throttle').getBoundingClientRect())"));
     await q.mouse.click(lever.x + 30, lever.y + 8);
+    ok('a line says what to do', await until("!$('#hint').hidden && $('#hint').textContent.length > 5"));
     ok('the throttle moves it', await until("!/^0 km/.test($('#gauge span').textContent.trim())"));
     await snap(q, 'island-flight');
     await inside("$('#out').click()");
@@ -175,6 +177,42 @@ module.exports = {
     await q.waitForFunction(() => window.__shared).catch(() => {});
     const size = await q.evaluate(() => (window.__shared || '').length);
     ok('the island I share is light: ' + size, size > 500 && size < 40000);
+    /* Arranging: lined up, one more beside, undo, and the way out of the land tools. */
+    await inside("$('#ca').click(); $('[data-p=build]').click(); $('[data-put=fence], [data-put]').click()");
+    const all = () => q.evaluate(() => JSON.parse(localStorage['zenith.island']).things.length);
+    const saved = () => q.waitForTimeout(4600);
+    await saved();
+    const count = await all();
+    ok('an object in hand can be undone', await inside("return $('#undo').offsetHeight > 0 && !$('#undo').disabled"));
+    await inside("$('#undo').click()");
+    await saved();
+    ok('undo takes it back', (await all()) === count - 1);
+    await inside("$('#out').click()");
+    await inside("$('#ca').click(); $('[data-p=build]').click(); $('[data-v=terrain]').click()");
+    ok('a way out of the land tools', await inside("return $('#out').offsetHeight > 0"));
+    await inside("$('#out').click()");
+    await inside("$('#ca').click(); $('[data-p=museum]').click(); $('#mw').click()");
+    ok('the museum has its room', await until("$('#hud').classList.contains('hall')"));
+    await q.waitForTimeout(1500);
+    await snap(q, 'island-museum-room');
+    await inside("$('#out').click()");
+    /* The app stayed open all night. */
+    const gift = await q.evaluate(async () => {
+      const real = Date.now;
+      const wait = (t) => new Promise((r) => setTimeout(r, t));
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Date.now = () => real() + 864e5;
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await wait(5000);
+      const day = JSON.parse(localStorage['zenith.island']).date,
+        d = new Date(Date.now());
+      Date.now = real;
+      return day === d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    });
+    ok('a new day begins without closing the app', gift);
+    await inside("$('#gift').hidden = true");
     const mine = await inside("return $('#lvl').textContent");
     await inside("$('#ca').click(); $('[data-p=cafe]').click(); $('[data-p=visits]').click()");
     await inside("$('[data-vi]').click()");

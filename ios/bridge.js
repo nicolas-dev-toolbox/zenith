@@ -11,7 +11,7 @@
         return r == null ? '' : JSON.parse(r);
       };
     });
-  'get retryServices syncModels follow bars askAlways details askCamera vibe buzz copyText shareText shareImage saveBackup openBackup open askNotif appSettings testNotif'
+  'get retryServices syncModels follow bars askAlways details askCamera vibe buzz copyText shareText shareImage saveBackup openBackup open askNotif appSettings testNotif remind'
     .split(' ')
     .forEach(function (k) {
       N[k] = function () {

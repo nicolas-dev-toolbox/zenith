@@ -7,6 +7,7 @@ import { U, height } from './gfx.js';
 import { happened, todo } from './goals.js';
 import { level } from './level.js';
 import { chutes, crates } from './life.js';
+import { firstPlane } from './mado.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
 import { panel, put, thumbnail } from './panels.js';
@@ -27,7 +28,7 @@ now.count = 0;
 const queue = [];
 function nextPass() {
   if (!queue.length) {
-    const found = passesSince(game.pass ?? Date.now() - 864e5).slice(0, 3);
+    const found = passesSince(game.pass ?? Date.now() - 864e5).slice(0, 2 + best('tower'));
     game.pass = Date.now();
     queue.push(...found);
   }
@@ -39,6 +40,7 @@ async function welcome(pass) {
     const m = await readModel(pass.type, EXPO[pass.type]?.e || describe(pass.type).e, pass.call);
     now.liner = m;
     scene.add(m);
+    firstPlane();
     now.visitor = {
       a: rand() * TAU,
       u: -1,
@@ -136,6 +138,9 @@ export function signal() {
   };
   for (let i = 0; i < 46; i++)
     puff(o.x, (o.y || 5) + 12 + i * 0.7, o.z, rand() - 0.5, 9, rand() - 0.5, '#ff5a3c', 1.6, 2.2, -3);
+  player.a = Math.atan2(now.liner.position.x - player.x, now.liner.position.z - player.z);
+  play(hero, 'Wave', 1);
+  player.busy = 1.4;
   playSound('put');
   game.xp += 15;
   save();
@@ -247,7 +252,7 @@ export function gift(t, g) {
   game.n++;
   save();
   play(hero, 'Cheer', 1);
-  player.busy = 0.01;
+  player.busy = 1.6;
   const it = g.item && O.T_[g.item];
   if (it && it.r > 1) chime(it.r);
   $('gift').innerHTML =

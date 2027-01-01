@@ -1,6 +1,7 @@
 import * as HL from './hall.js';
 import * as T from 'three';
 import * as X from './gfx.js';
+import { ambience } from './ambience.js';
 import { $, pick, rand, smooth1 } from './base.js';
 import { compass, cutFrom, cutTurn, findAction, follow, hallTick, hero, player, walk, walkIdle } from './character.js';
 import { styleOf } from './fleet.js';
@@ -146,7 +147,7 @@ function weather(dt, t) {
   rain.material.uniforms.a.value = now.weatherNow.r;
   rain.visible = now.weatherNow.r > 0.02 && now.view !== 'hall';
   if (now.windGain) now.windGain.gain.value = now.mute ? 0 : 0.02 + now.weatherNow.w * 0.07;
-  if (now.seaGain) now.seaGain.gain.value = 0.06 + 0.05 * Math.sin(t * 0.6) + now.weatherNow.r * 0.1;
+  if (now.seaGain) now.seaGain.gain.value = now.mute ? 0 : 0.06 + 0.05 * Math.sin(t * 0.6) + now.weatherNow.r * 0.1;
 }
 function lightHall() {
   U.uSunCol.value.set('#ffe9c8');
@@ -417,6 +418,7 @@ export function tick(ms) {
   refreshGround();
   compass(t);
   moveSigns();
+  ambience(dt);
   aircraftLights(t);
   findAction();
   if (now.hangarRoom && now.view === 'hall') hallTick();

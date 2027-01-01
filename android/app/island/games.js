@@ -24,10 +24,12 @@ const tile = (data, picture, name, detail) =>
 const drawn = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
 PANELS.cafe = () =>
-  `<h2>${svg('friends')}Café</h2><div class="mt">${
-    tile('data-p="visits"', svg('friends'), 'Islands of my friends', 'Visit, offer a present') +
-    tile('data-p="notebook"', svg('check'), 'Ideas of the day', 'Three each day')
-  }</div><h3>With the real sky</h3><div class="mt">${
+  `<h2>${svg('friends')}Café</h2><div class="mt">${tile(
+    'data-p="visits"',
+    svg('friends'),
+    'Islands of my friends',
+    'Visit, offer a present',
+  )}</div><h3>With the real sky</h3><div class="mt">${
     tile('data-app="challenges"', svg('games'), 'Missions and trophies', 'Of the day, wanted, series') +
     tile('data-app="guess"', drawn('guess'), 'Silhouettes', 'Which aircraft is it?') +
     tile('data-app="fleets"', drawn('fleets'), 'Airline fleets', 'To complete') +

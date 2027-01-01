@@ -1,10 +1,11 @@
 import * as O from './things.js';
 import * as T from 'three';
 import * as X from './gfx.js';
+import { footstep } from './ambience.js';
 import { $, TAU, pick, rand, smooth1 } from './base.js';
 import { hero, islanders, play, player } from './character.js';
 import { styleOf } from './fleet.js';
-import { U, height } from './gfx.js';
+import { U, height, mask } from './gfx.js';
 import { shown } from './models.js';
 import { EXPO, STYLES } from './museum.js';
 import { now } from './now.js';
@@ -185,7 +186,7 @@ export function life(t, dt) {
           r = radiusOf(q) + 1.8;
         p.tx = q.x + Math.cos(a) * r;
         p.tz = q.z + Math.sin(a) * r;
-        if (height(p.tx, p.tz) < 0.9) ((p.tx = null), (p.w = 0.6));
+        if (height(p.tx, p.tz) < 0.9 || mask(p.tx, p.tz, 0) > 60) ((p.tx = null), (p.w = 0.6));
       }
     } else {
       const dx = p.tx - p.x,
@@ -394,7 +395,7 @@ function leanAndStep(dt) {
             0.7,
           );
     }
-    tone(90 + rand() * 30, 0, 0.05, 0.018, 'sine');
+    footstep();
   }
 }
 export function alive(t, dt) {

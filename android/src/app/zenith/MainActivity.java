@@ -502,6 +502,12 @@ public class MainActivity extends Activity implements SensorEventListener {
       return "{\"notif\":" + n + ",\"battery\":" + b + ",\"always\":" + w + "}";
     }
 
+    /** One message later, or none when at is 0: the Island uses it for an aircraft that comes back. */
+    @JavascriptInterface
+    public void remind(double at, String title, String text) {
+      Reminder.set(MainActivity.this, (long) at, title, text);
+    }
+
     @JavascriptInterface
     public void testNotif() {
       Watch.alert(

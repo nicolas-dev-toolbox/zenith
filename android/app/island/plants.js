@@ -4,6 +4,7 @@ import * as T from 'three';
 import * as X from './gfx.js';
 import { TAU } from './base.js';
 import { U, height, smooth } from './gfx.js';
+import { done } from './goals.js';
 import { now } from './now.js';
 import { game } from './saved.js';
 import { dummy, eye, inst, renderer, scene, slope, tint } from './stage.js';
@@ -30,11 +31,16 @@ export const TREE_SIZE = {
   palm3: 1.0,
 };
 function showPlants(by) {
+  /* What was gathered today looks it. */
+  for (const v of [...now.trees, ...now.rocks]) if (done(v.id)) v.s *= 0.86;
   const cap = [12, 22, 60][now.tier];
   for (const k in by)
     now.fields.push(new NA.Field(scene, k, by[k], /rock/.test(k) ? 110 : /pine|tree|red|palm/.test(k) ? cap : cap * 2));
   now.fieldAt = [1e9, 0];
 }
+/* A rock rests on the lowest ground under it: on a slope it must not hang in the air. */
+const lowest = (x, z) =>
+  Math.min(...[0, 1, 2, 3, 4, 5].map((i) => height(x + Math.cos(i * 1.047) * 1.9, z + Math.sin(i * 1.047) * 1.9)));
 export function plantAll() {
   for (const v of now.fields) v.dispose();
   now.fields = [];
@@ -100,7 +106,7 @@ export function plantAll() {
       const v = {
         x,
         z,
-        y: h - 0.25,
+        y: lowest(x, z) - 0.25,
         r: u * TAU,
         t: (t - 0.5) * 0.3,
         s: ((0.8 + u * 1.5) * 1.2) / NA.info('rock1').h,

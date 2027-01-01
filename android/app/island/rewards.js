@@ -3,9 +3,10 @@ import { $, escapeText, rand } from './base.js';
 import { cap } from './fleet.js';
 import { CLIMATES } from './gfx.js';
 import { svg } from './icons.js';
-import { LEVELS, UPGRADES } from './level.js';
+import { LEVELS, UPGRADES, nextStep } from './level.js';
 import { pic } from './models.js';
 import { CAPS, EXPO, PIECES, STYLES, swatch } from './museum.js';
+import { now } from './now.js';
 import { can, cost, howTo, matbar, segments, styleRows, thumbnail, workshopTabs } from './panels.js';
 import { gift, roll } from './parcels.js';
 import { clock, durationText } from './routes.js';
@@ -79,9 +80,11 @@ export function choose(small, title, luck = 1) {
   $('gift').innerHTML =
     `<div class="gc wide"><small>${small}</small><b>${title}</b><p>Choose your reward</p><div class="tr">${L.map((l, i) => `<button data-x="${i}" style="--r:${O.RC[l.r]}">${l.h}<b>${l.n}</b><span>${l.s}</span></button>`).join('')}</div></div>`;
   $('gift').hidden = false;
+  now.mustChoose = 1;
   $('gift').onclick = (e) => {
     const b = e.target.closest('[data-x]');
     if (b) {
+      now.mustChoose = 0;
       const l = L[b.dataset.x];
       gift('It is yours', {
         mats: {},
@@ -101,7 +104,7 @@ PANELS.catalogue = () =>
   ]
     .map((r) => {
       const L = Object.entries(O.T_).filter((e) => e[1].r === r);
-      return `<h3 style="color:${O.RC[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
+      return `<h3 style="color:${O.RT[r]}">${O.RAR[r]} <small>${PHR('{0} of {1}', L.filter((e) => game.seen[e[0]]).length, L.length)}</small></h3><div class="cat">${L.map(([k, d]) => `<span class="${game.seen[k] ? '' : 'nk'}"><img src="${thumbnail(k)}" alt="">${game.seen[k] ? d.n : d.s ? 'Mix¦an object' : d.f ? 'To build' : 'To find'}</span>`).join('')}</div>`;
     })
     .join('')}`;
 /* What one point of extension gives. */
@@ -110,13 +113,8 @@ const extension = ([k, c]) => {
   return `<div class="ex"><span><b>${c[0]}</b><small>${full ? 'Full' : PHR('{0} now, {1} after', cap(k), cap(k) + c[2])}</small></span><button class="btn" data-up="${k}" ${game.pts && !full ? '' : 'disabled'} aria-label="${PHR('Enlarge: {0}', c[0])}">${svg('add')}1 point</button></div>`;
 };
 PANELS.island = () => {
-  const nx = LEVELS[game.lv + 1],
-    from = LEVELS[game.lv][0];
-  return `<h2>${svg('island')}${escapeText(game.name)}</h2><label class="nm">Its name<input id="nm" maxlength="18" autocomplete="off"></label><h3>${PHR('Level {0}', game.lv + 1)} <small>${LEVELS[game.lv][1]}</small></h3>${
-    nx
-      ? `<div class="trk"><i style="width:${Math.min(100, ((game.xp - from) / (nx[0] - from)) * 100)}%"></i></div><p class="nt">${PHR('{0} points left before: {1}', Math.max(0, nx[0] - game.xp), nx[1])}</p>`
-      : ''
-  }<h3>Enlarge</h3><div class="wa"><small>You have</small><div class="mb"><span>${svg('add')}<b>${game.pts}</b> ${game.pts > 1 ? 'extension points' : 'extension point'}</span></div>${howTo('points')}</div>${Object.entries(
+  const nx = nextStep();
+  return `<h2>${svg('island')}${escapeText(game.name)}</h2><label class="nm">Its name<input id="nm" maxlength="18" autocomplete="off"></label><h3>${PHR('Level {0}', nx.n)} <small>${LEVELS[game.lv][1]}</small></h3>${`<div class="trk"><i style="width:${Math.max(0, Math.min(100, ((game.xp - nx.from) / (nx.to - nx.from)) * 100))}%"></i></div><p class="nt">${nx.more ? PHR('{0} points left before the next level', Math.max(0, nx.to - game.xp)) : PHR('{0} points left before: {1}', Math.max(0, nx.to - game.xp), nx.name)}</p>`}<h3>Enlarge</h3><div class="wa"><small>You have</small><div class="mb"><span>${svg('add')}<b>${game.pts}</b> ${game.pts > 1 ? 'extension points' : 'extension point'}</span></div>${howTo('points')}</div>${Object.entries(
     CAPS,
   )
     .map(extension)

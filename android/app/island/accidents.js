@@ -4,6 +4,7 @@ import { race } from './circuits.js';
 import { ringMeshes } from './courses.js';
 import { land } from './flight.js';
 import { happened } from './goals.js';
+import { endHelp } from './hints.js';
 import { pic, whirl } from './models.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
@@ -36,10 +37,12 @@ export function crash(why) {
   const f = now.flight;
   if (!f || f.crash) return;
   f.crash = 0.01;
+  endHelp();
   const o = f.p.m.position,
     sea = alt(o.x, o.z) < 0.4;
   if (!f.race) {
-    (game.dmg ||= {})[f.k] = 1;
+    /* The first flights are for learning: Mado takes care of the aircraft. */
+    if ((game.tot.fly || 0) >= 3) (game.dmg ||= {})[f.k] = 1;
     save();
   }
   playSound('engine', 0);
@@ -120,6 +123,7 @@ export function wreck(dt) {
       return race(k, n);
     }
     land(-1);
+    if (!game.dmg?.[k]) return toast('Mado has repaired it. Try again!');
     setTimeout(() => {
       $('gift').innerHTML =
         `<div class="gc"><small>Nothing broken but the aircraft</small>${pic(k)}<b>To repair</b><p>${PHR('{0} is waiting at its place.', EXPO[k].n)} You need:</p><div class="ms">${Object.entries(

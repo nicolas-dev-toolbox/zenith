@@ -40,7 +40,7 @@ export const U = {
 export const CLIMATES = {
   cove: {
     n: 'Rocky cove',
-    g: ['#6f8a45', '#98a15a'],
+    g: ['#689a47', '#98b459'],
     r: ['#d9cdb8', '#a89a84'],
     s: '#dcc79c',
     w: ['#46b9b4', '#0d4f7c'],
@@ -235,7 +235,7 @@ const LAMP =
   'uniform vec4 uLamps[12];uniform float uNight,uHall;varying float vL;float lampes(vec3 p){float s=0.;for(int i=0;i<12;i++){float d=distance(p,uLamps[i].xyz);s+=uLamps[i].w*pow(max(0.,1.-d/17.),2.);}return s*max(uNight,uHall);}';
 /* What stands between the camera and the character fades into dots. */
 export const LAMPS = LAMP;
-export const FADE = `{vec3 a=cameraPosition,b=uMe-a;float t=dot(vW-a,b)/max(.01,dot(b,b)),d=length(vW-a-b*t),h=fract(dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403)));if(uNear>0.&&vW.y>uMe.y-.35&&((t>-.1&&t<.86&&h<smoothstep(3.2,1.6,d)*.9)||h>smoothstep(uNear*.25,uNear,length(vW-a))))discard;}`;
+export const FADE = `{vec3 a=cameraPosition,b=uMe-a;float t=dot(vW-a,b)/max(.01,dot(b,b)),d=length(vW-a-b*t),h=.5;if(uNear>0.&&vW.y>uMe.y-.35&&((t>-.1&&t<.86&&h<smoothstep(3.2,1.6,d)*.9)||h>smoothstep(uNear*.25,uNear,length(vW-a))))discard;}`;
 function lit(m, vertexCode, frag, head = '', fhead = '') {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -313,7 +313,7 @@ export const land = new T.Mesh(
     `
   vec2 q=vW.xz;vec4 n1=texture2D(uNoise,q*.031),n2=texture2D(uNoise,q*.15),n3=texture2D(uNoise,q*.61);
   float h=vW.y,sl=1.-normalize(vN).y;vec4 mk=texture2D(uM,q/${SIZE}.+.5);
-  float nr=1.-smoothstep(25.,190.,distance(cameraPosition,vW));vec3 dg=mix(mt(7.,q*.052),mt(7.,q*.31),.55*nr),dh=mt(8.,q*.047);vec3 gr=mix(uGrass,uGrass2,smoothstep(.3,.7,n1.r*.6+n2.g*.4));gr*=mix(dg,dh,smoothstep(.45,.7,n1.g)*.6);
+  float nr=1.-smoothstep(25.,190.,distance(cameraPosition,vW));vec3 dg=mix(mt(7.,q*.052),mt(7.,q*.31),.55*nr),dh=mt(8.,q*.047);vec3 gr=mix(uGrass,uGrass2,smoothstep(.3,.7,n1.r*.6+n2.g*.4));gr*=mix(vec3(.92),mix(dg,dh,smoothstep(.45,.7,n1.g)*.6),.45);
   float st=texture2D(uNoise,vec2(h*.055+n1.g*.25,q.x*.011+q.y*.007)).r;
   vec3 an=pow(abs(normalize(vN)),vec3(3.));an/=an.x+an.y+an.z;vec3 rt=mt(9.,vW.zy*.085)*an.x+mt(9.,q*.085)*an.y+mt(9.,vW.xy*.085)*an.z,rf=mt(9.,vW.zy*.33)*an.x+mt(9.,q*.33)*an.y+mt(9.,vW.xy*.33)*an.z;rt=mix(rt,rt*rf,nr*.6);vec3 ro=mix(uRock2,uRock,smoothstep(.32,.66,st*.72+n3.g*.3))*rt;
   float cr=texture2D(uNoise,vec2(h*.02,(q.x+q.y)*.09)).g;ro*=.78+.22*smoothstep(.3,.45,cr);
@@ -484,15 +484,15 @@ export const cloudMat = lamb({
 
 /* time of day */
 const K = [
-  [0, '#0a1430', '#23375f', '#8fb2ff', 0.55, '#33456f', 0.62],
-  [5, '#15224a', '#4a5480', '#9fb0ff', 0.45, '#46517c', 0.6],
+  [0, '#0a1430', '#23375f', '#8fb2ff', 0.55, '#4d6396', 0.66],
+  [5, '#15224a', '#4a5480', '#9fb0ff', 0.45, '#536296', 0.64],
   [6.4, '#4a79b8', '#ffb48a', '#ffb07a', 1.5, '#b99a9c', 1.0],
   [8.5, '#3f93dc', '#c9e6f5', '#ffe6bd', 2.7, '#a9c4dc', 1.3],
   [13, '#2f86d8', '#bfe3f7', '#fff4e0', 3.2, '#a8c8e4', 1.45],
   [17, '#3a86cc', '#f3dcb6', '#ffdca6', 2.8, '#b4bccb', 1.25],
   [19.2, '#3c5f9e', '#ff9e6e', '#ff9a5c', 1.7, '#a8879b', 0.95],
   [20.6, '#1b2a57', '#7a5f86', '#a9a6ff', 0.5, '#4d5480', 0.65],
-  [24, '#0a1430', '#23375f', '#8fb2ff', 0.55, '#33456f', 0.62],
+  [24, '#0a1430', '#23375f', '#8fb2ff', 0.55, '#4d6396', 0.66],
 ];
 const cA = new T.Color(),
   cB = new T.Color(),
