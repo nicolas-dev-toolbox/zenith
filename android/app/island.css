@@ -1183,12 +1183,6 @@ h3 small {
   background: var(--sun);
   transform: translateY(3px);
 }
-#hd {
-  bottom: 34px;
-}
-#hu {
-  bottom: 134px;
-}
 #hud.fly #act {
   left: auto;
   right: 116px;
@@ -1611,6 +1605,35 @@ h3 small {
   color: #fff;
   text-shadow: 0 1px 3px #0b2a36;
 }
+/* Under a helicopter: up, down, and back to the middle. */
+#throttle .up,
+#throttle .dn,
+#throttle.lift .gas {
+  display: none;
+}
+#throttle.lift .up,
+#throttle.lift .dn {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  top: 12px;
+  font-size: 13px;
+  pointer-events: none;
+}
+#throttle.lift .dn {
+  top: auto;
+  bottom: 12px;
+}
+#throttle b svg {
+  width: 34px;
+  height: 34px;
+}
+#throttle.lift {
+  background: #1234408c;
+}
+#throttle.lift:not(:active) i {
+  transition: bottom 0.16s;
+}
 #gauge {
   position: absolute;
   left: 14px;
@@ -1650,12 +1673,6 @@ h3 small {
 }
 #br {
   bottom: 206px;
-}
-#hv {
-  bottom: 128px;
-  right: 118px;
-  width: 78px;
-  height: 78px;
 }
 #hud.fly #act {
   right: 102px;
@@ -2785,14 +2802,6 @@ small[style] {
 }
 .im .me {
   rotate: var(--a);
-}
-#bst.hl {
-  right: 22px;
-  bottom: 236px;
-}
-#trk.hl {
-  right: 118px;
-  bottom: 220px;
 }
 /* One way to look for every page: a title, lines of the same height, one round button at the end of a line. */
 .plus {

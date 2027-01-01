@@ -7,6 +7,7 @@ import { homeward, threshold } from './hints.js';
 import { EXPO } from './museum.js';
 import { now } from './now.js';
 import { puff } from './particles.js';
+import { helped } from './pilot.js';
 import { tone } from './sounds.js';
 import { alt } from './stage.js';
 
@@ -145,7 +146,7 @@ function skim(f, o, dt) {
   feat('skim');
 }
 /* Low, slow, and the runway just ahead: flaps and brakes take the place of the rest. */
-function onFinal(f, o) {
+export function onFinal(f, o) {
   if (f.heli || !homeward(f)) return false;
   const e = threshold(o);
   return f.thr < 0.5 && Math.hypot(o.x - e.x, o.z - e.z) < 280 && o.y - e.y < 70;
@@ -155,9 +156,9 @@ export function stunts(f, o, dt) {
   const game1 = f.kind !== 'fire' && !f.race && !f.crash,
     landing = !f.air || onFinal(f, o);
   $('bst').hidden = !game1 || landing;
-  for (const k of ['bst', 'trk']) $(k).classList.toggle('hl', !!f.heli);
   $('trk').hidden = !game1 || landing || !canTurnOver(f);
-  $('fl').hidden = f.heli || (game1 && !landing);
+  /* With help, the flaps look after themselves. */
+  $('fl').hidden = f.heli || helped() || (game1 && !landing);
   $('br').hidden = f.heli || (game1 && !landing);
   if (!game1) return false;
   f.left = Math.max(0, (f.left || 0) - dt);

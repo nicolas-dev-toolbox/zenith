@@ -72,14 +72,15 @@ var Friends = (function () {
     return Nobl.hex(Relays.de64(K));
   }
   function readLink(t) {
-    var m = /(?:#|zenith:\/\/)p\/([\w-]{64})\/([^\/\s?#]*)/.exec(t || '');
+    var m = /(?:#|zenith:\/\/)p\/([\w-]{64})\/([^\/\s?#]*)(\/?)/.exec(t || '');
     if (!m) return null;
     var h = Nobl.hex(Relays.de64(m[1])),
       n = '';
     try {
       n = decodeURIComponent(m[2]);
     } catch (x) {}
-    return { p: h.slice(0, 64), K: Relays.b64(Nobl.un(h.slice(64))), n: cleanName(n) };
+    /* Without a card at the end, it is an invitation: it makes two friends. */
+    return { p: h.slice(0, 64), K: Relays.b64(Nobl.un(h.slice(64))), n: cleanName(n), invited: m[3] ? 0 : 1 };
   }
   function cleanName(n) {
     return String(n || '')
@@ -450,6 +451,7 @@ var Friends = (function () {
     return Relays.encryptText(a.K, {
       v: 1,
       n: me.n,
+      i: a.i ? 1 : 0,
       l: Relays.b64(Nobl.un(myKey() + hexK(me.K))),
       b: B,
       r: me.rel ? relayPrints(a) : [],
@@ -504,8 +506,25 @@ var Friends = (function () {
           su.K = q.K;
           keep();
         }
+        if (!su && o.i) befriend(cheer.pubkey);
       })
       .catch(function () {});
+  }
+  /* Someone opened my invitation: friends on both sides, nothing to accept. */
+  function befriend(p) {
+    var a = { p: p, K: received.r[p].K, n: received.r[p].n, t: Date.now() };
+    me.L.push(a);
+    keep();
+    joined.push(a.n);
+    word(a);
+  }
+  var joined = [];
+  function greet() {
+    if (!joined.length) return;
+    ZENITH.toast(PHR('{0} is now your friend', joined.join(', ')));
+    joined = [];
+    /* Their cards, now that they are a friend. */
+    readAgain();
   }
   function readAgain() {
     if (enc || (!me.n && !me.L.length)) return Promise.resolve();
@@ -555,6 +574,7 @@ var Friends = (function () {
         moveForecasts();
         badge();
         here();
+        greet();
       })
       .catch(function () {
         enc = 0;
@@ -908,11 +928,11 @@ var Friends = (function () {
       .map(function (q) {
         return (
           '<div class="bx dmd"><b>' +
-          PHR('{0} follows you', escapeHtml(q.n)) +
+          PHR('{0} wants to be your friend', escapeHtml(q.n)) +
           '</b><div class="wr"><button class="on" data-yes="' +
           q.p +
           '">' +
-          'Follow back' +
+          'Accept' +
           '</button><button data-non="' +
           q.p +
           '">' +
@@ -1009,6 +1029,8 @@ var Friends = (function () {
       me.n = n;
       me.h = '';
       keep();
+      /* Friends added before having a name learn it now. */
+      me.L.forEach(word);
       pageStack = [];
       welcome();
       publishProfile(true).then(function () {
@@ -1052,7 +1074,7 @@ var Friends = (function () {
         escapeHtml(t || '') +
         '"><button class="pil main" id="pa">Add</button></div>' +
         (me.n
-          ? '<p class="txt0">Your friend points their phone camera at your code. Without the app, the link shows your showcase in the browser: anyone who has it can see it.</p>'
+          ? '<p class="txt0">Your friend opens your link, or points their phone camera at your code: you are then friends on both phones.</p>'
           : ''),
     );
     byId('pa').onclick = function () {
@@ -1060,7 +1082,7 @@ var Friends = (function () {
     };
     if (!me.n) return;
     byId('pe').onclick = function () {
-      sharing(PHR('Look what I caught in the sky: {0}', myLink()));
+      sharing(PHR('Add me as a friend on Zénith: {0}', myLink()));
     };
     byId('pk').onclick = function () {
       if (N.copyText) N.copyText(myLink());
@@ -1087,6 +1109,7 @@ var Friends = (function () {
       a = { p: message.p, K: message.K, n: message.n || 'Friend', t: Date.now() };
       me.L.push(a);
     } else a.K = message.K;
+    if (message.invited) a.i = 1;
     me.non = (me.non || []).filter(function (p) {
       return p !== message.p;
     });
@@ -1100,15 +1123,15 @@ var Friends = (function () {
   /* The way to the island of a friend, from their page. */
   function islandTile(friend) {
     return Scenes.tile(
-        {
-          name: 'isle',
-          wide: 1,
-          title: PHR('The island of {0}', escapeHtml(friend.n)),
-          line: 'Visit it. You look at everything and change nothing',
-          attributes: 'data-act="isle"',
-        },
-        Scenes.island(crest(beacon(friend.d), friend.n)),
-      );
+      {
+        name: 'isle',
+        wide: 1,
+        title: PHR('The island of {0}', escapeHtml(friend.n)),
+        line: 'Visit it. You look at everything and change nothing',
+        attributes: 'data-act="isle"',
+      },
+      Scenes.island(crest(beacon(friend.d), friend.n)),
+    );
   }
   function friendPage(s) {
     var view = {};
@@ -1135,7 +1158,7 @@ var Friends = (function () {
             : 'Their profile has not arrived yet. It will come as soon as their phone has sent it.') +
           '</p><div class="wr"><button data-removed="' +
           view.friend.p +
-          '">Unfollow</button></div>',
+          '">Remove this friend</button></div>',
       );
     view.showcase = (view.friend.d.vt || [])
       .map(function (k) {
@@ -1148,8 +1171,7 @@ var Friends = (function () {
     var openView = view.isMine ? 'vit' : VIEW;
 
     view.html = profileHeaderHtml(view);
-    if (!view.isMine)
-      view.html += islandTile(view.friend);
+    if (!view.isMine) view.html += islandTile(view.friend);
     if (!view.isMine)
       view.html +=
         '<div class="opt pog">' +
@@ -1179,7 +1201,8 @@ var Friends = (function () {
         '</div>';
     else view.html += compare(view.friend, view.cards);
     if (!view.isMine)
-      view.html += '<div class="wr fin1"><button data-removed="' + view.friend.p + '">Unfollow</button></div>';
+      view.html +=
+        '<div class="wr fin1"><button data-removed="' + view.friend.p + '">Remove this friend</button></div>';
     place(
       view.friend.n,
       1,
@@ -1723,11 +1746,14 @@ var Friends = (function () {
   }
 
   function unfollow(view) {
-    if (!onClick(view.button, 'Tap again to unfollow')) return;
+    if (!onClick(view.button, 'Tap again to remove')) return;
     me.L = me.L.filter(function (a) {
       return a.p !== view.data.removed;
     });
     delete received.p[view.data.removed];
+    delete received.r[view.data.removed];
+    /* Their invitation must not bring them back. */
+    me.non = (me.non || []).concat(view.data.removed);
     keep();
     saveRequests();
     pageStack = [];

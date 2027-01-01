@@ -145,20 +145,35 @@
       nom = decodeURIComponent(m[2] || '').slice(0, 20);
       oneItem = decodeURIComponent(m[3] || '');
     } catch (x) {}
+    var card = oneItem ? '/' + encodeURIComponent(oneItem) : '';
     var openIt =
       '<a class="b s" href="' +
       (IOS
-        ? 'zenith://p/' + m[1] + '/' + encodeURIComponent(nom)
+        ? 'zenith://p/' + m[1] + '/' + encodeURIComponent(nom) + card
         : 'intent://p/' +
           m[1] +
           '/' +
           encodeURIComponent(nom) +
+          card +
           '#Intent;scheme=zenith;package=app.zenith;S.browser_fallback_url=' +
           encodeURIComponent(DL) +
           ';end') +
-      '">I have Zénith: follow ' +
-      e(nom || 'this profile') +
+      '">' +
+      (oneItem ? 'I have Zénith: follow ' + e(nom || 'this profile') : 'Open the invitation') +
       '</a>';
+    /* A link without a card is an invitation: it makes two friends, and shows nothing else. */
+    if (!oneItem) {
+      z.innerHTML =
+        HEADER +
+        '<h1>' +
+        e(nom || 'A friend') +
+        ' wants to be your friend</h1><p class="m">Open the invitation in Zénith and you are friends on both phones.</p>' +
+        openIt +
+        '<p class="m">Not installed yet? Get Zénith, then open this link again.</p>' +
+        app;
+      document.title = (nom || 'A friend') + ', Zénith';
+      return;
+    }
     z.innerHTML = HEADER + '<h1>' + e(nom || 'Zénith') + '</h1><p class="m" role="status">Looking for the profile…</p>';
     Relays.lit([{ kinds: [Relays.EVENT_KIND], authors: [p], '#d': ['zenith'] }])
       .then(function (R) {

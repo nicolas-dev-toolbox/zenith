@@ -50,14 +50,11 @@ const HTML = `<link rel="stylesheet" href="island.css">
   <div id="tank" hidden><i></i></div>
   <div id="joy" aria-hidden="true"><i></i></div>
   <button id="do" hidden>${svg('hand')}<span></span></button>
-  <div id="throttle" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden><i></i><b>Throttle</b></div>
+  <div id="throttle" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden><i></i><b class="gas">Throttle</b><b class="up">${svg('climb')}</b><b class="dn">${svg('descend')}</b></div>
   <div id="hint" role="status" hidden></div>
   <div id="gauge" hidden><b></b><span></span></div>
   <button id="fl" class="fb sm" hidden>${svg('flaps')}Flaps<b></b></button>
   <button id="br" class="fb sm" hidden>${svg('brakes')}Brakes</button>
-  <button id="hv" class="fb sm" hidden>${svg('hover')}Hover</button>
-  <button id="hu" class="fb" hidden>${svg('climb')}Climb</button>
-  <button id="hd" class="fb" hidden>${svg('descend')}Descend</button>
   <div id="way" hidden>${svg('arrow')}<b></b></div>
   <div id="toast" role="status"></div>
   <button id="call" hidden>${svg('wave')}Wave</button>

@@ -52,7 +52,7 @@ export function crash(why) {
   playSound('boom');
   if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
   toast(why);
-  for (const b of ['act', 'throttle', 'hu', 'hd', 'gauge', 'tank', 'fl', 'br', 'hv']) $(b).hidden = true;
+  for (const b of ['act', 'throttle', 'gauge', 'tank', 'fl', 'br']) $(b).hidden = true;
   ringMeshes.count = 0;
   now.rings = [];
   if (sea) {

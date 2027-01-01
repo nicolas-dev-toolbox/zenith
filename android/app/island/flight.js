@@ -1,13 +1,14 @@
 import * as X from './gfx.js';
 import { crash, wreck } from './accidents.js';
 import { balloons, putBalloonsAway } from './balloons.js';
-import { $, TAU, onPress, pick, pop, rand, smooth1, toast } from './base.js';
+import { $, onPress, pick, pop, rand, smooth1, toast } from './base.js';
 import { fade, floorAt, hud, player, spotNear, stick, switchView } from './character.js';
 import { big, finish, raceTick, secs } from './circuits.js';
 import { course, perf, press, ringMeshes } from './courses.js';
 import { fingers, select } from './gestures.js';
 import { height, limit } from './gfx.js';
 import { happened, todo } from './goals.js';
+import { flyHeli } from './helicopter.js';
 import { endHelp, flightHelp, threshold } from './hints.js';
 import { level } from './level.js';
 import { smoke } from './life.js';
@@ -18,26 +19,27 @@ import { now } from './now.js';
 import { closeSheet } from './panels.js';
 import { gift, roll, someMaterials } from './parcels.js';
 import { burst, puff } from './particles.js';
-import { cushion, enough, fine, guideHeli, helped, lean } from './pilot.js';
+import { cushion, enough, fine, helped, lean } from './pilot.js';
 import { game, save } from './saved.js';
 import { ring } from './shaping.js';
 import { inWall, wall } from './solids.js';
 import { chime, playSound, sound, tone } from './sounds.js';
 import { clearStacks, offRock, rockNear } from './stacks.js';
 import { alt, camera, chasePoint, dummy, eye, fovs, pointA, renderer, scene, slope, tint } from './stage.js';
-import { bankStyle, endStunts, feat, graze, stunts } from './stunts.js';
+import { bankStyle, endStunts, feat, graze, onFinal, stunts } from './stunts.js';
 import { SURPRISES, boxFalls, dropBox, givePending, job, mission, putOut } from './surprises.js';
 
 now.flight = null;
+now.lifted = 0;
+/** What the lever, or the keyboard, asks a helicopter: 1 up, -1 down. */
+now.lift = () => now.lifted || press.up - press.down;
 function showControls(p) {
-  $('throttle').hidden = !!p.heli;
-  lever(0);
+  $('throttle').hidden = false;
+  $('throttle').classList.toggle('lift', !!p.heli);
+  $('throttle').setAttribute('aria-label', p.heli ? 'Height' : 'Throttle');
+  lever(p.heli ? 0.5 : 0);
   press.brk = 0;
   $('fl').hidden = $('br').hidden = !!p.heli;
-  $('hv').hidden = !p.heli;
-  /* Stick released, a helicopter stays where it is. */
-  now.flight.hover = !!p.heli && helped();
-  $('hv').classList.toggle('on', now.flight.hover);
 }
 /** Straight back into the air, lined up with the runway: what was won is kept. */
 export function retry(k) {
@@ -120,11 +122,9 @@ export function takeoff(p, kind) {
     clearStacks();
   } else course(k);
   hud();
-  now.flight.thr = 0;
   press.gas = 0;
   showControls(p);
   flapsUi();
-  $('hu').hidden = $('hd').hidden = !p.heli;
   $('act').hidden = false;
   const drops = kind === 'mission' && SURPRISES[now.surprise.k].how === 'drop';
   $('act').textContent = kind === 'fire' || drops ? 'Drop' : 'Smoke';
@@ -155,7 +155,7 @@ export function takeoff(p, kind) {
         : kind === 'free' && now.courseInfo
           ? now.courseInfo.name +
             '. ' +
-            (p.heli ? 'Climb, then lean with the stick' : 'Open the throttle, then push the stick up')
+            (p.heli ? 'The lever makes you climb, the stick moves you' : 'Open the throttle, then push the stick up')
           : 'Push the throttle, then the stick up to take off',
   );
 }
@@ -208,108 +208,6 @@ function showGauge(f, o) {
 }
 /* 2,700 m on the dial. */
 const CEILING = 900;
-/* A helicopter only goes where it leans: tilting speeds up, the air brakes, and the momentum stays when the stick is released. */
-function leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up) {
-  const hov = f.hover && !(Math.abs(sx) + Math.abs(sy) > 0.35),
-    cl = (v) => Math.max(-0.3, Math.min(0.3, v)),
-    hp = hov ? cl((f.vx * fx + f.vz * fz) * 0.055) : 0,
-    hr = hov ? cl((f.vx * fz - f.vz * fx) * 0.07) : 0;
-  f.pitch = smooth1(f.pitch, (sy * 0.4 * (hov ? 0 : 1) + hp + Math.sin(f.t * 0.9) * 0.012) * loose, pf.tilt, dt);
-  f.roll = smooth1(
-    f.roll,
-    (sx * (0.17 + 0.3 * Math.min(1, sp / 14)) * (hov ? 0 : 1) + hr + Math.sin(f.t * 1.3) * 0.012) * loose,
-    pf.tilt,
-    dt,
-  );
-  f.yr = smooth1(f.yr, sx * pf.yaw * (1 - 0.38 * Math.min(1, sp / 20)) * (ready ? 1 : 0), 1 + pf.tilt * 0.9, dt);
-  f.yaw -= f.yr * dt;
-  const push = Math.sin(-f.pitch) * pf.v * 1.6,
-    side = Math.sin(f.roll) * pf.v * 0.8;
-  f.vx += (fx * push - fz * side - f.vx * 0.62) * dt;
-  f.vz += (fz * push + fx * side - f.vz * 0.62) * dt;
-  const lift = !ready
-    ? 0
-    : (press.up ? pf.lift * (1.3 + Math.min(3.2, up / 30)) : 0) -
-      (press.down ? (up > 40 ? 14 + Math.min(20, up / 12) : 7) * Math.min(1, 0.3 + up * 0.14) : 0) +
-      (f.t > 1.9 && f.t < 3.3 && !press.down ? 4.5 : 0) -
-      (hov ? 0 : (Math.abs(f.pitch) + Math.abs(f.roll)) * 1.6);
-  f.vy = smooth1(f.vy, lift, 0.9 + pf.tilt * 0.35, dt);
-  f.w = press.up ? 1 : Math.min(1, Math.abs(f.pitch) * 1.6);
-}
-function touchHeli(o, f, sp, dt) {
-  const g2 = Math.max(0, alt(o.x, o.z)) + 0.3;
-  const wet = alt(o.x, o.z) < 0.4;
-  if (wet && o.y < 0.9) {
-    crash('You hit the water');
-    return true;
-  }
-  if (o.y < g2) {
-    o.y = g2;
-    if (f.air) {
-      const v = -f.vy;
-      if (v > 6.2 || sp > (helped() ? 14 : 8) || Math.abs(f.pitch) + Math.abs(f.roll) > (helped() ? 0.8 : 0.55)) {
-        crash('Landed far too hard');
-        return true;
-      }
-      f.td = {
-        v,
-        ok: v < 4.2 && sp < 3.5,
-        c: 0,
-      };
-      f.air = false;
-      playSound('thud');
-    }
-    f.vy = 0;
-    f.vx *= 1 - dt * 4;
-    f.vz *= 1 - dt * 4;
-    if (f.td && !press.up && f.t > 5 && Math.hypot(f.vx, f.vz) < 0.8) {
-      f.rest = 1;
-    }
-  }
-  return false;
-}
-function flyHeli(m0, o, f, sx, sy, pf, dt) {
-  const ready = m0.rpm > 0.8,
-    g = Math.max(0, alt(o.x, o.z)) + 0.3,
-    up = o.y - g,
-    sp = Math.hypot(f.vx, f.vz),
-    fx = Math.sin(f.yaw),
-    fz = Math.cos(f.yaw),
-    loose = ready && up > 0.5 ? 1 : 0;
-  leanHeli(f, sx, sy, fx, fz, loose, pf, dt, sp, ready, up);
-  guideHeli(f, o, up, dt);
-  o.x += f.vx * dt;
-  o.z += f.vz * dt;
-  o.y += f.vy * dt;
-  f.v = f.vx * fx + f.vz * fz;
-  if (touchHeli(o, f, sp, dt)) return true;
-  if (up > 1 && !f.air) {
-    f.air = true;
-    f.td = null;
-  }
-  if (up < 9 && ready)
-    for (let i = 0; i < 2; i++)
-      if (rand() < 0.5) {
-        const a = rand() * TAU,
-          sea = g < 0.6,
-          k = 7 + rand() * 4;
-        puff(
-          o.x + Math.cos(a) * f.e * 0.4,
-          g,
-          o.z + Math.sin(a) * f.e * 0.4,
-          Math.cos(a) * k,
-          0.8,
-          Math.sin(a) * k,
-          sea ? '#eaf7f8' : '#d9cba6',
-          0.7,
-          0.8,
-          0,
-          0.3,
-          1.8,
-        );
-      }
-  return false;
-}
 /* On the ground: the wheels steer, then the wing carries. */
 function taxi(o, f, base, pf, brk, fl, dt, sx, sy, vs, g0) {
   const paved = X.mask(o.x, o.z, 0) > 60;
@@ -420,12 +318,14 @@ function flyPlane(base, f, dt, o, pf, sx, sy) {
     vs = base * 0.52 * (1 - 0.15 * fl),
     g0 = alt(o.x, o.z);
   f.vs = vs;
+  ownFlaps(f, o);
   f.pw = smooth1(f.pw || 0, f.thr, pf.spool, dt);
   f.w = f.pw;
   if (!f.air) {
     if (taxi(o, f, base, pf, brk, fl, dt, sx, sy, vs, g0)) return true;
   } else {
-    f.pw = enough(f, o, vs, dt);
+    /* The flaps are a margin: the speed to come in at does not change with them. */
+    f.pw = enough(f, o, base * 0.52, dt);
     const lift = bankAndClimb(f, dt, vs, base, sx, pf, sy, brk, vm, fl);
     const c = Math.cos(f.ga),
       low = Math.max(0, 1 - (o.y - Math.max(0, alt(o.x, o.z))) / (f.e * 0.7));
@@ -639,7 +539,6 @@ export function fly(dt) {
   if (stunts(f, o, dt)) {
     /* A loop is flying it. */
   } else if (f.heli) {
-    /* A helicopter only goes where it leans: tilting speeds up, the air brakes, and the momentum stays when the stick is released. */
     if (flyHeli(m0, o, f, sx, sy, pf, dt)) return;
   } else {
     /* The lever gives the thrust, the air brakes: speed follows with inertia. Too slow, the wing no longer carries and the nose drops. */
@@ -680,7 +579,7 @@ export function fly(dt) {
   flightHelp(f, o);
   /* Stopped on the ground: the player gets out when he wants, or leaves again. */
   /* On the ground and stopped: leaving is always offered. */
-  const down = f.heli ? f.t > 6 && !press.up && !f.air && Math.hypot(f.vx, f.vz) < 1.5 : 0;
+  const down = f.heli ? f.t > 6 && f.lv <= 0 && !f.air && Math.hypot(f.vx, f.vz) < 1.5 : 0;
   $('off').hidden = !(f.rest || (down && f.td));
   if (f.rest && f.td?.ok && (!f.best || f.td.v < f.best.v)) f.best = f.td;
 }
@@ -751,7 +650,9 @@ export function chase(dt) {
     o = f.p.m.position,
     d = f.e * 1.25 + 7.5 + (f.heli ? 2 : 0),
     a = f.yaw + f.lx,
-    h = d * (0.3 - f.pitch * 0.45 + f.ly);
+    /* A helicopter bends at every move: the view follows its path instead. */
+    nose = f.heli ? Math.max(-0.35, Math.min(0.3, f.vy / 50)) : f.pitch,
+    h = d * (0.3 - nose * 0.45 + f.ly);
   if (fingers.size) f.lk = 2.6;
   else if ((f.lk = (f.lk || 0) - dt) < 0) {
     f.lx = smooth1(f.lx, 0, 2, dt);
@@ -774,13 +675,9 @@ export function chase(dt) {
   }
   /* It looks into the turn, and leans with it. */
   const into = f.yaw - (f.heli ? f.yr * 0.12 : f.roll * 0.2);
-  camera.lookAt(
-    o.x + Math.sin(into) * d * 0.7,
-    o.y + 0.9 + Math.sin(f.pitch) * d * 0.5,
-    o.z + Math.cos(into) * d * 0.7,
-  );
+  camera.lookAt(o.x + Math.sin(into) * d * 0.7, o.y + 0.9 + Math.sin(nose) * d * 0.5, o.z + Math.cos(into) * d * 0.7);
   camera.rotateZ(f.roll * -0.24);
-  now.wantFov = fovs()[0] + (f.heli ? 0 : Math.min(9, f.v / 6)) + 3 + (f.hot || 0) * 16;
+  now.wantFov = fovs()[0] + Math.min(9, Math.abs(f.v) / (f.heli ? 4 : 6)) + 3 + (f.hot || 0) * 16;
   if (f.hot > 0.1) camera.position.y += (rand() - 0.5) * 0.14 * f.hot * (f.e / 8);
   eye.x = o.x;
   eye.z = o.z;
@@ -829,7 +726,7 @@ export function land(good) {
   press.gas = press.up = press.down = press.brk = 0;
   $('act').classList.remove('on');
   $('act').disabled = false;
-  for (const b of ['act', 'throttle', 'hu', 'hd', 'tank', 'gauge', 'fl', 'br', 'hv']) $(b).hidden = true;
+  for (const b of ['act', 'throttle', 'tank', 'gauge', 'fl', 'br']) $(b).hidden = true;
   const o = f.p.m.position,
     x = o.x,
     z = o.z,
@@ -892,6 +789,22 @@ export function land(good) {
 }
 /* Fire */
 /* The throttle: pushed, it stays where it is left. */
+function setFlaps(f, n) {
+  f.flaps = n;
+  flapsUi();
+  tone(150, 0, 0.35, 0.03, 'sawtooth');
+}
+/* With help, the flaps come out by themselves before landing, and go back in. */
+function ownFlaps(f, o) {
+  if (!helped()) return;
+  const n = f.air && onFinal(f, o) && f.v < perf(f.k).v * 1.1 ? 1 : 0;
+  if (n === (f.flaps || 0) || (!n && !f.air)) return;
+  setFlaps(f, n);
+  if (!n || game.tipF > 2) return;
+  game.tipF = (game.tipF || 0) + 1;
+  save();
+  toast('The flaps come out by themselves: you can land slower');
+}
 export const flapsUi = () => {
   const n = now.flight?.flaps || 0;
   $('fl').lastChild.textContent = ['in¦flaps', '1', '2'][n];
@@ -903,25 +816,20 @@ onPress('fl', () => {
   if (!f || f.heli) return;
   const n = ((f.flaps || 0) + 1) % 3;
   if (n && f.v > perf(f.k).v * 1.15) return toast('Too fast to lower the flaps: reduce the throttle');
-  f.flaps = n;
-  flapsUi();
-  tone(150, 0, 0.35, 0.03, 'sawtooth');
-  if (!game.tipF) {
-    game.tipF = 1;
-    save();
-    toast('Flaps down: you can fly slower without stalling');
-  }
-});
-onPress('hv', () => {
-  const f = now.flight;
-  if (!f || !f.heli) return;
-  f.hover = !f.hover;
-  $('hv').classList.toggle('on', f.hover);
-  chime(0);
-  if (f.hover) toast('Hover: it stops and holds its place');
+  setFlaps(f, n);
+  toast(
+    [
+      'Flaps in: the aircraft flies fast again',
+      'Flaps out: you can fly slower without falling, to land',
+      'Flaps fully out: the slowest, just before landing',
+    ][n],
+  );
 });
 export const lever = (v) => {
-  if (now.flight) now.flight.thr = v;
+  const f = now.flight;
+  /* Under a helicopter the lever gives the height, and comes back to the middle by itself. */
+  if (f) f.thr = f.heli ? 1 : v;
+  now.lifted = f?.heli && Math.abs(v - 0.5) > 0.06 ? Math.max(-1, Math.min(1, (v - 0.5) * 2.3)) : 0;
   $('throttle').style.setProperty('--v', v);
   $('throttle').setAttribute('aria-valuenow', Math.round(v * 100));
 };
@@ -944,14 +852,12 @@ export const lever = (v) => {
   });
   for (const k of ['pointerup', 'pointercancel'])
     e.addEventListener(k, (q) => {
-      if (q.pointerId === id) id = null;
+      if (q.pointerId !== id) return;
+      id = null;
+      if (now.flight?.heli) lever(0.5);
     });
 }
-for (const [i, k] of [
-  ['hu', 'up'],
-  ['hd', 'down'],
-  ['br', 'brk'],
-]) {
+for (const [i, k] of [['br', 'brk']]) {
   $(i).addEventListener('pointerdown', (e) => {
     press[k] = 1;
     $(i).setPointerCapture(e.pointerId);

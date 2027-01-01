@@ -18,10 +18,11 @@ export function perf(k) {
   if (d.heli)
     return (KNOWN[k] = {
       v: 9 + kmh * 0.05 + L * 0.35,
-      tilt: 3.1 - q * 5,
-      yaw: 2.1 - q * 4.5,
-      lift: 6 + L * 0.2,
-      spool: 1.7 - q * 3,
+      /* How lively: 1 for a small one. */
+      tilt: 1.05 - q * 0.9,
+      yaw: 1.9 - q * 1.8,
+      lift: 14 + L * 0.2,
+      spool: 1.7 - q * 1.6,
       r: 26 + L,
     });
   const bank = 1.08 - q * 0.26,

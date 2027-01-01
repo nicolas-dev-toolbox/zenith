@@ -2,6 +2,13 @@
 
 Written by `android/tools/changelog.js` from `android/app/changelog.js`.
 
+## 1.62 (2027-01-01)
+
+- The Island: helicopters are flown anew. The lever on the right makes them climb or come down, the stick moves them; let go and they stay where they are
+- The Island: the flaps come out by themselves when you land, and say what they do
+- The Island: easier landings, the help no longer brings you down just before the runway
+- Friends: your link is now a real invitation. Your friend opens it and you are friends on both phones, nothing to accept
+
 ## 1.61 (2027-01-01)
 
 - The Island: buttons that did nothing in other languages than English work again: climb with a helicopter, put an object away, improve a building

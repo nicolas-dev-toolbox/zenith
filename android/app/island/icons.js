@@ -24,7 +24,6 @@ const SHAPES = {
   lock: '<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/>',
   flaps: '<path d="M3 9c6-2.500 11-2.500 14 0M17 9l4 6M3 9c5 1.500 9 1.500 14 0"/>',
   brakes: '<circle cx="12" cy="12" r="5"/><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12M12 10v2.500M12 15v.1"/>',
-  hover: '<path d="M4 6h16M12 6v4M8 10h8l2 4H7zM8 19h8M12 14v5"/>',
   climb: '<path d="M12 20V5M6 11l6-6 6 6"/>',
   descend: '<path d="M12 4v15M6 13l6 6 6-6"/>',
   light: '<path d="M12 6v14M3 9.500h18M9 19h6"/><circle cx="12" cy="10" r="2"/>',

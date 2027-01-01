@@ -1,6 +1,54 @@
 /* What changed in each version, newest first, in every language of the app. Checked and published by tools/changelog.js. */
 var CHANGELOG = [
   {
+    version: '1.62',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'The Island: helicopters are flown anew. The lever on the right makes them climb or come down, the stick moves them; let go and they stay where they are',
+        'The Island: the flaps come out by themselves when you land, and say what they do',
+        'The Island: easier landings, the help no longer brings you down just before the runway',
+        'Friends: your link is now a real invitation. Your friend opens it and you are friends on both phones, nothing to accept',
+      ],
+      fr: [
+        'L’Île : le pilotage des hélicos est refait. Le levier de droite fait monter ou descendre, le manche déplace ; tu lâches, il reste sur place',
+        'L’Île : les volets sortent tout seuls pour atterrir, et disent à quoi ils servent',
+        'L’Île : atterrir est plus facile, l’aide ne te fait plus toucher juste avant la piste',
+        'Amis : ton lien est maintenant une vraie invitation. Ton ami l’ouvre et vous êtes amis des deux côtés, sans rien accepter',
+      ],
+      es: [
+        'La Isla: nuevo pilotaje de helicópteros. La palanca derecha los hace subir o bajar, el mando los mueve; si sueltas, se quedan quietos',
+        'La Isla: los flaps salen solos al aterrizar y dicen para qué sirven',
+        'La Isla: aterrizar es más fácil, la ayuda ya no te hace tocar justo antes de la pista',
+        'Amigos: tu enlace es ahora una invitación de verdad. Tu amigo lo abre y sois amigos en los dos teléfonos, sin aceptar nada',
+      ],
+      de: [
+        'Die Insel: Hubschrauber fliegen sich ganz neu. Der Hebel rechts lässt sie steigen oder sinken, der Stick bewegt sie; losgelassen bleiben sie stehen',
+        'Die Insel: Die Klappen fahren beim Landen von selbst aus und sagen, wozu sie dienen',
+        'Die Insel: Landen ist leichter, die Hilfe setzt dich nicht mehr kurz vor der Bahn auf',
+        'Freunde: Dein Link ist jetzt eine richtige Einladung. Dein Freund öffnet ihn, und ihr seid auf beiden Handys Freunde, ohne Bestätigung',
+      ],
+      it: [
+        'L’Isola: nuovo pilotaggio degli elicotteri. La leva a destra li fa salire o scendere, la cloche li sposta; se lasci, restano fermi',
+        'L’Isola: i flap escono da soli all’atterraggio e dicono a cosa servono',
+        'L’Isola: atterrare è più facile, l’aiuto non ti fa più toccare appena prima della pista',
+        'Amici: il tuo link è ora un vero invito. Il tuo amico lo apre e siete amici su entrambi i telefoni, senza accettare nulla',
+      ],
+      pt: [
+        'A Ilha: nova pilotagem dos helicópteros. A alavanca da direita fá-los subir ou descer, o manípulo move-os; se largas, ficam parados',
+        'A Ilha: os flaps saem sozinhos ao aterrar e dizem para que servem',
+        'A Ilha: aterrar é mais fácil, a ajuda já não te faz tocar mesmo antes da pista',
+        'Amigos: o teu link é agora um convite a sério. O teu amigo abre-o e ficam amigos nos dois telemóveis, sem aceitar nada',
+      ],
+      nl: [
+        'Het Eiland: helikopters vliegen helemaal nieuw. De hendel rechts laat ze stijgen of dalen, de stuurknuppel beweegt ze; laat los en ze blijven hangen',
+        'Het Eiland: de kleppen komen vanzelf uit bij de landing en zeggen waarvoor ze dienen',
+        'Het Eiland: landen is makkelijker, de hulp zet je niet meer vlak voor de baan neer',
+        'Vrienden: je link is nu een echte uitnodiging. Je vriend opent hem en jullie zijn vrienden op beide telefoons, zonder iets te accepteren',
+      ],
+    },
+  },
+  {
     version: '1.61',
     date: '2027-01-01',
     notes: {

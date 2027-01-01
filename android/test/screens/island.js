@@ -109,6 +109,21 @@ module.exports = {
     ok('the throttle moves it', await until("!/^0 km/.test($('#gauge span').textContent.trim())"));
     await snap(q, 'island-flight');
     await inside("$('#out').click()");
+    /* A helicopter: the real lever, under a real finger. */
+    await inside(
+      "$('#ca').click(); $('[data-p=cards]').click(); $('[data-mt=mine]')?.click(); $('[data-go=R44]').click()",
+    );
+    ok('a helicopter has a lever too', await until("$('#throttle.lift') && !$('#throttle').hidden"));
+    const metres = async () => +(await inside("return $('#gauge span').textContent.match(/(\\d+) m$/)?.[1]"));
+    await q.mouse.move(lever.x + 30, lever.y + 8);
+    await q.mouse.down();
+    ok('pushed up, it climbs', await until("+$('#gauge span').textContent.match(/(\\d+) m$/)[1] > 60"));
+    await q.mouse.up();
+    await q.waitForTimeout(2500);
+    const held = await metres();
+    await q.waitForTimeout(2000);
+    ok('let go, it keeps its height', Math.abs((await metres()) - held) < 8, held + ' then ' + (await metres()));
+    await inside("$('#out').click()");
 
     await inside("$('#ca').click(); $('[data-p=tower]').click(); $('[data-p=circuits]').click()");
     ok('five circuits', await inside("return $$('[data-ra]').length === 5"));

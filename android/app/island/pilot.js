@@ -1,5 +1,4 @@
 /* The hand on the shoulder: what makes an aircraft pleasant with one thumb on a phone. All of it can be turned off in the settings. */
-import { press } from './courses.js';
 import { threshold } from './hints.js';
 import { now } from './now.js';
 import { game } from './saved.js';
@@ -20,7 +19,7 @@ function target(f, o) {
     d = (o.x - e.x) * e.dx + (o.z - e.z) * e.dz;
   if (d < 12 || d > 420) return null;
   const a = Math.max(0, d - 34);
-  return { dx: 1, x: e.x + e.dx * a, z: e.z + e.dz * a, y: e.y + 1 + a * 0.13 };
+  return { dx: 1, x: e.x + e.dx * a, z: e.z + e.dz * a, y: e.y + 4.5 + a * 0.13 };
 }
 /** The stick, leaning a little towards what is straight ahead. A firm push the other way always wins. */
 export function lean(f, o, sx, sy) {
@@ -40,6 +39,9 @@ export function lean(f, o, sx, sy) {
 export function enough(f, o, vs, dt) {
   if (helped() && !f.race && !now.rings.some((r) => r.on) && target(f, o) && f.v > vs * 1.5)
     f.v += (vs * 1.5 - f.v) * Math.min(1, 0.7 * dt);
+  /* Before the runway and under the slope: a little power, rather than falling short. */
+  const t = helped() && !f.race && f.v < vs * 1.7 ? target(f, o) : null;
+  if (t?.dx && o.y < t.y + 1) return Math.max(f.pw, 0.62);
   const low = alt(o.x, o.z) > 0.35 && o.y - alt(o.x, o.z) < 14;
   return helped() && !low && f.v < vs * 1.4 ? Math.max(f.pw, 0.5) : f.pw;
 }
@@ -69,21 +71,15 @@ export function guideHeli(f, o, up, dt) {
   if (r && f.air && d < 140 && Math.hypot(f.vx, f.vz) > 4) {
     const off = turn(Math.atan2(r.x - o.x, r.z - o.z) - f.yaw);
     if (Math.abs(off) < 0.8) f.yaw += limit(off, 0.5) * 0.9 * dt;
-    /* Once the player has chosen a height, it is kept. */
-    if (r.y > o.y && f.t - (f.own ?? -99) > 12) f.vy += (limit((r.y - o.y) * 0.5, 6) - f.vy) * Math.min(1, 1.6 * dt);
+    /* The lever always wins; let go, it goes to the height of the ring. */
+    if (!f.lv && f.t - (f.own ?? -99) > 1.5 && Math.abs(r.y - o.y) < 14)
+      f.vy += (limit((r.y - o.y) * 0.5, 6) - f.vy) * Math.min(1, 1.6 * dt);
   }
-  if (press.up || press.down) f.own = f.t;
+  if (f.lv) f.own = f.t;
   const soft = -1.6 - Math.max(0, up) * 0.75;
   if (f.vy < soft) f.vy += (soft - f.vy) * Math.min(1, 9 * dt);
   /* Nearly down, and nothing pressed: it finishes landing by itself. */
-  if (
-    alt(o.x, o.z) > 0.4 &&
-    up < 2 &&
-    !press.up &&
-    f.t > 6 &&
-    f.t - (f.own ?? -99) > 0.15 &&
-    Math.hypot(f.vx, f.vz) < 3
-  )
+  if (alt(o.x, o.z) > 0.4 && up < 2 && f.t > 6 && f.t - (f.own ?? -99) > 0.15 && Math.hypot(f.vx, f.vz) < 3)
     f.vy = Math.min(f.vy, -1.1);
   if (alt(o.x, o.z) < 0.4 && up < 2.2 && f.air && f.kind !== 'fire') f.vy = Math.max(f.vy, (2.2 - up) * 2);
 }

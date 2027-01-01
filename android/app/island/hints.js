@@ -54,8 +54,13 @@ function approach(f, o) {
 const climbs = () => (game.inv2 ? 'Now pull the stick down!' : 'Now push the stick up!');
 function heliLine(f) {
   if (f.rest) return 'Landed! Get out, or take off again';
-  if (!f.air) return over(f) ? '' : (f.p.m.rpm || 0) < 0.8 ? 'The rotor is starting' : 'Hold Climb to take off';
-  return over(f) ? 'Go back above the runway, then hold Descend' : '';
+  if (!f.air)
+    return over(f)
+      ? ''
+      : (f.p.m.rpm || 0) < 0.8
+        ? 'The rotor is starting'
+        : 'Push the lever up, on the right, to take off';
+  return over(f) ? 'Go back above the runway, then pull the lever down' : '';
 }
 function planeLine(f, o) {
   const top = (f.vs || 12) * 1.12;
